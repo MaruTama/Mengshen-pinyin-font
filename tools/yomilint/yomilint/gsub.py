@@ -119,7 +119,9 @@ class Rule:
             [(sorted(item.glyphs), item.negated) for item in part]
             for part in self.context()
         ]
-        digest = hashlib.sha1(repr(whole).encode("utf-8")).hexdigest()[:8]
+        digest = hashlib.sha1(
+            repr(whole).encode("utf-8"), usedforsecurity=False
+        ).hexdigest()[:8]
         return f"{self.text()} #{digest}"
 
     def covers(self, other: "Rule") -> bool:
