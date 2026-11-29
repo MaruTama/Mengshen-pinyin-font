@@ -58,8 +58,8 @@ class Context:
     # The resolver of the other kind, when the spec allows both.
     second_resolver: Optional[Resolver] = None
     # Phrase -> the glyphs `context/phrase` saw it shape to when it failed:
-    # a report draws these, not a second shaping (HarfBuzz keeps state in a
-    # face, so shaping again need not give the same glyphs).
+    # a report draws these and does not shape again, so that it shows what
+    # the check judged.
     failed_phrases: Dict[str, List[Placed]] = field(default_factory=dict)
     _sequences: Optional[Dict] = field(default=None, repr=False)
     _selected: Optional[Dict[str, List[str]]] = field(default=None, repr=False)

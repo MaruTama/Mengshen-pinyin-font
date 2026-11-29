@@ -256,8 +256,7 @@ def test_text_uses_the_limit_too(project, capsys):
 
 
 def test_the_page_draws_what_the_check_saw_not_a_second_shaping(project, monkeypatch):
-    # HarfBuzz keeps state in a face: shaping a text again can give another
-    # answer than it gave while the check ran. The page shows the first one.
+    # The page shows what the check judged: it does not shape the text again.
     from yomilint.html_report import as_html
     from yomilint.runner import build_context, run_checks
     from yomilint.spec import load_spec

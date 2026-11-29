@@ -13,6 +13,7 @@ from fontTools.ttLib import TTLibError
 from . import __version__
 from .baseline import Key, read_baseline, split, write_baseline
 from .diff import compare_fonts
+from .font import UnreliableShaper
 from .html_report import as_html
 from .readers import DataError
 from .report import as_json, as_text, diff_as_json, diff_as_text, summary
@@ -152,6 +153,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.command == "diff":
             return _diff(args)
         return _check(args) if args.command == "check" else _baseline(args)
-    except (SpecError, DataError, OSError, TTLibError) as error:
+    except (SpecError, DataError, OSError, TTLibError, UnreliableShaper) as error:
         print(f"yomilint: {error}", file=sys.stderr)
         return 2

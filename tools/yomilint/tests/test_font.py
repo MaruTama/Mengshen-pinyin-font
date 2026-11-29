@@ -82,3 +82,50 @@ def test_the_vertical_extent_is_the_font_bounding_box(tmp_path):
     font = FontUnderTest(Project(tmp_path).font)
     low, high = font.vertical_extent()
     assert low <= 0 < high
+
+
+# ---- a shaper that cannot be trusted ----------------------------------------
+# HarfBuzz 12.3.0 to 14.3.0 mix up glyph n and glyph n + 32768 in a cache, so
+# a font with more glyphs than that shapes differently by what was shaped
+# before. 12.1.0 and 15.0.0 do not.
+
+
+@pytest.mark.parametrize(
+    "version, glyphs, reliable",
+    [
+        ("12.1.0", 65000, True),
+        ("12.2.0", 65000, False),
+        ("12.3.0", 65000, False),
+        ("14.2.1", 65000, False),
+        ("14.3.0", 65000, False),
+        ("15.0.0", 65000, True),
+        ("14.2.1", 32768, True),
+        ("14.2.1", 32769, False),
+        ("not a version", 65000, True),
+    ],
+)
+def test_which_shapers_are_reliable(version, glyphs, reliable):
+    from yomilint.font import shaper_is_reliable
+
+    assert shaper_is_reliable(version, glyphs) is reliable
+
+
+def test_a_big_font_is_refused_with_an_unreliable_shaper(tmp_path, monkeypatch):
+    from yomilint import font as module
+
+    path = Project(tmp_path).font
+    monkeypatch.setattr(module.hb, "version_string", lambda: "14.2.1")
+    monkeypatch.setattr(module, "SHAPER_CACHE_GLYPHS", 1)
+    with pytest.raises(module.UnreliableShaper, match="14.2.1"):
+        FontUnderTest(path)
+
+
+def test_an_unreliable_shaper_exits_two(tmp_path, monkeypatch, capsys):
+    from yomilint import font as module
+    from yomilint.cli import main
+
+    built = Project(tmp_path)
+    monkeypatch.setattr(module.hb, "version_string", lambda: "14.2.1")
+    monkeypatch.setattr(module, "SHAPER_CACHE_GLYPHS", 1)
+    assert main(["check", str(built.font), "--spec", str(built.spec)]) == 2
+    assert "HarfBuzz 14.2.1" in capsys.readouterr().err

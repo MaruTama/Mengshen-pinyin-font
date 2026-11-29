@@ -80,6 +80,31 @@ class CircularReference(ValueError):
     """A composite glyph refers to itself through its components."""
 
 
+class UnreliableShaper(RuntimeError):
+    """This HarfBuzz does not shape this font the same way every time."""
+
+
+# HarfBuzz 12.3.0 to 14.3.0 take glyph n for glyph n + 32768 in a cache of
+# their contextual lookups: a font with more glyphs than this shapes a text
+# differently by what was shaped before it (in Mengshen-Handwritten 儿 is
+# glyph 13929 and 萝 is 46697: after 萝, 差点儿 loses its rule). 12.1.0 and
+# 15.0.0 shape it the same every time; 12.2 was not tried and counts as bad.
+SHAPER_CACHE_GLYPHS = 32768
+UNRELIABLE_FROM, RELIABLE_FROM = (12, 2, 0), (15, 0, 0)
+
+
+def shaper_is_reliable(version: str, glyph_count: int) -> bool:
+    """Whether HarfBuzz `version` can be trusted with a font of
+    `glyph_count` glyphs. A version that cannot be read is trusted."""
+    if glyph_count <= SHAPER_CACHE_GLYPHS:
+        return True
+    try:
+        number = tuple(int(part) for part in version.split(".")[:3])
+    except ValueError:
+        return True
+    return not UNRELIABLE_FROM <= number < RELIABLE_FROM
+
+
 class FontUnderTest:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
@@ -93,6 +118,13 @@ class FontUnderTest:
         self.chars_of: Dict[str, List[str]] = {}
         for code in sorted(self.cmap):
             self.chars_of.setdefault(self.cmap[code], []).append(chr(code))
+        if not shaper_is_reliable(hb.version_string(), len(self.glyph_order)):
+            raise UnreliableShaper(
+                f"HarfBuzz {hb.version_string()} gives wrong glyphs for a font "
+                f"of more than {SHAPER_CACHE_GLYPHS} glyphs ({self.path.name} "
+                f"has {len(self.glyph_order)}): install uharfbuzz 0.57 or "
+                "later (HarfBuzz 15)"
+            )
         self._hb_font = hb.Font(hb.Face(self.path.read_bytes()))
         self._parts: Dict[Tuple[str, Optional[Stop]], List[Part]] = {}
         self._glyph_set: Any = None

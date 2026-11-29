@@ -258,14 +258,14 @@ ul{padding-left:1.2rem}li{margin:.5rem 0}
 padding:.5rem .75rem;min-width:0}
 .line{margin:.1rem 0 .5rem}
 .cells{display:flex;flex-wrap:wrap;gap:.35rem}
-.cell{display:flex;flex-direction:column;align-items:center;max-width:7rem;
+.cell{display:flex;flex-direction:column;align-items:center;max-width:9rem;
 padding:.2rem;border:2px solid transparent;border-radius:.4rem;text-align:center}
 .cell.diff{border-color:var(--bad);background:var(--mark)}
 .cell.missing{border-style:dashed}
 .cell .rd{font-weight:600}.cell .gn{color:var(--muted);font-size:.7rem}
 .cell .note{font-size:.7rem}
 .cell .tag{font-size:.7rem;font-weight:700;color:var(--bad)}
-svg.g{height:4.5rem;width:calc(4.5rem*var(--r,1));max-width:100%;fill:var(--ink)}
+svg.g{height:7rem;width:calc(7rem*var(--r,1));max-width:100%;fill:var(--ink)}
 svg.g .hole{fill:none;stroke:var(--muted);stroke-width:12;stroke-dasharray:40 30}
 svg.defs{position:absolute}
 """

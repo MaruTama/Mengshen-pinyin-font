@@ -8,7 +8,9 @@
 
 ## 使い方
 
-`fonttools` と `uharfbuzz` が要ります（Python 3.11 以上）。`opentype-sanitizer` を
+`fonttools` と `uharfbuzz`（0.57 以上）が要ります（Python 3.11 以上）。HarfBuzz 12.3.0〜14.3.0
+（uharfbuzz 0.53.2〜0.56.0）は、グリフが 32768 個を超えるフォントで結果が安定しないので、
+そういうフォントを渡すとエラーで止まります。`opentype-sanitizer` を
 入れると、`format/ots` の検査も走ります。
 
 ```bash
