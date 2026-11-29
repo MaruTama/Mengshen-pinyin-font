@@ -13,9 +13,11 @@ from fontTools.ttLib import TTLibError
 from . import __version__
 from .baseline import Key, read_baseline, split, write_baseline
 from .diff import compare_fonts
+from .font import UnreliableShaper
+from .html_report import as_html
 from .readers import DataError
 from .report import as_json, as_text, diff_as_json, diff_as_text, summary
-from .runner import run, selected
+from .runner import build_context, run, run_checks, selected
 from .spec import SpecError, load_spec
 
 
@@ -37,7 +39,15 @@ def _parser() -> argparse.ArgumentParser:
     check = commands.add_parser("check", help="run the checks on fonts")
     check.add_argument("fonts", nargs="+", metavar="FONT")
     check.add_argument("--spec", required=True, help="the spec file (yomilint.toml)")
-    check.add_argument("--format", choices=["text", "json"], default="text")
+    check.add_argument("--format", choices=["text", "json", "html"], default="text")
+    check.add_argument(
+        "--limit",
+        type=_count,
+        default=None,
+        help="how many findings of each check the text or the HTML shows "
+        "(default: 10 for text, 100 for HTML, which draws the phrases among "
+        "them; the JSON is never cut short)",
+    )
     check.add_argument("--select", help="run only the checks whose id starts with this")
     check.add_argument(
         "--baseline",
@@ -92,11 +102,24 @@ def _check(args: argparse.Namespace) -> int:
     if path:
         known = read_baseline(Path(path))
     failed = False
+    if args.format == "html" and len(args.fonts) > 1:
+        print("yomilint: --format html takes one font", file=sys.stderr)
+        return 2
     for font in args.fonts:
-        findings = run(font, args.spec, args.select)
+        context = None
+        if args.format == "html":
+            # The page draws glyphs, so it needs the font the checks read.
+            context = build_context(Path(font), load_spec(Path(args.spec)))
+            findings = run_checks(context, args.select)
+        else:
+            findings = run(Path(font), Path(args.spec), args.select)
         new, old, gone = split(findings, known, selected(args.select))
-        render = as_json if args.format == "json" else as_text
-        print(render(font, new, len(old), gone))
+        if args.format == "html":
+            print(as_html(font, new, len(old), gone, context, args.limit))
+        elif args.format == "json":
+            print(as_json(font, new, len(old), gone))
+        else:
+            print(as_text(font, new, len(old), gone, args.limit))
         counts = summary(new)
         failed = failed or counts["errors"] > 0
         if args.fail_on == "warn":
@@ -130,6 +153,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.command == "diff":
             return _diff(args)
         return _check(args) if args.command == "check" else _baseline(args)
-    except (SpecError, DataError, OSError, TTLibError) as error:
+    except (SpecError, DataError, OSError, TTLibError, UnreliableShaper) as error:
         print(f"yomilint: {error}", file=sys.stderr)
         return 2

@@ -7,9 +7,10 @@ import math
 import struct
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import uharfbuzz as hb
+from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
 # Composite glyphs nest a few levels; deeper than this is a reference cycle.
@@ -35,6 +36,17 @@ class _Header:
 
     def isComposite(self) -> bool:
         return self.numberOfContours < 0
+
+
+@dataclass(frozen=True)
+class Placed:
+    """A glyph HarfBuzz gives, with where it goes: how far it advances and
+    how far it is moved from the pen position, in font units."""
+
+    glyph: str
+    x_advance: int
+    x_offset: int
+    y_offset: int
 
 
 @dataclass(frozen=True)
@@ -68,6 +80,31 @@ class CircularReference(ValueError):
     """A composite glyph refers to itself through its components."""
 
 
+class UnreliableShaper(RuntimeError):
+    """This HarfBuzz does not shape this font the same way every time."""
+
+
+# HarfBuzz 12.3.0 to 14.5.0 take glyph n for glyph n + 32768 in a cache of
+# their contextual lookups: a font with more glyphs than this shapes a text
+# differently by what was shaped before it (in Mengshen-Handwritten 儿 is
+# glyph 13929 and 萝 is 46697: after 萝, 差点儿 loses its rule). 12.2.0 and
+# earlier and 14.6.0 and later shape it the same every time.
+SHAPER_CACHE_GLYPHS = 32768
+UNRELIABLE_FROM, RELIABLE_FROM = (12, 3, 0), (14, 6, 0)
+
+
+def shaper_is_reliable(version: str, glyph_count: int) -> bool:
+    """Whether HarfBuzz `version` can be trusted with a font of
+    `glyph_count` glyphs. A version that cannot be read is trusted."""
+    if glyph_count <= SHAPER_CACHE_GLYPHS:
+        return True
+    try:
+        number = tuple(int(part) for part in version.split(".")[:3])
+    except ValueError:
+        return True
+    return not UNRELIABLE_FROM <= number < RELIABLE_FROM
+
+
 class FontUnderTest:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
@@ -81,8 +118,16 @@ class FontUnderTest:
         self.chars_of: Dict[str, List[str]] = {}
         for code in sorted(self.cmap):
             self.chars_of.setdefault(self.cmap[code], []).append(chr(code))
+        if not shaper_is_reliable(hb.version_string(), len(self.glyph_order)):
+            raise UnreliableShaper(
+                f"HarfBuzz {hb.version_string()} gives wrong glyphs for a font "
+                f"of more than {SHAPER_CACHE_GLYPHS} glyphs ({self.path.name} "
+                f"has {len(self.glyph_order)}): install uharfbuzz 0.56.3 "
+                "or later (HarfBuzz 14.6)"
+            )
         self._hb_font = hb.Font(hb.Face(self.path.read_bytes()))
         self._parts: Dict[Tuple[str, Optional[Stop]], List[Part]] = {}
+        self._glyph_set: Any = None
 
     # ---- mapping -------------------------------------------------------
 
@@ -170,11 +215,49 @@ class FontUnderTest:
 
     def shape(self, text: str) -> List[str]:
         """The glyphs HarfBuzz gives for `text`, with its default features."""
+        return [placed.glyph for placed in self.shape_placed(text)]
+
+    def shape_placed(self, text: str) -> List[Placed]:
+        """The glyphs of `shape`, each with its advance and offsets."""
         buffer = hb.Buffer()
         buffer.add_str(text)
         buffer.guess_segment_properties()
         hb.shape(self._hb_font, buffer)
-        return [self.glyph_order[info.codepoint] for info in buffer.glyph_infos]
+        return [
+            Placed(
+                self.glyph_order[info.codepoint],
+                position.x_advance,
+                position.x_offset,
+                position.y_offset,
+            )
+            for info, position in zip(buffer.glyph_infos, buffer.glyph_positions)
+        ]
+
+    # ---- drawing -------------------------------------------------------
+
+    def glyph_path(self, name: str) -> Optional[str]:
+        """The outline of glyph `name` as the `d` of an SVG path, y up, as
+        the font has it; "" for a glyph that draws nothing. None when it
+        cannot be drawn (no such glyph, or an outline that cannot be read).
+        Only this glyph is decoded."""
+        try:
+            if self._glyph_set is None:
+                self._glyph_set = self.tt.getGlyphSet()
+            pen = SVGPathPen(self._glyph_set)
+            self._glyph_set[name].draw(pen)
+            return str(pen.getCommands())
+        except Exception:  # an outline that cannot be read is not drawn
+            return None
+
+    def vertical_extent(self) -> Tuple[int, int]:
+        """The lowest and highest y any glyph reaches, by `head`; the em
+        box when the font does not say."""
+        head = self.tt["head"] if "head" in self.tt else None
+        low = int(getattr(head, "yMin", 0))
+        high = int(getattr(head, "yMax", 0))
+        if high <= low:
+            return 0, self.units_per_em()
+        return low, high
 
     # ---- glyph structure -----------------------------------------------
 

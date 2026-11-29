@@ -44,12 +44,9 @@ def selected(select: Optional[str]) -> Set[str]:
     return {c.id for c in CHECKS if not select or c.id.startswith(select)}
 
 
-def run(
-    font_path: Path, spec_path: Path, select: Optional[str] = None
-) -> List[Finding]:
+def run_checks(context: Context, select: Optional[str] = None) -> List[Finding]:
     """Every finding of the checks whose id starts with `select` (all of
     them without it), in the order the checks are registered."""
-    context = build_context(Path(font_path), load_spec(Path(spec_path)))
     findings: List[Finding] = []
     for check in CHECKS:
         if select and not check.id.startswith(select):
@@ -66,3 +63,11 @@ def run(
                 )
             )
     return findings
+
+
+def run(
+    font_path: Path, spec_path: Path, select: Optional[str] = None
+) -> List[Finding]:
+    """The findings of the font at `font_path` under the spec at `spec_path`."""
+    context = build_context(Path(font_path), load_spec(Path(spec_path)))
+    return run_checks(context, select)

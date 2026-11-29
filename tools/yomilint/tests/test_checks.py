@@ -82,6 +82,11 @@ def test_no_alternates(project):
 
 
 def test_too_many_glyphs(project):
+    import uharfbuzz
+    from yomilint.font import shaper_is_reliable
+
+    if not shaper_is_reliable(uharfbuzz.version_string(), 65_126):
+        pytest.skip("this HarfBuzz is refused for a font this big")
     # 26 glyphs and 65,500 of padding leave less than 500 to spare.
     built = project(plan=FontPlan(padding_glyphs=65_100), headroom=500)
     assert built.findings() == ["format/glyph-count"]

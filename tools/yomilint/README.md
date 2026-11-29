@@ -8,7 +8,9 @@
 
 ## 使い方
 
-`fonttools` と `uharfbuzz` が要ります（Python 3.11 以上）。`opentype-sanitizer` を
+`fonttools` と `uharfbuzz`（0.56.3 以上）が要ります（Python 3.11 以上）。HarfBuzz 12.3.0〜14.5.0
+（uharfbuzz 0.53.2〜0.56.2）は、グリフが 32768 個を超えるフォントで結果が安定しないので、
+そういうフォントを渡すとエラーで止まります。`opentype-sanitizer` を
 入れると、`format/ots` の検査も走ります。
 
 ```bash
@@ -20,6 +22,35 @@ python -m yomilint check FONT --spec SPEC --fail-on warn
 ```
 
 終了コードは、ERROR が 1 件でもあれば 1、仕様ファイルやデータが読めなければ 2 です。
+
+### HTML の報告
+
+```bash
+python -m yomilint check FONT --spec SPEC --format html > report.html
+python -m yomilint check FONT --spec SPEC --format html --baseline known.json --limit 200
+```
+
+1 つのファイルで完結する HTML を標準出力に出します（フォントは 1 つだけ。外部の資源を
+読まず、ライトとダークの両方の配色に合わせ、スマートフォンの幅でも横にはみ出しません）。
+上に要約（フォントのパス、検査ごとの件数、errors / warnings / known）、下に検査ごとの
+指摘を並べます。`context/phrase` で落ちた語句には、**期待**と**実際**の描画を横に並べます。
+
+- **実際**: 検査が語句をシェーピングして得たグリフ列。
+- **期待**: 語句の各字について、期待の読みを示すグリフ。字の既定のグリフ、IVS が選ぶ
+  グリフ、`aalt` が出すグリフのうち、resolver で読むと期待の読みになる最初のもの。そういう
+  グリフがフォントにない字は、破線の枠と `no glyph for this reading` を出します。
+- 期待と実際で読みが違う位置は、赤い枠、`differs` の文字、読みの太字で示します（色だけに
+  頼りません）。各グリフの下に読みとグリフ名を添えます。
+- グリフ数が語句の字数と違うときは、実際のグリフ列をそのまま描き、位置ごとの比較はしません。
+
+描画は fontTools の `SVGPathPen` で作った輪郭の `<path>` です。同じグリフは 1 回だけ
+`<defs>` に定義して `<use>` で使うので、62,000 グリフのフォントでもファイルは小さく
+（HanSerif で 58 語句を描いて約 600 KB）、フォントは埋め込みません。輪郭が読めない
+グリフは描画を省き、文字だけを出します。フォントや辞書の
+文字列はすべて `html.escape` を通し、グリフ名は id に使いません（グリフ番号を使います）。
+
+`--limit N` は検査ごとに出す指摘の件数です（既定: 端末 10、HTML 100。残りは件数だけ）。
+`--format json` は切り詰めません。`diff` に HTML はありません。
 
 ### リリース間の差分
 

@@ -10,7 +10,7 @@ from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from fontTools.ttLib import TTFont
 
-from .font import Box, FontUnderTest, Part, union
+from .font import Box, FontUnderTest, Part, Placed, union
 from .gsub import GsubModel
 from .profiles import Profile
 from .readers import Dictionary, Phrase
@@ -57,6 +57,10 @@ class Context:
     resolver: Resolver
     # The resolver of the other kind, when the spec allows both.
     second_resolver: Optional[Resolver] = None
+    # Phrase -> the glyphs `context/phrase` saw it shape to when it failed:
+    # a report draws these and does not shape again, so that it shows what
+    # the check judged.
+    failed_phrases: Dict[str, List[Placed]] = field(default_factory=dict)
     _sequences: Optional[Dict] = field(default=None, repr=False)
     _selected: Optional[Dict[str, List[str]]] = field(default=None, repr=False)
     _alternates: Optional[Dict] = field(default=None, repr=False)
@@ -256,9 +260,10 @@ def phrase(context: Context):
         if absent:
             yield item.text, f"{''.join(absent)} is not in the font"
             continue
-        glyphs = context.font.shape(item.text)
-        got = [context.reading(glyph) for glyph in glyphs]
+        placed = context.font.shape_placed(item.text)
+        got = [context.reading(p.glyph) for p in placed]
         if got != expected:
+            context.failed_phrases.setdefault(item.text, placed)
             yield item.text, (
                 f"reads {'/'.join(shown(r) for r in got)}, "
                 f"expected {'/'.join(expected)}"
