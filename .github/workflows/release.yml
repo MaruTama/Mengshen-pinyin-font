@@ -3,17 +3,19 @@ name: Release Fonts
 on:
   push:
     branches: [master]
+    # Only what the font build reads. Tests, tools and docs do not change the
+    # fonts, so they do not release.
     paths:
       - 'src/**'
-      - 'tests/**'
       - 'pyproject.toml'
-      - 'Dockerfile'
       - 'docker/**'
-      - 'res/phonics/unicode_mapping_table/overwrite.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_one.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_two.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt'
-      - 'res/fonts/custom_pinyin_glyphs/**'
+      # Readings and phrase tables, and the scripts that make the tables
+      - 'res/phonics/**'
+      # The base fonts and the hand-drawn pinyin glyphs
+      - 'res/fonts/**'
+      # The submodule the readings come from (its pinned commit)
+      - 'res/pinyin-data'
+      - '!**/*.md'
   workflow_dispatch:
 
 env:
