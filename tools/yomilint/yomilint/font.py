@@ -200,10 +200,10 @@ class FontUnderTest:
         not needed here, and decoding them is slow."""
         table = self.tt["glyf"]
         data = getattr(table.glyphs.get(name), "data", None)
-        if data is None:
+        # No bytes is an empty glyph; fewer than a header is a broken one.
+        # fontTools tells them apart.
+        if data is None or len(data) < 10:
             return table[name]
-        if len(data) < 10:
-            return _Header(0, 0, 0, 0, 0)
         header = _Header(*struct.unpack(">5h", data[:10]))
         return table[name] if header.isComposite() else header
 
@@ -272,7 +272,6 @@ class FontUnderTest:
         other, in glyph order."""
         if "glyf" not in self.tt:
             return []
-        glyf = self.tt["glyf"]
         done: Dict[str, bool] = {}  # name -> finished (False: on the path)
         loops: List[str] = []
         for start in self.glyph_order:
@@ -280,7 +279,7 @@ class FontUnderTest:
                 continue
             # (glyph, its components still to visit), without recursion: a
             # loop must not become a stack overflow here either.
-            path = [(start, self._components(glyf, start))]
+            path = [(start, self._components(start))]
             done[start] = False
             while path:
                 name, remaining = path[-1]
@@ -291,14 +290,13 @@ class FontUnderTest:
                 child = remaining.pop()
                 if child not in done:
                     done[child] = False
-                    path.append((child, self._components(glyf, child)))
+                    path.append((child, self._components(child)))
                 elif done[child] is False:
                     loops.append(child)
         return list(dict.fromkeys(loops))
 
-    @staticmethod
-    def _components(glyf, name: str) -> List[str]:
-        glyph = glyf[name]
+    def _components(self, name: str) -> List[str]:
+        glyph = self._outline(name)
         if not glyph.isComposite():
             return []
         return [component.glyphName for component in glyph.components]

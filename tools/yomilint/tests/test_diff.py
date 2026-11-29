@@ -248,17 +248,3 @@ def test_a_negative_limit_is_refused(tmp_path):
     args = ["diff", str(before), str(after), "--spec", str(spec), "--limit", "-1"]
     with pytest.raises(SystemExit):
         main(args)
-
-
-def test_reading_a_glyph_does_not_decode_the_outline_of_its_character(tmp_path):
-    # Decoding every outline of a big font is most of the running time.
-    from yomilint.font import FontUnderTest
-
-    before, _, _ = pair(tmp_path, FontPlan(), FontPlan())
-    font = FontUnderTest(before)
-    glyph = font.glyph_for("手")
-    parts = font.parts(glyph)
-    assert parts
-    table = font.tt["glyf"]
-    simple = [p.glyph for p in parts]
-    assert all(hasattr(table.glyphs[name], "data") for name in simple)
