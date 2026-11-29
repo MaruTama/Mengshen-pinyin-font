@@ -271,3 +271,46 @@ def test_the_page_draws_what_the_check_saw_not_a_second_shaping(project, monkeyp
     monkeypatch.setattr(context.font, "shape_placed", shaped_again)
     out = as_html(str(built.font), findings, 0, (), context)
     assert ["diff" in c for c in cells(out, "actual")] == [True, False]
+
+
+def to_cff(path):
+    """Rewrites the font at `path` with its outlines in a CFF table."""
+    from fontTools.fontBuilder import FontBuilder
+    from fontTools.pens.t2CharStringPen import T2CharStringPen
+    from fontTools.ttLib import TTFont, newTable
+
+    font = TTFont(str(path))
+    glyphs = font.getGlyphSet()
+    order = font.getGlyphOrder()
+    charstrings = {}
+    for name in order:
+        pen = T2CharStringPen(glyphs[name].width, glyphs)
+        glyphs[name].draw(pen)
+        charstrings[name] = pen.getCharString()
+    del font["glyf"], font["loca"]
+    font.sfntVersion = "OTTO"
+    builder = FontBuilder(font=font)
+    builder.isTTF = False
+    builder.setupCFF("Test", {"FullName": "Test"}, charstrings, {})
+    font["maxp"] = newTable("maxp")
+    font["maxp"].tableVersion = 0x00005000
+    font["maxp"].numGlyphs = len(order)
+    font.save(str(path))
+
+
+def test_a_cff_font_is_drawn_too(project, capsys):
+    built = project(plan=FontPlan(with_rclt=False), kind="names")
+    to_cff(built.font)
+    from fontTools.ttLib import TTFont
+
+    assert "CFF " in TTFont(str(built.font)) and "glyf" not in TTFont(str(built.font))
+    code = main(
+        ["check", str(built.font), "--spec", str(built.spec), "--format", "html"]
+    )
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "context/phrase" in out
+    assert ["diff" in c for c in cells(out, "expected")] == [True, False]
+    assert ["diff" in c for c in cells(out, "actual")] == [True, False]
+    paths = re.findall(r'<path id="g\d+" d="([^"]*)"', out)
+    assert paths and all("M" in d for d in paths)

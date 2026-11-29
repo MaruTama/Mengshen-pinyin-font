@@ -85,19 +85,20 @@ def test_the_vertical_extent_is_the_font_bounding_box(tmp_path):
 
 
 # ---- a shaper that cannot be trusted ----------------------------------------
-# HarfBuzz 12.3.0 to 14.3.0 mix up glyph n and glyph n + 32768 in a cache, so
+# HarfBuzz 12.3.0 to 14.5.0 mix up glyph n and glyph n + 32768 in a cache, so
 # a font with more glyphs than that shapes differently by what was shaped
-# before. 12.1.0 and 15.0.0 do not.
+# before. 12.2.0 and 14.6.0 do not.
 
 
 @pytest.mark.parametrize(
     "version, glyphs, reliable",
     [
         ("12.1.0", 65000, True),
-        ("12.2.0", 65000, False),
+        ("12.2.0", 65000, True),
         ("12.3.0", 65000, False),
         ("14.2.1", 65000, False),
-        ("14.3.0", 65000, False),
+        ("14.5.0", 65000, False),
+        ("14.6.0", 65000, True),
         ("15.0.0", 65000, True),
         ("14.2.1", 32768, True),
         ("14.2.1", 32769, False),

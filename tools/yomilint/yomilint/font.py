@@ -84,13 +84,13 @@ class UnreliableShaper(RuntimeError):
     """This HarfBuzz does not shape this font the same way every time."""
 
 
-# HarfBuzz 12.3.0 to 14.3.0 take glyph n for glyph n + 32768 in a cache of
+# HarfBuzz 12.3.0 to 14.5.0 take glyph n for glyph n + 32768 in a cache of
 # their contextual lookups: a font with more glyphs than this shapes a text
 # differently by what was shaped before it (in Mengshen-Handwritten 儿 is
-# glyph 13929 and 萝 is 46697: after 萝, 差点儿 loses its rule). 12.1.0 and
-# 15.0.0 shape it the same every time; 12.2 was not tried and counts as bad.
+# glyph 13929 and 萝 is 46697: after 萝, 差点儿 loses its rule). 12.2.0 and
+# earlier and 14.6.0 and later shape it the same every time.
 SHAPER_CACHE_GLYPHS = 32768
-UNRELIABLE_FROM, RELIABLE_FROM = (12, 2, 0), (15, 0, 0)
+UNRELIABLE_FROM, RELIABLE_FROM = (12, 3, 0), (14, 6, 0)
 
 
 def shaper_is_reliable(version: str, glyph_count: int) -> bool:
@@ -122,8 +122,8 @@ class FontUnderTest:
             raise UnreliableShaper(
                 f"HarfBuzz {hb.version_string()} gives wrong glyphs for a font "
                 f"of more than {SHAPER_CACHE_GLYPHS} glyphs ({self.path.name} "
-                f"has {len(self.glyph_order)}): install uharfbuzz 0.57 or "
-                "later (HarfBuzz 15)"
+                f"has {len(self.glyph_order)}): install uharfbuzz 0.56.3 "
+                "or later (HarfBuzz 14.6)"
             )
         self._hb_font = hb.Font(hb.Face(self.path.read_bytes()))
         self._parts: Dict[Tuple[str, Optional[Stop]], List[Part]] = {}

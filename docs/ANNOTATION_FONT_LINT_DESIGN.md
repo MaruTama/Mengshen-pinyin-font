@@ -41,7 +41,7 @@ yomilint/
 ```
 
 - 言語は Python（3.11 以上）。依存は fontTools、uharfbuzz、任意で opentype-sanitizer。
-  uharfbuzz は 0.57 以上（HarfBuzz 15）。HarfBuzz 12.3.0〜14.3.0 は、グリフが 32768 個を
+  uharfbuzz は 0.56.3 以上（HarfBuzz 14.6）。HarfBuzz 12.3.0〜14.5.0 は、グリフが 32768 個を
   超えるフォントで、前に何をシェーピングしたかによって結果が変わる（キャッシュがグリフ n と
   n + 32768 を取り違える）。この範囲の版でそういうフォントを読んだら、エラーにする。
 - このリポジトリでは `tools/yomilint/` に置き、`src/` のビルド用コードからは
