@@ -52,8 +52,11 @@ class GlyphChange:
     old_lookups: Optional[int]
     new_lookups: Optional[int]
 
+    def lookups_changed(self) -> bool:
+        return self.old_lookups != self.new_lookups
+
     def has_changes(self) -> bool:
-        return bool(self.added or self.removed or self.old_lookups != self.new_lookups)
+        return bool(self.added or self.removed or self.lookups_changed())
 
 
 @dataclass
@@ -83,47 +86,52 @@ def _lookup_count(font: FontUnderTest) -> Optional[int]:
     return len(lookups.Lookup) if lookups else 0
 
 
-def _alone(context: Context, char: str, memo: Dict[str, Optional[str]]) -> Readings:
-    """The readings `char` shows set by itself, as the shaper gives them."""
-    glyphs = context.font.shape(char)
-    for glyph in glyphs:
-        if glyph not in memo:
-            memo[glyph] = context.reading(glyph)
-    return tuple(memo[glyph] for glyph in glyphs)
+class _Reader:
+    """What a font shows for a text. A glyph is resolved once."""
+
+    def __init__(self, context: Context) -> None:
+        self.context = context
+        self._memo: Dict[str, Optional[str]] = {}
+
+    def _shown(self, text: str) -> Readings:
+        glyphs = self.context.font.shape(text)
+        for glyph in glyphs:
+            if glyph not in self._memo:
+                self._memo[glyph] = self.context.reading(glyph)
+        return tuple(self._memo[glyph] for glyph in glyphs)
+
+    def alone(self, char: str) -> Readings:
+        """The readings `char` shows set by itself, as the shaper gives them."""
+        return self._shown(char)
+
+    def phrase(self, text: str) -> Optional[Readings]:
+        if any(self.context.font.glyph_for(char) is None for char in text):
+            return None
+        return self._shown(text)
 
 
-def _in_phrase(context: Context, text: str) -> Optional[Readings]:
-    if any(context.font.glyph_for(char) is None for char in text):
-        return None
-    return tuple(context.reading(glyph) for glyph in context.font.shape(text))
-
-
-def _kind(expected: List[str], old: Optional[Readings], new: Optional[Readings]):
+def _kind(expected: List[str], old: Optional[Readings], new: Optional[Readings]) -> str:
     before = old is not None and list(old) == expected
     after = new is not None and list(new) == expected
     return f"{'pass' if before else 'fail'}->{'pass' if after else 'fail'}"
 
 
-def _readings(old: Context, new: Context) -> List[ReadingChange]:
-    common = sorted(set(old.font.cmap) & set(new.font.cmap))
-    old_memo: Dict[str, Optional[str]] = {}
-    new_memo: Dict[str, Optional[str]] = {}
+def _readings(old: _Reader, new: _Reader) -> List[ReadingChange]:
+    common = sorted(set(old.context.font.cmap) & set(new.context.font.cmap))
     changed = []
     for code in common:
         char = chr(code)
-        before = _alone(old, char, old_memo)
-        after = _alone(new, char, new_memo)
+        before, after = old.alone(char), new.alone(char)
         if before != after:
             changed.append(ReadingChange(char, before, after))
     return changed
 
 
-def _phrases(old: Context, new: Context) -> List[PhraseChange]:
+def _phrases(old: _Reader, new: _Reader) -> List[PhraseChange]:
     changed = []
-    for item in new.phrases:
-        expected = [new.profile.normalize(r) for r in item.readings]
-        before = _in_phrase(old, item.text)
-        after = _in_phrase(new, item.text)
+    for item in new.context.phrases:
+        expected = [new.context.profile.normalize(r) for r in item.readings]
+        before, after = old.phrase(item.text), new.phrase(item.text)
         if before != after:
             changed.append(
                 PhraseChange(
@@ -147,11 +155,12 @@ def _glyphs(old: Context, new: Context) -> GlyphChange:
 
 
 def compare(old: Context, new: Context) -> FontDiff:
+    before, after = _Reader(old), _Reader(new)
     return FontDiff(
         added_chars=[chr(c) for c in sorted(set(new.font.cmap) - set(old.font.cmap))],
         removed_chars=[chr(c) for c in sorted(set(old.font.cmap) - set(new.font.cmap))],
-        changed_readings=_readings(old, new),
-        phrases=_phrases(old, new),
+        changed_readings=_readings(before, after),
+        phrases=_phrases(before, after),
         glyphs=_glyphs(old, new),
     )
 

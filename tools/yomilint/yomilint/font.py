@@ -4,6 +4,7 @@ made of. Everything the checks know about the font comes through here."""
 from __future__ import annotations
 
 import math
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -20,6 +21,20 @@ IDENTITY: Matrix = (1.0, 0.0, 0.0, 1.0)
 Box = Tuple[float, float, float, float]
 # Tells whether a glyph is drawn as one part, however it is made.
 Stop = Callable[[str], bool]
+
+
+@dataclass(frozen=True)
+class _Header:
+    """The first ten bytes of a glyph of `glyf`."""
+
+    numberOfContours: int
+    xMin: int
+    yMin: int
+    xMax: int
+    yMax: int
+
+    def isComposite(self) -> bool:
+        return self.numberOfContours < 0
 
 
 @dataclass(frozen=True)
@@ -56,7 +71,9 @@ class CircularReference(ValueError):
 class FontUnderTest:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
-        self.tt = TTFont(str(self.path), lazy=False)
+        # Not lazy=False: that decodes every outline, which for a font of
+        # tens of thousands of characters is most of the running time.
+        self.tt = TTFont(str(self.path))
         self.glyph_order: List[str] = self.tt.getGlyphOrder()
         self.cmap: Dict[int, str] = dict(self.tt.getBestCmap() or {})
         # A glyph may be mapped from several characters: a font maps both
@@ -123,10 +140,9 @@ class FontUnderTest:
         `glyf` table."""
         if "glyf" not in self.tt:
             return {}
-        glyf = self.tt["glyf"]
         found: Dict[str, Tuple[float, float]] = {}
         for name in dict.fromkeys(self.cmap.values()):
-            glyph = glyf[name]
+            glyph = self._outline(name)
             if glyph.numberOfContours != 0:
                 found[name] = (glyph.yMin, glyph.yMax)
         return found
@@ -178,6 +194,19 @@ class FontUnderTest:
                 self._parts[key] = found
         return self._parts[key]
 
+    def _outline(self, name: str):
+        """The glyph `name` of `glyf`. Of a simple glyph not decoded yet only
+        the header (contour count and bounding box) is read: its points are
+        not needed here, and decoding them is slow."""
+        table = self.tt["glyf"]
+        data = getattr(table.glyphs.get(name), "data", None)
+        if data is None:
+            return table[name]
+        if len(data) < 10:
+            return _Header(0, 0, 0, 0, 0)
+        header = _Header(*struct.unpack(">5h", data[:10]))
+        return table[name] if header.isComposite() else header
+
     def _collect(
         self,
         name: str,
@@ -189,7 +218,7 @@ class FontUnderTest:
     ) -> None:
         if depth > MAX_COMPONENT_DEPTH:
             raise CircularReference(name)
-        glyph = self.tt["glyf"][name]
+        glyph = self._outline(name)
         a, b, c, d = matrix
         if stop is not None and glyph.isComposite() and stop(name):
             inner: List[Part] = []

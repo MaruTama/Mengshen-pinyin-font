@@ -167,6 +167,7 @@ def diff_as_json(old: str, new: str, result: FontDiff) -> str:
                 "phrases": len(result.phrases),
                 "added_glyphs": len(glyphs.added),
                 "removed_glyphs": len(glyphs.removed),
+                "lookups_changed": glyphs.lookups_changed(),
                 "changed": result.has_changes(),
             },
             "default_readings": {

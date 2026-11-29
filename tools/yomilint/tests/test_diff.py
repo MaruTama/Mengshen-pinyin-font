@@ -193,6 +193,35 @@ def test_json_has_the_three_parts(tmp_path, capsys):
     assert report["glyphs"]["old_count"] + 2 == report["glyphs"]["new_count"]
 
 
+def test_json_summary_tells_a_changed_lookup_count(tmp_path, capsys):
+    run_diff(tmp_path, FontPlan(), FontPlan(with_rclt=False), "--format", "json")
+    report = json.loads(capsys.readouterr().out)
+    assert report["summary"]["lookups_changed"] is True
+
+
+def test_json_summary_tells_an_unchanged_lookup_count(tmp_path, capsys):
+    run_diff(tmp_path, FontPlan(), FontPlan(), "--format", "json")
+    report = json.loads(capsys.readouterr().out)
+    assert report["summary"]["lookups_changed"] is False
+
+
+def test_a_glyph_of_a_phrase_is_resolved_once(tmp_path, monkeypatch):
+    from yomilint import diff as module
+    from yomilint.checks import Context
+
+    before, after, spec = pair(tmp_path, FontPlan(), FontPlan())
+    asked = []
+    real = Context.reading
+
+    def counting(self, glyph):
+        asked.append((id(self), glyph))
+        return real(self, glyph)
+
+    monkeypatch.setattr(Context, "reading", counting)
+    module.compare_fonts(before, after, spec)
+    assert len(asked) == len(set(asked))
+
+
 def test_a_font_that_cannot_be_read_exits_two(tmp_path, capsys):
     before, after, spec = pair(tmp_path, FontPlan(), FontPlan())
     broken = tmp_path / "broken.ttf"
@@ -219,3 +248,17 @@ def test_a_negative_limit_is_refused(tmp_path):
     args = ["diff", str(before), str(after), "--spec", str(spec), "--limit", "-1"]
     with pytest.raises(SystemExit):
         main(args)
+
+
+def test_reading_a_glyph_does_not_decode_the_outline_of_its_character(tmp_path):
+    # Decoding every outline of a big font is most of the running time.
+    from yomilint.font import FontUnderTest
+
+    before, _, _ = pair(tmp_path, FontPlan(), FontPlan())
+    font = FontUnderTest(before)
+    glyph = font.glyph_for("手")
+    parts = font.parts(glyph)
+    assert parts
+    table = font.tt["glyf"]
+    simple = [p.glyph for p in parts]
+    assert all(hasattr(table.glyphs[name], "data") for name in simple)
