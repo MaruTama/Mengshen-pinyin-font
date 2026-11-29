@@ -112,6 +112,14 @@
   衝突でない。同じ lookup の同じ文脈は先の規則が勝つので `unreachable-rule` に任せる。
   `feature-always-on` の既定の機能一覧は `[context] default_features` で変えられる。
 
+- **PR #89 のセルフレビュー対応。** `rule-conflict` は、位置ごとに複数の lookup を順に適用した
+  最終の結果で比べ、合字などの単純でない lookup は番号で比べるようにした（以前は共通のキーだけ
+  を比べ、最初の lookup しか見なかった）。`feature-always-on` も最終の結果で読みを比べる。
+  FeatureVariations の差し替えの lookup を feature に含める。規則の位置を ttx の番号（set と
+  rule）にし、指摘の対象は位置でなく「機能: 規則の文脈」にして、規則がずれても baseline が
+  変わらないようにした。`[context]` が表でなければ SpecError。実フォント（リリース版）の
+  3 検査は両書体とも 0 件のまま。
+
 ## 関連
 
 - issue #19（拼音を下に表示）: 注釈の位置を仮定しない設計が要る理由

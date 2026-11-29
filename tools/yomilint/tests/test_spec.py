@@ -79,3 +79,10 @@ def test_default_features_that_are_not_tags_are_refused(tmp_path, value):
     path.write_text(f"[context]\ndefault_features = {value}\n", encoding="utf-8")
     with pytest.raises(SpecError):
         load_spec(path)
+
+
+def test_a_context_that_is_not_a_table_is_refused(tmp_path):
+    path = tmp_path / "yomilint.toml"
+    path.write_text("context = 1\n", encoding="utf-8")
+    with pytest.raises(SpecError):
+        load_spec(path)

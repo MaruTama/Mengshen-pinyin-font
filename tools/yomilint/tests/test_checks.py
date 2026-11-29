@@ -244,6 +244,11 @@ def test_two_lookups_that_substitute_differently_for_one_context(project):
     assert built.findings() == ["context/rule-conflict"]
 
 
+def test_a_plain_substitution_against_a_ligature_in_one_context(project):
+    built = project(plan=FontPlan(conflicting_ligature=True))
+    assert built.findings() == ["context/rule-conflict"]
+
+
 def test_a_rule_that_an_earlier_rule_with_the_same_match_hides(project):
     built = project(plan=FontPlan(shadowed_rule=True))
     assert built.findings() == ["context/unreachable-rule"]
@@ -272,8 +277,33 @@ def test_the_rule_checks_say_which_rule(project):
     plan = FontPlan(shadowed_rule=True, conflicting_rule=True)
     built = project(plan=plan)
     messages = {f.check: f for f in run(built.font, built.spec)}
-    assert messages["context/unreachable-rule"].subject.startswith("lookup ")
+    hidden = messages["context/unreachable-rule"]
+    assert hidden.subject.startswith("rclt: ")
+    assert "lookup 4 subtable 0 set 0 rule" in hidden.message
     assert "lookup" in messages["context/rule-conflict"].message
+
+
+def _found(built, check):
+    from yomilint.runner import run
+
+    return [f for f in run(built.font, built.spec) if f.check == check]
+
+
+@pytest.mark.parametrize(
+    "check, option",
+    [
+        ("context/unreachable-rule", {"shadowed_rule": True}),
+        ("context/rule-conflict", {"conflicting_rule": True}),
+    ],
+)
+def test_a_finding_keeps_its_name_when_the_rules_move(project, check, option):
+    # Another rule in front of them moves the rules; the baseline must not care.
+    before = _found(project(plan=FontPlan(**option)), check)
+    after = _found(project(plan=FontPlan(ignore_after=["一"], **option)), check)
+    assert len(before) == len(after) == 1
+    assert before[0].subject == after[0].subject
+    assert before[0].message != after[0].message  # the places did move
+    assert "rclt" in before[0].subject
 
 
 # ---- format ---------------------------------------------------------------

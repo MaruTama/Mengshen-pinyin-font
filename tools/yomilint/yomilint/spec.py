@@ -148,8 +148,11 @@ def load_spec(path: Path) -> Spec:
         min_scale=data.get("geometry", {}).get("min_scale", 0.6),
         glyph_headroom=data.get("limits", {}).get("glyph_headroom", 500),
     )
-    if "default_features" in data.get("context", {}):
-        spec.default_features = _tags(data["context"]["default_features"])
+    context = data.get("context", {})
+    if not isinstance(context, dict):
+        raise SpecError(f"[context] must be a table, not {context!r}")
+    if "default_features" in context:
+        spec.default_features = _tags(context["default_features"])
     if "path" in data.get("ignore", {}):
         spec.baseline = directory / data["ignore"]["path"]
     _in_range(spec.center_tolerance, "center_tolerance", 0, 1, high_open=True)

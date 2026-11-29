@@ -329,11 +329,13 @@ def rule_conflict(context: Context):
     model = context.gsub()
     for first, second in model.conflicting_rules():
         shared = set(model.tags_of(first.lookup)) & set(model.tags_of(second.lookup))
-        yield f"{first.where()} and {second.where()}", (
-            f"{first.text()} (lookup {first.lookup}) and {second.text()} "
-            f"(lookup {second.lookup}) match the same context in "
-            f"{', '.join(sorted(shared))} and substitute differently; lookup "
-            f"{first.lookup} runs first"
+        tags = ", ".join(sorted(shared))
+        # Named by the match and the feature, not by the places, which move
+        # when rules are added or removed; the places are in the message.
+        yield f"{tags}: {first.identity()}", (
+            f"{first.text()} ({first.where()}) and {second.text()} "
+            f"({second.where()}) match the same context in {tags} and "
+            f"substitute differently; lookup {first.lookup} runs first"
         )
 
 
@@ -344,12 +346,14 @@ def rule_conflict(context: Context):
     "never fires: the earlier one is chosen at each position.",
 )
 def unreachable_rule(context: Context):
-    for rule, earlier in context.gsub().hidden_rules():
+    model = context.gsub()
+    for rule, earlier in model.hidden_rules():
         same = rule.covers(earlier)
         differs = "" if rule.actions == earlier.actions else ", and does something else"
-        yield rule.where(), (
-            f"{rule.text()} never fires: {earlier.where()} ({earlier.text()}) "
-            f"comes first and "
+        tags = ", ".join(model.tags_reaching(rule.lookup))
+        yield f"{tags}: {rule.identity()}", (
+            f"{rule.text()} ({rule.where()}) never fires: {earlier.where()} "
+            f"({earlier.text()}) comes first and "
             f"{'has the same match' if same else 'matches wherever it does'}"
             f"{differs}"
         )
@@ -377,7 +381,7 @@ def feature_always_on(context: Context):
         if lookup in on:
             continue
         if lookup in used:
-            tags = [t for t in model.features if lookup in model.reachable([t])]
+            tags = model.tags_reaching(lookup)
             yield f"lookup {lookup}", (
                 f"chooses a reading by context, but only {', '.join(tags)} "
                 "use it, and a shaper does not run them by default"

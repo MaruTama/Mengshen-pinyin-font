@@ -6,13 +6,13 @@ from types import SimpleNamespace as NS
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from yomilint.gsub import GlyphSet, GsubModel, subtable_rules
+from yomilint.gsub import GlyphSet, GsubModel, Rule, subtable_rules
 
 GLYPHS = [".notdef", "a", "b", "c", "d", "e", "f", "a.alt", "b.alt", "c.alt"]
 
 
-def model_of(fea: str) -> GsubModel:
-    """The model of a font whose GSUB is built from `fea`."""
+def font_of(fea: str):
+    """A font whose GSUB is built from `fea`."""
     builder = FontBuilder(1000, isTTF=True)
     builder.setupGlyphOrder(GLYPHS)
     builder.setupCharacterMap({ord(g): g for g in "abcdef"})
@@ -21,7 +21,11 @@ def model_of(fea: str) -> GsubModel:
     builder.setupHorizontalMetrics({name: (500, 0) for name in GLYPHS})
     builder.setupHorizontalHeader()
     addOpenTypeFeaturesFromString(builder.font, fea)
-    return GsubModel(builder.font)
+    return builder.font
+
+
+def model_of(fea: str) -> GsubModel:
+    return GsubModel(font_of(fea))
 
 
 def s(*glyphs: str) -> GlyphSet:
@@ -30,9 +34,9 @@ def s(*glyphs: str) -> GlyphSet:
 
 def rule_of(*, backtrack=(), input=(), lookahead=(), lookup=0):
     """A rule as `subtable_rules` makes them, for the tests of `covers`."""
-    from yomilint.gsub import Rule
-
-    return Rule(lookup, 0, 0, tuple(backtrack), tuple(input), tuple(lookahead), ())
+    return Rule(
+        lookup, 0, None, 0, tuple(backtrack), tuple(input), tuple(lookahead), ()
+    )
 
 
 # ---- glyph sets ----------------------------------------------------------
@@ -316,7 +320,9 @@ def test_two_lookups_of_a_feature_with_one_match_and_different_results():
         "lookup N { sub b a' lookup K c; } N;"
         "feature calt { lookup M; lookup N; } calt;"
     )
-    assert found == [("lookup 3 subtable 0 rule 0", "lookup 4 subtable 0 rule 0")]
+    assert found == [
+        ("lookup 3 subtable 0 set 0 rule 0", "lookup 4 subtable 0 set 0 rule 0")
+    ]
 
 
 def test_the_same_result_by_another_lookup_is_no_conflict():
@@ -385,3 +391,198 @@ def test_a_font_without_gsub_has_nothing():
     model = GsubModel(builder.font)
     assert model.rules(0) == [] and model.features == {}
     assert model.hidden_rules() == [] and model.conflicting_rules() == []
+
+
+# ---- where a rule is, as ttx shows it -------------------------------------
+
+
+def test_a_rule_of_format_1_is_where_ttx_lists_it():
+    model = model_of(
+        "lookup L {sub a by a.alt;} L;"
+        "feature calt { sub b a' lookup L c; sub b a' lookup L d; "
+        "sub b b' lookup L c; } calt;"
+    )
+    # ChainSubRuleSet index (the glyph's place in the coverage), then the rule.
+    assert [r.where() for r in model.rules(1)] == [
+        "lookup 1 subtable 0 set 0 rule 0",
+        "lookup 1 subtable 0 set 0 rule 1",
+        "lookup 1 subtable 0 set 1 rule 0",
+    ]
+
+
+def test_a_rule_of_format_3_has_no_set():
+    model = model_of(
+        "lookup L {sub a by a.alt;} L;"
+        "feature calt { sub d b a' lookup L [c e]; } calt;"
+    )
+    assert model.rules(1)[0].where() == "lookup 1 subtable 0 rule 0"
+
+
+def test_a_rule_of_format_2_is_where_ttx_lists_it():
+    table = NS(
+        LookupType=6,
+        Format=2,
+        Coverage=NS(glyphs=["a", "b"]),
+        BacktrackClassDef=None,
+        InputClassDef=NS(classDefs={"a": 1, "b": 2}),
+        LookAheadClassDef=None,
+        ChainSubClassSet=[
+            None,
+            None,
+            NS(
+                ChainSubClassRule=[
+                    NS(Backtrack=[], Input=[], LookAhead=[], SubstLookupRecord=[]),
+                    NS(Backtrack=[], Input=[], LookAhead=[], SubstLookupRecord=[]),
+                ]
+            ),
+        ],
+    )
+    wheres = [r.where() for r in subtable_rules(table, lookup=4, subtable=1)]
+    assert wheres == [
+        "lookup 4 subtable 1 set 2 rule 0",
+        "lookup 4 subtable 1 set 2 rule 1",
+    ]
+
+
+def test_a_rule_that_is_left_out_keeps_the_numbers_of_the_others():
+    def rule(backtrack):
+        return NS(Backtrack=backtrack, Input=[], LookAhead=[], SubstLookupRecord=[])
+
+    table = NS(
+        LookupType=6,
+        Format=2,
+        Coverage=NS(glyphs=["a"]),
+        BacktrackClassDef=NS(classDefs={"b": 1}),
+        InputClassDef=NS(classDefs={"a": 1}),
+        LookAheadClassDef=None,
+        # Class 5 of the backtrack has no glyph: the first rule matches nothing.
+        ChainSubClassSet=[None, NS(ChainSubClassRule=[rule([5]), rule([1])])],
+    )
+    assert [(r.group, r.number) for r in subtable_rules(table, 0, 0)] == [(1, 1)]
+
+
+# ---- what a rule is, for a baseline ---------------------------------------
+
+
+def test_a_rule_is_named_by_its_match_not_by_its_place():
+    first = rule_of(input=[s("a")], lookahead=[s("b")])
+    moved = Rule(5, 2, 7, 9, first.backtrack, first.input, first.lookahead, ())
+    assert first.identity() == moved.identity() == "a' b"
+
+
+def test_sets_the_text_shortens_do_not_make_two_rules_one():
+    some = s("a", "b", "c", "d", "e", "f")
+    other = s("a", "b", "c", "d", "e", "g")
+    one, two = rule_of(input=[some]), rule_of(input=[other])
+    assert one.text() == two.text()
+    assert one.identity() != two.identity()
+    assert one.identity() == rule_of(input=[some]).identity()
+
+
+def test_the_features_that_run_a_lookup_are_named_even_through_a_call():
+    model = model_of(
+        "lookup L {sub a by a.alt;} L;"
+        "lookup M { sub b a' lookup L c; } M;"
+        "feature calt { lookup M; } calt;"
+    )
+    assert model.tags_reaching(0) == ["calt"]
+    assert model.tags_reaching(1) == ["calt"]
+
+
+# ---- chains of lookups at one position --------------------------------------
+
+CHAIN = (
+    "lookup L {sub a by a.alt;} L;"
+    "lookup K {sub a.alt by c.alt;} K;"
+    "lookup J {sub a by c.alt;} J;"
+    "lookup H {sub a by b.alt;} H;"
+    "lookup LIG {sub a b by c.alt;} LIG;"
+)
+
+
+def test_two_lookups_at_one_position_are_taken_together():
+    # a becomes a.alt, which becomes c.alt: the same as J does at once.
+    found = claims(
+        CHAIN + "lookup M { sub b a' lookup L lookup K c; } M;"
+        "lookup N { sub b a' lookup J c; } N;"
+        "feature calt { lookup M; lookup N; } calt;"
+    )
+    assert found == []
+
+
+def test_two_lookups_at_one_position_that_end_elsewhere_conflict():
+    found = claims(
+        CHAIN + "lookup M { sub b a' lookup L lookup K c; } M;"
+        "lookup N { sub b a' lookup H c; } N;"
+        "feature calt { lookup M; lookup N; } calt;"
+    )
+    assert len(found) == 1
+
+
+def test_a_plain_substitution_against_a_lookup_that_is_not_one_conflicts():
+    found = claims(
+        CHAIN + "lookup M { sub b a' lookup L c; } M;"
+        "lookup N { sub b a' lookup LIG c; } N;"
+        "feature calt { lookup M; lookup N; } calt;"
+    )
+    assert len(found) == 1
+
+
+def test_the_same_lookup_that_is_not_a_plain_substitution_is_no_conflict():
+    found = claims(
+        CHAIN + "lookup M { sub b a' lookup LIG c; } M;"
+        "lookup N { sub b a' lookup LIG c; } N;"
+        "feature calt { lookup M; lookup N; } calt;"
+    )
+    assert found == []
+
+
+def test_a_lookup_chosen_by_what_the_lookups_end_with():
+    # a -> a.alt -> a: nothing changes in the end.
+    model = model_of(
+        "lookup L {sub a by a.alt;} L;"
+        "lookup K {sub a.alt by a;} K;"
+        "feature calt { sub a' lookup L lookup K b; } calt;"
+    )
+    assert model.choosing(lambda a, b: a != b) == []
+    model = model_of(
+        "lookup L {sub a by a.alt;} L;"
+        "lookup K {sub a.alt by c.alt;} K;"
+        "feature calt { sub a' lookup L lookup K b; } calt;"
+    )
+    assert model.choosing(lambda a, b: b == "c.alt") == [2]
+
+
+def test_a_lookup_chosen_by_a_substitution_the_second_call_makes():
+    model = model_of(
+        "lookup L {sub b by b.alt;} L;"
+        "lookup K {sub a by a.alt;} K;"
+        "feature calt { sub a' lookup L lookup K c; } calt;"
+    )
+    assert model.choosing(lambda a, b: a != b) == [2]
+
+
+# ---- feature variations -----------------------------------------------------
+
+
+def test_a_feature_a_variation_substitutes_reaches_the_lookups_it_names():
+    font = font_of(
+        "lookup L {sub a by a.alt;} L;"
+        "lookup M { sub b a' lookup L c; } M;"
+        "feature ss01 { sub b by b.alt; } ss01;"
+    )
+    gsub = font["GSUB"].table
+    index = next(
+        i
+        for i, record in enumerate(gsub.FeatureList.FeatureRecord)
+        if record.FeatureTag == "ss01"
+    )
+    substitute = NS(FeatureIndex=index, Feature=NS(LookupListIndex=[1]))
+    gsub.FeatureVariations = NS(
+        FeatureVariationRecord=[
+            NS(FeatureTableSubstitution=NS(SubstitutionRecord=[substitute]))
+        ]
+    )
+    model = GsubModel(font)
+    assert model.features["ss01"] == [1, 2]
+    assert model.reachable({"ss01"}) == {0, 1, 2}

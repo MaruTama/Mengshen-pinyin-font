@@ -190,17 +190,30 @@ LookupList の順に、前の lookup の出力に対して 1 つずつ走る。
   Mengshen で 着手 の `ignore` と 背着手 の規則が同じ文脈で並んだ状態がこれである。
 - `context/rule-conflict`（衝突）: 同じ feature の中の別々の lookup にある 2 つの規則が、
   文脈（後ろ向き、入力、前向きの集合の列）が完全に同じで、働きが違うとき。働きは、
-  呼ぶ lookup が単独置換、複数置換、代替置換なら、入力の各グリフの置き換え先で比べ、
-  それ以外の lookup なら、呼ぶ lookup の番号で比べる。片方に働きがない（`ignore`）、または
-  置き換え先が同じなら衝突ではない。lookup の番号が小さいほうが先に走り、普通は後ろの
+  両方の規則が lookup を呼ぶ入力の位置ごとに比べる。1 つの位置で呼ぶ lookup が複数ある
+  規則は、それらを順に、前の出力に対して適用した最終の結果で見る（a→a.alt の lookup と
+  a.alt→c.alt の lookup なら a→c.alt）。位置で呼ぶ lookup がすべて単独置換、複数置換、
+  代替置換なら、その位置の入力のグリフごとに最終の結果を比べ（置き換えない側は
+  元のグリフのまま）、どれかが違えば衝突とする。どちらかが、合字や文脈規則など、
+  グリフごとの置き換えで表せない lookup を呼ぶなら、呼ぶ lookup の番号の列で比べる。
+  片方がその位置で何も呼ばない（`ignore`）なら衝突ではない。置き換え先が同じなら
+  衝突ではない。lookup の番号が小さいほうが先に走り、普通は後ろの
   規則は同じ入力に合わなくなるので、後ろの規則は働かないか、前の結果を上書きする。
   同じ lookup の中の同じ文脈は、先の規則が勝つので、衝突でなく `unreachable-rule` が指摘する。
+- 指摘の対象（baseline のキー）は、位置でなく、規則の文脈と、その lookup を走らせる機能にする
+  （例: `rclt: 背 着' 手`）。位置は lookup の中の規則が増減するとずれるためである。位置は
+  メッセージに、ttx で探せる番号（`lookup 8 subtable 0 set 3 rule 1`。format 1 と 2 は
+  ChainSubRuleSet / ChainSubClassSet の番号と、その中の規則の番号。format 3 は set がない）で
+  残す。集合が長くて文脈の表示が省略されるときは、全体の短い digest を付けて区別する。
 - `context/feature-always-on`: 文脈で読みを選ぶ lookup は、既定で有効な機能から届かなければ
-  ならない。「読みを選ぶ lookup」は、文脈規則が呼ぶ単独置換・複数置換・代替置換が、
-  その位置の入力のグリフを、resolver で読みが違うグリフに置き換えるもの。既定で有効な
+  ならない。「読みを選ぶ lookup」は、文脈規則が 1 つの入力の位置で呼ぶ lookup（単独置換・
+  複数置換・代替置換。複数あれば順に適用した最終の結果）が、その位置の入力のグリフを、
+  resolver で読みが違うグリフにするもの。途中で変わっても、最終で同じ読みなら選ばない。既定で有効な
   機能は `[context] default_features`（省略時は ccmp locl rvrn rlig calt clig liga rclt vert
   vrt2 ltra ltrm rtla rtlm。HarfBuzz の共通・横書き・縦書きの機能と OpenType の推奨）。
-  届くとは、機能が直接 lookup に持つか、届く lookup の規則が呼ぶことである。
+  届くとは、機能が直接 lookup に持つか、届く lookup の規則が呼ぶことである。機能の
+  lookup には、FeatureVariations の FeatureTableSubstitution が差し替える機能の
+  lookup も含める（条件は見ず、どの条件でも届くとみなす）。
   `ss01` などの手動の機能にだけ入っている、または機能にまったく使われていない
   lookup を指摘する。文脈のない単独置換（`aalt`、`salt`、`ssXX` の候補）は、手動の
   切り替えが目的なので指摘しない。
@@ -214,6 +227,7 @@ LookupList の順に、前の lookup の出力に対して 1 つずつ走る。
   判定（同じ文脈で働きが違えば指摘する）。
 - 入れ子の lookup が文脈規則のとき（その中身）、連続して適用される複数の lookup の
   合成結果、type 8（逆向きの連鎖）と type 4（合字）。
+- FeatureVariations の条件（どの軸の値で届くか）。
 - script と言語による feature の選別（どの `LangSys` にも入らない feature レコードも
   あるものとして数える）。
 - 注釈の位置や 1 文字 1 音節を前提にした判定。読みの違いは resolver で判定し、

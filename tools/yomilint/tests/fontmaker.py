@@ -80,6 +80,10 @@ CONFLICTING = """  lookup bare_rule {{
   }} bare_rule;
 """
 BARE = "lookup zhe_to_bare {{ sub {zhe} by {zhe}.ss00; }} zhe_to_bare;\n"
+# The same, but a ligature: not a plain substitution of one glyph.
+BARE_LIGATURE = (
+    "lookup zhe_to_bare {{ sub {zhe} {shou} by {shou}.ss00; }} zhe_to_bare;\n"
+)
 
 
 def base_name(char: str) -> str:
@@ -136,6 +140,8 @@ class FontPlan:
     # A feature tag in which a rule chooses 着's reading after 一. A feature
     # that is off by default (`ss01`) keeps the reading from being chosen.
     reading_feature: str = ""
+    # `conflicting_rule`, the second lookup calling a ligature lookup.
+    conflicting_ligature: bool = False
     # Where the annotation sits and how far apart its letters are.
     annotation_y: int = ANNOTATION_Y
     letter_advance: int = LETTER_ADVANCE
@@ -207,10 +213,12 @@ def _features(plan: FontPlan, alternates: Sequence[str]) -> str:
         )
         conflicting = (
             CONFLICTING.format(zhe=zhe, bei=bei, shou=shou)
-            if plan.conflicting_rule
+            if plan.conflicting_rule or plan.conflicting_ligature
             else ""
         )
-        if plan.conflicting_rule:
+        if plan.conflicting_ligature:
+            features += BARE_LIGATURE.format(zhe=zhe, shou=shou)
+        elif plan.conflicting_rule:
             features += BARE.format(zhe=zhe)
         features += RCLT.format(
             zhe=zhe,

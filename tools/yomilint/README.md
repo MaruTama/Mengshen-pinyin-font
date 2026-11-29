@@ -104,7 +104,9 @@ python -m yomilint check FONT --spec mengshen.toml --baseline baselines/Mengshen
 
 規則の静的解析（`context/rule-conflict`、`unreachable-rule`、`feature-always-on`）は、
 シェーピングせずに GSUB の文脈規則（lookup type 5 と 6）を読みます。定義と、検出しない
-ものは設計書の 5 章にあります。`feature-always-on` が「既定で有効」とみなす機能は、
+ものは設計書の 5 章にあります。`unreachable-rule` と `rule-conflict` の指摘は、規則の位置
+でなく「機能: 規則の文脈」を対象にするので、baseline は規則がずれても変わりません（位置は
+メッセージに ttx の番号で出ます）。`feature-always-on` が「既定で有効」とみなす機能は、
 仕様ファイルの `[context] default_features = ["rclt", "calt"]` で変えられます（省略時は
 ccmp locl rvrn rlig calt clig liga rclt vert vrt2 ltra ltrm rtla rtlm）。
 

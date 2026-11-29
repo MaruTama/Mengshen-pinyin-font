@@ -16,6 +16,7 @@ LookupList order, each on the output of the one before.
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from typing import (
     Any,
@@ -80,6 +81,9 @@ class Rule:
 
     lookup: int
     subtable: int
+    # The rule set (format 1 and 2) the rule is in, as ttx numbers it; None
+    # for the formats that have one rule per subtable.
+    group: Optional[int]
     number: int
     backtrack: Tuple[GlyphSet, ...]
     input: Tuple[GlyphSet, ...]
@@ -87,7 +91,12 @@ class Rule:
     actions: Tuple[Tuple[int, int], ...]
 
     def where(self) -> str:
-        return f"lookup {self.lookup} subtable {self.subtable} rule {self.number}"
+        """Where the rule is, in the numbers ttx shows (ChainSubRuleSet or
+        ChainSubClassSet index, then the rule's)."""
+        group = "" if self.group is None else f" set {self.group}"
+        return (
+            f"lookup {self.lookup} subtable {self.subtable}{group} rule {self.number}"
+        )
 
     def context(self) -> Tuple[Tuple[GlyphSet, ...], ...]:
         return self.backtrack, self.input, self.lookahead
@@ -98,6 +107,20 @@ class Rule:
         inside = [item.text() + "'" for item in self.input]
         after = [item.text() for item in self.lookahead]
         return " ".join(before + inside + after)
+
+    def identity(self) -> str:
+        """What names the rule when the font changes around it: its match,
+        which does not depend on where the rule is. A match with a set too
+        long for `text` to give in full gets a digest of the whole."""
+        sets = (*self.backtrack, *self.input, *self.lookahead)
+        if all(len(item.glyphs) <= SHOWN for item in sets):
+            return self.text()
+        whole = [
+            [(sorted(item.glyphs), item.negated) for item in part]
+            for part in self.context()
+        ]
+        digest = hashlib.sha1(repr(whole).encode("utf-8")).hexdigest()[:8]
+        return f"{self.text()} #{digest}"
 
     def covers(self, other: "Rule") -> bool:
         """Whether this rule matches at every position where `other` does.
@@ -153,9 +176,17 @@ def _actions(records: Iterable[Any]) -> Tuple[Tuple[int, int], ...]:
     return tuple((r.SequenceIndex, r.LookupListIndex) for r in records)
 
 
-# What a reader gives for each rule of a subtable: backtrack, input,
-# lookahead and the lookup records.
-Raw = Tuple[List[GlyphSet], List[GlyphSet], List[GlyphSet], Iterable[Any]]
+# What a reader gives for each rule of a subtable: the number of its rule
+# set (None without one), its number in the set, backtrack, input, lookahead
+# and the lookup records.
+Raw = Tuple[
+    Optional[int],
+    int,
+    List[GlyphSet],
+    List[GlyphSet],
+    List[GlyphSet],
+    Iterable[Any],
+]
 
 
 def unwrap(subtable: Any) -> Any:
@@ -165,8 +196,8 @@ def unwrap(subtable: Any) -> Any:
 def subtable_rules(table: Any, lookup: int, subtable: int) -> List[Rule]:
     """The rules of one subtable of a lookup of type 5 or 6, in the order the
     font tries them; [] for any other kind of subtable. A rule with an empty
-    set can match nothing and is left out, but keeps its number, so numbers
-    stay the table's own."""
+    set can match nothing and is left out, but the others keep their numbers,
+    which are the font's own (the rule set's and the rule's index)."""
     table = unwrap(table)
     reader: Optional[Callable[[Any], Iterator[Raw]]] = {
         (CONTEXT, 1): _context1,
@@ -179,13 +210,14 @@ def subtable_rules(table: Any, lookup: int, subtable: int) -> List[Rule]:
     if reader is None:
         return []
     found: List[Rule] = []
-    for number, (backtrack, input, lookahead, records) in enumerate(reader(table)):
+    for group, number, backtrack, input, lookahead, records in reader(table):
         if any(item.empty() for item in (*backtrack, *input, *lookahead)):
             continue
         found.append(
             Rule(
                 lookup,
                 subtable,
+                group,
                 number,
                 tuple(backtrack),
                 tuple(input),
@@ -197,29 +229,36 @@ def subtable_rules(table: Any, lookup: int, subtable: int) -> List[Rule]:
 
 
 def _context1(table: Any) -> Iterator[Raw]:
-    for glyph, rules in zip(table.Coverage.glyphs, table.SubRuleSet):
-        for rule in rules.SubRule if rules else ():
+    for group, (glyph, rules) in enumerate(
+        zip(table.Coverage.glyphs, table.SubRuleSet)
+    ):
+        for number, rule in enumerate(rules.SubRule if rules else ()):
             input = [_set([glyph])] + [_set([g]) for g in rule.Input]
-            yield [], input, [], rule.SubstLookupRecord
+            yield group, number, [], input, [], rule.SubstLookupRecord
 
 
 def _context2(table: Any) -> Iterator[Raw]:
     classes = _Classes(table.ClassDef)
-    for number, rules in enumerate(table.SubClassSet):
-        first = classes.among(number, table.Coverage.glyphs)
-        for rule in rules.SubClassRule if rules else ():
+    for group, rules in enumerate(table.SubClassSet):
+        first = classes.among(group, table.Coverage.glyphs)
+        for number, rule in enumerate(rules.SubClassRule if rules else ()):
             input = [first] + [classes.of(c) for c in rule.Class]
-            yield [], input, [], rule.SubstLookupRecord
+            yield group, number, [], input, [], rule.SubstLookupRecord
 
 
 def _context3(table: Any) -> Iterator[Raw]:
-    yield [], [_set(c.glyphs) for c in table.Coverage], [], table.SubstLookupRecord
+    input = [_set(c.glyphs) for c in table.Coverage]
+    yield None, 0, [], input, [], table.SubstLookupRecord
 
 
 def _chain1(table: Any) -> Iterator[Raw]:
-    for glyph, rules in zip(table.Coverage.glyphs, table.ChainSubRuleSet):
-        for rule in rules.ChainSubRule if rules else ():
+    for group, (glyph, rules) in enumerate(
+        zip(table.Coverage.glyphs, table.ChainSubRuleSet)
+    ):
+        for number, rule in enumerate(rules.ChainSubRule if rules else ()):
             yield (
+                group,
+                number,
                 [_set([g]) for g in rule.Backtrack],
                 [_set([glyph])] + [_set([g]) for g in rule.Input],
                 [_set([g]) for g in rule.LookAhead],
@@ -231,10 +270,12 @@ def _chain2(table: Any) -> Iterator[Raw]:
     before = _Classes(table.BacktrackClassDef)
     inside = _Classes(table.InputClassDef)
     after = _Classes(table.LookAheadClassDef)
-    for number, rules in enumerate(table.ChainSubClassSet):
-        first = inside.among(number, table.Coverage.glyphs)
-        for rule in rules.ChainSubClassRule if rules else ():
+    for group, rules in enumerate(table.ChainSubClassSet):
+        first = inside.among(group, table.Coverage.glyphs)
+        for number, rule in enumerate(rules.ChainSubClassRule if rules else ()):
             yield (
+                group,
+                number,
                 [before.of(c) for c in rule.Backtrack],
                 [first] + [inside.of(c) for c in rule.Input],
                 [after.of(c) for c in rule.LookAhead],
@@ -244,6 +285,8 @@ def _chain2(table: Any) -> Iterator[Raw]:
 
 def _chain3(table: Any) -> Iterator[Raw]:
     yield (
+        None,
+        0,
         [_set(c.glyphs) for c in table.BacktrackCoverage],
         [_set(c.glyphs) for c in table.InputCoverage],
         [_set(c.glyphs) for c in table.LookAheadCoverage],
@@ -276,10 +319,22 @@ class GsubModel:
             self._rules.append(rules)
             self._substitutions.append(maps)
         found: Dict[str, Set[int]] = {}
-        for record in gsub.FeatureList.FeatureRecord if gsub.FeatureList else []:
+        records = gsub.FeatureList.FeatureRecord if gsub.FeatureList else []
+        for record in records:
             found.setdefault(record.FeatureTag, set()).update(
                 i for i in record.Feature.LookupListIndex if i < len(self._rules)
             )
+        # A feature variation swaps a feature for another version of it, which
+        # may list other lookups; they run whenever its conditions hold.
+        variations = getattr(gsub, "FeatureVariations", None)
+        for variation in variations.FeatureVariationRecord if variations else []:
+            substitution = variation.FeatureTableSubstitution
+            for swap in substitution.SubstitutionRecord if substitution else []:
+                if swap.FeatureIndex < len(records):
+                    tag = records[swap.FeatureIndex].FeatureTag
+                    found[tag].update(
+                        i for i in swap.Feature.LookupListIndex if i < len(self._rules)
+                    )
         self.features = {tag: sorted(found[tag]) for tag in sorted(found)}
 
     def rules(self, lookup: int) -> List[Rule]:
@@ -313,6 +368,10 @@ class GsubModel:
                     called for _, called in rule.actions if called < len(self._rules)
                 ]
         return seen
+
+    def tags_reaching(self, lookup: int) -> List[str]:
+        """The features that run `lookup`, itself or through a call."""
+        return [tag for tag in self.features if lookup in self.reachable([tag])]
 
     def tags_of(self, lookup: int) -> List[str]:
         """The features that list `lookup` themselves."""
@@ -355,33 +414,67 @@ class GsubModel:
                             found.append((first, second))
         return found
 
-    def _effect(self, rule: Rule) -> Dict[Tuple[int, Optional[str]], Any]:
-        """What a rule does, as far as it can be told without shaping: for
-        each glyph its input can have at a position, what the lookup called
-        there replaces it by. A lookup that is not a plain substitution
-        stands for itself."""
-        effect: Dict[Tuple[int, Optional[str]], Any] = {}
-        for index, called in rule.actions:
-            if index >= len(rule.input):
+    def _outcome(self, rule: Rule, index: int, glyph: str) -> Optional[Tuple[str, ...]]:
+        """What becomes of `glyph` at input position `index` of `rule`: the
+        lookups the rule calls there run one after another, each on what the
+        one before left (a glyph one lookup replaces by several is left as
+        it is). None when a lookup called there is not a plain substitution."""
+        current: Tuple[str, ...] = (glyph,)
+        for at, called in rule.actions:
+            if at != index:
                 continue
             replaced = self.substitutions(called)
             if replaced is None:
-                effect.setdefault((index, None), called)
-                continue
-            for glyph, outputs in replaced.items():
-                if rule.input[index].has(glyph):
-                    effect.setdefault((index, glyph), outputs)
-        return effect
+                return None
+            if len(current) == 1 and current[0] in replaced:
+                current = replaced[current[0]]
+        return current
+
+    def _called(self, rule: Rule, index: int) -> Tuple[int, ...]:
+        return tuple(called for at, called in rule.actions if at == index)
+
+    def _glyphs_replaced(self, rule: Rule, index: int) -> Set[str]:
+        """The glyphs of input position `index` that a lookup called there
+        replaces by something."""
+        found: Set[str] = set()
+        for called in self._called(rule, index):
+            found.update(self.substitutions(called) or ())
+        return {glyph for glyph in found if rule.input[index].has(glyph)}
 
     def _disagree(self, first: Rule, second: Rule) -> bool:
-        one, other = self._effect(first), self._effect(second)
-        return any(one[key] != other[key] for key in one.keys() & other.keys())
+        """Whether two rules of one context do different things at an input
+        position both call lookups at. When all the lookups called there are
+        plain substitutions, what becomes of each glyph is compared; when one
+        is not, the lookups themselves. A rule that calls nothing (ignore)
+        there disagrees with none."""
+        for index in range(min(len(first.input), len(second.input))):
+            one, other = self._called(first, index), self._called(second, index)
+            if not one or not other:
+                continue
+            plain = all(
+                self.substitutions(called) is not None for called in (*one, *other)
+            )
+            if not plain:
+                if one != other:
+                    return True
+                continue
+            glyphs = self._glyphs_replaced(first, index) | self._glyphs_replaced(
+                second, index
+            )
+            if any(
+                self._outcome(first, index, glyph)
+                != self._outcome(second, index, glyph)
+                for glyph in glyphs
+            ):
+                return True
+        return False
 
     # ---- lookups that choose ---------------------------------------------
 
     def choosing(self, differs: Callable[[str, str], bool]) -> List[int]:
-        """The contextual lookups with a rule that calls a substitution
-        replacing a glyph its input has by one that `differs` from it."""
+        """The contextual lookups with a rule that, by the lookups it calls
+        at a position, makes a glyph its input has into one that `differs`
+        from it in the end."""
         found = []
         for lookup, rules in enumerate(self._rules):
             if any(self._chooses(rule, differs) for rule in rules):
@@ -389,14 +482,10 @@ class GsubModel:
         return found
 
     def _chooses(self, rule: Rule, differs: Callable[[str, str], bool]) -> bool:
-        for index, called in rule.actions:
-            replaced = self.substitutions(called)
-            if replaced is None or index >= len(rule.input):
-                continue
-            for glyph, outputs in replaced.items():
-                if rule.input[index].has(glyph) and any(
-                    differs(glyph, out) for out in outputs
-                ):
+        for index in {at for at, _ in rule.actions if at < len(rule.input)}:
+            for glyph in self._glyphs_replaced(rule, index):
+                outcome = self._outcome(rule, index, glyph)
+                if outcome and any(differs(glyph, out) for out in outcome):
                     return True
         return False
 
