@@ -7,9 +7,10 @@ import math
 import struct
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import uharfbuzz as hb
+from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
 # Composite glyphs nest a few levels; deeper than this is a reference cycle.
@@ -35,6 +36,17 @@ class _Header:
 
     def isComposite(self) -> bool:
         return self.numberOfContours < 0
+
+
+@dataclass(frozen=True)
+class Placed:
+    """A glyph HarfBuzz gives, with where it goes: how far it advances and
+    how far it is moved from the pen position, in font units."""
+
+    glyph: str
+    x_advance: int
+    x_offset: int
+    y_offset: int
 
 
 @dataclass(frozen=True)
@@ -83,6 +95,7 @@ class FontUnderTest:
             self.chars_of.setdefault(self.cmap[code], []).append(chr(code))
         self._hb_font = hb.Font(hb.Face(self.path.read_bytes()))
         self._parts: Dict[Tuple[str, Optional[Stop]], List[Part]] = {}
+        self._glyph_set: Any = None
 
     # ---- mapping -------------------------------------------------------
 
@@ -170,11 +183,49 @@ class FontUnderTest:
 
     def shape(self, text: str) -> List[str]:
         """The glyphs HarfBuzz gives for `text`, with its default features."""
+        return [placed.glyph for placed in self.shape_placed(text)]
+
+    def shape_placed(self, text: str) -> List[Placed]:
+        """The glyphs of `shape`, each with its advance and offsets."""
         buffer = hb.Buffer()
         buffer.add_str(text)
         buffer.guess_segment_properties()
         hb.shape(self._hb_font, buffer)
-        return [self.glyph_order[info.codepoint] for info in buffer.glyph_infos]
+        return [
+            Placed(
+                self.glyph_order[info.codepoint],
+                position.x_advance,
+                position.x_offset,
+                position.y_offset,
+            )
+            for info, position in zip(buffer.glyph_infos, buffer.glyph_positions)
+        ]
+
+    # ---- drawing -------------------------------------------------------
+
+    def glyph_path(self, name: str) -> Optional[str]:
+        """The outline of glyph `name` as the `d` of an SVG path, y up, as
+        the font has it; "" for a glyph that draws nothing. None when it
+        cannot be drawn (no such glyph, or an outline that cannot be read).
+        Only this glyph is decoded."""
+        try:
+            if self._glyph_set is None:
+                self._glyph_set = self.tt.getGlyphSet()
+            pen = SVGPathPen(self._glyph_set)
+            self._glyph_set[name].draw(pen)
+            return str(pen.getCommands())
+        except Exception:  # an outline that cannot be read is not drawn
+            return None
+
+    def vertical_extent(self) -> Tuple[int, int]:
+        """The lowest and highest y any glyph reaches, by `head`; the em
+        box when the font does not say."""
+        head = self.tt["head"] if "head" in self.tt else None
+        low = int(getattr(head, "yMin", 0))
+        high = int(getattr(head, "yMax", 0))
+        if high <= low:
+            return 0, self.units_per_em()
+        return low, high
 
     # ---- glyph structure -----------------------------------------------
 

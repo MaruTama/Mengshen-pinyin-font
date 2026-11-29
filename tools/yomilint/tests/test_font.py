@@ -49,3 +49,36 @@ def test_an_empty_glyph_draws_nothing(tmp_path):
     name = cut_short(path, b"")
     font = FontUnderTest(path)
     assert name not in [p.glyph for p in font.parts(font.glyph_for("手"))]
+
+
+def test_shaping_gives_each_glyph_its_advance_and_offsets(tmp_path):
+    font = FontUnderTest(Project(tmp_path).font)
+    placed = font.shape_placed("着手")
+    assert [p.glyph for p in placed] == font.shape("着手")
+    assert [p.x_advance for p in placed] == [1000, 1000]
+    assert all(p.x_offset == 0 and p.y_offset == 0 for p in placed)
+
+
+def test_a_glyph_outline_is_an_svg_path(tmp_path):
+    font = FontUnderTest(Project(tmp_path).font)
+    path = font.glyph_path(font.glyph_for("手"))
+    assert path and path.startswith("M") and path.endswith("Z")
+
+
+def test_a_glyph_that_is_not_there_has_no_path(tmp_path):
+    font = FontUnderTest(Project(tmp_path).font)
+    assert font.glyph_path("nothing-like-this") is None
+
+
+def test_drawing_one_glyph_does_not_decode_the_others(tmp_path):
+    font = FontUnderTest(Project(tmp_path).font)
+    font.glyph_path(font.glyph_for("手"))
+    table = font.tt["glyf"]
+    other = font.glyph_for("一")
+    assert hasattr(table.glyphs[other], "data")
+
+
+def test_the_vertical_extent_is_the_font_bounding_box(tmp_path):
+    font = FontUnderTest(Project(tmp_path).font)
+    low, high = font.vertical_extent()
+    assert low <= 0 < high

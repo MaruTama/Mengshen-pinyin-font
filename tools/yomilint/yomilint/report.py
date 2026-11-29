@@ -23,7 +23,9 @@ def as_text(
     findings: List[Finding],
     known: int = 0,
     gone: Sequence[Tuple[str, str]] = (),
+    limit: Optional[int] = None,
 ) -> str:
+    limit = SHOWN_PER_CHECK if limit is None else limit
     lines = [font]
     by_check: Dict[str, List[Finding]] = {}
     for finding in findings:
@@ -32,10 +34,10 @@ def as_text(
     for check_id, found in by_check.items():
         lines.append(f"  {found[0].severity} {check_id} ({len(found)})")
         lines.append(f"    {rationale.get(check_id, '')}")
-        for finding in found[:SHOWN_PER_CHECK]:
+        for finding in found[:limit]:
             lines.append(f"    - {finding.subject}: {finding.message}")
-        if len(found) > SHOWN_PER_CHECK:
-            lines.append(f"    ... and {len(found) - SHOWN_PER_CHECK} more")
+        if len(found) > limit:
+            lines.append(f"    ... and {len(found) - limit} more")
     for check_id, subject in gone:
         lines.append(f"  known but no longer found: {check_id} {subject}")
     counts = summary(findings)

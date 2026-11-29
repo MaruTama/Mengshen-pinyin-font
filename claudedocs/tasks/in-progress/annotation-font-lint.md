@@ -2,7 +2,7 @@
 
 ## 状態
 
-実装中（最小版の検査 19 個、baseline、寸法の残り 4 個、規則の静的解析 3 個まで。HTML の報告などの拡張は未着手）
+実装中（最小版の検査 19 個、baseline、寸法の残り 4 個、規則の静的解析 3 個まで。HTML の報告まで。source/ の検査などは未着手）
 
 ## 概要
 
@@ -44,7 +44,9 @@
       `feature-always-on`）。定義は設計書 5 章
 - [x] 拡張: `yomilint diff OLD NEW`（既定の読みの変化、語句の結果の変化、グリフの増減）。
       実フォントでの結果は PR 本文に記録した
-- [ ] 拡張（HTML の報告、source/ の検査）
+- [x] 拡張: HTML の報告（`check --format html`。`context/phrase` の語句は期待と実際を
+      並べた SVG で描く。`yomilint/html_report.py`）
+- [ ] 拡張（source/ の検査）
 - [ ] 公開（別リポジトリへの切り出し、PyPI、fontbakery プロファイル）
 
 ## 発見事項
@@ -146,6 +148,17 @@
   rule）にし、指摘の対象は位置でなく「機能: 規則の文脈」にして、規則がずれても baseline が
   変わらないようにした。`[context]` が表でなければ SpecError。実フォント（リリース版）の
   3 検査は両書体とも 0 件のまま。
+
+- **HTML の報告（`check --format html`）。** 期待の描画は語句の各字について `glyphs_of`
+  （既定、IVS、aalt）のうち resolver が期待の読みで読む最初のグリフ。実際の描画は検査が
+  語句を撮ったときのグリフ列（`Context.failed_phrases`）で、報告のときに撮り直さない。
+  実フォントで、HanSerif v20261125-125901 の 58 件はすべて期待と実際を描け、期待の読みの
+  グリフがない字は 0 だった。
+- **HarfBuzz は face に状態を持つ（uharfbuzz 0.55.0 / HarfBuzz 14.2.1）。** Handwritten
+  v20261128-170155 で、`差点儿` は新しい face で撮れば `uni513F.ss06`（r）になるが、
+  `萝卜` を撮った後は `uni513F`（ér）になる（同じ face の別の `hb.Font` でも同じ。新しい
+  face では戻る）。`context/phrase` の 差点儿 の 1 件は、フォントの規則ではなく
+  HarfBuzz のこの挙動によるかもしれない。未調査（HarfBuzz の不具合として切り分ける）。
 
 ## 関連
 

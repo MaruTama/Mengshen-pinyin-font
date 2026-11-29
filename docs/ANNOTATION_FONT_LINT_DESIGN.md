@@ -334,6 +334,7 @@ LookupList の順に、前の lookup の出力に対して 1 つずつ走る。
 ```bash
 yomilint check outputs/Mengshen-HanSerif.ttf --spec yomilint.toml
 yomilint check FONT --spec SPEC --format json > report.json
+yomilint check FONT --spec SPEC --format html > report.html
 yomilint check FONT --spec SPEC --select 'context/*' --fail-on warn
 yomilint baseline FONT --spec SPEC          # 今の失敗を既知の問題として保存
 yomilint diff OLD.ttf NEW.ttf --spec SPEC
@@ -343,6 +344,12 @@ yomilint diff OLD.ttf NEW.ttf --spec SPEC
 - 結果の 1 件は「検査 ID、重大度、対象（文字、語句、グリフ）、期待値、実際の値」を
   持つ。同じ原因の失敗が大量に出るときは、検査ごとに件数と先頭の数件にまとめる。
 - HTML の報告は、失敗した語句を実際に描いた画像を付ける（期待と実際を並べる）。
+  実装は `yomilint/html_report.py`: 1 ファイルで完結し、グリフは fontTools の
+  `SVGPathPen` で輪郭を取ってインライン SVG にする（同じグリフは `<defs>` に 1 回）。
+  期待の側は、字の既定のグリフ・IVS・`aalt` のグリフのうち resolver が期待の読みで
+  読むものを選び、なければ「この読みのグリフなし」と出す。描くのは検査が落ちたときに
+  見たシェーピングの結果で、報告の時に撮り直さない（HarfBuzz は face に状態を持つので、
+  同じ語句でも撮り直すと結果が変わることがある）。
 - 既知の問題（baseline）に載っている失敗は数えず、「解消した」ものは知らせる。
 
 ## 7. プロファイル
