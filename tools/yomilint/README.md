@@ -46,7 +46,7 @@ python -m yomilint check FONT --spec SPEC --format html --baseline known.json --
 描画は fontTools の `SVGPathPen` で作った輪郭の `<path>` です。同じグリフは 1 回だけ
 `<defs>` に定義して `<use>` で使うので、62,000 グリフのフォントでもファイルは小さく
 （HanSerif で 58 語句を描いて約 600 KB）、フォントは埋め込みません。輪郭が読めない
-グリフ（`glyf` がないフォントなど）は描画を省き、文字だけを出します。フォントや辞書の
+グリフは描画を省き、文字だけを出します。フォントや辞書の
 文字列はすべて `html.escape` を通し、グリフ名は id に使いません（グリフ番号を使います）。
 
 `--limit N` は検査ごとに出す指摘の件数です（既定: 端末 10、HTML 100。残りは件数だけ）。
