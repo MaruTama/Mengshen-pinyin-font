@@ -21,6 +21,29 @@ python -m yomilint check FONT --spec SPEC --fail-on warn
 
 終了コードは、ERROR が 1 件でもあれば 1、仕様ファイルやデータが読めなければ 2 です。
 
+### リリース間の差分
+
+2 つのフォントを同じ仕様ファイルで読み、何が変わったかを報告します。検査ではなく
+報告なので、差分があっても終了コードは 0 です。
+
+```bash
+python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
+python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml --format json
+python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml --limit 50 --exit-code
+```
+
+- **既定の読み**: cmap の文字を 1 文字ずつシェーピングして出る読みが変わった文字。
+  片方にしかない文字は、追加と削除に分けます。
+- **語句**: 仕様の語句表の語句をシェーピングした読みが変わったもの。期待と合っているかで
+  `pass->fail`、`fail->pass`、`fail->fail`（失敗のまま読みが変わった）に分けます。
+- **グリフ**: グリフ数、増減した名前、GSUB の lookup 数。
+
+`--limit N` は端末向けの各一覧に出す件数です（既定 20、残りは件数）。`--format json` は
+切り詰めません。`--exit-code` を付けると、差分があれば終了コードが 1 になります。
+フォントや仕様ファイルが読めなければ 2 です。語句の比べ方は `context/phrase` と同じで、
+1 字が 1 グリフになることを前提にしています。2 つのフォントの一方にしかない字を含む語句は、その側の読みを
+「なし」として失敗に数えます。
+
 ### 既知の問題を除く
 
 古い問題が残っているフォントでも、新しく増えた問題だけを失敗にできます。
@@ -114,8 +137,8 @@ ccmp locl rvrn rlig calt clig liga rclt vert vrt2 ltra ltrm rtla rtlm）。
 ほかの検査は続けます。壊れたテーブルが 1 つあっても、残りの結果は得られます。
 
 設計書の最小版の検査、寸法の検査（`geometry/`）、規則の静的解析（`context/` の 3 つ）は、
-これで全部です。拡張（HTML の報告、リリース間の差分、元のフォントとの差分）は
-まだありません。
+これで全部です。リリース間の差分は `diff` コマンドです。拡張（HTML の報告、元の
+フォントとの差分）はまだありません。
 
 ## 開発
 

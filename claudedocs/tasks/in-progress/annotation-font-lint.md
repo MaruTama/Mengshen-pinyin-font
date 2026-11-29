@@ -42,7 +42,9 @@
       `line-gap`）。左右の注釈は見ない
 - [x] 拡張: 規則の静的解析 3 個（`context/rule-conflict`、`unreachable-rule`、
       `feature-always-on`）。定義は設計書 5 章
-- [ ] 拡張（HTML の報告、diff、source/ の検査）
+- [x] 拡張: `yomilint diff OLD NEW`（既定の読みの変化、語句の結果の変化、グリフの増減）。
+      実フォントでの結果は PR 本文に記録した
+- [ ] 拡張（HTML の報告、source/ の検査）
 - [ ] 公開（別リポジトリへの切り出し、PyPI、fontbakery プロファイル）
 
 ## 発見事項
