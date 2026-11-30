@@ -59,7 +59,7 @@ outputs
 ├── phrase_of_exceptional_pattern.txt <- 例外的な置換パターンを含む熟語集（編集可能）  
 ├── phrase_of_pattern_one.txt         <- 熟語の中で 0~1文字だけ拼音が変化する熟語集（編集可能）  
 ├── phrase_of_pattern_two.txt         <- 熟語の中で 2文字以上拼音が変化する熟語集（編集可能）
-├── phrase_testcase.txt               <- validate_phrase.py が有効的に働くかどうかの確認に使ったテストケース
+├── phrase_testcase.txt               <- validate_phrase.py が有効的に働くかどうかの確認に使ったテストケース（tests/unit/data/test_validate_phrase.py が入力に使う。注釈の「前」は今の既定の読みに合わせる。テストが確かめる）
 └── scripts
     ├── check_exsit_duoyinsi_on_word.py
     ├── make_pattern_table.py

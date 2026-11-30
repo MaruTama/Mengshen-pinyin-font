@@ -64,7 +64,7 @@ happened before; see the commit
 ├── phrase_of_exceptional_pattern.txt <- Collection of idioms containing exceptional replacement patterns (Editable)
 ├── phrase_of_pattern_one.txt         <- Collection of idioms where only 0-1 characters change in pinyin (Editable)
 ├── phrase_of_pattern_two.txt         <- Collection of idioms where 2 or more characters change in pinyin (Editable)
-├── phrase_testcase.txt               <- Test cases used to verify if validate_phrase.py works effectively
+├── phrase_testcase.txt               <- Test cases used to verify if validate_phrase.py works effectively (read by tests/unit/data/test_validate_phrase.py; the "before" reading in each annotation must match the current default reading, which the test checks)
 └── scripts
     ├── check_exsit_duoyinsi_on_word.py
     ├── make_pattern_table.py
