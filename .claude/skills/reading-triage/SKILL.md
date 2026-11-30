@@ -147,13 +147,13 @@ python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
 
 - `build <ref|dir> --out DIR`（ref なら一時 worktree を作って消す。`template_glyf_*.json` はメインの checkout からリンク）、`compare --base DIR --head DIR`、`all`（両方 build して compare）。
 - otfcc-rs が必須（caryll otfcc 0.10.4 は aalt を壊す）。`--otfcc-bin` か `OTFCC_BIN`。
-- 比較内容: numGlyphs と残り、银行サニティ（银行 → 行 háng）、既定/集合が変わった字と `--chars` の単独表示、base+head の pattern_one/two・exceptional（`phrase_of_exceptional_pattern.txt`）・testcase（+ `--extra`）全語。newly broken（base OK・head NG）があるか numGlyphs が変わると exit 1（意図した増減は `--allow-glyph-change`）。base でも head でも期待と違う語句は `failing in both` として一覧に出す（exit には影響しない。`phrase_testcase.txt` には検証スクリプトの試験用の行もあるので、期待値として正しいかを見てから扱う）。
+- 比較内容: numGlyphs と残り、银行サニティ（银行 → 行 háng）、既定/集合が変わった字と `--chars` の単独表示、base+head の pattern_one/two・exceptional（`phrase_of_exceptional_pattern.txt`）（+ `--extra`）全語。`phrase_testcase.txt` は読まない（`validate_phrase.py` の試験用の入力で、わざと重複や矛盾する読みを入れてあり、期待値の表ではない）。newly broken（base OK・head NG）があるか numGlyphs が変わると exit 1（意図した増減は `--allow-glyph-change`）。base でも head でも期待と違う語句は `failing in both` として一覧に出す（exit には影響しない）。
 - uharfbuzz が 0.53.2〜0.56.2（HarfBuzz 12.3.0〜14.5.0）で、グリフが 32768 個を超えるフォントを `compare` すると、理由と入れ直しの手順を出して止まる（yomilint を import せず、同じ判定を持っている）。
 - 1 スタイルの build は otfcc-rs で約 10 秒（初回は handwritten の template 生成が加わる）。スタイルは順番に作る（同時に作ると中間ファイルが混ざる）。
 
 ### yomilint — ビルドしたフォントの検査と差分（`tools/yomilint`）
 
-`phrase_check.py` が語句を base と head で比べるのに対し、yomilint は 1 つのフォントを仕様ファイル `tools/yomilint/mengshen.toml`（語句表は pattern_one / two / exceptional の 3 つ。`phrase_testcase.txt` は読まない）に照らして検査し、2 つのフォントの差を報告する。`tools/yomilint` で実行する。フォントは `phrase_check.py build` / `all` の出力（`<work>/base/han_serif.ttf`、`<work>/head/han_serif.ttf` など）を使う。
+`phrase_check.py` が語句を base と head で比べるのに対し、yomilint は 1 つのフォントを仕様ファイル `tools/yomilint/mengshen.toml`（語句表は pattern_one / two / exceptional の 3 つ。`phrase_check.py` と同じ）に照らして検査し、2 つのフォントの差を報告する。`tools/yomilint` で実行する。フォントは `phrase_check.py build` / `all` の出力（`<work>/base/han_serif.ttf`、`<work>/head/han_serif.ttf` など）を使う。
 
 ```bash
 cd tools/yomilint
