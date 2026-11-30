@@ -11,17 +11,26 @@ Subcommands (run from the repo root with the project venv python):
   compare --base DIR --head DIR
       For each style: numGlyphs (and spare to 65,535), sanity shaping (银行),
       standalone default of every char whose default/reading set changed, and
-      every phrase of base+head phrase_of_pattern_one/two + phrase_testcase
-      (+ --extra files). Prints newly broken (pass on base, fail on head) and
-      fixed lists; exits 1 when something newly broke or numGlyphs changed
-      (unless --allow-glyph-change).
+      every phrase of base+head phrase_of_pattern_one/two +
+      phrase_of_exceptional_pattern (+ --extra files). phrase_testcase.txt is
+      not read: it is input for testing validate_phrase.py (duplicates and
+      contradicting readings on purpose), not a table of expected readings.
+      Prints newly broken (pass on base, fail on head) and fixed lists; exits 1
+      when something newly broke or numGlyphs changed (unless
+      --allow-glyph-change).
   all --base <ref|dir> --head <ref|dir> --work DIR
       build both into DIR/base, DIR/head, then compare.
+
+HarfBuzz: a font of more than 32768 glyphs (both Mengshen fonts) is shaped
+differently by what was shaped before it on HarfBuzz 12.3.0 to 14.5.0
+(uharfbuzz 0.53.2 to 0.56.2; MaruTama/Mengshen-pinyin-font#93), so `compare`
+stops there. Use uharfbuzz >= 0.56.3.
 
 otfcc: the build needs otfcc-rs (caryll otfcc 0.10.4 breaks the big aalt
 lookup). Pass --otfcc-bin <dir with otfccbuild/otfccdump> or set OTFCC_BIN.
 
-Phrase file lines are "<word>: <py>/<py>/..."; only polyphonic chars (per the
+Phrase file lines are "<word>: <py>/<py>/..."; phrase_of_exceptional_pattern.txt
+holds several per line ("着手: zhuó/shǒu, 背着手: bèi/zhe/shǒu"). Only polyphonic chars (per the
 font's own merged table) are compared. Readings are decoded from the
 py_alphabet_* components of the shaped glyphs and NFC-normalized.
 
@@ -50,13 +59,18 @@ DUO = "res/phonics/duo_yin_zi"
 PHRASE_FILES = (
     "phrase_of_pattern_one.txt",
     "phrase_of_pattern_two.txt",
-    "phrase_testcase.txt",
 )
+EXCEPTIONAL_FILE = "phrase_of_exceptional_pattern.txt"
+SNAPSHOT_FILES = PHRASE_FILES + (EXCEPTIONAL_FILE,)
 OVERWRITE = "res/phonics/unicode_mapping_table/overwrite.txt"
 LINE = re.compile(r"^U\+([0-9A-Fa-f]+):\s*([^#]*?)\s*#")
 TONE = {"1": "̄", "2": "́", "3": "̌", "4": "̀"}
 LETTER = {"v": "ü", "eh": "ê"}
 GLYPH_LIMIT = 65535
+# HarfBuzz 12.3.0 to 14.5.0 take glyph n for glyph n + 32768 in a cache of
+# their contextual lookups; 12.2.0 and earlier and 14.6.0 and later are fine.
+SHAPER_CACHE_GLYPHS = 32768
+UNRELIABLE_FROM, RELIABLE_FROM = (12, 3, 0), (14, 6, 0)
 
 
 def nfc(s: str) -> str:
@@ -85,6 +99,43 @@ def load_phrases(path: Path) -> dict[str, list[str]]:
             continue
         out[w] = [nfc(x) for x in p.split("/")]
     return out
+
+
+def load_exceptional(path: Path) -> dict[str, list[str]]:
+    """phrase_of_exceptional_pattern.txt: several "<word>: <py>/..." per line."""
+    out: dict[str, list[str]] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        for entry in line.split(","):
+            if ": " not in entry:
+                continue
+            w, p = entry.split(": ", 1)
+            w = w.strip()
+            if w and " " not in w:
+                out[w] = [nfc(x) for x in p.split("/")]
+    return out
+
+
+def check_shaper(version: str, glyph_count: int) -> None:
+    """Stop when HarfBuzz `version` cannot shape a font of `glyph_count` glyphs
+    the same way every time. A version that cannot be read is trusted."""
+    if glyph_count <= SHAPER_CACHE_GLYPHS:
+        return
+    try:
+        number = tuple(int(part) for part in version.split(".")[:3])
+    except ValueError:
+        return
+    if UNRELIABLE_FROM <= number < RELIABLE_FROM:
+        sys.exit(
+            f"HarfBuzz {version} gives wrong glyphs for a font of {glyph_count} "
+            f"glyphs (more than {SHAPER_CACHE_GLYPHS}; "
+            "MaruTama/Mengshen-pinyin-font#93). "
+            "Install uharfbuzz >= 0.56.3 (HarfBuzz >= 14.6.0): "
+            '`uv pip install --python .venv/bin/python "uharfbuzz>=0.56.3"`'
+        )
 
 
 def run(argv, cwd=None, env=None, log=None):
@@ -225,7 +276,7 @@ def cmd_build(args) -> Path:
         data = out / "data"
         data.mkdir(exist_ok=True)
         shutil.copy(tree / MERGED, data / "merged-mapping-table.txt")
-        for f in PHRASE_FILES:
+        for f in SNAPSHOT_FILES:
             shutil.copy(tree / DUO / f, data / f)
         (out / "info.json").write_text(
             json.dumps({"src": src, "sha": sha, "styles": styles}), encoding="utf-8"
@@ -255,6 +306,7 @@ class Shaper:
         self.font = hb.Font(hb.Face(hb.Blob.from_file_path(str(font))))
         self.table = table
         self.num_glyphs = self.tt["maxp"].numGlyphs
+        check_shaper(hb.version_string(), self.num_glyphs)
 
     def reading_of(self, name: str, depth: int = 0) -> str | None:
         g = self.glyf[name]
@@ -299,6 +351,7 @@ def cmd_compare(args) -> int:
     for d in (base_dir, head_dir):  # head expectations win
         for f in PHRASE_FILES:
             phrases.update(load_phrases(d / "data" / f))
+        phrases.update(load_exceptional(d / "data" / EXCEPTIONAL_FILE))
     for f in args.extra or []:
         phrases.update(load_phrases(Path(f)))
     changed = sorted(
@@ -334,7 +387,7 @@ def cmd_compare(args) -> int:
                 print(f"  SANITY FAIL: 银行 -> {got} (GSUB broken? otfcc-rs used?)")
                 status = 1
         for label, items in (("standalone", singles), ("phrases", phrases)):
-            broken, fixed, still = [], [], 0
+            broken, fixed, still = [], [], []
             for w, exp in items.items():
                 ok_h, got_h = h.ok(w, exp)
                 ok_b, _ = b.ok(w, exp)
@@ -345,14 +398,18 @@ def cmd_compare(args) -> int:
                 elif ok_h and not ok_b:
                     fixed.append(w)
                 elif not ok_h:
-                    still += 1
+                    still.append(
+                        f"{w} exp={'/'.join(exp)} got={'/'.join(str(x) for x in got_h)}"
+                    )
             print(
-                f"  {label}: {len(items)} checked, newly broken {len(broken)}, fixed {len(fixed)}, failing in both {still}"
+                f"  {label}: {len(items)} checked, newly broken {len(broken)}, fixed {len(fixed)}, failing in both {len(still)}"
             )
             for x in broken[: args.limit]:
                 print(f"    BROKEN {x}")
             if fixed:
                 print(f"    fixed: {' '.join(fixed[: args.limit])}")
+            for x in still[: args.limit]:
+                print(f"    failing in both: {x}")
             if broken:
                 status = 1
             if args.out:
