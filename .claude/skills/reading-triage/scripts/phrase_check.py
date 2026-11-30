@@ -386,7 +386,7 @@ def cmd_compare(args) -> int:
                 print(f"  SANITY FAIL: 银行 -> {got} (GSUB broken? otfcc-rs used?)")
                 status = 1
         for label, items in (("standalone", singles), ("phrases", phrases)):
-            broken, fixed, still = [], [], 0
+            broken, fixed, still = [], [], []
             for w, exp in items.items():
                 ok_h, got_h = h.ok(w, exp)
                 ok_b, _ = b.ok(w, exp)
@@ -397,14 +397,18 @@ def cmd_compare(args) -> int:
                 elif ok_h and not ok_b:
                     fixed.append(w)
                 elif not ok_h:
-                    still += 1
+                    still.append(
+                        f"{w} exp={'/'.join(exp)} got={'/'.join(str(x) for x in got_h)}"
+                    )
             print(
-                f"  {label}: {len(items)} checked, newly broken {len(broken)}, fixed {len(fixed)}, failing in both {still}"
+                f"  {label}: {len(items)} checked, newly broken {len(broken)}, fixed {len(fixed)}, failing in both {len(still)}"
             )
             for x in broken[: args.limit]:
                 print(f"    BROKEN {x}")
             if fixed:
                 print(f"    fixed: {' '.join(fixed[: args.limit])}")
+            for x in still[: args.limit]:
+                print(f"    failing in both: {x}")
             if broken:
                 status = 1
             if args.out:
