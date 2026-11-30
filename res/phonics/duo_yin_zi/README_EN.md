@@ -13,8 +13,11 @@ outputs
    └── duoyinzi_exceptional_pattern.json <- Used only for exceptional patterns
 ```
 
-Currently, duoyinzi_exceptional_pattern.json is generated manually.
--> [Generation location](https://github.com/MaruTama/Mengshen-pinyin-font/blob/e5d6e9e1770d849d6c17016683faf7c04d028473/res/phonics/duo_yin_zi/scripts/make_pattern_table.py#L237-L276)
+duoyinzi_exceptional_pattern.json is not built from a phrase table.
+`make_pattern_table.py` writes out the dictionary in `make_exceptional_pattern()` every time it runs (the dictionary is written by hand).
+The expected readings are written by hand in `phrase_of_exceptional_pattern.txt`.
+
+The project skill `.claude/skills/phrase-pattern/SKILL.md` has the steps for choosing a pattern for a phrase, adding or removing phrases, and what to do when a default reading changes.
 
 ## About the `order` number in duoyinzi_pattern_one.txt
 
@@ -66,7 +69,6 @@ happened before; see the commit
 ├── phrase_of_pattern_two.txt         <- Collection of idioms where 2 or more characters change in pinyin (Editable)
 ├── phrase_testcase.txt               <- Test cases used to verify if validate_phrase.py works effectively (read by tests/unit/data/test_validate_phrase.py; the "before" reading in each annotation must match the current default reading, which the test checks)
 └── scripts
-    ├── check_exsit_duoyinsi_on_word.py
     ├── make_pattern_table.py
     ├── phrase.py
     ├── phrase_holder.py
@@ -90,20 +92,22 @@ $ python make_pattern_table.py
 flowchart TB
     classDef noteclass fill:#fff5ad,stroke:#decc93;
 
-    id0["Is there a word duplication?<br/>validate_phrase.get_duplicate_word()"] -- yes --> id1[Remove duplicates]
-    id0 -- no --> id2["Is there a pattern that affects other words?<br/>validate_phrase.get_duplicate_pattern_of_word()"]
+    id0["Is there a word duplication?<br/>validate_phrase.get_duplicate_phrase()"] -- yes --> id1[Remove duplicates]
+    id0 -- no --> id2["Is there a pattern that affects other words?<br/>validate_phrase.get_duplicate_pattern_of_phrase()"]
     id2 -- yes --> id3["
-        The destination to write is phrase_of_exceptional_pattern.txt
+        validate_phrase.py stops here
 
         Generally, conform to the smaller pattern.
         For example, retain '阿谀' over '胶阿谀'
+        Only when both readings are needed, make it an exceptional pattern
+        (phrase_of_exceptional_pattern.txt and make_exceptional_pattern())
     "]
     id2 -- no --> id4["Are there 2 or more characters replaced homographs within a word?<br/>validate_phrase.get_multiple_replacement_by_duoyinzi()"]
     id4 -- yes --> id5["
                         Destination is phrase_of_pattern_two.txt
 
                         Create patterns for context-dependent multiple replacements.
-                        make_pattern_table.set_pattern_two()
+                        make_pattern_table.make_pattern_two()
                         
                         #Glyph names should be 'ss01'~'ss20'.
                         #ss00 is for glyphs without any Hanzi.
@@ -113,7 +117,7 @@ flowchart TB
                         Destination is phrase_of_pattern_one.txt
 
                         Create patterns for characters homographs to be replaced.
-                        make_pattern_table.set_pattern_one()
+                        make_pattern_table.make_pattern_one()
 
                         ・When all characters are solely composed of standard pinyin (not homographs):
                         　　Include characters with multiple pinyin readings (and read in standard pinyin this time) as soon as they are found. Thus, it's first-come, first-served.
@@ -129,15 +133,18 @@ flowchart TB
         [轴子] and [大轴子,压轴子]
         [着手] and [背着手]
         
-        Exception patterns are described as follows in the calt feature:
-        lookup calt {
-        　　ignore sub uni80CC uni7740' uni624B;
-        　　sub uni7740' uni624B by d;
-        } calt;
+        Exception patterns go into lookup_rclt_2 of the rclt feature
+        (pattern one is lookup_rclt_0, pattern two is lookup_rclt_1).
+        Rules are tried in the order they are written in
+        make_exceptional_pattern(), and only the first rule that matches applies.
+        Write the longer phrase (背着手) first.
+        An ignore entry (the character marked with ' is the target,
+        as in 背 着' 手) can put a rule that does nothing first.
+        It is not used now (None).
 
-        Thus, 
-        着手->着手
-        背着手->背d手
+        Thus,
+        着手 -> 着 is zhuó
+        背着手 -> 着 is zhe
         get replaced into separate patterns accordingly.
         "]:::noteclass
     id5 -.- SEVLNOTE1["
@@ -181,3 +188,9 @@ flowchart TB
     style SEVLNOTE1 text-align:left
     style SEVLNOTE2 text-align:left
 ```
+
+## Rules not shown in the flowchart
+
+- `compress_pattern_one_table()` in pattern one removes a character from the table, and moves its patterns to another character of the phrase, only when the character's patterns hold just one reading and that reading is the default one (a character with only non-default readings, such as 个 gè, stays). If there is no destination, the pattern is dropped (MaruTama/Mengshen-pinyin-font#87).
+- When a default reading (the first reading in `merged-mapping-table.txt`) changes, the number of replaced characters changes and phrases move between pattern one and pattern two. `validate_phrase.py` stops and tells you which phrases to move. The "before" reading in each annotation of `phrase_testcase.txt` must also match the current default reading.
+- See `.claude/skills/phrase-pattern/SKILL.md` for the steps and the decision tables.
