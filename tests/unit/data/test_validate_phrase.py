@@ -16,6 +16,11 @@ phrase_testcase.txt はそのまま検査関数へ渡せない（コメント行
 - カレントディレクトリ: pinyin_getter が相対パス（../../../../outputs）で読むため、
   スクリプトのディレクトリへ cwd を切り替えて import する。
 - res/phonics/duo_yin_zi/phrase_of_pattern_{one,two}.txt: 「問題のない入力」。
+
+このテストは今の既定の読み（merged-mapping-table.txt の先頭の読み）に追従する。
+既定の読みを変えたら、phrase_testcase.txt の注釈（`字: 前 -> 後` の「前」）も
+合わせて直すこと。食い違うと TestAnnotationsMatchDefaults が、どの字の注釈を
+どの値に直せばよいかを表示して落ちる。
 """
 
 import importlib
@@ -135,19 +140,9 @@ def vp():
 
 
 # --------------------------------------------------------------------------
-# 注釈が古くなっている語句（標準の読みが変わった等）。
-# phrase_testcase.txt を直せば xfail が外れる（strict なので 想定外に成功して落ちる）。
+# 期待どおりにならない語句は理由つきの strict xfail にする。
+# 原因を直すと想定外に成功して落ちるので、そのとき xfail を外す。
 # --------------------------------------------------------------------------
-STALE_DEFAULT_CHANGED = (
-    "注釈の「標準の読み」が merged-mapping-table.txt の現在の標準の読みと違う"
-    "（標準の読みが変わった）ため、置き換わる字の数が注釈より少ない"
-)
-STALE_TRAILING_SPACE = (
-    "読み 'rì ' の末尾に空白があり、標準の読み 'rì' と別物として数えられる"
-    "（phrase_testcase.txt の行のデータ誤り）"
-)
-
-
 def stale(reason):
     return pytest.mark.xfail(reason=reason, strict=True)
 
@@ -244,8 +239,9 @@ AFFECTING_PHRASES = [
 ]
 STALE_AFFECT = {
     "高兴": (
-        "データ節に 高兴 を含む別の語句が無く（高兴 の 1 行だけ）、検出される"
-        "材料が無い（データ節は古い写しで、含み合う語句が消えている）"
+        "データ節にも本体の語句表（phrase_of_pattern_one/two）にも、高兴 を含む"
+        "別の語句が無く（高兴 の 1 行だけ）、検出される材料が無い。含む語句を"
+        "読み付きで足すまで xfail"
     ),
 }
 AFFECT_PARAMS = [
@@ -342,50 +338,13 @@ REPEATED_CHAR_EXPECTED_COUNT = {
 }
 
 
-# 節「多音字が複数あるテスト」「地 の構造助詞 de」の各語句の、現在の
-# merged-mapping-table.txt の標準の読みに対する期待。注釈（`字: 前 -> 後`）の
-# うち前 != 後 の数が、置き換わる字の数（= 意図）。注釈が現状と合わない語句は
-# 下の表に理由を書いて xfail にする（phrase_testcase.txt を直せば外れる）。
-#
-# 値は (理由, 「返る／返らない」の判定も変わるか)。後者が False の語句（数え方
-# だけがずれる 种地）は、count のテストだけを xfail にする。
-def _default_changed(hanzi, ann_before, now, changes_returned=True):
-    return (
-        STALE_DEFAULT_CHANGED
-        + f"（{hanzi} は注釈の {ann_before} でなく {now} が標準）",
-        changes_returned,
-    )
-
-
-STALE_CASES = {
-    HEADING_DUOYINZI: {
-        "占卜": _default_changed("卜", "bo", "bǔ"),
-        "刨子": _default_changed("子", "zi", "zǐ"),
-        "乳臭未干": _default_changed("干", "gàn", "gān"),
-        "乐曲": _default_changed("曲", "qū", "qǔ"),
-        "漂泊": _default_changed("泊", "pō", "bó"),
-        "切削": _default_changed("切・削", "qiè・xuē", "qiē・xiāo"),
-        "数得着": _default_changed("着", "zhe", "zháo", changes_returned=False),
-        "帖子": _default_changed("子", "zi", "zǐ"),
-        "大轴子": _default_changed("子", "zi", "zǐ"),
-        "压轴子": _default_changed("子", "zi", "zǐ"),
-        "分子": _default_changed("子", "zi", "zǐ"),
-        "朝日": (STALE_TRAILING_SPACE, True),
-    },
-    HEADING_DE: {
-        "悄悄地": _default_changed("悄", "qiǎo", "qiāo"),
-        "简单地": _default_changed("单", "shàn", "dān"),
-        "种地": (
-            "注釈が 地 だけで、置き換わる 种（zhǒng → zhòng）の注釈が無い"
-            "（数えると 1 つ置き換わる）",
-            False,
-        ),
-    },
-}
-# 注釈の標準の読みが古いが、数えた結果は変わらない語句（xfail にしない）:
-#   挣揣・囊揣（揣 の標準は注釈の chuāi でなく chuǎi。どちらも chuài と違う）
-
-
+# 節「多音字が複数あるテスト」「地 の構造助詞 de」の各語句の期待。注釈
+# （`字: 前 -> 後`）のうち 前 != 後 の数が、置き換わる字の数（= 意図）。
+# 注釈の「前」は今の既定の読みに合わせてあるので（TestAnnotationsMatchDefaults
+# が確かめる）、数えた結果は注釈の数と一致する。
+# 既定の読みが変わって置き換わる字が 2 つ未満になった語句（刨子 など）は、
+# 「2 つ以上置き換わる語句」の例としては成り立たない。そのまま 2 つ未満として
+# 返らないことを確かめる（差し替えはオーナーが後で行う）。
 def _annotated_cases(heading):
     return [
         (phrase_of(line), line, intended_changes(notes))
@@ -393,22 +352,51 @@ def _annotated_cases(heading):
     ]
 
 
-def _case_params(heading, *, returned_test=False):
-    """(読みの行, 注釈から数えた置き換わる字の数) のパラメータ。
+def _case_params(heading):
+    """(読みの行, 注釈から数えた置き換わる字の数) のパラメータ。"""
+    return [
+        pytest.param(line, expected, id=phrase)
+        for phrase, line, expected in _annotated_cases(heading)
+    ]
 
-    returned_test=True は「語句が返るか」のテスト用。判定が変わらない語句は
-    xfail にしない。
-    """
-    stale_cases = STALE_CASES[heading]
-    params = []
-    for phrase, line, expected in _annotated_cases(heading):
-        marks = []
-        if phrase in stale_cases:
-            reason, changes_returned = stale_cases[phrase]
-            if changes_returned or not returned_test:
-                marks.append(stale(reason))
-        params.append(pytest.param(line, expected, id=phrase, marks=marks))
-    return params
+
+class TestAnnotationsMatchDefaults:
+    """注釈（`字: 前 -> 後`）の「前」は、今の既定の読みと一致していること。"""
+
+    @staticmethod
+    def mismatches(vp, lines):
+        found = []
+        for line, notes in annotated_blocks(lines):
+            for hanzi, before, _after in notes:
+                default = vp.PINYIN_MAPPING_TABLE[hanzi][0]
+                if before != default:
+                    found.append(
+                        f"{phrase_of(line)} の注釈 `{hanzi}: {before} -> ...` の"
+                        f" 「{before}」を、今の既定の読み「{default}」に直す"
+                    )
+        return found
+
+    def test_all_annotation_before_readings_are_current_defaults(self, vp):
+        """全注釈の「前」が merged-mapping-table.txt の既定の読みと同じ。"""
+        lines = section(HEADING_DUOYINZI) + section(HEADING_DE)
+        assert len(list(annotated_blocks(lines))) >= 30  # 入力の確認
+
+        found = self.mismatches(vp, lines)
+
+        assert (
+            found == []
+        ), (
+            "既定の読みが変わったので phrase_testcase.txt の注釈を直してください:\n"
+            + "\n".join(found)
+        )
+
+    def test_mismatch_message_names_the_fix(self, vp):
+        """食い違いがあれば、直す字と値を表示する（古い注釈を 1 つ渡して確認）。"""
+        found = self.mismatches(vp, ["刨子: bào/zǐ", " 子: zi -> zǐ"])
+
+        assert found == [
+            "刨子 の注釈 `子: zi -> ...` の 「zi」を、今の既定の読み「zǐ」に直す"
+        ]
 
 
 class TestCountVariationalPinyin:
@@ -474,9 +462,7 @@ class TestGetMultipleReplacementByDuoyinzi:
             "兴兴头头",
         ]
 
-    @pytest.mark.parametrize(
-        "line,expected", _case_params(HEADING_DUOYINZI, returned_test=True)
-    )
+    @pytest.mark.parametrize("line,expected", _case_params(HEADING_DUOYINZI))
     def test_duoyinzi_section_phrase_is_returned_iff_two_or_more(
         self, vp, tmp_path, line, expected
     ):
@@ -488,9 +474,7 @@ class TestGetMultipleReplacementByDuoyinzi:
 
         assert returned == ([phrase_of(line)] if expected >= 2 else [])
 
-    @pytest.mark.parametrize(
-        "line,expected", _case_params(HEADING_DE, returned_test=True)
-    )
+    @pytest.mark.parametrize("line,expected", _case_params(HEADING_DE))
     def test_de_section_phrase_is_returned_iff_two_or_more(
         self, vp, tmp_path, line, expected
     ):
@@ -653,7 +637,6 @@ class TestPatternTwo:
             line
             for line, notes in annotated_blocks(section(HEADING_DUOYINZI))
             if intended_changes(notes) >= 2
-            and phrase_of(line) not in STALE_CASES[HEADING_DUOYINZI]
         ]
         assert len(lines) >= 10
         path = write_phrase_file(tmp_path, lines)

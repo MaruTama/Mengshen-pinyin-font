@@ -39,31 +39,31 @@
 # 多音字が複数あるテスト
 占卜: zhān/bǔ
  占: zhàn -> zhān
-　卜: bo -> bǔ
+　卜: bǔ -> bǔ
 刨子: bào/zǐ
  刨: páo -> bào
-　子: zi -> zǐ
+　子: zǐ -> zǐ
 参差: cēn/cī
  参: cān -> cēn
 　差: chà -> cī
-朝日: zhāo/rì 
+朝日: zhāo/rì
  朝: cháo -> zhāo
-　日: rì -> rì 
+　日: rì -> rì
 乳臭未干: rǔ/xiù/wèi/gān
  臭: chòu -> xiù
-　干: gàn -> gān
+　干: gān -> gān
 处分: chǔ/fèn
  处: chù -> chǔ
 　分: fēn -> fèn
 调处: tiáo/chǔ
  调: diào -> tiáo
-　处: chù -> chǔ　
+　处: chù -> chǔ
 挣揣: zhèng/chuài
  挣: zhēng -> zhèng
- 揣: chuāi -> chuài
+ 揣: chuǎi -> chuài
 囊揣: nāng/chuài
  囊: náng -> nāng
-　揣: chuāi -> chuài
+　揣: chuǎi -> chuài
 少不更事: shào/bù/gēng/shì
  少: shǎo -> shào
 　更: gèng -> gēng
@@ -84,26 +84,26 @@
 　壳: ké -> qiào
 乐曲: yuè/qǔ
  乐: lè -> yuè
-　曲: qū -> qǔ
+　曲: qǔ -> qǔ
 漂泊: piāo/bó
  漂: piào -> piāo
-　泊: pō -> bó
+　泊: bó -> bó
 翘棱: qiáo/lēng
  翘: qiào -> qiáo
 　棱: léng -> lēng
 切削: qiē/xiāo
- 切: qiè -> qiē
-　削: xuē -> xiāo
+ 切: qiē -> qiē
+　削: xiāo -> xiāo
 数得着: shǔ/de/zháo
  数: shù -> shǔ
 　得: dé -> de
-　着: zhe -> zháo
+　着: zháo -> zháo
 踏实: tā/shi
  踏: tà -> tā
 　实: shí -> shi
 帖子: tiě/zǐ
  帖: tiē -> tiě
-　子: zi -> zǐ
+　子: zǐ -> zǐ
 吐血: tù/xiě
  吐: tǔ -> tù
 　血: xuè -> xiě
@@ -124,16 +124,16 @@
 　地: dì -> dì
 大轴子: dà/zhòu/zǐ
  轴: zhóu -> zhòu
-　子: zi -> zǐ
+　子: zǐ -> zǐ
 压轴子: yā/zhòu/zǐ
  轴: zhóu -> zhòu
-　子: zi -> zǐ
+　子: zǐ -> zǐ
 作坊: zuō/fang
  作: zuò -> zuō
  坊: fāng -> fang
 分子: fèn/zǐ
  分: fēn -> fèn
-　子: zi -> zǐ
+　子: zǐ -> zǐ
 
 # 地 の構造助詞 de（副詞的修飾語 + 地）と名詞の dì（issue #18）
 # 地 の標準の読みは dì。パターンに一致した文脈だけ de に置換する
@@ -142,14 +142,15 @@
 认真地: rèn/zhēn/de
  地: dì -> de
 悄悄地: qiāo/qiāo/de
- 悄: qiǎo -> qiāo
+ 悄: qiāo -> qiāo
 　地: dì -> de
 土地: tǔ/dì
  地: dì -> dì
 种地: zhòng/dì
+ 种: zhǒng -> zhòng
  地: dì -> dì
 简单地: jiǎn/dān/de
- 单: shàn -> dān
+ 单: dān -> dān
 　地: dì -> de
 舒服地: shū/fu/de
  服: fú -> fu
