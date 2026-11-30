@@ -153,7 +153,7 @@ python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
 
 ### yomilint — ビルドしたフォントの検査と差分（`tools/yomilint`）
 
-`phrase_check.py` が語句を base と head で比べるのに対し、yomilint は 1 つのフォントを仕様ファイル `tools/yomilint/mengshen.toml`（語句表は pattern_one / two / testcase / exceptional）に照らして検査し、2 つのフォントの差を報告する。`tools/yomilint` で実行する。フォントは `phrase_check.py build` / `all` の出力（`<work>/base/han_serif.ttf`、`<work>/head/han_serif.ttf` など）を使う。
+`phrase_check.py` が語句を base と head で比べるのに対し、yomilint は 1 つのフォントを仕様ファイル `tools/yomilint/mengshen.toml`（語句表は pattern_one / two / exceptional の 3 つ。`phrase_testcase.txt` は読まない）に照らして検査し、2 つのフォントの差を報告する。`tools/yomilint` で実行する。フォントは `phrase_check.py build` / `all` の出力（`<work>/base/han_serif.ttf`、`<work>/head/han_serif.ttf` など）を使う。
 
 ```bash
 cd tools/yomilint
