@@ -8,8 +8,12 @@ word's pypinyin reading. A word is "regressed" when base renders it correctly
 and head does not, "improved" for the opposite. Only chars whose default or
 patterns differ between base and head are evaluated (--all-chars: every char).
 
-This is an approximation (no chain-context interaction, no exceptional
-patterns); confirm findings with phrase_check.py (HarfBuzz on built fonts).
+This is an approximation: no chain-context interaction, and the exceptional
+patterns (the third lookup, lookup_rclt_2: duoyinzi_exceptional_pattern.json,
+expectations in phrase_of_exceptional_pattern.txt) are NOT read. A word that
+contains one of them (着手, 背着手, 轴子, 大轴子, 压轴子) is rendered here
+without its exceptional rule. Confirm findings with phrase_check.py (HarfBuzz
+on built fonts), which does check those phrases.
 
     python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
     python .claude/skills/reading-triage/scripts/sim_regress.py \\
