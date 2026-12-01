@@ -13,8 +13,11 @@ outputs
    └── duoyinzi_exceptional_pattern.json <- 特別なパターンのみで使う
 ```
 
-現在は、duoyinzi_exceptional_pattern.json の生成は手動にて生成している.
--> [生成箇所](https://github.com/MaruTama/Mengshen-pinyin-font/blob/e5d6e9e1770d849d6c17016683faf7c04d028473/res/phonics/duo_yin_zi/scripts/make_pattern_table.py#L237-L276)
+duoyinzi_exceptional_pattern.json は語句表から作らない。
+`make_pattern_table.py` の `make_exceptional_pattern()` に書いた辞書を、実行のたびに出力する（辞書は手で書く）。
+期待値は `phrase_of_exceptional_pattern.txt` に手で書く。
+
+語句をどのパターンに置くか、足す・消す・既定の読みが変わったときの手順は、プロジェクトのスキル `.claude/skills/phrase-pattern/SKILL.md` にまとめてある。
 
 ## duoyinzi_pattern_one.txt の番号（order）について
 
@@ -55,13 +58,11 @@ outputs
 
 ```text
 .
-├── NOTE.md
 ├── phrase_of_exceptional_pattern.txt <- 例外的な置換パターンを含む熟語集（編集可能）  
 ├── phrase_of_pattern_one.txt         <- 熟語の中で 0~1文字だけ拼音が変化する熟語集（編集可能）  
 ├── phrase_of_pattern_two.txt         <- 熟語の中で 2文字以上拼音が変化する熟語集（編集可能）
 ├── phrase_testcase.txt               <- validate_phrase.py が有効的に働くかどうかの確認に使ったテストケース（tests/unit/data/test_validate_phrase.py が入力に使う。注釈の「前」は今の既定の読みに合わせる。テストが確かめる）
 └── scripts
-    ├── check_exsit_duoyinsi_on_word.py
     ├── make_pattern_table.py
     ├── phrase.py
     ├── phrase_holder.py
@@ -85,20 +86,22 @@ $ python make_pattern_table.py
 flowchart TB
     classDef noteclass fill:#fff5ad,stroke:#decc93;
 
-    id0["単語の重複がある<br/>validate_phrase.get_duplicate_word()"] -- yes --> 重複を削除する
-    id0 -- no --> id1["他の単語に影響するパターンがある<br/>validate_phrase.get_duplicate_pattern_of_word()"]
+    id0["単語の重複がある<br/>validate_phrase.get_duplicate_phrase()"] -- yes --> 重複を削除する
+    id0 -- no --> id1["他の単語に影響するパターンがある<br/>validate_phrase.get_duplicate_pattern_of_phrase()"]
     id1 -- yes --> id2["
-        書き込み先は phrase_of_exceptional_pattern.txt になる
+        validate_phrase.py はここで止まる
 
         基本的に小さいパターンに合わせる
         例えば、「阿谀」と「胶阿谀」なら阿谀を残す
+        両方の読みが必要なものだけ、例外パターンにする
+        （phrase_of_exceptional_pattern.txt と make_exceptional_pattern()）
     "]
     id1 -- no --> id3["単語中で置き換わる文字（多音字)は2文字以上か<br/>validate_phrase.get_multiple_replacement_by_duoyinzi()"]
     id3 -- yes --> id4["
                         書き込み先はphrase_of_pattern_two.txtになる
 
                         文脈依存の複数置換のパターンを作成する
-                        make_pattern_table.set_pattern_two()
+                        make_pattern_table.make_pattern_two()
                         
                         #グリフの名前は、'ss01'~'ss20'にする。
                         #ss00 は何も付いていない漢字のグリフにする
@@ -108,7 +111,7 @@ flowchart TB
                         書き込み先はphrase_of_pattern_one.txtになる
 
                         置き換わる文字（多音字）に対して、パターンを作成する
-                        make_pattern_table.set_pattern_one()
+                        make_pattern_table.make_pattern_one()
 
                         ・すべての文字が標準的なピンイン（多音字ではない）のみで構成される単語のとき
                         　　ピンインを複数持つ(かつ今回は標準的なピンインで読む）漢字を見つけ次第入れる。つまり先勝ちで詰めていく。
@@ -124,15 +127,16 @@ flowchart TB
         [轴子]と[大轴子,压轴子]
         [着手]と[背着手]
         
-        例外パターンは下記のように calt feature を記述する
-        lookup calt {
-        　　ignore sub uni80CC uni7740' uni624B;
-        　　sub uni7740' uni624B by d;
-        } calt;
+        例外パターンは rclt feature の lookup_rclt_2 に入る
+        （パターン 1 は lookup_rclt_0、パターン 2 は lookup_rclt_1）
+        規則は make_exceptional_pattern() に書いた順に試され、
+        最初に一致した規則だけが働く。長い語句（背着手）を先に書く
+        ignore（背 着' 手 のように ' を付けた字が対象）で
+        何もしない規則を先に置くこともできる。今は使っていない（None）
 
         すると
-        着手->着手
-        背着手->背d手
+        着手 -> 着 が zhuó
+        背着手 -> 着 が zhe
         のように、それぞれ別パターンに置換される
         "]:::noteclass
     id4 -.- SEVLNOTE1["
@@ -176,3 +180,9 @@ flowchart TB
     style SEVLNOTE1 text-align:left
     style SEVLNOTE2 text-align:left
 ```
+
+## 流れ図に書かれていない規則
+
+- パターン 1 の `compress_pattern_one_table()` は、字のパターンが既定の読み 1 つだけのとき（既定でない読みだけの字は残す）、その字を表から外して語句の別の字へ移す。移し先が無ければそのパターンは落ちる（MaruTama/Mengshen-pinyin-font#87）。
+- 既定の読み（`merged-mapping-table.txt` の先頭）が変わると、置き換わる字の数が変わり、語句がパターン 1 と 2 の間を移る。`validate_phrase.py` が止めて、移す語句を知らせる。`phrase_testcase.txt` の注釈の「前」も今の既定の読みに合わせる。
+- 手順と判定の表は `.claude/skills/phrase-pattern/SKILL.md` を見る。

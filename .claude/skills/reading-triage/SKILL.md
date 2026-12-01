@@ -94,7 +94,7 @@ cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py && cd -
 
 同じ `make_pattern_table.py` の実行で、パターン 1（`outputs/duoyinzi_pattern_one.txt`）、パターン 2（`outputs/duoyinzi_pattern_two.json`）、例外パターン（`outputs/duoyinzi_exceptional_pattern.json`）の 3 つが再生成される。再生成の後に `git status` と `git diff --stat` で、この 3 つと `outputs/merged-mapping-table.txt` の差分が意図した字・語句だけか確かめる。
 
-既定の読みが変わると熟語の振り分けも変わる: 非既定字の数が 2 以上 → `phrase_of_pattern_two.txt`、1 → pattern_one。`make_pattern_table.py` が「2文字以上 多音字を含んでいます」で止まったら移す。
+既定の読みが変わると熟語の振り分けも変わる: 非既定字の数が 2 以上 → `phrase_of_pattern_two.txt`、1 → pattern_one。`make_pattern_table.py` が「下記の単語を phrase_of_pattern_two.txt に移動させてください」（`validate_phrase.py` の検査。終了コードは 0）で止まったら移す。語句をどの表に置くかの規則と、足す・消す・移す手順は `.claude/skills/phrase-pattern/SKILL.md` を見る。
 
 ### 例外パターン
 
