@@ -104,12 +104,12 @@ cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py && cd -
 
 | 場所 | 役割 |
 | --- | --- |
-| `make_exceptional_pattern()` の辞書（`lookup_table` と `patterns`） | フォントに入る規則。`lookup_table` は字 → 異読のグリフ（`着.ss04` など。ss 番号は `merged-mapping-table.txt` の読みの添字 + 1）、`patterns` は語句ごとの文脈と、どの位置にどの lookup をかけるか |
+| `make_exceptional_pattern()` の辞書（`lookup_table` と `patterns`） | フォントに入る規則。`lookup_table` は字 → 異読のグリフ（`着.ss05` など。ss 番号は `merged-mapping-table.txt` の読みの添字 + 1）、`patterns` は語句ごとの文脈と、どの位置にどの lookup をかけるか |
 | `res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt` | 期待値（今は 5 語句: 着手、背着手、轴子、大轴子、压轴子）。1 行に `語句: 読み/読み` をカンマと空白で区切って複数書く。yomilint（`mengshen.toml`）、webapp の gsub_checker、`phrase_check.py` が読む |
 
 - 規則は `patterns` に書いた順に試され、最初に一致したものだけが働く。短い語句を含む長い語句は先に書く（`背着手` を `着手` より前。着手 の 着 は zhuó、背着手 の 着 は zhe）。
 - 1 つの語句で複数の位置を替えられる（大轴子 は 轴 と 子 の 2 位置）。`{"字": None}` の位置は文脈として使うだけで替えない。
-- `ignore`（`"背 着' 手"` のように、`'` を付けた字が対象）を書くと、何もしない規則を先に置いて後ろの規則を止められる（今の辞書では `None` で、順序だけで止めている）。
+- `ignore`（`"背 着' 手"` のように、`'` を付けた字が対象）を書くと、何もしない規則を先に置いて後ろの規則を止められる（背着手 で使っている）。
 - 例外パターンにするのは、パターン 1・2 の語句表に書けない語句。`validate_phrase.py` はパターン 1 の表で、別の語句を含む語句（阿谀 と 胶阿谀 のような）を拒否する（`get_duplicate_pattern_of_phrase`）。含み合う 2 語句の読みがどちらも必要なもの（着手 zhuó と 背着手 zhe、轴子 と 大轴子・压轴子）は、例外パターンに置き、長い方を先に書く。普通の「この字がこの文脈ならこの読み」は、異読の字が 1 つならパターン 1、2 つ以上ならパターン 2 に書く。
 - 変えたら `phrase_of_exceptional_pattern.txt` も合わせ、再生成して `duoyinzi_exceptional_pattern.json` の差分を確かめ、`phrase_check.py` と yomilint `context/phrase` で期待どおり読まれるか確かめる。
 

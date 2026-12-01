@@ -31,7 +31,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 - 3 つの lookup は `rclt` feature に `lookup_rclt_0` → `lookup_rclt_1` → `lookup_rclt_2` の順で入る（`src/refactored/tables/gsub_table_generator.py` の `features` と `_make_lookup_order`）。前の lookup が書き換えた並びに、次の lookup がかかる。規則の `match` は元の字のグリフで書かれるので、前の lookup で異読のグリフに変わった字は、後の lookup の規則に一致しない（この連鎖の影響はコードから読んだもの。実フォントでの確認は下の「既知の落とし穴」）。
 - パターン 1 は 1 つのパターン（`~` が置き換える位置、ほかは文脈）が 1 つの規則になり、`lookup_rclt_0` に入る。`order` が 2 以上の行だけが規則になる（`_load_pattern_data` が `order == 1` を読み飛ばす）。`order` は読みの添字 + 1 で、`ss` の番号と同じ。`order` が 12 以上の行があると `ValueError`（`_make_rclt0_feature` の `max_num_patterns > 10`）。
 - パターン 2 は語句 1 つが 1 つの規則（語句全体を文脈にして、置き換わる位置それぞれに lookup をかける）。規則の順は語句表の行の順。
-- 例外パターンは `patterns` に書いた順に試され、最初に一致した規則だけが働く。長い語句を先に書く。`ignore`（`"背 着' 手"` のように `'` を付けた字が対象）を書くと、何もしない規則を先に置ける。今の辞書は全部 `ignore: None` で、順序だけで止めている。
+- 例外パターンは `patterns` に書いた順に試され、最初に一致した規則だけが働く。長い語句を先に書く。`ignore`（`"背 着' 手"` のように `'` を付けた字が対象）を書くと、何もしない規則を先に置ける。背着手 だけが `ignore` を使う（着 が既定の zhe なので替える lookup が無い）。
 
 ## 振り分けの規則
 
@@ -105,10 +105,11 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 | 場所 | 役割 |
 | --- | --- |
-| `make_exceptional_pattern()` の辞書（`res/phonics/duo_yin_zi/scripts/make_pattern_table.py`） | フォントに入る規則。`lookup_table` は字 → 異読のグリフ（`着.ss04` など。`ss` の番号は `merged-mapping-table.txt` の読みの添字 + 1）、`patterns` は語句ごとの文脈と、どの位置にどの lookup をかけるか |
+| `make_exceptional_pattern()` の辞書（`res/phonics/duo_yin_zi/scripts/make_pattern_table.py`） | フォントに入る規則。`lookup_table` は字 → 異読のグリフ（`着.ss05` など。`ss` の番号は `merged-mapping-table.txt` の読みの添字 + 1）、`patterns` は語句ごとの文脈と、どの位置にどの lookup をかけるか |
 | `phrase_of_exceptional_pattern.txt` | 期待値（今は 着手、背着手、轴子、大轴子、压轴子）。yomilint（`mengshen.toml`）、webapp の gsub_checker、`phrase_check.py` が読む |
 
 - 含み合う語句は、長い方を `patterns` の先に書く（背着手 を 着手 より前）。短い方は `ignore` なしで足りる。
+- 異読にしたい字が既定の読みのとき（背着手 の 着 は既定の zhe）は、グリフを替えず、`ignore`（`"背 着' 手"`）と全位置 `None` の `pattern` で何もしない規則を置いて、短い方の規則を止める。
 - `{"字": None}` の位置は文脈として使うだけで替えない。1 つの語句で複数の位置を替えられる（大轴子 は 轴 と 子）。
 - 異読の `ss` の番号は手書きなので、字の読みの並びが変わったら確かめる（`tests/unit/data/test_pattern_table_consistency.py::TestExceptionalPattern` が 着・轴・子 の番号を見る）。
 - 変えたら `phrase_of_exceptional_pattern.txt` も合わせ、再生成して `duoyinzi_exceptional_pattern.json` の差分を確かめる。ビルドして `phrase_check.py` と yomilint `context/phrase` で期待どおり読まれるかを見る（手順は reading-triage）。

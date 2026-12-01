@@ -142,7 +142,8 @@ flowchart TB
         Write the longer phrase (背着手) first.
         An ignore entry (the character marked with ' is the target,
         as in 背 着' 手) can put a rule that does nothing first.
-        It is not used now (None).
+        It is used for 背着手 (zhe is the default reading of 着, so no glyph
+        is replaced; the rule only stops the 着手 rule).
 
         Thus,
         着手 -> 着 is zhuó
