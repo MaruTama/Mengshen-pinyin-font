@@ -257,7 +257,7 @@ pytest-watch --clear
 
 ```bash
 # 1. 🔴 Red: Create characterization tests for existing functionality
-python -m pytest tests/integration/test_font_output_baseline.py
+python -m pytest tests/integration/test_complete_pipeline.py
 
 # 2. 🔴 Red: Write tests for new features/refactoring
 python -m pytest tests/unit/test_new_feature.py  # Should fail (Red)
@@ -411,7 +411,7 @@ $ lefthook version
 Configured hooks:
 
 - **pre-commit**: Code formatting (Black + isort), linting (flake8), security checks, markdownlint (auto-fixing), spell checking
-- **pre-push**: Core functionality tests (unit + security)
+- **pre-push**: Core functionality tests (unit + security), basic quality checks (black / isort / flake8), security checks (bandit)
 
 ### Development Workflow
 
@@ -446,12 +446,29 @@ lefthook run pre-push
 ![Pinyin display area size configuration diagram](../imgs/outline.png)
 
 ```json
+    # han_serif
     METADATA_FOR_PINYIN = {
         "pinyin_canvas":{
             "width"    : 850,   # The width of the canvas.
             "height"   : 283.3, # The height of the canvas.
             "base_line": 935,   # The height from the bottom of the Chinese character canvas to pinyin canvas.
             "tracking" : 22.145 # Character spacing in the pinyin display area (Tracking is about uniform spacing across a text selection).
+        },
+        "expected_hanzi_canvas":{
+            "width" : 1000, # Expected Width of the Chinese character canvas.
+            "height": 1000, # Expected height of the Chinese character canvas.
+        }
+    }
+```
+
+```json
+    # handwritten
+    METADATA_FOR_PINYIN = {
+        "pinyin_canvas":{
+            "width"    : 800,   # The width of the canvas.
+            "height"   : 300,   # The height of the canvas.
+            "base_line": 880,   # The height from the bottom of the Chinese character canvas to pinyin canvas.
+            "tracking" : 5      # Character spacing in the pinyin display area (Tracking is about uniform spacing across a text selection).
         },
         "expected_hanzi_canvas":{
             "width" : 1000, # Expected Width of the Chinese character canvas.
@@ -521,13 +538,13 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 `aalt` is set to display the alternative characters.
 
 - `aalt_0` is set to "gsub_single". In use case, a symbol character and when the pronunciation changes only one Chinese character.
-- `aalt_1` is set to `gsub_alternate`. In use case, When the pronunciation changes more than two Chinese characters.
+- `aalt_1` is set to `gsub_alternate`. In use case, When the pronunciation changes two or more Chinese characters.
 
 `rclt` is used for homograph substitution.
 This feature is used for chaining contextual substitution
 
 - `pattern one` is pattern of the pronunciation changes only one Chinese character.
-- `pattern two` is pattern of the pronunciation changes more than two Chinese characters.
+- `pattern two` is pattern of the pronunciation changes two or more Chinese characters.
 - `exception pattern` is pattern of the duplicates that affect phrases of pattern one or two.
   [to details](../res/phonics/duo_yin_zi/README_EN.md)
 
@@ -582,7 +599,7 @@ This feature is used for chaining contextual substitution
 | lookup_pattern_1N | pattern two |
 | lookup_pattern_2N | exception pattern |
 
-- The order of 1~n in [duoyinzi_pattern_one.txt](../outputs/duoyinzi_pattern_one.txt) follows [marged-mapping-table.txt](../outputs/marged-mapping-table.txt), If order is 1 as the standard reading. Is order sequence match with ss0N.
+- The order of 1~n in [duoyinzi_pattern_one.txt](../outputs/duoyinzi_pattern_one.txt) follows [merged-mapping-table.txt](../outputs/merged-mapping-table.txt). Number 1 is the standard reading, and the order matches ss0N.
 
 e.g.:
 
@@ -596,7 +613,7 @@ U+5F3A: qiáng,qiǎng,jiàng  #强
 3, 强, jiàng, [~嘴|倔~]
 ```
 
-- lookup rclt summarizes the reading pattern by. `rclt0` is `pattern one`.  `rclt1` is `pattern two`。 `rclt2` is `exception pattern`.
+- lookup rclt summarizes the reading pattern by. `lookup_rclt_0` is `pattern one`. `lookup_rclt_1` is `pattern two`. `lookup_rclt_2` is `exception pattern`.
 - [duoyinzi_pattern_two.json](../outputs/duoyinzi_pattern_two.json) and [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json) a notation similar to [Glyphs](https://glyphsapp.com/) and [OpenType™ Feature File](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5.f)
 - ignore tag specifies the phrase to be affected. And attach a single quote to a specific character that is affected.
     Refer to ignore tag in [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json).
