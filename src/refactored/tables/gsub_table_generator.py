@@ -145,45 +145,62 @@ class GSUBTableGenerator:
 
         return self.gsub_data
 
+    def _require_table(self, path: Path) -> None:
+        """Fail the build when a generated polyphone table is missing.
+
+        Silently skipping a table would ship a font without the contextual
+        readings of that group, so a missing file is an error.
+        """
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Polyphone table not found: {path}. "
+                "Generate it with: "
+                "python res/phonics/duo_yin_zi/scripts/make_pattern_table.py"
+            )
+
     def _load_pattern_data(self) -> None:
         """Load pattern files."""
+        for table_path in (
+            self.single_table_path,
+            self.multi_table_path,
+            self.overlap_table_path,
+        ):
+            self._require_table(table_path)
+
         # Single substitution (single character patterns)
         self.single = [{}]
-        if self.single_table_path.exists():
-            with open(self.single_table_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    parts = line.rstrip("\n").split(", ")
-                    if len(parts) >= 4:
-                        str_order, hanzi, pinyin, patterns = parts
-                        order = int(str_order)
+        with open(self.single_table_path, "r", encoding="utf-8") as f:
+            for line in f:
+                parts = line.rstrip("\n").split(", ")
+                if len(parts) >= 4:
+                    str_order, hanzi, pinyin, patterns = parts
+                    order = int(str_order)
 
-                        # Skip order 1 (standard pronunciation)
-                        # レガシーコードコメント:
-                        # > duoyinzi_single.txt の order = 1 は標準的なピンインなので無視する
-                        if order == 1:
-                            continue
+                    # Skip order 1 (standard pronunciation)
+                    # レガシーコードコメント:
+                    # > duoyinzi_single.txt の order = 1 は標準的なピンインなので無視する
+                    if order == 1:
+                        continue
 
-                        # Order 2+ -> index 0+
-                        # レガシーコードコメント:
-                        # > 2 から異読のピンイン。添字に使うために -2 して 0 にする。
-                        idx = order - 2
-                        while len(self.single) <= idx:
-                            self.single.append({})
+                    # Order 2+ -> index 0+
+                    # レガシーコードコメント:
+                    # > 2 から異読のピンイン。添字に使うために -2 して 0 にする。
+                    idx = order - 2
+                    while len(self.single) <= idx:
+                        self.single.append({})
 
-                        self.single[idx][hanzi] = {
-                            "variational_pronunciation": pinyin,
-                            "patterns": patterns,
-                        }
+                    self.single[idx][hanzi] = {
+                        "variational_pronunciation": pinyin,
+                        "patterns": patterns,
+                    }
 
         # Multi substitution (multiple character patterns)
-        if self.multi_table_path.exists():
-            with open(self.multi_table_path, "rb") as f:
-                self.multi = orjson.loads(f.read())
+        with open(self.multi_table_path, "rb") as f:
+            self.multi = orjson.loads(f.read())
 
         # Overlapping phrases
-        if self.overlap_table_path.exists():
-            with open(self.overlap_table_path, "rb") as f:
-                self.overlap = orjson.loads(f.read())
+        with open(self.overlap_table_path, "rb") as f:
+            self.overlap = orjson.loads(f.read())
 
     def _make_aalt_feature(self) -> None:
         """Generate aalt feature."""
