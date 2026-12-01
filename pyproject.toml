@@ -17,7 +17,7 @@ Homepage = "https://github.com/MaruTama/Mengshen-pinyin-font"
 Repository = "https://github.com/MaruTama/Mengshen-pinyin-font"
 
 [project.scripts]
-mengshen-font = "src.main:main"
+mengshen-font = "refactored.cli.main:main"
 
 [project.optional-dependencies]
 webapp = [
