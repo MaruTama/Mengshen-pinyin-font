@@ -112,8 +112,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 1. mapping を先に再生成する（`make_unicode_pinyin_map_table.py`。pattern は `outputs/merged-mapping-table.txt` を読む）。
 2. `make_pattern_table.py` を実行する。差分が意図した字だけか `git diff --stat` と `git diff outputs/` で見る。重なり語句の `ss` 番号も作り直される。
-3. `phrase_testcase.txt` の注釈（`字: 前 -> 後`）の「前」は今の既定の読みに合わせる。`python -m pytest tests/unit/data/test_validate_phrase.py -q` が、どの字の注釈をどの値に直すかを出して落ちる。
-4. 新しい既定の読みで、同じ読みで含み合い含む語句が何も足さない組ができると、検査が止める。短い方を残す。
+3. 新しい既定の読みで、同じ読みで含み合い含む語句が何も足さない組ができると、検査が止める。短い方を残す。
 
 ## 止まったとき
 

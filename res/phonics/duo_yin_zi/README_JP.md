@@ -69,7 +69,6 @@ outputs
 ```text
 .
 ├── phrases.txt                       <- 多音字の語句表（編集可能。手で書くのはこれだけ）
-├── phrase_testcase.txt               <- 語句表の検査が有効的に働くかどうかの確認に使ったテストケース（tests/unit/data/test_validate_phrase.py が入力に使う。注釈の「前」は今の既定の読みに合わせる。テストが確かめる）
 └── scripts
     ├── make_pattern_table.py         <- phrases.txt から outputs の 3 つの表を作る
     ├── phrase_source.py              <- 語句表の読み込み、検査、振り分け、重なり語句の規則（標準ライブラリのみ）
@@ -149,5 +148,5 @@ $ python make_pattern_table.py
 
 ## 補足
 
-- 既定の読みが変わると、置き換わる字の数が変わり、語句の振り分けも変わる。語句表は書き換えなくてよい。`phrase_testcase.txt` の注釈の「前」は今の既定の読みに合わせる。
+- 既定の読みが変わると、置き換わる字の数が変わり、語句の振り分けも変わる。語句表は書き換えなくてよい。
 - 手順と判定の表は `.claude/skills/phrase-pattern/SKILL.md` を見る。

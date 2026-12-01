@@ -75,7 +75,6 @@ happened before; see the commit
 ```text
 .
 ├── phrases.txt                       <- The phrase table (Editable; the only hand-written data)
-├── phrase_testcase.txt               <- Test cases used to verify that the phrase-table checks work (read by tests/unit/data/test_validate_phrase.py; the "before" reading in each annotation must match the current default reading, which the test checks)
 └── scripts
     ├── make_pattern_table.py         <- Builds the three tables in outputs from phrases.txt
     ├── phrase_source.py              <- Reading, checking and classifying phrases, overlapping-phrase rules (standard library only)
@@ -153,5 +152,5 @@ N in `lookup_multi_N` is the reading index - 1 (the ss number - 2).
 
 ## Notes
 
-- When a default reading changes, the number of non-default characters changes and so does the classification. The phrase table does not need editing. The "before" reading in each annotation of `phrase_testcase.txt` must match the current default reading.
+- When a default reading changes, the number of non-default characters changes and so does the classification. The phrase table does not need editing.
 - See `.claude/skills/phrase-pattern/SKILL.md` for the steps and the decision tables.

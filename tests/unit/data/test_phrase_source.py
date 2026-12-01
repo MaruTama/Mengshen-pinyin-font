@@ -116,6 +116,14 @@ class TestCheck:
         lines = ("着手: zhuó/shǒu", "背着手: bèi/zhe/shǒu")
         assert ps.check(phrases(ps, *lines), TABLE) == []
 
+    def test_one_inner_in_two_outers_reports_each_outer(self, ps):
+        """含まれる語句が複数の語句に含まれるとき、含む語句ごとに誤りを出す。"""
+        items = phrases(ps, "阿谀: ē/yú", "胶阿谀: jiāo/ē/yú", "阿谀手: ē/yú/shǒu")
+        errors = ps.check(items, TABLE)
+        assert len(errors) == 2
+        assert any("胶阿谀" in e for e in errors)
+        assert any("阿谀手" in e for e in errors)
+
 
 class TestConsistentContainment:
     """読みが一致する含み合い。含む語句に、含まれる語句の規則が置き換えない字の
@@ -263,6 +271,27 @@ class TestContainment:
         assert [(a.text, b.text) for a, b in consistent] == [("阿谀", "胶阿谀")]
         assert [(a.text, b.text) for a, b in conflicting] == [("着手", "背着手")]
 
+    def test_inner_is_found_at_start_middle_and_end(self, ps):
+        items = phrases(
+            ps,
+            "得起: de/qǐ",
+            "得起参: de/qǐ/shēn",
+            "禁得起: jīn/de/qǐ",
+            "禁得起参: jīn/de/qǐ/shēn",
+        )
+        consistent, conflicting = ps.containment_pairs(items)
+        assert sorted(
+            b.text for a, b in consistent + conflicting if a.text == "得起"
+        ) == [
+            "得起参",
+            "禁得起",
+            "禁得起参",
+        ]
+
+    def test_unrelated_phrases_have_no_pair(self, ps):
+        items = phrases(ps, "参差: cēn/cī", "着手: zhuó/shǒu")
+        assert ps.containment_pairs(items) == ([], [])
+
     def test_every_occurrence_is_compared(self, ps):
         items = phrases(ps, "阿谀: ē/yú", "阿谀阿谀: ē/yú/ā/yú")
         _, conflicting = ps.containment_pairs(items)
@@ -300,6 +329,19 @@ class TestClassify:
             ["背着手", "着手"],
             ["大轴子", "压轴子", "轴子"],
         ]
+
+    def test_repeated_char_is_counted_per_position(self, ps):
+        """同じ字が語句に複数回出ても、字の位置ごとに既定の読みと比べて数える。"""
+        items = phrases(
+            ps,
+            "来来: lái/lái",  # 0
+            "禁禁: jìn/jīn",  # 1
+            "着着: zhe/zhuó",  # 2（どちらも既定 zháo ではない）
+        )
+        assert [len(ps.non_default_positions(p, TABLE)) for p in items] == [0, 1, 2]
+        result = ps.classify(items, TABLE)
+        assert texts(result.single) == ["来来", "禁禁"]
+        assert texts(result.multi) == ["着着"]
 
     def test_non_default_positions(self, ps):
         (p,) = phrases(ps, "大轴子: dà/zhòu/zi")

@@ -13,9 +13,7 @@ Subcommands (run from the repo root with the project venv python):
       standalone default of every char whose default/reading set changed, and
       every phrase of base+head phrases.txt (for a ref from before the single
       phrase table: phrase_of_pattern_one/two + phrase_of_exceptional_pattern)
-      (+ --extra files). phrase_testcase.txt is
-      not read: it is input for testing validate_phrase.py (duplicates and
-      contradicting readings on purpose), not a table of expected readings.
+      (+ --extra files).
       Prints newly broken (pass on base, fail on head) and fixed lists; exits 1
       when something newly broke or numGlyphs changed (unless
       --allow-glyph-change).
