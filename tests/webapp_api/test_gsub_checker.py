@@ -140,6 +140,8 @@ class TestExpectedPhrases:
             "强嘴拗舌",
             "中人",
             "薄寒中人",
+            "闹哄",
+            "闹哄哄",
         }
         phrases_txt = (gsub_checker._phrase_dir() / "phrases.txt").read_text(
             encoding="utf-8"

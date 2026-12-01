@@ -22,10 +22,13 @@ EXPECTED_PHRASES = {
     # 哄 hǒng default
     "哄抢": "hōng/qiǎng",
     "一哄而上": "yì/hōng/ér/shàng",
+    "一哄而起": "yī/hòng/ér/qǐ",
+    "乱哄哄": "luàn/hōng/hōng",
+    "闹哄哄": "nào/hōng/hōng",
     # 曲 qū default
     "作曲": "zuò/qǔ",
     "协奏曲": "xié/zòu/qǔ",
-    "间奏曲": "jiàn/zòu/qǔ",
+    "间奏曲": "jiān/zòu/qǔ",
     "旋曲": "xuán/qǔ",
     # 拗 ǎo default
     "执拗": "zhí/niù",
@@ -35,10 +38,15 @@ EXPECTED_PHRASES = {
     "着火": "zháo/huǒ",
     # 舍 shě default
     "校舍": "xiào/shè",
+    "东家西舍": "dōng/jiā/xī/shè",
+    "打家截舍": "dǎ/jiā/jié/shè",
     # 薄 báo default
     "刻薄": "kè/bó",
     "单薄": "dān/bó",
     "薄寒中人": "bó/hán/zhòng/rén",
+    "厚薄": "hòu/bó",
+    "瘠薄": "jí/bó",
+    "轻口薄舌": "qīng/kǒu/bó/shé",
     # 伺 cì default
     "窥伺": "kuī/sì",
     # 佣 yōng default
@@ -49,10 +57,12 @@ EXPECTED_PHRASES = {
     "强横": "qiáng/hèng",
     # 撩 liāo default
     "撩拨": "liáo/bō",
+    "撩开": "liáo/kāi",
     # 扒 bā default
     "扒手": "pá/shǒu",
     # 豁 huō default
     "显豁": "xiǎn/huò",
+    "开豁": "kāi/huò",
     # 叶 yè default
     "叶韵": "xié/yùn",
     # 咋 zǎ default

@@ -385,6 +385,7 @@ MASTER_OVERLAP = {
 # zhe になったので 背着手 は何も替えず（ignore で 着手 を止める）、着手 は ss05。
 # 旧い既定の読みの語を足した後は、强嘴拗舌・薄寒中人 が 强嘴・中人 と族になる
 # （强嘴 の 强 は jiàng、中人 は 薄寒中人 の 薄 と 中 に別の規則が要る）。
+# 闹哄哄 も 闹哄 と族になる（哄 を 2 か所とも hōng にする規則が要る）。
 CURRENT_OVERLAP = {
     "lookup_table": {
         "lookup_overlap_0": {
@@ -395,6 +396,7 @@ CURRENT_OVERLAP = {
             "着": "着.ss05",
             "薄": "薄.ss02",
             "轴": "轴.ss02",
+            "哄": "哄.ss02",
         },
     },
     "patterns": {
@@ -443,6 +445,18 @@ CURRENT_OVERLAP = {
                 {"轴": "lookup_overlap_0"},
                 {"子": "lookup_overlap_0"},
             ],
+        },
+        "闹哄哄": {
+            "ignore": None,
+            "pattern": [
+                {"闹": None},
+                {"哄": "lookup_overlap_0"},
+                {"哄": "lookup_overlap_0"},
+            ],
+        },
+        "闹哄": {
+            "ignore": None,
+            "pattern": [{"闹": None}, {"哄": "lookup_overlap_0"}],
         },
     },
 }
@@ -509,17 +523,21 @@ class TestRealData:
 
     def test_classification_counts(self, ps, real):
         result = ps.classify(*real)
-        assert (len(result.single), len(result.multi)) == (2128, 56)
+        assert (len(result.single), len(result.multi)) == (2136, 56)
         assert [texts(f) for f in result.overlap] == [
             ["强嘴拗舌", "强嘴"],
             ["薄寒中人", "中人"],
             ["背着手", "着手"],
             ["大轴子", "压轴子", "轴子"],
+            ["闹哄哄", "闹哄"],
         ]
 
     def test_containment_pairs(self, ps, real):
         consistent, conflicting = ps.containment_pairs(real[0])
-        assert [(a.text, b.text) for a, b in consistent] == [("强嘴", "强嘴拗舌")]
+        assert [(a.text, b.text) for a, b in consistent] == [
+            ("强嘴", "强嘴拗舌"),
+            ("闹哄", "闹哄哄"),
+        ]
         assert sorted((a.text, b.text) for a, b in conflicting) == [
             ("中人", "薄寒中人"),
             ("着手", "背着手"),
@@ -537,6 +555,7 @@ class TestRealData:
             ("着手", "背着手"),
             ("轴子", "压轴子"),
             ("轴子", "大轴子"),
+            ("闹哄", "闹哄哄"),
         ]
 
     def test_overlap_rules(self, ps, real):

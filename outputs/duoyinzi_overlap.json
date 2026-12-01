@@ -7,7 +7,8 @@
             "中": "中.ss02",
             "着": "着.ss05",
             "轴": "轴.ss02",
-            "子": "子.ss02"
+            "子": "子.ss02",
+            "哄": "哄.ss02"
         }
     },
     "patterns": {
@@ -106,6 +107,31 @@
                 },
                 {
                     "子": "lookup_overlap_0"
+                }
+            ]
+        },
+        "闹哄哄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "闹": null
+                },
+                {
+                    "哄": "lookup_overlap_0"
+                },
+                {
+                    "哄": "lookup_overlap_0"
+                }
+            ]
+        },
+        "闹哄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "闹": null
+                },
+                {
+                    "哄": "lookup_overlap_0"
                 }
             ]
         }

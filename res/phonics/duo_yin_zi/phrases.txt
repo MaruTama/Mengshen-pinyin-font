@@ -1926,6 +1926,11 @@
 闹哄: nào/hōng
 一哄而上: yì/hōng/ér/shàng
 趁哄打劫: chèn/hōng/dǎ/jié
+乱哄哄: luàn/hōng/hōng
+闹哄哄: nào/hōng/hōng
+
+# 哄: hòng で読む語（既定は hǒng、旧い既定は hōng）
+一哄而起: yī/hòng/ér/qǐ
 
 # 曲: qǔ で読む語（既定は qū）
 作曲: zuò/qǔ
@@ -1957,7 +1962,7 @@
 旋曲: xuán/qǔ
 前奏曲: qián/zòu/qǔ
 协奏曲: xié/zòu/qǔ
-间奏曲: jiàn/zòu/qǔ
+间奏曲: jiān/zòu/qǔ
 变奏曲: biàn/zòu/qǔ
 安魂曲: ān/hún/qǔ
 幻想曲: huàn/xiǎng/qǔ
@@ -2035,6 +2040,8 @@
 筑舍道傍: zhù/shè/dào/bàng
 退避三舍: tuì/bì/sān/shè
 魂不守舍: hún/bù/shǒu/shè
+东家西舍: dōng/jiā/xī/shè
+打家截舍: dǎ/jiā/jié/shè
 
 # 薄: bó で読む語（既定は báo）
 佻薄: tiāo/bó
@@ -2043,6 +2050,9 @@
 命薄: mìng/bó
 喷薄: pēn/bó
 微薄: wēi/bó
+厚薄: hòu/bó
+瘠薄: jí/bó
+轻口薄舌: qīng/kǒu/bó/shé
 浅薄: qiǎn/bó
 浇薄: jiāo/bó
 淡薄: dàn/bó
@@ -2170,6 +2180,7 @@
 撩乱: liáo/luàn
 撩人: liáo/rén
 撩动: liáo/dòng
+撩开: liáo/kāi
 撩拨: liáo/bō
 撩逗: liáo/dòu
 剔蝎撩蜂: tī/xiē/liáo/fēng
@@ -2199,6 +2210,7 @@
 显豁: xiǎn/huò
 豁朗: huò/lǎng
 醒豁: xǐng/huò
+开豁: kāi/huò
 发秃齿豁: fà/tū/chǐ/huò
 头童齿豁: tóu/tóng/chǐ/huò
 豁人耳目: huò/rén/ěr/mù
