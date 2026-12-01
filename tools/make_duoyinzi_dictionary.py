@@ -3,43 +3,55 @@
 
 読むもの（標準ライブラリのみ。リポジトリのルートから実行する）:
 
-- outputs/merged-mapping-table.txt  各字の読みの並び（先頭が既定の読み）
+- outputs/duoyinzi_pattern_one.txt  make_pattern_table.py の出力。パターン 1 の表
 - res/phonics/duo_yin_zi/phrase_of_pattern_one.txt
 - res/phonics/duo_yin_zi/phrase_of_pattern_two.txt
 - res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt
+
+先に make_pattern_table.py を実行してから、このスクリプトを実行する。
 
 使い方:
 
     python tools/make_duoyinzi_dictionary.py           # 文書を書き直す
     python tools/make_duoyinzi_dictionary.py --check   # 古ければ終了コード 1（書かない）
 
-パターン 1 は字ごとにまとめる。字は、置き換わる字（既定の読みと違う字）、
-置き換わる字が 0 個なら、ほかの語句で置き換わっている字（classify を見る）。
-字・読みは語句表に最初に出た順に並べる。
+パターン 1 は outputs/duoyinzi_pattern_one.txt の行をそのまま並べる（字と読みは
+出力の順、語句は ~ を字に戻したもの）。出力に無い語句（compress_pattern_one_table が
+外したもの）は、語句表の順に別表で出す。
 """
 
 import argparse
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 DOC_PATH = Path("docs/DUOYINZI_DICTIONARY.md")
-MAPPING_PATH = Path("outputs/merged-mapping-table.txt")
+OUTPUT_ONE_PATH = Path("outputs/duoyinzi_pattern_one.txt")
 PHRASE_DIR = Path("res/phonics/duo_yin_zi")
 COMMAND = "python tools/make_duoyinzi_dictionary.py"
 
-Mapping = Dict[str, List[str]]
 Phrase = Tuple[str, str]  # (語句, 読み)
 
 
-def load_mapping(path: Path) -> Mapping:
-    """`U+4E0D: bù,bú,fōu  # 不` の行から {字: [読み, ...]} を作る。"""
-    mapping: Mapping = {}
+def load_output_one(path: Path) -> List[Tuple[str, str, List[str]]]:
+    """`2, 占, zhān, [~卜|~领]` の行を (字, 読み, [語句]) にする。出力の順のまま。
+
+    読めない行は、その行を入れた ValueError にする。
+    """
+    rows: List[Tuple[str, str, List[str]]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        head, _, rest = line.partition(": ")
-        if head.startswith("U+") and rest:
-            mapping[chr(int(head[2:], 16))] = rest.split(" ")[0].split(",")
-    return mapping
+        parts = line.split(", ", 3)
+        if (
+            len(parts) != 4
+            or not parts[0].isdigit()
+            or len(parts[1]) != 1
+            or not (parts[3].startswith("[") and parts[3].endswith("]"))
+        ):
+            raise ValueError(f"cannot parse {path.name} line: {line!r}")
+        _, char, reading, patterns = parts
+        words = [p.replace("~", char, 1) for p in patterns[1:-1].split("|")]
+        rows.append((char, reading, words))
+    return rows
 
 
 def load_phrases(path: Path) -> List[Phrase]:
@@ -67,54 +79,22 @@ def load_exceptional(path: Path) -> List[List[Phrase]]:
     return rows
 
 
-def replaced_position(phrase: str, reading: str, mapping: Mapping) -> Optional[int]:
-    """既定の読みと違う最初の字の位置。無ければ None。"""
-    for i, syllable in enumerate(reading.split("/")):
-        if syllable != mapping[phrase[i]][0]:
-            return i
-    return None
-
-
-def classify_all(phrases: Sequence[Phrase], mapping: Mapping) -> List[Tuple[str, str]]:
-    """パターン 1 の各語句が入る (字, 読み) を、語句表と同じ順で返す。
-
-    置き換わる字（既定の読みと違う字）がある語句は、その字とその読み。
-    既定の読みだけの語句は、語句表で同じ字の塊の中に並ぶので、前の語句の字が語句に
-    含まれればその字、無ければ後ろへ見て最初の置き換わる語句の字が含まれればその字
-    （私奔 は前の 奔 の塊の 奔 の bēn）。どちらも無ければ最初の多音字、多音字も
-    無ければ先頭の字。入り先の読みは、その字の既定の読み。
-    """
-    positions = [replaced_position(p, r, mapping) for p, r in phrases]
-    result: List[Optional[Tuple[str, str]]] = [
-        None if pos is None else (p[pos], r.split("/")[pos])
-        for (p, r), pos in zip(phrases, positions)
-    ]
-    for i, (phrase, _) in enumerate(phrases):
-        if result[i] is not None:
-            continue
-        candidates: List[str] = []
-        if i > 0 and result[i - 1] is not None:
-            candidates.append(result[i - 1][0])  # type: ignore[index]
-        for j in range(i + 1, len(phrases)):
-            if positions[j] is not None:
-                candidates.append(phrases[j][0][positions[j]])  # type: ignore[index]
-                break
-        candidates += [c for c in phrase if len(mapping[c]) > 1] + [phrase[0]]
-        char = next(c for c in candidates if c in phrase)
-        result[i] = (char, mapping[char][0])
-    return [item for item in result if item is not None]
-
-
-def render_pattern_one(phrases: Sequence[Phrase], mapping: Mapping) -> List[str]:
-    groups: Dict[str, Dict[str, List[str]]] = {}
-    for (phrase, _), (char, syllable) in zip(phrases, classify_all(phrases, mapping)):
-        groups.setdefault(char, {}).setdefault(syllable, []).append(phrase)
+def render_pattern_one(rows: Sequence[Tuple[str, str, List[str]]]) -> List[str]:
     lines = ["|Number|hanzi|pinyin|phrase|", "|---:|:---|:---|:---|"]
-    for number, (char, readings) in enumerate(groups.items(), start=1):
-        for i, (syllable, words) in enumerate(readings.items()):
-            first = str(number) if i == 0 else ""
-            lines.append(f"|{first}|{char}|{syllable}|{', '.join(words)}|")
+    number = 0
+    previous = None
+    for char, reading, words in rows:
+        first = ""
+        if char != previous:
+            number += 1
+            first = str(number)
+            previous = char
+        lines.append(f"|{first}|{char}|{reading}|{', '.join(words)}|")
     return lines
+
+
+def render_without_rule(phrases: Sequence[Phrase]) -> List[str]:
+    return render_pattern_two(phrases)
 
 
 def render_pattern_two(phrases: Sequence[Phrase]) -> List[str]:
@@ -141,7 +121,8 @@ REFERENCES = [
 
 
 def generate(root: Path) -> str:
-    mapping = load_mapping(root / MAPPING_PATH)
+    rows = load_output_one(root / OUTPUT_ONE_PATH)
+    in_font = {word for _, _, words in rows for word in words}
     one = load_phrases(root / PHRASE_DIR / "phrase_of_pattern_one.txt")
     two = load_phrases(root / PHRASE_DIR / "phrase_of_pattern_two.txt")
     exceptional = load_exceptional(
@@ -152,14 +133,23 @@ def generate(root: Path) -> str:
         "# DUOYINZI_DICTIONARY",
         "",
         f"This file is generated by `{COMMAND}` from "
-        "`res/phonics/duo_yin_zi/phrase_of_*.txt`. Do not edit it by hand.",
+        "`res/phonics/duo_yin_zi/phrase_of_*.txt` and `outputs/duoyinzi_pattern_one.txt`. "
+        "Run `make_pattern_table.py` first, then this command. "
+        "Do not edit it by hand.",
         "",
         "## pattern 1",
         "",
         "There is one hanzi only that can be replaced by variational "
         "pronunciation in a phrase.",
         "",
-        *render_pattern_one(one, mapping),
+        *render_pattern_one(rows),
+        "",
+        "### Phrases without a rule",
+        "",
+        "These phrases are kept in the phrase table but need no substitution "
+        "rule, so they are not in the pattern 1 table above.",
+        "",
+        *render_without_rule([item for item in one if item[0] not in in_font]),
         "",
         "## pattern 2",
         "",

@@ -15,25 +15,18 @@ SCRIPT = PROJECT_ROOT / "tools" / "make_duoyinzi_dictionary.py"
 DOC = PROJECT_ROOT / "docs" / "DUOYINZI_DICTIONARY.md"
 PHRASE_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi"
 
-# 字 → 読み（先頭が既定の読み）
-MAPPING = {
-    "阿": ["ā", "ē"],
-    "背": ["bèi", "bēi"],
-    "托": ["tuō"],
-    "品": ["pǐn"],
-    "谀": ["yú"],
-    "着": ["zhe", "zhuó", "zháo"],
-    "手": ["shǒu"],
-    "占": ["zhān"],
-    "卜": ["bǔ"],
-    "刨": ["páo", "bào"],
-    "子": ["zǐ", "zi"],
-    "轴": ["zhóu", "zhòu"],
-    "大": ["dà"],
-    "压": ["yā"],
-}
-
-PATTERN_ONE = "阿托品: ā/tuō/pǐn\n背着手: bèi/zhe/shǒu\n阿谀: ē/yú\n背手: bēi/shǒu\n"
+# make_pattern_table.py の出力（order, 字, 読み, [パターン]）
+OUTPUT_ONE = (
+    "1, 阿, ā, [~托品]\n"
+    "2, 阿, ē, [~谀]\n"
+    "1, 背, bèi, [~着手|~离]\n"
+    "2, 背, bēi, [~手|大~]\n"
+)
+# 語句表。勾搭 は出力に無い（規則が要らない）
+PATTERN_ONE = (
+    "阿托品: ā/tuō/pǐn\n阿谀: ē/yú\n背着手: bèi/zhe/shǒu\n"
+    "背离: bèi/lí\n背手: bēi/shǒu\n大背: dà/bēi\n勾搭: gōu/dā\n"
+)
 PATTERN_TWO = "占卜: zhān/bǔ\n刨子: bào/zǐ\n"
 EXCEPTIONAL = "轴子: zhóu/zǐ, 大轴子: dà/zhòu/zi, 压轴子: yā/zhòu/zi\n"
 
@@ -51,14 +44,11 @@ def gen():
     return _load_module()
 
 
-def _make_root(root: Path, one=PATTERN_ONE, two=PATTERN_TWO, exc=EXCEPTIONAL):
+def _make_root(
+    root: Path, one=PATTERN_ONE, two=PATTERN_TWO, exc=EXCEPTIONAL, out=OUTPUT_ONE
+):
     (root / "outputs").mkdir(parents=True)
-    lines = [
-        f"U+{ord(c):04X}: {','.join(r)}  # {c}\n" for c, r in sorted(MAPPING.items())
-    ]
-    (root / "outputs" / "merged-mapping-table.txt").write_text(
-        "".join(lines), encoding="utf-8"
-    )
+    (root / "outputs" / "duoyinzi_pattern_one.txt").write_text(out, encoding="utf-8")
     phrase_dir = root / "res" / "phonics" / "duo_yin_zi"
     phrase_dir.mkdir(parents=True)
     (phrase_dir / "phrase_of_pattern_one.txt").write_text(one, encoding="utf-8")
@@ -94,17 +84,29 @@ class TestRender:
             "## References",
         ]
 
-    def test_pattern_one_grouped_by_character_and_reading(self, gen, fixture_root):
+    def test_pattern_one_follows_output_table(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "## pattern 1", "## pattern 2") == [
+        assert _rows(text, "## pattern 1", "### Phrases without") == [
             "|Number|hanzi|pinyin|phrase|",
             "|---:|:---|:---|:---|",
-            # 置き換わる字が 0 個の語句は、最初の多音字の既定の読みに入る
             "|1|阿|ā|阿托品|",
             "||阿|ē|阿谀|",
-            "|2|背|bèi|背着手|",
-            "||背|bēi|背手|",
+            "|2|背|bèi|背着手, 背离|",
+            "||背|bēi|背手, 大背|",
         ]
+
+    def test_phrases_without_rule_listed_in_table_order(self, gen, fixture_root):
+        text = gen.generate(fixture_root)
+        assert _rows(text, "### Phrases without", "## pattern 2") == [
+            "|Number|phrase|pinyin|",
+            "|---:|:---|:---|",
+            "|1|勾搭|gōu/dā|",
+        ]
+
+    def test_unparsable_output_line_fails_loudly(self, gen, tmp_path):
+        root = _make_root(tmp_path, out="1, 阿, ā\n")
+        with pytest.raises(ValueError, match="1, 阿, ā"):
+            gen.generate(root)
 
     def test_pattern_two_in_file_order(self, gen, fixture_root):
         text = gen.generate(fixture_root)
@@ -125,7 +127,16 @@ class TestRender:
 
     def test_every_phrase_appears(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        for phrase in ["阿托品", "阿谀", "背着手", "背手", "占卜", "刨子", "轴子"]:
+        for phrase in [
+            "阿托品",
+            "阿谀",
+            "背着手",
+            "背手",
+            "勾搭",
+            "占卜",
+            "刨子",
+            "轴子",
+        ]:
             assert phrase in text
 
     def test_ends_with_single_newline(self, gen, fixture_root):
@@ -138,10 +149,11 @@ class TestDeterminism:
         assert gen.generate(fixture_root) == gen.generate(fixture_root)
 
     def test_follows_source_order(self, gen, tmp_path):
-        reversed_one = "\n".join(reversed(PATTERN_ONE.splitlines())) + "\n"
-        root = _make_root(tmp_path, one=reversed_one)
-        text = gen.generate(root)
-        assert text.index("背手") < text.index("阿谀")
+        one = PATTERN_ONE + "沟通: gōu/tōng\n"
+        text = gen.generate(_make_root(tmp_path, one=one))
+        assert text.index("勾搭") < text.index("沟通")
+        # 出力の順は語句表の順に依らない（パターン 1 は出力の順）
+        assert text.index("阿托品") < text.index("背着手")
 
 
 class TestCheckMode:
@@ -191,3 +203,19 @@ class TestCommittedDocument:
                         if phrase not in doc:
                             missing.append(phrase)
         assert missing == []
+
+    def test_every_output_row_appears_under_its_char_and_reading(self, gen):
+        text = DOC.read_text(encoding="utf-8")
+        section = text.split("## pattern 1")[1].split("### Phrases without")[0]
+        rows = {}
+        for line in section.splitlines():
+            if line.startswith("|") and not line.startswith("|---"):
+                cells = line.split("|")[1:-1]
+                rows[(cells[1], cells[2])] = cells[3].split(", ")
+        lines = (PROJECT_ROOT / "outputs" / "duoyinzi_pattern_one.txt").read_text(
+            encoding="utf-8"
+        )
+        for line in lines.splitlines():
+            _, char, reading, patterns = line.split(", ", 3)
+            for pattern in patterns.strip("[]").split("|"):
+                assert pattern.replace("~", char) in rows[(char, reading)], line
