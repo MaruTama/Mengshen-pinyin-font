@@ -82,7 +82,7 @@ python find_circular_reference_gid.py
 
 | lookup 名 | 対応する種類 |
 | --- | --- |
-| `lookup_pattern_0N` | 1 字置換（旧 pattern one） |
+| `lookup_11_N` | 1 字置換（旧 pattern one） |
 | `lookup_pattern_1N` | 複数字置換（旧 pattern two） |
 | `lookup_pattern_2N` | 重なり語句（旧 exception pattern） |
 
