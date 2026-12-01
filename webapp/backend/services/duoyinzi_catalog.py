@@ -29,21 +29,21 @@ from .. import settings
 from ..schemas import Project
 from .pipeline import template_paths_for
 
-_PATTERN_ONE_LINE = re.compile(r"^\s*(\d+),\s*(\S+),\s*(\S+),\s*\[(.*)\]\s*$")
+_SINGLE_LINE = re.compile(r"^\s*(\d+),\s*(\S+),\s*(\S+),\s*\[(.*)\]\s*$")
 
 _lock = threading.Lock()
 _duoyinzi_cache: Optional[List[dict]] = None
 _gsub_cache: Dict[str, tuple[float, dict]] = {}
 
 
-def _parse_pattern_one() -> Dict[str, List[dict]]:
-    """char -> [{index, pinyin, phrases}] from duoyinzi_pattern_one.txt."""
-    path = settings.PATHS.outputs_dir / "duoyinzi_pattern_one.txt"
+def _parse_single() -> Dict[str, List[dict]]:
+    """char -> [{index, pinyin, phrases}] from duoyinzi_single.txt."""
+    path = settings.PATHS.outputs_dir / "duoyinzi_single.txt"
     result: Dict[str, List[dict]] = {}
     if not path.exists():
         return result
     for line in path.read_text(encoding="utf-8").splitlines():
-        match = _PATTERN_ONE_LINE.match(line)
+        match = _SINGLE_LINE.match(line)
         if not match:
             continue
         index, char, pinyin, phrases = match.groups()
@@ -73,27 +73,27 @@ def build_duoyinzi_index() -> List[dict]:
         if _duoyinzi_cache is not None:
             return _duoyinzi_cache
 
-        pattern_one = _parse_pattern_one()
-        pattern_two = _load_phrase_patterns("duoyinzi_pattern_two.json")
-        exceptional = _load_phrase_patterns("duoyinzi_exceptional_pattern.json")
+        single = _parse_single()
+        multi = _load_phrase_patterns("duoyinzi_multi.json")
+        overlap = _load_phrase_patterns("duoyinzi_overlap.json")
         pinyin_data = PinyinDataManager()
 
-        chars = set(pattern_one)
-        for phrase in list(pattern_two) + list(exceptional):
+        chars = set(single)
+        for phrase in list(multi) + list(overlap):
             chars.update(c for c in phrase if not c.isascii())
 
         rows = []
         for char in sorted(chars):
             readings = pinyin_data.get_pinyin(char) or []
-            if not readings and char not in pattern_one:
+            if not readings and char not in single:
                 continue
             rows.append(
                 {
                     "char": char,
                     "readings": readings,
-                    "pattern_one": pattern_one.get(char, []),
-                    "pattern_two_phrases": [p for p in pattern_two if char in p],
-                    "exceptional_phrases": [p for p in exceptional if char in p],
+                    "single": single.get(char, []),
+                    "multi_phrases": [p for p in multi if char in p],
+                    "overlap_phrases": [p for p in overlap if char in p],
                 }
             )
         _duoyinzi_cache = rows
@@ -109,9 +109,7 @@ def search_duoyinzi(query: str = "", page: int = 1, size: int = 50) -> dict:
             for r in rows
             if q == r["char"]
             or any(q in reading for reading in r["readings"])
-            or any(
-                q in phrase for entry in r["pattern_one"] for phrase in entry["phrases"]
-            )
+            or any(q in phrase for entry in r["single"] for phrase in entry["phrases"])
         ]
     total = len(rows)
     start = max(page - 1, 0) * size
@@ -156,12 +154,8 @@ def duoyinzi_detail(char: str) -> Optional[dict]:
 
     return {
         **row,
-        "pattern_two_detail": expand(
-            _load_phrase_patterns("duoyinzi_pattern_two.json")
-        ),
-        "exceptional_detail": expand(
-            _load_phrase_patterns("duoyinzi_exceptional_pattern.json")
-        ),
+        "multi_detail": expand(_load_phrase_patterns("duoyinzi_multi.json")),
+        "overlap_detail": expand(_load_phrase_patterns("duoyinzi_overlap.json")),
     }
 
 
@@ -181,9 +175,9 @@ def _generate_gsub(project: Project) -> dict:
         cmap_source=JsonCmapDataSource(template_main), paths=settings.PATHS
     )
     generator = GSUBTableGenerator(
-        pattern_one_path=outputs_dir / "duoyinzi_pattern_one.txt",
-        pattern_two_path=outputs_dir / "duoyinzi_pattern_two.json",
-        exception_pattern_path=outputs_dir / "duoyinzi_exceptional_pattern.json",
+        single_table_path=outputs_dir / "duoyinzi_single.txt",
+        multi_table_path=outputs_dir / "duoyinzi_multi.json",
+        overlap_table_path=outputs_dir / "duoyinzi_overlap.json",
         character_manager=character_manager,
         mapping_manager=mapping_manager,
         cmap_table=cmap_manager.get_cmap_table(),

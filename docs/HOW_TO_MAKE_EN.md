@@ -222,7 +222,7 @@ PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style hand
 
 ### 5. Font Generation
 
-The legacy builder (`src/legacy/main.py`) cannot read the current output tables (it does not support tables whose numbering skips, such as `outputs/duoyinzi_pattern_one.txt`), so it is not documented as a build step.
+The legacy builder (`src/legacy/main.py`) cannot read the current output tables (it does not support tables whose numbering skips, such as `outputs/duoyinzi_single.txt`), so it is not documented as a build step.
 
 #### Refactored Version
 
@@ -533,13 +533,13 @@ This feature is used for chaining contextual substitution
 - Overlapping phrases (`overlap`) is phrases that contain one another with conflicting readings.
   [to details](../res/phonics/duo_yin_zi/README_EN.md)
 
-The generated files and GSUB lookups still carry the old names (pattern one, pattern two, exceptional pattern). Renaming them is planned together with the output format cleanup.
+The output files and GSUB lookup names are:
 
 | Name | Output file | rclt lookup | Per-character lookup |
 | --- | --- | --- | --- |
-| Single substitution | `outputs/duoyinzi_pattern_one.txt` | `lookup_rclt_0` | `lookup_11_N` |
-| Multi substitution | `outputs/duoyinzi_pattern_two.json` | `lookup_rclt_1` | `lookup_pattern_1N` |
-| Overlapping phrases | `outputs/duoyinzi_exceptional_pattern.json` | `lookup_rclt_2` | `lookup_pattern_2N` |
+| Single substitution | `outputs/duoyinzi_single.txt` | `lookup_rclt_0` | `lookup_single_N` |
+| Multi substitution | `outputs/duoyinzi_multi.json` | `lookup_rclt_1` | `lookup_multi_N` |
+| Overlapping phrases | `outputs/duoyinzi_overlap.json` | `lookup_rclt_2` | `lookup_overlap_N` |
 
 ## Specifications (Constraints)
 
@@ -588,11 +588,11 @@ The generated files and GSUB lookups still carry the old names (pattern one, pat
 
 | lookup table name | reference source |
 | ---: | :--- |
-| lookup_11_N | single substitution (N is the reading number, starting at 2) |
-| lookup_pattern_1N | multi substitution |
-| lookup_pattern_2N | overlapping phrases |
+| lookup_single_N | single substitution (N is the reading number, starting at 2) |
+| lookup_multi_N | multi substitution |
+| lookup_overlap_N | overlapping phrases |
 
-- The order of 1~n in [duoyinzi_pattern_one.txt](../outputs/duoyinzi_pattern_one.txt) follows [marged-mapping-table.txt](../outputs/marged-mapping-table.txt), If order is 1 as the standard reading. Is order sequence match with ss0N.
+- The order of 1~n in [duoyinzi_single.txt](../outputs/duoyinzi_single.txt) follows [marged-mapping-table.txt](../outputs/marged-mapping-table.txt), If order is 1 as the standard reading. Is order sequence match with ss0N.
 
 e.g.:
 
@@ -607,9 +607,9 @@ U+5F3A: qiáng,qiǎng,jiàng  #强
 ```
 
 - lookup rclt summarizes the reading pattern by. `rclt0` is single substitution.  `rclt1` is multi substitution. `rclt2` is overlapping phrases.
-- [duoyinzi_pattern_two.json](../outputs/duoyinzi_pattern_two.json) and [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json) a notation similar to [Glyphs](https://glyphsapp.com/) and [OpenType™ Feature File](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5.f)
+- [duoyinzi_multi.json](../outputs/duoyinzi_multi.json) and [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json) a notation similar to [Glyphs](https://glyphsapp.com/) and [OpenType™ Feature File](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5.f)
 - ignore tag specifies the phrase to be affected. And attach a single quote to a specific character that is affected.
-    Refer to ignore tag in [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json).
+    Refer to ignore tag in [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json).
 
 ## Terminology Used
 

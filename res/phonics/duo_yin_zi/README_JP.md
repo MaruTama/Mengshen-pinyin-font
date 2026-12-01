@@ -6,21 +6,21 @@
 - 複数字置換: 熟語の中で 2 文字以上拼音が変化する語句
 - 重なり語句: 別の語句の一部になっていて、読みが食い違う語句（例: 着手 と 背着手）
 
-生成されるファイルと GSUB の lookup には、まだ旧名（pattern one / pattern two / exceptional pattern）が残っている。対応は次のとおり。改名は出力形式の整理と合わせて行う予定。
+出力ファイルと GSUB の lookup 名は次のとおり。
 
 | 呼び名 | 出力ファイル | rclt の lookup | 字ごとの lookup |
 | --- | --- | --- | --- |
-| 1 字置換 | `outputs/duoyinzi_pattern_one.txt` | `lookup_rclt_0` | `lookup_11_N` |
-| 複数字置換 | `outputs/duoyinzi_pattern_two.json` | `lookup_rclt_1` | `lookup_pattern_1N` |
-| 重なり語句 | `outputs/duoyinzi_exceptional_pattern.json` | `lookup_rclt_2` | `lookup_pattern_2N` |
+| 1 字置換 | `outputs/duoyinzi_single.txt` | `lookup_rclt_0` | `lookup_single_N` |
+| 複数字置換 | `outputs/duoyinzi_multi.json` | `lookup_rclt_1` | `lookup_multi_N` |
+| 重なり語句 | `outputs/duoyinzi_overlap.json` | `lookup_rclt_2` | `lookup_overlap_N` |
 
 # ファイル構成
 
 ```text
 outputs
-   ├── duoyinzi_pattern_one.txt          <- make_pattern_table.py によって生成される
-   ├── duoyinzi_pattern_two.json         <- make_pattern_table.py によって生成される
-   └── duoyinzi_exceptional_pattern.json <- 重なり語句のみで使う
+   ├── duoyinzi_single.txt          <- make_pattern_table.py によって生成される
+   ├── duoyinzi_multi.json         <- make_pattern_table.py によって生成される
+   └── duoyinzi_overlap.json <- 重なり語句のみで使う
 ```
 
 3 つとも、手で書く 1 つの語句表 `phrases.txt` から `make_pattern_table.py` が作る。
@@ -29,7 +29,7 @@ outputs
 
 語句をどの種類に置くか、足す・消す・既定の読みが変わったときの手順は、プロジェクトのスキル `.claude/skills/phrase-pattern/SKILL.md` にまとめてある。
 
-## duoyinzi_pattern_one.txt の番号（order）について
+## duoyinzi_single.txt の番号（order）について
 
 各行は `order, 漢字, 拼音, [パターン...]` の形式で、先頭の `order` は
 その拼音が `merged-mapping-table.txt`（＝その漢字が持つ読みのリスト、GSUB の
@@ -42,7 +42,7 @@ outputs
 例えば `豁`（U+8C41）は `merged-mapping-table.txt` 上で
 `huò, huá, huō, hè` の順で4つの読みを持つが、`huá` は熟語辞書
 （`phrases.txt`）に用例が無くパターンを作れないため、
-`duoyinzi_pattern_one.txt` には行として出力されない。しかし `huō` は
+`duoyinzi_single.txt` には行として出力されない。しかし `huō` は
 読み順で3番目（`huò`=1, `huá`=2, `huō`=3）なので、`order` は
 `2` ではなく `3` になる。
 
@@ -59,7 +59,7 @@ outputs
 `1, 种, zhǒng` → `2, 种, chóng` → `3, 种, zhòng` と連続するようになった。
 
 この `order` がフォント内の `ss` スロット番号と直接対応しているため、
-`make_pattern_table.py` の `export_pattern_one_table()` を書き換える場合や
+`make_pattern_table.py` の `export_single_table()` を書き換える場合や
 手動でこのファイルを編集する場合は、パターンの有無に関わらず
 **読み順（merged-mapping-table.txt の並び）に揃えた番号を維持すること**。
 連番に詰め直すと GSUB の `ss` 参照とズレて誤った拼音バリアントに
@@ -112,10 +112,10 @@ $ python make_pattern_table.py
 「既定でない読みの字」は、字の位置ごとに語句の読みと既定の読みを比べて数える（同じ字が 2 回出れば 2 回数える。軽声も既定と違えば数える）。
 
 1. 重なり語句: 語句 A が別の語句 B の一部で、B の中の A の位置の読みが A の読みと食い違うとき、A と B（と、含み合いでつながった語句）を 1 つの族にする。例: 着手（zhuó）と 背着手（zhe）、轴子 と 大轴子・压轴子
-2. 複数字置換: 残りのうち、既定でない読みの字が 2 個以上の語句（`make_pattern_two()`）
-3. 1 字置換: 残りのうち、0〜1 個の語句（`make_pattern_one()`）。0 個の語句は、最初の多音字の既定の読みのパターンになる。`compress_pattern_one_table()` は、字のパターンが既定の読み 1 つだけのとき（既定でない読みだけの字は残す）、その字を表から外して語句の別の字へ移す。移し先が無ければそのパターンは落ちる（MaruTama/Mengshen-pinyin-font#87）
+2. 複数字置換: 残りのうち、既定でない読みの字が 2 個以上の語句（`make_multi_table()`）
+3. 1 字置換: 残りのうち、0〜1 個の語句（`make_single_table()`）。0 個の語句は、最初の多音字の既定の読みのパターンになる。`compress_single_table()` は、字のパターンが既定の読み 1 つだけのとき（既定でない読みだけの字は残す）、その字を表から外して語句の別の字へ移す。移し先が無ければそのパターンは落ちる（MaruTama/Mengshen-pinyin-font#87）
 
-## 重なり語句の規則（phrase_source.derive_exceptional）
+## 重なり語句の規則（phrase_source.derive_overlap）
 
 重なり語句は rclt feature の `lookup_rclt_2` に入る（1 字置換は `lookup_rclt_0`、複数字置換は `lookup_rclt_1`）。規則は書いた順に試され、ある位置で最初に一致した規則だけが働く。
 
@@ -124,19 +124,19 @@ $ python make_pattern_table.py
 - 既定の読みだけの語句:
   - 中に規則を持つ語句があれば、その置き換えを止める何もしない規則（`ignore`、例: `背 着' 手`。`'` の字が対象）
   - 無ければ規則を作らない（轴子）
-- `lookup_pattern_2K`: 字ごとに、規則で使う `.ssNN`（`merged-mapping-table.txt` の読みの添字 + 1）を小さい順に並べた K 番目。着 は zhuó（ss04）が `lookup_pattern_20`、zhe（ss05）が `lookup_pattern_21`
+- `lookup_overlap_K`: 字ごとに、規則で使う `.ssNN`（`merged-mapping-table.txt` の読みの添字 + 1）を小さい順に並べた K 番目。着 は zhuó（ss04）が `lookup_overlap_0`、zhe（ss05）が `lookup_overlap_1`
 
 ```text
 着: [zháo, zhù, zhāo, zhuó, zhe, zhuo]
-着手: zhuó/shǒu      -> 着 を 着.ss04（lookup_pattern_20）
-背着手: bèi/zhe/shǒu -> 着 を 着.ss05（lookup_pattern_21）。着手 より先
+着手: zhuó/shǒu      -> 着 を 着.ss04（lookup_overlap_0）
+背着手: bèi/zhe/shǒu -> 着 を 着.ss05（lookup_overlap_1）。着手 より先
 轴子: zhóu/zǐ        -> 既定の読みだけで、中に規則を持つ語句も無いので規則なし
-大轴子: dà/zhòu/zi   -> 轴 を 轴.ss02、子 を 子.ss02（lookup_pattern_20）
+大轴子: dà/zhòu/zi   -> 轴 を 轴.ss02、子 を 子.ss02（lookup_overlap_0）
 ```
 
 ## 複数字置換の lookup
 
-`lookup_pattern_1N` の N は読みの添字 - 1（ss 番号 - 2）。
+`lookup_multi_N` の N は読みの添字 - 1（ss 番号 - 2）。
 
 ```text
 占卜: zhān/bǔ

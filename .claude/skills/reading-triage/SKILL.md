@@ -53,8 +53,8 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
 4. **既定の読みを変えたら回帰を潰す**
    - プロジェクトの熟語データに無い常用語も含めて確認する（`sim_regress.py`）。
    - 壊れた語は熟語を足して直す: `res/phonics/duo_yin_zi/phrases.txt` に 1 行足す → `make_pattern_table.py`（1 字置換・複数字置換・重なり語句への振り分けは生成スクリプトが決める）。
-   - 字のパターンが 1 つの読みしか持たず、その読みが既定（標準）の読みのときだけ、`compress_pattern_one_table()` がその字を表から外して別の字へ移す（MaruTama/Mengshen-pinyin-font#87）。この「既定の読み 1 つだけ」の字には、既定の読みの「アンカー」語も足す。アンカーではその字が語中で最初の多音字である必要がある（几乎→几、盛饭→盛）。粮 人 哥 他 米 のように軽声を持つ字は多音字扱いになるので隣接字に注意（俩人は俩のアンカーになる、粮囤は囤のアンカーにならない）。
-   - 既定でない読みだけの字（个 の gè など）は表に残るので、アンカーは要らない。#87 の後で確かめた例: 囤（既定 dùn）に `囤积: tún/jī`、杈（既定 chā）に `树杈: shù/chà` を語句表（当時の `phrase_of_pattern_one.txt`、今の `phrases.txt`）に足すと、`outputs/duoyinzi_pattern_one.txt` に `2, 囤, tún, [~积]` と `2, 杈, chà, [树~]` が出て、`make_pattern_table.py` は止まらず、han_serif をビルドして HarfBuzz 15.0.0 で shaping すると 2 語句とも期待どおりに読まれた（phrase_check.py で newly broken 0、yomilint `context/` の指摘 0）。確かめたのは han_serif のみ（handwritten は未確認）。
+   - 字のパターンが 1 つの読みしか持たず、その読みが既定（標準）の読みのときだけ、`compress_single_table()` がその字を表から外して別の字へ移す（MaruTama/Mengshen-pinyin-font#87）。この「既定の読み 1 つだけ」の字には、既定の読みの「アンカー」語も足す。アンカーではその字が語中で最初の多音字である必要がある（几乎→几、盛饭→盛）。粮 人 哥 他 米 のように軽声を持つ字は多音字扱いになるので隣接字に注意（俩人は俩のアンカーになる、粮囤は囤のアンカーにならない）。
+   - 既定でない読みだけの字（个 の gè など）は表に残るので、アンカーは要らない。#87 の後で確かめた例: 囤（既定 dùn）に `囤积: tún/jī`、杈（既定 chā）に `树杈: shù/chà` を語句表（当時の `phrase_of_pattern_one.txt`、今の `phrases.txt`）に足すと、`outputs/duoyinzi_single.txt` に `2, 囤, tún, [~积]` と `2, 杈, chà, [树~]` が出て、`make_pattern_table.py` は止まらず、han_serif をビルドして HarfBuzz 15.0.0 で shaping すると 2 語句とも期待どおりに読まれた（phrase_check.py で newly broken 0、yomilint `context/` の指摘 0）。確かめたのは han_serif のみ（handwritten は未確認）。
    - 囤积・树杈 は、#87 の後はアンカーなしで規則が出るので残課題ではない。「既定の読み 1 つだけ」の字で、その字が語中の最初の多音字になる語が作れないときは、残課題として PR / issue に記録する。
 5. **upstream に採用されたら** → 「修正の行き先」5 の手順で submodule を進め、overwrite の該当行を削除する。
 
@@ -92,7 +92,7 @@ cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py 
 cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py && cd -
 ```
 
-同じ `make_pattern_table.py` の実行で、1 字置換（`outputs/duoyinzi_pattern_one.txt`）、複数字置換（`outputs/duoyinzi_pattern_two.json`）、重なり語句（`outputs/duoyinzi_exceptional_pattern.json`）の 3 つが再生成される。再生成の後に `git status` と `git diff --stat` で、この 3 つと `outputs/merged-mapping-table.txt` の差分が意図した字・語句だけか確かめる。
+同じ `make_pattern_table.py` の実行で、1 字置換（`outputs/duoyinzi_single.txt`）、複数字置換（`outputs/duoyinzi_multi.json`）、重なり語句（`outputs/duoyinzi_overlap.json`）の 3 つが再生成される。再生成の後に `git status` と `git diff --stat` で、この 3 つと `outputs/merged-mapping-table.txt` の差分が意図した字・語句だけか確かめる。
 
 既定の読みが変わると熟語の振り分けも変わる（非既定字の数が 2 以上なら複数字置換、0〜1 なら 1 字置換）。振り分けは `make_pattern_table.py` が決めるので、語句表 `phrases.txt` は書き換えなくてよい。語句を足す・消す手順は `.claude/skills/phrase-pattern/SKILL.md` を見る。
 
@@ -101,8 +101,8 @@ cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py && cd -
 1 字置換・複数字置換・重なり語句は、どれも語句表 `res/phonics/duo_yin_zi/phrases.txt` から作られる。フォントの GSUB では `rclt` の 3 つの lookup が順に `lookup_rclt_0`（1 字置換）、`lookup_rclt_1`（複数字置換）、`lookup_rclt_2`（重なり語句）。
 
 - 重なり語句になるのは、語句表の中で、ある語句が別の語句の一部になっていて読みが食い違う語句（今は 着手 zhuó と 背着手 zhe、轴子 と 大轴子・压轴子）。同じ読みの含み合いは、1 字置換 どうしなら検査が止める（阿谀 と 胶阿谀 なら短い方を残す）。
-- 規則の順（長い語句が先）、`ignore`（既定の読みだけの長い語句が短い語句の規則を止める何もしない規則）、`.ssNN` の番号（`merged-mapping-table.txt` の読みの添字 + 1）、lookup の名前（`lookup_pattern_2K`）は `phrase_source.derive_exceptional` が作る。詳しくは `res/phonics/duo_yin_zi/README_JP.md` の「重なり語句の規則」。
-- 読みの並びが変わったら、再生成して `duoyinzi_exceptional_pattern.json` の差分を確かめ、`phrase_check.py` と yomilint `context/phrase` で期待どおり読まれるか確かめる。
+- 規則の順（長い語句が先）、`ignore`（既定の読みだけの長い語句が短い語句の規則を止める何もしない規則）、`.ssNN` の番号（`merged-mapping-table.txt` の読みの添字 + 1）、lookup の名前（`lookup_overlap_K`）は `phrase_source.derive_overlap` が作る。詳しくは `res/phonics/duo_yin_zi/README_JP.md` の「重なり語句の規則」。
+- 読みの並びが変わったら、再生成して `duoyinzi_overlap.json` の差分を確かめ、`phrase_check.py` と yomilint `context/phrase` で期待どおり読まれるか確かめる。
 
 ## スクリプト
 
@@ -126,7 +126,7 @@ python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
 ```
 
 - `--base` / `--head` は git ref（`git show` で読む）か checkout ディレクトリ。`--head` の既定は作業ツリー。
-- pattern_two → pattern_one → 既定の順でフォントの置換を近似し、pypinyin の熟語（4 字以下）の読みと比較。base で正しく head で誤る語 = REGRESSED、逆 = IMPROVED を字ごと・級ごとに出す（一级・二级を列挙、`--levels 1,2,3,0`）。
+- multi → single → 既定の順でフォントの置換を近似し、pypinyin の熟語（4 字以下）の読みと比較。base で正しく head で誤る語 = REGRESSED、逆 = IMPROVED を字ごと・級ごとに出す（一级・二级を列挙、`--levels 1,2,3,0`）。
 - overwrite と merged が食い違うと WARNING（再生成忘れ）。近似なので文脈連鎖の相互作用は見ず、**重なり語句（着手 背着手 轴子 大轴子 压轴子）も見ない**。最終確認は phrase_check.py。
 
 ### phrase_check.py — フォントを作って HarfBuzz で比較（venv: fontTools, uharfbuzz）
@@ -163,8 +163,8 @@ python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
 - [ ] `phrase_check.py` で newly broken 0（base 比）、银行サニティ OK
 - [ ] yomilint `check`（`--baseline` つき、`baselines/Mengshen-<書体>.json`）で新しい指摘 0（両書体）
 - [ ] yomilint `diff base head`: 既定の読みが変わった字が意図したものだけ、`pass->fail` の語句 0、グリフ数の増減が意図どおり
-- [ ] 重なり語句が変わったときは、`duoyinzi_exceptional_pattern.json` の差分が意図どおりで、5 語句（着手 背着手 轴子 大轴子 压轴子）を含めて yomilint `context/phrase` と `phrase_check.py` が通る
-- [ ] 再生成の後の `git status` で `outputs/` の 4 ファイル（`duoyinzi_pattern_one.txt`、`duoyinzi_pattern_two.json`、`duoyinzi_exceptional_pattern.json`、`merged-mapping-table.txt`）の差分が意図どおり
+- [ ] 重なり語句が変わったときは、`duoyinzi_overlap.json` の差分が意図どおりで、5 語句（着手 背着手 轴子 大轴子 压轴子）を含めて yomilint `context/phrase` と `phrase_check.py` が通る
+- [ ] 再生成の後の `git status` で `outputs/` の 4 ファイル（`duoyinzi_single.txt`、`duoyinzi_multi.json`、`duoyinzi_overlap.json`、`merged-mapping-table.txt`）の差分が意図どおり
 - [ ] `sim_regress.py` の REGRESSED を確認し、一级・二级の語はパターン追加で直すか残課題として記録
 - [ ] `python -m pytest tests/unit/data -q` と `python -m pytest tests/ -q`
 - [ ] integration テスト後に `git status` を見て、書き換わった `tmp/json/alphabet_for_pinyin_han_serif.json` / `tmp/json/template_main_handwritten.json` を `git checkout --` で戻す

@@ -107,9 +107,9 @@ Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB tabl
 
 | lookup 名 | 対応する種類 |
 | --- | --- |
-| `lookup_11_N` | 1 字置換（旧 pattern one。熟語内で 0~1 文字だけ拼音が変化） |
-| `lookup_pattern_1N` | 複数字置換（旧 pattern two。熟語内で2文字以上拼音が変化） |
-| `lookup_pattern_2N` | 重なり語句（旧 exception pattern。含み合って読みが食い違う語句） |
+| `lookup_single_N` | 1 字置換（熟語内で 0~1 文字だけ拼音が変化） |
+| `lookup_multi_N` | 複数字置換（熟語内で2文字以上拼音が変化） |
+| `lookup_overlap_N` | 重なり語句（含み合って読みが食い違う語句） |
 
 ### feature tag の使用規則
 

@@ -43,9 +43,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     result = phrase_source.classify(phrases, table)
     print("success!")
-    print("single substitution: {} phrases".format(len(result.pattern_one)))
-    print("multi substitution: {} phrases".format(len(result.pattern_two)))
-    for family in result.exceptional:
+    print("single substitution: {} phrases".format(len(result.single)))
+    print("multi substitution: {} phrases".format(len(result.multi)))
+    for family in result.overlap:
         print("overlapping phrases: " + ", ".join(p.text for p in family))
     return 0
 

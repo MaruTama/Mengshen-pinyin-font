@@ -4,8 +4,8 @@
 規約: ssNN = merged-mapping-table.txt の読みリストの readings[NN-1]
 （glyph_manager.py と同じ。ss01 = 標準読み = readings[0]）
 
-- duoyinzi_pattern_one.txt の order 列は「読みの index + 1」でなければならない
-- duoyinzi_exceptional_pattern.json の ss 番号も現行読み順に一致しなければならない
+- duoyinzi_single.txt の order 列は「読みの index + 1」でなければならない
+- duoyinzi_overlap.json の ss 番号も現行読み順に一致しなければならない
 """
 
 import importlib
@@ -53,8 +53,8 @@ def make_pattern_table_module():
         os.chdir(old_cwd)
 
 
-class TestExportPatternOneTable:
-    """export_pattern_one_table の order 番号付けの単体テスト。"""
+class TestExportSingleTable:
+    """export_single_table の order 番号付けの単体テスト。"""
 
     def test_order_uses_true_reading_index(
         self, make_pattern_table_module, monkeypatch, tmp_path
@@ -79,8 +79,8 @@ class TestExportPatternOneTable:
                 },
             }
         }
-        out_file = tmp_path / "pattern_one.txt"
-        mpt.export_pattern_one_table(pattern_table, str(out_file))
+        out_file = tmp_path / "single.txt"
+        mpt.export_single_table(pattern_table, str(out_file))
 
         lines = out_file.read_text(encoding="utf-8").splitlines()
         orders = {}
@@ -91,8 +91,8 @@ class TestExportPatternOneTable:
         assert orders == {"zháo": 1, "zhāo": 3, "zhuó": 4, "zhe": 5}
 
 
-class TestCompressPatternOneTable:
-    """compress_pattern_one_table: 読みが 1 種類だけの漢字の扱い。"""
+class TestCompressSingleTable:
+    """compress_single_table: 読みが 1 種類だけの漢字の扱い。"""
 
     FAKE_MAPPING = {
         "个": ["ge", "gè", "gě"],
@@ -122,7 +122,7 @@ class TestCompressPatternOneTable:
         mpt = make_pattern_table_module
         monkeypatch.setattr(mpt, "PINYIN_MAPPING_TABLE", self.FAKE_MAPPING)
 
-        result = mpt.compress_pattern_one_table(self._table())
+        result = mpt.compress_single_table(self._table())
 
         assert result["个"]["patterns"] == {"gè": ["~别"]}
 
@@ -135,7 +135,7 @@ class TestCompressPatternOneTable:
         table = self._table()
         table["别"]["patterns"] = {"bié": ["~扭"], "biè": ["~字"]}
 
-        result = mpt.compress_pattern_one_table(table)
+        result = mpt.compress_single_table(table)
 
         assert result["别"]["patterns"]["bié"] == ["~扭"]
 
@@ -156,16 +156,16 @@ class TestCompressPatternOneTable:
             },
         }
 
-        result = mpt.compress_pattern_one_table(table)
+        result = mpt.compress_single_table(table)
 
         assert "累" not in result
         assert "累~" in result["别"]["patterns"]["bié"]
 
 
 OUTPUT_NAMES = (
-    "duoyinzi_pattern_one.txt",
-    "duoyinzi_pattern_two.json",
-    "duoyinzi_exceptional_pattern.json",
+    "duoyinzi_single.txt",
+    "duoyinzi_multi.json",
+    "duoyinzi_overlap.json",
 )
 SOURCE_FILE = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "phrases.txt"
 
@@ -233,26 +233,26 @@ class TestGenerateFromSource:
         assert "Error" in capsys.readouterr().out
 
 
-class TestExceptionalPattern:
+class TestOverlap:
     """重なり語句の ss 番号は今の読みの並びに合う。"""
 
     def test_ss_numbers_match_current_mapping_table(self, generated, mapping_table):
         """着手の 着 は zhuó、轴子の 轴 は zhòu を指す ss 番号であること。"""
-        data = json.loads(generated["duoyinzi_exceptional_pattern.json"])
+        data = json.loads(generated["duoyinzi_overlap.json"])
 
-        lookup = data["lookup_table"]["lookup_pattern_20"]
+        lookup = data["lookup_table"]["lookup_overlap_0"]
         expected_zhuo_ss = mapping_table["着"].index("zhuó") + 1
         expected_zhou_ss = mapping_table["轴"].index("zhòu") + 1
         assert lookup["着"] == f"着.ss{expected_zhuo_ss:02d}"
         assert lookup["轴"] == f"轴.ss{expected_zhou_ss:02d}"
 
 
-class TestExceptionalPatternSubstitutions:
+class TestOverlapSubstitutions:
     """重なり語句が期待どおりの読みへ替えること（yomilint context/phrase 由来）。"""
 
     @pytest.fixture
-    def exceptional(self, generated):
-        return json.loads(generated["duoyinzi_exceptional_pattern.json"])
+    def overlap(self, generated):
+        return json.loads(generated["duoyinzi_overlap.json"])
 
     @staticmethod
     def _substituted_glyphs(data, phrase):
@@ -269,29 +269,29 @@ class TestExceptionalPatternSubstitutions:
     def _ss(mapping_table, hanzi, reading):
         return f"{hanzi}.ss{mapping_table[hanzi].index(reading) + 1:02d}"
 
-    def test_beizhuoshou_substitutes_zhe(self, exceptional, mapping_table):
+    def test_beizhuoshou_substitutes_zhe(self, overlap, mapping_table):
         """背着手 の 着 は zhe のグリフへ替える。"""
-        assert self._substituted_glyphs(exceptional, "背着手") == [
+        assert self._substituted_glyphs(overlap, "背着手") == [
             None,
             self._ss(mapping_table, "着", "zhe"),
             None,
         ]
 
-    def test_beizhuoshou_rule_precedes_zhuoshou(self, exceptional):
+    def test_beizhuoshou_rule_precedes_zhuoshou(self, overlap):
         """最初に一致した規則だけが働くので 背着手 は 着手 より前に並ぶ。"""
-        phrases = list(exceptional["patterns"])
+        phrases = list(overlap["patterns"])
         assert phrases.index("背着手") < phrases.index("着手")
 
-    def test_zhuoshou_has_no_ignore(self, exceptional):
+    def test_zhuoshou_has_no_ignore(self, overlap):
         """背着手 の規則が先に効くので 着手 に ignore は要らない。"""
-        assert exceptional["patterns"]["着手"]["ignore"] is None
+        assert overlap["patterns"]["着手"]["ignore"] is None
 
     @pytest.mark.parametrize("phrase,first", [("大轴子", "大"), ("压轴子", "压")])
     def test_zhouzi_substitutes_zhou_and_zi(
-        self, exceptional, mapping_table, phrase, first
+        self, overlap, mapping_table, phrase, first
     ):
         """大轴子・压轴子 は 轴→zhòu と 子→zi の両方を替える。"""
-        assert self._substituted_glyphs(exceptional, phrase) == [
+        assert self._substituted_glyphs(overlap, phrase) == [
             None,
             self._ss(mapping_table, "轴", "zhòu"),
             self._ss(mapping_table, "子", "zi"),
@@ -301,10 +301,10 @@ class TestExceptionalPatternSubstitutions:
 class TestGeneratedOutputConsistency:
     """outputs/ の生成済みファイルが現行 mapping table と整合しているか。"""
 
-    def test_pattern_one_orders_match_mapping_table(self, mapping_table):
-        """duoyinzi_pattern_one.txt の全行: order == 読みの index + 1。"""
+    def test_single_orders_match_mapping_table(self, mapping_table):
+        """duoyinzi_single.txt の全行: order == 読みの index + 1。"""
         mismatches = []
-        path = OUTPUTS_DIR / "duoyinzi_pattern_one.txt"
+        path = OUTPUTS_DIR / "duoyinzi_single.txt"
         with open(path, encoding="utf-8") as f:
             for line in f:
                 line = line.rstrip("\n")
@@ -318,9 +318,9 @@ class TestGeneratedOutputConsistency:
                     )
         assert mismatches == []
 
-    def test_pattern_two_ss_numbers_within_reading_range(self, mapping_table):
-        """duoyinzi_pattern_two.json の ssNN が読み数の範囲内であること。"""
-        path = OUTPUTS_DIR / "duoyinzi_pattern_two.json"
+    def test_multi_ss_numbers_within_reading_range(self, mapping_table):
+        """duoyinzi_multi.json の ssNN が読み数の範囲内であること。"""
+        path = OUTPUTS_DIR / "duoyinzi_multi.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         for lookup_name, subs in data["lookup_table"].items():
             for hanzi, glyph in subs.items():
@@ -332,11 +332,11 @@ class TestGeneratedOutputConsistency:
                     f" 読み数 {len(mapping_table[hanzi])} を超過"
                 )
 
-    def test_exceptional_pattern_ss_numbers_match_mapping_table(self, mapping_table):
-        """duoyinzi_exceptional_pattern.json: 着手→zhuó, 轴子→zhòu。"""
-        path = OUTPUTS_DIR / "duoyinzi_exceptional_pattern.json"
+    def test_overlap_ss_numbers_match_mapping_table(self, mapping_table):
+        """duoyinzi_overlap.json: 着手→zhuó, 轴子→zhòu。"""
+        path = OUTPUTS_DIR / "duoyinzi_overlap.json"
         data = json.loads(path.read_text(encoding="utf-8"))
-        lookup = data["lookup_table"]["lookup_pattern_20"]
+        lookup = data["lookup_table"]["lookup_overlap_0"]
         expected_zhuo_ss = mapping_table["着"].index("zhuó") + 1
         expected_zhou_ss = mapping_table["轴"].index("zhòu") + 1
         assert lookup["着"] == f"着.ss{expected_zhuo_ss:02d}"

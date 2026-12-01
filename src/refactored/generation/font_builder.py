@@ -63,9 +63,9 @@ class FontBuilder:
         template_main_path: Path,
         template_glyf_path: Path,
         alphabet_pinyin_path: Path,
-        pattern_one_path: Path,
-        pattern_two_path: Path,
-        exception_pattern_path: Path,
+        single_table_path: Path,
+        multi_table_path: Path,
+        overlap_table_path: Path,
         pinyin_manager: Optional[PinyinDataManager] = None,
         character_manager: Optional[CharacterDataManager] = None,
         mapping_manager: Optional[MappingDataManager] = None,
@@ -82,9 +82,9 @@ class FontBuilder:
             template_main_path: Path to main font template JSON file
             template_glyf_path: Path to glyf template JSON file with contour data
             alphabet_pinyin_path: Path to pinyin alphabet glyph JSON file
-            pattern_one_path: Path to pattern one file for multi-character contexts
-            pattern_two_path: Path to pattern two file JSON for contextual rules
-            exception_pattern_path: Path to exception pattern JSON file
+            single_table_path: Path to the single substitution table (duoyinzi_single.txt)
+            multi_table_path: Path to the multi substitution JSON (duoyinzi_multi.json)
+            overlap_table_path: Path to the overlapping phrases JSON (duoyinzi_overlap.json)
             font_config: Optional FontMetadata overriding FontConfig presets
                 (required for FontType.CUSTOM)
             name_table: Optional name table entries overriding the preset
@@ -99,9 +99,9 @@ class FontBuilder:
         self.template_main_path = template_main_path
         self.template_glyf_path = template_glyf_path
         self.alphabet_pinyin_path = alphabet_pinyin_path
-        self.pattern_one_path = pattern_one_path
-        self.pattern_two_path = pattern_two_path
-        self.exception_pattern_path = exception_pattern_path
+        self.single_table_path = single_table_path
+        self.multi_table_path = multi_table_path
+        self.overlap_table_path = overlap_table_path
 
         # Data managers (dependency injection)
         self.pinyin_manager = pinyin_manager or PinyinDataManager()
@@ -644,9 +644,9 @@ class FontBuilder:
 
         # Create GSUB table generator with pattern files
         gsub_generator = GSUBTableGenerator(
-            pattern_one_path=self.pattern_one_path,
-            pattern_two_path=self.pattern_two_path,
-            exception_pattern_path=self.exception_pattern_path,
+            single_table_path=self.single_table_path,
+            multi_table_path=self.multi_table_path,
+            overlap_table_path=self.overlap_table_path,
             character_manager=self.character_manager,
             mapping_manager=self.mapping_manager,
             cmap_table=self._cmap_table,

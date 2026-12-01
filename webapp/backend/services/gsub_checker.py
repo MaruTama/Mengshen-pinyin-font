@@ -233,7 +233,7 @@ def parse_expected_phrases() -> List[dict]:
     source_file = _phrase_dir() / "phrases.txt"
     if not source_file.exists():
         return cases
-    # The source label (pattern_one / pattern_two / exceptional) is derived
+    # The source label (single / multi / overlap) is derived
     # the same way make_pattern_table.py derives it.
     ps = _phrase_source()
     phrases = ps.load_phrases(source_file)
@@ -241,11 +241,9 @@ def parse_expected_phrases() -> List[dict]:
         settings.PATHS.outputs_dir / "merged-mapping-table.txt"
     )
     result = ps.classify(phrases, table)
-    label = {p.text: "pattern_one" for p in result.pattern_one}
-    label.update({p.text: "pattern_two" for p in result.pattern_two})
-    label.update(
-        {p.text: "exceptional" for family in result.exceptional for p in family}
-    )
+    label = {p.text: "single" for p in result.single}
+    label.update({p.text: "multi" for p in result.multi})
+    label.update({p.text: "overlap" for family in result.overlap for p in family})
     for phrase in phrases:
         add(phrase.text, "/".join(phrase.readings), label[phrase.text])
     return cases

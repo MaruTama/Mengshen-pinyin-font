@@ -28,7 +28,7 @@ MAPPING_TABLE_FILE = SCRIPTS_DIR.parents[3] / "outputs" / "merged-mapping-table.
 DEFAULT_READING = 0
 # グリフの名前: 字.ssNN は readings[NN-1] の読み（ss01 = 既定の読み）
 SS_OFFSET = 1
-EXCEPTIONAL_LOOKUP = "lookup_pattern_2{}"
+OVERLAP_LOOKUP = "lookup_overlap_{}"
 
 Table = Dict[str, List[str]]
 PathLike = Union[str, "os.PathLike[str]"]
@@ -46,10 +46,10 @@ class Phrase(NamedTuple):
 
 @dataclass
 class Classification:
-    pattern_one: List[Phrase] = field(default_factory=list)
-    pattern_two: List[Phrase] = field(default_factory=list)
+    single: List[Phrase] = field(default_factory=list)
+    multi: List[Phrase] = field(default_factory=list)
     # 族のリスト。族の中は長い語句が先（同じ長さは表の順）
-    exceptional: List[List[Phrase]] = field(default_factory=list)
+    overlap: List[List[Phrase]] = field(default_factory=list)
 
 
 def parse_phrases(text: str, name: str = "phrases.txt") -> List[Phrase]:
@@ -156,15 +156,15 @@ def _families(
 
 def classify(phrases: List[Phrase], table: Table) -> Classification:
     _, conflicting = containment_pairs(phrases)
-    result = Classification(exceptional=_families(phrases, conflicting))
-    exceptional = {p.text for family in result.exceptional for p in family}
+    result = Classification(overlap=_families(phrases, conflicting))
+    overlap = {p.text for family in result.overlap for p in family}
     for phrase in phrases:
-        if phrase.text in exceptional:
+        if phrase.text in overlap:
             continue
         if len(non_default_positions(phrase, table)) >= 2:
-            result.pattern_two.append(phrase)
+            result.multi.append(phrase)
         else:
-            result.pattern_one.append(phrase)
+            result.single.append(phrase)
     return result
 
 
@@ -194,7 +194,7 @@ def check(phrases: List[Phrase], table: Table) -> List[str]:
         return errors
 
     # 1 字置換の語句どうしが同じ読みで含み合うのは書きすぎ。短い方だけ残す。
-    one = {p.text for p in classify(phrases, table).pattern_one}
+    one = {p.text for p in classify(phrases, table).single}
     consistent, _ = containment_pairs(phrases)
     for inner, outer in consistent:
         if inner.text in one and outer.text in one:
@@ -268,14 +268,14 @@ def _ss_numbers_by_char(
     return {char: sorted(numbers) for char, numbers in ss_by_char.items()}
 
 
-def derive_exceptional(families: List[List[Phrase]], table: Table) -> dict:
-    """重なり語句の規則（duoyinzi_exceptional_pattern.json の中身）を作る。
+def derive_overlap(families: List[List[Phrase]], table: Table) -> dict:
+    """重なり語句の規則（duoyinzi_overlap.json の中身）を作る。
 
     - 規則は族の順、族の中は長い語句が先（lookup は最初に一致した規則だけが働く）
     - 既定でない読みの字がある語句: その字を置き換える規則
     - 既定の読みだけの語句: 中の語句の規則を止める ignore の規則。中に規則を
       持つ語句が無ければ規則を作らない（轴子 など）
-    - lookup_pattern_2K: 字ごとに使う .ssNN を小さい順に並べた K 番目
+    - lookup_overlap_K: 字ごとに使う .ssNN を小さい順に並べた K 番目
     """
     targets = {p.text: non_default_positions(p, table) for f in families for p in f}
     rules: List[Tuple[Phrase, Optional[str]]] = []
@@ -288,7 +288,7 @@ def derive_exceptional(families: List[List[Phrase]], table: Table) -> dict:
     ss_by_char = _ss_numbers_by_char(rules, targets, table)
     depth = max((len(n) for n in ss_by_char.values()), default=0)
     lookup_table = {
-        EXCEPTIONAL_LOOKUP.format(k): {
+        OVERLAP_LOOKUP.format(k): {
             char: f"{char}.ss{numbers[k]:02d}"
             for char, numbers in ss_by_char.items()
             if k < len(numbers)
@@ -303,7 +303,7 @@ def derive_exceptional(families: List[List[Phrase]], table: Table) -> dict:
             lookup = None
             if i in targets[phrase.text]:
                 ss = _ss_number(char, phrase.readings[i], table)
-                lookup = EXCEPTIONAL_LOOKUP.format(ss_by_char[char].index(ss))
+                lookup = OVERLAP_LOOKUP.format(ss_by_char[char].index(ss))
             pattern.append({char: lookup})
         patterns[phrase.text] = {"ignore": ignore, "pattern": pattern}
     return {"lookup_table": lookup_table, "patterns": patterns}

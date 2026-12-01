@@ -87,10 +87,9 @@ Examples:
             "template_main": self.paths.get_temp_json_path(template_main_filename),
             "template_glyf": self.paths.get_temp_json_path(template_glyf_filename),
             "alphabet_pinyin": self.paths.get_temp_json_path(alphabet_filename),
-            "pattern_one": self.paths.outputs_dir / "duoyinzi_pattern_one.txt",
-            "pattern_two": self.paths.outputs_dir / "duoyinzi_pattern_two.json",
-            "exception_pattern": self.paths.outputs_dir
-            / "duoyinzi_exceptional_pattern.json",
+            "single": self.paths.outputs_dir / "duoyinzi_single.txt",
+            "multi": self.paths.outputs_dir / "duoyinzi_multi.json",
+            "overlap": self.paths.outputs_dir / "duoyinzi_overlap.json",
         }
 
     def _get_output_path(
@@ -212,9 +211,9 @@ Examples:
             template_main_path=template_paths["template_main"],
             template_glyf_path=template_paths["template_glyf"],
             alphabet_pinyin_path=template_paths["alphabet_pinyin"],
-            pattern_one_path=template_paths["pattern_one"],
-            pattern_two_path=template_paths["pattern_two"],
-            exception_pattern_path=template_paths["exception_pattern"],
+            single_table_path=template_paths["single"],
+            multi_table_path=template_paths["multi"],
+            overlap_table_path=template_paths["overlap"],
             paths=self.paths,
         )
 

@@ -82,9 +82,9 @@ python find_circular_reference_gid.py
 
 | lookup 名 | 対応する種類 |
 | --- | --- |
-| `lookup_11_N` | 1 字置換（旧 pattern one） |
-| `lookup_pattern_1N` | 複数字置換（旧 pattern two） |
-| `lookup_pattern_2N` | 重なり語句（旧 exception pattern） |
+| `lookup_single_N` | 1 字置換 |
+| `lookup_multi_N` | 複数字置換 |
+| `lookup_overlap_N` | 重なり語句 |
 
 **診断手順**
 
@@ -348,7 +348,7 @@ pip install fonttools
 
 **原因（典型例）**
 
-`outputs/duoyinzi_pattern_one.txt` や手書きの `duoyinzi_exceptional_pattern.json`（重なり語句） に書かれた
+`outputs/duoyinzi_single.txt` や手書きの `duoyinzi_overlap.json`（重なり語句） に書かれた
 読みの ss 番号（`ss01`, `ss02`, ...）が、現在の `outputs/merged-mapping-table.txt` の読み順と
 ずれている。`validate_phrase.py` はパターン表の**内部整合性**（重複・干渉・異読数）しか検証せず、
 「生成された GSUB が実際に期待どおりの拼音を出すか」までは検証しない。

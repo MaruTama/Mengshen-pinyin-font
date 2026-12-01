@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """res/phonics/duo_yin_zi/scripts/phrase_source.py のテスト。
 
-phrases.txt（手で書く唯一の語句表）を読み、語句をパターン 1・パターン 2・
-例外パターンへ振り分け、例外パターンの規則（lookup の名前と .ssNN）を
+phrases.txt（手で書く唯一の語句表）を読み、語句を 1 字置換・複数字置換・
+重なり語句へ振り分け、重なり語句の規則（lookup の名前と .ssNN）を
 merged-mapping-table.txt の読みの並びから作る。
 """
 
@@ -102,8 +102,8 @@ class TestCheck:
         errors = ps.check(phrases(ps, "阿谀: e/yú"), TABLE)
         assert any("阿" in e and "e" in e for e in errors)
 
-    def test_consistent_containment_in_pattern_one_is_an_error(self, ps):
-        """パターン 1 の語句どうしが同じ読みで含み合うのは書きすぎ（今までと同じ）。"""
+    def test_consistent_containment_in_single_is_an_error(self, ps):
+        """1 字置換の語句どうしが同じ読みで含み合うのは書きすぎ（今までと同じ）。"""
         errors = ps.check(phrases(ps, "阿谀: ē/yú", "胶阿谀: jiāo/ē/yú"), TABLE)
         assert any("阿谀" in e and "胶阿谀" in e for e in errors)
 
@@ -140,9 +140,9 @@ class TestClassify:
             "阿谀: ē/yú",  # 1
         )
         result = ps.classify(items, TABLE)
-        assert texts(result.pattern_one) == ["背手", "阿谀"]
-        assert texts(result.pattern_two) == ["背着"]
-        assert result.exceptional == []
+        assert texts(result.single) == ["背手", "阿谀"]
+        assert texts(result.multi) == ["背着"]
+        assert result.overlap == []
 
     def test_conflicting_phrases_form_families(self, ps):
         items = phrases(
@@ -155,10 +155,10 @@ class TestClassify:
             "压轴子: yā/zhòu/zi",
         )
         result = ps.classify(items, TABLE)
-        assert texts(result.pattern_one) == ["阿谀"]
-        assert result.pattern_two == []
+        assert texts(result.single) == ["阿谀"]
+        assert result.multi == []
         # 族は最初の語句の順。族の中は長い語句が先（同じ長さは表の順）
-        assert [texts(f) for f in result.exceptional] == [
+        assert [texts(f) for f in result.overlap] == [
             ["背着手", "着手"],
             ["大轴子", "压轴子", "轴子"],
         ]
@@ -168,34 +168,34 @@ class TestClassify:
         assert ps.non_default_positions(p, TABLE) == [1, 2]
 
 
-MASTER_EXCEPTIONAL = {
+MASTER_OVERLAP = {
     "lookup_table": {
-        "lookup_pattern_20": {"着": "着.ss04", "轴": "轴.ss02", "子": "子.ss02"},
-        "lookup_pattern_21": {"着": "着.ss05"},
+        "lookup_overlap_0": {"着": "着.ss04", "轴": "轴.ss02", "子": "子.ss02"},
+        "lookup_overlap_1": {"着": "着.ss05"},
     },
     "patterns": {
         "背着手": {
             "ignore": None,
-            "pattern": [{"背": None}, {"着": "lookup_pattern_21"}, {"手": None}],
+            "pattern": [{"背": None}, {"着": "lookup_overlap_1"}, {"手": None}],
         },
         "着手": {
             "ignore": None,
-            "pattern": [{"着": "lookup_pattern_20"}, {"手": None}],
+            "pattern": [{"着": "lookup_overlap_0"}, {"手": None}],
         },
         "大轴子": {
             "ignore": None,
             "pattern": [
                 {"大": None},
-                {"轴": "lookup_pattern_20"},
-                {"子": "lookup_pattern_20"},
+                {"轴": "lookup_overlap_0"},
+                {"子": "lookup_overlap_0"},
             ],
         },
         "压轴子": {
             "ignore": None,
             "pattern": [
                 {"压": None},
-                {"轴": "lookup_pattern_20"},
-                {"子": "lookup_pattern_20"},
+                {"轴": "lookup_overlap_0"},
+                {"子": "lookup_overlap_0"},
             ],
         },
     },
@@ -210,28 +210,28 @@ FAMILY_LINES = (
 )
 
 
-class TestDeriveExceptional:
+class TestDeriveOverlap:
     def test_reproduces_the_former_hand_written_dictionary(self, ps):
-        families = ps.classify(phrases(ps, *FAMILY_LINES), TABLE).exceptional
-        data = ps.derive_exceptional(families, TABLE)
-        assert data == MASTER_EXCEPTIONAL
+        families = ps.classify(phrases(ps, *FAMILY_LINES), TABLE).overlap
+        data = ps.derive_overlap(families, TABLE)
+        assert data == MASTER_OVERLAP
         # 規則の順（最初に一致した規則だけが働く）と lookup の順も同じ
-        assert list(data["patterns"]) == list(MASTER_EXCEPTIONAL["patterns"])
-        assert list(data["lookup_table"]["lookup_pattern_20"]) == ["着", "轴", "子"]
+        assert list(data["patterns"]) == list(MASTER_OVERLAP["patterns"])
+        assert list(data["lookup_table"]["lookup_overlap_0"]) == ["着", "轴", "子"]
 
     def test_ss_numbers_follow_the_reading_order(self, ps):
         table = dict(TABLE, 着=["zhuó", "zháo", "zhe"])
-        families = ps.classify(phrases(ps, *FAMILY_LINES[:2]), table).exceptional
-        data = ps.derive_exceptional(families, table)
+        families = ps.classify(phrases(ps, *FAMILY_LINES[:2]), table).overlap
+        data = ps.derive_overlap(families, table)
         # 着手 の 着 は既定（zhuó）なので規則は 背着手 だけ
-        assert data["lookup_table"] == {"lookup_pattern_20": {"着": "着.ss03"}}
+        assert data["lookup_table"] == {"lookup_overlap_0": {"着": "着.ss03"}}
         assert list(data["patterns"]) == ["背着手"]
 
     def test_container_without_substitution_gets_an_ignore_rule(self, ps):
         """含む語句が既定の読みだけなら、含まれる語句の規則を止める ignore を置く。"""
         items = phrases(ps, "着手: zhuó/shǒu", "背着手: bèi/zháo/shǒu")
-        families = ps.classify(items, TABLE).exceptional
-        data = ps.derive_exceptional(families, TABLE)
+        families = ps.classify(items, TABLE).overlap
+        data = ps.derive_overlap(families, TABLE)
         assert list(data["patterns"]) == ["背着手", "着手"]
         assert data["patterns"]["背着手"]["ignore"] == "背 着' 手"
         assert data["patterns"]["背着手"]["pattern"] == [
@@ -244,9 +244,9 @@ class TestDeriveExceptional:
     def test_rule_that_cannot_block_the_inner_rule_is_an_error(self, ps):
         """含む語句の規則が、含まれる語句の置き換えより後ろから始まると止められない。"""
         items = phrases(ps, "阿谀: ē/yú", "阿谀差: ā/yú/chā")
-        families = ps.classify(items, TABLE).exceptional
+        families = ps.classify(items, TABLE).overlap
         with pytest.raises(ps.PhraseSourceError, match="阿谀差"):
-            ps.derive_exceptional(families, TABLE)
+            ps.derive_overlap(families, TABLE)
 
 
 class TestRealData:
@@ -263,8 +263,8 @@ class TestRealData:
 
     def test_classification_counts(self, ps, real):
         result = ps.classify(*real)
-        assert (len(result.pattern_one), len(result.pattern_two)) == (1862, 39)
-        assert [texts(f) for f in result.exceptional] == [
+        assert (len(result.single), len(result.multi)) == (1862, 39)
+        assert [texts(f) for f in result.overlap] == [
             ["背着手", "着手"],
             ["大轴子", "压轴子", "轴子"],
         ]
@@ -278,7 +278,7 @@ class TestRealData:
             ("轴子", "大轴子"),
         ]
 
-    def test_exceptional_rules(self, ps, real):
+    def test_overlap_rules(self, ps, real):
         items, table = real
-        data = ps.derive_exceptional(ps.classify(items, table).exceptional, table)
-        assert data == MASTER_EXCEPTIONAL
+        data = ps.derive_overlap(ps.classify(items, table).overlap, table)
+        assert data == MASTER_OVERLAP

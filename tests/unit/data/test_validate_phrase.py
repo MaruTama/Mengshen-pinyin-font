@@ -256,7 +256,7 @@ class TestContainment:
 
         assert phrase in {inner.text for inner, _ in consistent + conflicting}
 
-    def test_consistent_containment_in_pattern_one_is_an_error(self, ps, table):
+    def test_consistent_containment_in_single_is_an_error(self, ps, table):
         """阿谀 を含む 3 語句（読みは一致）は 1 字置換の書きすぎとして止まる。"""
         lines = _containing_lines("阿谀")
         assert {phrase_of(ln) for ln in lines} == {"阿谀", "胶阿谀", "阿谀谄媚"}
@@ -265,7 +265,7 @@ class TestContainment:
 
         assert errors and all("contains 阿谀" in e for e in errors)
 
-    def test_conflicting_containment_becomes_exceptional(self, ps, table):
+    def test_conflicting_containment_becomes_overlap(self, ps, table):
         """着手 と 背着手（着 の読みが違う）は止めず、重なり語句の族にする。"""
         lines = _containing_lines("着手")
 
@@ -273,7 +273,7 @@ class TestContainment:
         assert ps.check(items, table) == []
         result = ps.classify(items, table)
 
-        assert [[p.text for p in f] for f in result.exceptional] == [["背着手", "着手"]]
+        assert [[p.text for p in f] for f in result.overlap] == [["背着手", "着手"]]
 
     def test_unrelated_phrases_have_no_pair(self, ps):
         """含み合わない語句（節「多音字が複数あるテスト」の 参差 と 勾当）。"""
@@ -370,7 +370,7 @@ class TestCountAndClassify:
     @pytest.mark.parametrize(
         "line,expected", _case_params(HEADING_DUOYINZI) + _case_params(HEADING_DE)
     )
-    def test_annotated_phrase_goes_to_pattern_two_iff_two_or_more(
+    def test_annotated_phrase_goes_to_multi_iff_two_or_more(
         self, ps, table, line, expected
     ):
         """注釈で 2 つ以上置き換わる語句は複数字置換、それ以外は 1 字置換。"""
@@ -379,8 +379,8 @@ class TestCountAndClassify:
 
         assert len(ps.non_default_positions(item, table)) == expected
         result = ps.classify(items, table)
-        assert (result.pattern_two == [item]) == (expected >= 2)
-        assert (result.pattern_one == [item]) == (expected < 2)
+        assert (result.multi == [item]) == (expected >= 2)
+        assert (result.single == [item]) == (expected < 2)
 
 
 # --------------------------------------------------------------------------

@@ -21,18 +21,16 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 - 1 行に 1 語句、`語句: 読み/読み/...`（コロンの後に空白 1 つ、音節は `/` で区切る、字数と同じ数）
 - 空行と `#` で始まる行（見出し・注釈）は読み飛ばす
-- 今の並びは、旧 `phrase_of_pattern_one.txt` の順、旧 `phrase_of_pattern_two.txt` の順、重なり語句の 5 語句。1 字置換の出力の中の順は、この表の順で決まる（並べ替えると `outputs/duoyinzi_pattern_one.txt` の行の中の順が変わる）
+- 今の並びは、旧 `phrase_of_pattern_one.txt` の順、旧 `phrase_of_pattern_two.txt` の順、重なり語句の 5 語句。1 字置換の出力の中の順は、この表の順で決まる（並べ替えると `outputs/duoyinzi_single.txt` の行の中の順が変わる）
 
 ## 3 つの種類と、フォントの中での姿
 
 | | 1 字置換 | 複数字置換 | 重なり語句 |
 | --- | --- | --- | --- |
 | 条件 | 置き換わる字が 0〜1 個 | 置き換わる字が 2 個以上 | ほかの語句と含み合い、読みが食い違う |
-| 出力 | `outputs/duoyinzi_pattern_one.txt` | `outputs/duoyinzi_pattern_two.json` | `outputs/duoyinzi_exceptional_pattern.json` |
+| 出力 | `outputs/duoyinzi_single.txt` | `outputs/duoyinzi_multi.json` | `outputs/duoyinzi_overlap.json` |
 | GSUB の lookup | `lookup_rclt_0` | `lookup_rclt_1` | `lookup_rclt_2` |
-| 異読にする lookup | `lookup_11_{order}`（`order` ごとに 1 つの `gsub_single`。字 → `字.ss{order}`） | `lookup_pattern_1{N}`（`N` = 読みの添字 − 1） | `lookup_pattern_2{K}`（字ごとに使う ss 番号を小さい順に並べた K 番目） |
-
-呼び名は 1 字置換・複数字置換・重なり語句に改めたが、出力ファイルと GSUB の lookup の名前は旧名（pattern one / pattern two / exceptional pattern）のまま。改名は出力形式の整理と合わせて行う予定。
+| 異読にする lookup | `lookup_single_{order}`（`order` ごとに 1 つの `gsub_single`。字 → `字.ss{order}`） | `lookup_multi_{N}`（`N` = 読みの添字 − 1） | `lookup_overlap_{K}`（字ごとに使う ss 番号を小さい順に並べた K 番目） |
 
 - 3 つの lookup は `rclt` feature に `lookup_rclt_0` → `lookup_rclt_1` → `lookup_rclt_2` の順で入る（`src/refactored/tables/gsub_table_generator.py` の `features` と `_make_lookup_order`）。前の lookup が書き換えた並びに、次の lookup がかかる。規則の `match` は元の字のグリフで書かれるので、前の lookup で異読のグリフに変わった字は、後の lookup の規則に一致しない（この連鎖の影響はコードから読んだもの。実フォントでの確認は下の「既知の落とし穴」）。
 - 1 字置換は 1 つのパターン（`~` が置き換える位置、ほかは文脈）が 1 つの規則になり、`lookup_rclt_0` に入る。`order` が 2 以上の行だけが規則になる（`_load_pattern_data` が `order == 1` を読み飛ばす）。`order` は読みの添字 + 1 で、`ss` の番号と同じ。`order` が 12 以上の行があると `ValueError`（`_make_rclt0_feature` の `max_num_patterns > 10`）。
@@ -62,13 +60,13 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 - 同じ字が 2 回出る語句は位置ごとに数える。颤颤巍巍 `chàn/chàn/wēi/wēi` は 巍 の 2 か所で 2、兴兴头头 `xīng/xìng/tou/tóu` は 兴 の 2 つ目と 头 の 1 つ目で 2、累累 `lěi/lèi` は 1（テスト `REPEATED_CHAR_EXPECTED_COUNT`）。
 - 軽声は別の読みなので、既定でなければ置き換わる字になる（子 の既定は zǐ、zi は置き換わる。刨子 `bào/zǐ` の 子 は置き換わらない）。
 
-### 1 字置換の中の入り先（`make_pattern_one`）
+### 1 字置換の中の入り先（`make_single_table`）
 
 - 置き換わる字が 1 個: その字（`order` = その読みの添字 + 1）の表に、`~` を置き換える位置にしたパターンとして入る。
 - 置き換わる字が 0 個: 語句の字を前から見て、読みを複数持つ字（軽声だけの字も含む。人 `rén,ren`、粮 `liáng,liang`）で最初に見つかった字の、既定の読み（`order` 1）に入る（先勝ち）。全部の字が読み 1 つだけの語句は表から外れる（今の語句表には 0 語）。
-- 0 個の語句は `compress_pattern_one_table` で別の字へ移ることがある（次の節）。`order` 1 の行は GSUB の規則にならない。語句表の全語句は yomilint と `phrase_check.py` が読み、フォントがその読みで読むかを確かめる。
+- 0 個の語句は `compress_single_table` で別の字へ移ることがある（次の節）。`order` 1 の行は GSUB の規則にならない。語句表の全語句は yomilint と `phrase_check.py` が読み、フォントがその読みで読むかを確かめる。
 
-### `compress_pattern_one_table`
+### `compress_single_table`
 
 字の表（`patterns`）が、既定の読み 1 つだけのとき、その字を表から外し、各パターンを語句の別の字へ移す（MaruTama/Mengshen-pinyin-font#87）。
 
@@ -76,7 +74,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 - 移し先は、語句の中で、元の字以外の、表に既にあって、パターンの読みが 2 種類以上ある最初の字。その字の既定の読みの行に入る。見つからなければ、そのパターンは表から落ちる。
 - 今の master で、置き換わる字 0 個の 1,027 語句のうち、outputs に出ているのは 1,010（うち 125 は別の字へ移った）、出ていないのは 17（`where.py --verify` の最後の行）。
 
-### 重なり語句（`phrase_source.derive_exceptional`）
+### 重なり語句（`phrase_source.derive_overlap`）
 
 - 族は語句表で最初に出る語句の順、族の中は長い語句が先（同じ長さは語句表の順）。背着手 が 着手 より先になる。
 - 置き換わる字がある語句: その字を置き換える規則（大轴子 は 轴 と 子 の 2 か所）。中に含む語句の置き換える位置が、この規則の置き換える範囲（最初から最後の置き換える位置）の外にあると止められないので、エラーで止まる。
@@ -99,9 +97,9 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 ### 語句を消す
 
-1. 行を消す。1 字置換の字の表は、その字を置き換える最後のパターンが無くなると、その行ごと `outputs/duoyinzi_pattern_one.txt` から消える。
+1. 行を消す。1 字置換の字の表は、その字を置き換える最後のパターンが無くなると、その行ごと `outputs/duoyinzi_single.txt` から消える。
 2. 重なり語句の族の語句を消すと、残りの語句は族でなくなり、1 字置換・複数字置換へ移ることがある（`ignore` や規則の順も変わる）。
-3. 置き換わる字 0 個の語句を消すと、`compress_pattern_one_table` の結果が変わることがある（移し先に使っていた字の表が変わる）。再生成して `git diff` で差分が意図した行だけか見る。
+3. 置き換わる字 0 個の語句を消すと、`compress_single_table` の結果が変わることがある（移し先に使っていた字の表が変わる）。再生成して `git diff` で差分が意図した行だけか見る。
 
 ### 語句の読みを直す
 
@@ -133,7 +131,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 - 各行は `order, 字, 読み, [パターン|…]`。`order` は `merged-mapping-table.txt` のその字の読みの添字 + 1（`ss` の番号）。パターンのある読みだけに連番を振り直さない。詰め直すと GSUB の `ss` の参照がずれて別の読みに替わる（`README_JP.md` の「番号（order）について」）。
 - パターンの無い読みがあれば `order` は歯抜けになる。それは正しい。用例を足して埋めるのは任意。
-- `tests/unit/data/test_pattern_table_consistency.py` が、`outputs/duoyinzi_pattern_one.txt` の全行の `order` が読みの添字 + 1 であることと、outputs の 3 ファイルが今の `phrases.txt` から作ったものと同じことを確かめる。
+- `tests/unit/data/test_pattern_table_consistency.py` が、`outputs/duoyinzi_single.txt` の全行の `order` が読みの添字 + 1 であることと、outputs の 3 ファイルが今の `phrases.txt` から作ったものと同じことを確かめる。
 
 ## 再生成と検証チェックリスト
 
@@ -143,9 +141,9 @@ python res/phonics/duo_yin_zi/scripts/make_pattern_table.py   # 最後が「succ
 python tools/make_duoyinzi_dictionary.py
 ```
 
-- [ ] `make_pattern_table.py` の後（`outputs/duoyinzi_pattern_one.txt` を読むので順番が大事）に `python tools/make_duoyinzi_dictionary.py` で `docs/DUOYINZI_DICTIONARY.md` を作り直す（`--check` で古さだけ確かめられる。テスト `tests/unit/tools/test_make_duoyinzi_dictionary.py` も古い文書を落とす）
+- [ ] `make_pattern_table.py` の後（`outputs/duoyinzi_single.txt` を読むので順番が大事）に `python tools/make_duoyinzi_dictionary.py` で `docs/DUOYINZI_DICTIONARY.md` を作り直す（`--check` で古さだけ確かめられる。テスト `tests/unit/tools/test_make_duoyinzi_dictionary.py` も古い文書を落とす）
 - [ ] `where.py --verify` が `OK`（`outputs/` を更新した後に実行する）
-- [ ] `git status` と `git diff --stat` で、`outputs/duoyinzi_pattern_one.txt`、`duoyinzi_pattern_two.json`、`duoyinzi_exceptional_pattern.json` の差分が意図した字・語句だけ
+- [ ] `git status` と `git diff --stat` で、`outputs/duoyinzi_single.txt`、`duoyinzi_multi.json`、`duoyinzi_overlap.json` の差分が意図した字・語句だけ
 - [ ] `python -m pytest tests/unit/data -q`（`test_phrase_source.py`、`test_validate_phrase.py`、`test_pattern_table_consistency.py` を含む）と `python -m pytest tests/unit -q`
 - [ ] ビルドして `phrase_check.py`（base と head の比較、newly broken 0）と yomilint `check` / `diff`。手順と合格の基準は reading-triage の「phrase_check.py」「yomilint」「検証チェックリスト」を見る（ここには書かない）
 - [ ] 重なり語句が変わったときは、その語句が yomilint `context/phrase` を通る

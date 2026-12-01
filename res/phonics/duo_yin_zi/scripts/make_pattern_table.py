@@ -12,9 +12,9 @@
 
 書くもの（outputs/）:
 
-- duoyinzi_pattern_one.txt          1 字置換（lookup_rclt_0）
-- duoyinzi_pattern_two.json         複数字置換（lookup_rclt_1）
-- duoyinzi_exceptional_pattern.json 重なり語句（lookup_rclt_2）
+- duoyinzi_single.txt          1 字置換（lookup_rclt_0）
+- duoyinzi_multi.json         複数字置換（lookup_rclt_1）
+- duoyinzi_overlap.json 重なり語句（lookup_rclt_2）
 
 振り分けと重なり語句の規則は phrase_source.py が決める。検査で止まったときは
 終了コード 1 で、outputs を 1 つも書かない。
@@ -32,9 +32,9 @@ import phrase_source
 
 PINYIN_MAPPING_TABLE = phrase_source.load_reading_table()
 OUTPUT_DIR = phrase_source.SCRIPTS_DIR.parents[3] / "outputs"
-OUTPUT_PATTERN_ONE_TABLE = "duoyinzi_pattern_one.txt"
-OUTPUT_PATTERN_TWO_TABLE = "duoyinzi_pattern_two.json"
-OUTPUT_EXCEPTION_PATTERN_TABLE = "duoyinzi_exceptional_pattern.json"
+OUTPUT_SINGLE_TABLE = "duoyinzi_single.txt"
+OUTPUT_MULTI_TABLE = "duoyinzi_multi.json"
+OUTPUT_OVERLAP_TABLE = "duoyinzi_overlap.json"
 
 NORMAL_PRONUNCIATION = 0
 
@@ -69,11 +69,11 @@ def expand_pattern_list2str(patterns):
 
 
 """
-ここから pattern_one のための関数
+ここから 1 字置換のための関数
 """
 
 
-def add_pattern_one_table(pattern_table, character, pinyin, pattern):
+def add_single_table(pattern_table, character, pinyin, pattern):
     if not (pinyin in PINYIN_MAPPING_TABLE[character]):
         message = "{} => {} は 正しいピンインではありません".format(character, pinyin)
         raise Exception(message)
@@ -105,7 +105,7 @@ def add_pattern_one_table(pattern_table, character, pinyin, pattern):
 # （標準的なピンインで構成された単語なので消してもいいが、もったいないので他のパターンに入れる. 他のパターンが見つからないなら削除）
 # 辨 {'pinyin': ['biàn', 'biǎn', 'bàn', 'piàn'], 'patterns': {'biàn': ['~别']}}
 # なら 别 のテーブルに移動する
-def compress_pattern_one_table(pattern_table):
+def compress_single_table(pattern_table):
     pattern_table_4_work = copy.deepcopy(pattern_table)
     # 標準の読みだけのものに限る。標準でない読み（个 の gè など）だけのパターンは
     # 表から外すと規則そのものが失われるので残す。
@@ -136,7 +136,7 @@ def compress_pattern_one_table(pattern_table):
                 normal_pronunciation_pattern = replace_chr(
                     phrase, index_of_destination_character, "~"
                 )
-                add_pattern_one_table(
+                add_single_table(
                     pattern_table_4_work,
                     destination_character,
                     pinyin,
@@ -161,7 +161,7 @@ def search_4_replacement_destination(phrase, source_character, pattern_table):
 
 # order は merged-mapping-table.txt の読みの添字 + 1（= ss 番号）。
 # パターンの無い読みを飛ばしても番号を詰めない（ssNN = readings[NN-1] の規約を守る）
-def render_pattern_one_table(pattern_table):
+def render_single_table(pattern_table):
     lines = []
     for character in pattern_table:
         for index, pinyin in enumerate(PINYIN_MAPPING_TABLE[character]):
@@ -178,9 +178,9 @@ def render_pattern_one_table(pattern_table):
     return "".join(lines)
 
 
-def export_pattern_one_table(pattern_table, PATTERN_ONE_TABLE_FILE):
-    with open(PATTERN_ONE_TABLE_FILE, mode="w", encoding="utf-8") as write_file:
-        write_file.write(render_pattern_one_table(pattern_table))
+def export_single_table(pattern_table, SINGLE_TABLE_FILE):
+    with open(SINGLE_TABLE_FILE, mode="w", encoding="utf-8") as write_file:
+        write_file.write(render_single_table(pattern_table))
 
 
 # 単語中に含まれる標準的でないピンインの数と、その字（位置, 字）を返す
@@ -189,9 +189,9 @@ def seek_variational_pronunciation_in_phrase(phrase):
     return len(positions), [(i, phrase.text[i]) for i in positions]
 
 
-def make_pattern_one(phrases):
+def make_single_table(phrases):
     """
-    こんな感じの辞書を作り、パターンテーブル（duoyinzi_pattern_one.txt の中身）を返す
+    こんな感じの辞書を作り、パターンテーブル（duoyinzi_single.txt の中身）を返す
     {
         "供": {
             "pinyin": ["gōng","gòng"],
@@ -218,26 +218,26 @@ def make_pattern_one(phrases):
                     pinyin = phrase_instance.readings[i]
                     # replace で置き換えると　累累: lěi/lèi　のpatternが ~~ になるので、手動で置換する
                     pattern = replace_chr(phrase, i, "~")
-                    add_pattern_one_table(pattern_table, character, pinyin, pattern)
+                    add_single_table(pattern_table, character, pinyin, pattern)
                     break
         # 対象の多音字の漢字のパターンに入れる
         elif 1 == count_variational_pronunciation:
             idx, target_hanzi = target_hanzes[0]
             variational_pronunciation = phrase_instance.readings[idx]
             pattern = replace_chr(phrase, idx, "~")
-            add_pattern_one_table(
+            add_single_table(
                 pattern_table, target_hanzi, variational_pronunciation, pattern
             )
         else:
             message = "{} は 2文字以上 多音字を含んでいます。".format(phrase)
             raise Exception(message)
 
-    pattern_table = compress_pattern_one_table(pattern_table)
-    return render_pattern_one_table(pattern_table)
+    pattern_table = compress_single_table(pattern_table)
+    return render_single_table(pattern_table)
 
 
 """
-ここから pattern_two のための関数
+ここから複数字置換のための関数
 """
 
 
@@ -249,14 +249,14 @@ def get_pinyin_priority(character, pinyin):
     return PINYIN_MAPPING_TABLE[character].index(pinyin) - 1
 
 
-def add_lookup4pattern_two(lookup_table_dict, phrase_instance):
+def add_lookup4multi(lookup_table_dict, phrase_instance):
     _, has_variational_pronunciation_hanzes = seek_variational_pronunciation_in_phrase(
         phrase_instance
     )
     for idx, target_character in has_variational_pronunciation_hanzes:
         pinyin = phrase_instance.readings[idx]
         priority = get_pinyin_priority(target_character, pinyin)
-        lookup_name = "lookup_pattern_1{}".format(priority)
+        lookup_name = "lookup_multi_{}".format(priority)
         if not (lookup_name in lookup_table_dict):
             lookup_table_dict.update({lookup_name: {}})
         if not (target_character in lookup_table_dict[lookup_name]):
@@ -266,7 +266,7 @@ def add_lookup4pattern_two(lookup_table_dict, phrase_instance):
             )
 
 
-def get_pattern4pattern_two(phrase_instance):
+def get_pattern4multi(phrase_instance):
     phrase_value = [{character: None} for character in phrase_instance.text]
     _, has_variational_pronunciation_hanzes = seek_variational_pronunciation_in_phrase(
         phrase_instance
@@ -274,11 +274,11 @@ def get_pattern4pattern_two(phrase_instance):
     for idx, target_character in has_variational_pronunciation_hanzes:
         pinyin = phrase_instance.readings[idx]
         priority = get_pinyin_priority(target_character, pinyin)
-        phrase_value[idx] = {target_character: "lookup_pattern_1{}".format(priority)}
+        phrase_value[idx] = {target_character: "lookup_multi_{}".format(priority)}
     return phrase_value
 
 
-def make_pattern_two(phrases):
+def make_multi_table(phrases):
     """
     占卜: zhān/bǔ なら
     {
@@ -289,22 +289,22 @@ def make_pattern_two(phrases):
     """
     dict_base = {"lookup_table": {}, "patterns": {}}
     for phrase_instance in phrases:
-        add_lookup4pattern_two(dict_base["lookup_table"], phrase_instance)
-        pattern = get_pattern4pattern_two(phrase_instance)
+        add_lookup4multi(dict_base["lookup_table"], phrase_instance)
+        pattern = get_pattern4multi(phrase_instance)
         dict_base["patterns"].update({phrase_instance.text: pattern})
     return json.dumps(dict_base, indent=4, ensure_ascii=False)
 
 
 """
-ここから重なり語句（出力名は exceptional_pattern）のための関数
+ここから重なり語句のための関数
 """
 
 
 # [5.f.ii. Specifying exceptions to the Chain Sub rule](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5fii-specifying-exceptions-to-the-chain-sub-rule)
 # 着手: zhuó/shǒu, 背着手: bèi/zhe/shǒu なら 背着手 の規則を 着手 より前に置く。
 # 轴子: zhóu/zǐ は既定の読みだけなので規則を作らない。
-def make_exceptional_pattern(families):
-    data = phrase_source.derive_exceptional(families, PINYIN_MAPPING_TABLE)
+def make_overlap_table(families):
+    data = phrase_source.derive_overlap(families, PINYIN_MAPPING_TABLE)
     return json.dumps(data, indent=4, ensure_ascii=False)
 
 
@@ -312,9 +312,9 @@ def build_outputs(phrases) -> Dict[str, str]:
     """3 つの出力の中身（ファイル名 -> 文字列）。phrases は検査済みであること。"""
     result = phrase_source.classify(phrases, PINYIN_MAPPING_TABLE)
     return {
-        OUTPUT_PATTERN_ONE_TABLE: make_pattern_one(result.pattern_one),
-        OUTPUT_PATTERN_TWO_TABLE: make_pattern_two(result.pattern_two),
-        OUTPUT_EXCEPTION_PATTERN_TABLE: make_exceptional_pattern(result.exceptional),
+        OUTPUT_SINGLE_TABLE: make_single_table(result.single),
+        OUTPUT_MULTI_TABLE: make_multi_table(result.multi),
+        OUTPUT_OVERLAP_TABLE: make_overlap_table(result.overlap),
     }
 
 
@@ -338,10 +338,10 @@ def _write_all(outputs: Dict[str, str], out_dir: Path) -> None:
 def _print_summary(phrases) -> None:
     result = phrase_source.classify(phrases, PINYIN_MAPPING_TABLE)
     print(
-        f"single substitution: {len(result.pattern_one)} phrases, "
-        f"multi substitution: {len(result.pattern_two)} phrases"
+        f"single substitution: {len(result.single)} phrases, "
+        f"multi substitution: {len(result.multi)} phrases"
     )
-    for family in result.exceptional:
+    for family in result.overlap:
         print("overlapping phrases: " + ", ".join(p.text for p in family))
 
 
