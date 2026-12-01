@@ -156,6 +156,7 @@ python make_pattern_table.py     # 最後が「success!」と「Output duoyinzi_
 cd -
 ```
 
+- [ ] 語句表を変えたら、`make_pattern_table.py` の後（`outputs/duoyinzi_pattern_one.txt` を読むので順番が大事）に、ルートで `python tools/make_duoyinzi_dictionary.py` を実行して `docs/DUOYINZI_DICTIONARY.md` を作り直す（`--check` で古さだけ確かめられる。テスト `tests/unit/tools/test_make_duoyinzi_dictionary.py` も古い文書を落とす）
 - [ ] `where.py --verify` が `OK: 今ある表 == 入るべき表`（`outputs/` を更新した後に実行する）
 - [ ] `git status` と `git diff --stat` で、`outputs/duoyinzi_pattern_one.txt`、`duoyinzi_pattern_two.json`、`duoyinzi_exceptional_pattern.json` の差分が意図した字・語句だけ
 - [ ] `python -m pytest tests/unit/data -q`（#94 の `test_validate_phrase.py` と `test_pattern_table_consistency.py` を含む）と `python -m pytest tests/unit -q`

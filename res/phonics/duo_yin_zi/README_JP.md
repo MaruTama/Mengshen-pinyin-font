@@ -80,6 +80,8 @@ $ python validate_phrase.py
 $ python make_pattern_table.py
 ```
 
+語句表を変えたら、`make_pattern_table.py` を実行した後に（順番が大事）、リポジトリのルートで `python tools/make_duoyinzi_dictionary.py` を実行して `docs/DUOYINZI_DICTIONARY.md` を作り直す（`--check` で古さだけ調べられる）。
+
 ## make_pattern_table.py の概略
 
 ```mermaid
