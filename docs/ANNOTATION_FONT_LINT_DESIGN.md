@@ -80,11 +80,8 @@ format = "mengshen"           # mengshen / tsv / json / unihan
 charset = "dictionary"        # 対象の文字集合。dictionary（辞書の全文字）か、別ファイル
 
 [[phrases]]                   # 語句 → 期待する読み
-path = "res/phonics/duo_yin_zi/phrase_of_pattern_one.txt"
+path = "res/phonics/duo_yin_zi/phrases.txt"
 format = "mengshen"           # 「語句: 読み/読み/…」
-[[phrases]]
-path = "res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt"
-format = "mengshen"
 
 [selectors]                   # 手動で読みを切り替える異体字セレクタ
 base = 0xE01E0                # base + n が n 番目（0 は注釈なし）
@@ -108,7 +105,7 @@ path = "yomilint-baseline.json"
 ```
 
 - 辞書と語句は、形式ごとの読み込み器を差し替えられる。`mengshen` 形式は
-  このリポジトリの `merged-mapping-table.txt` と `phrase_of_*.txt` をそのまま読む。
+  このリポジトリの `merged-mapping-table.txt` と `phrases.txt` をそのまま読む。
 - 読みは「注釈として表示される文字列」で比べる（拼音なら `zhuó`、注音なら `ㄓㄨㄛˊ`、
   ふりがななら `たく`）。正規化（NFC、声調記号の表し方）はプロファイルが決める。
 

@@ -81,8 +81,8 @@ catは使用せず、lessを使用してください。
 
 ```bash
 # クイックパイプライン検証
-cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py
-cd ../../unicode_mapping_table && python make_unicode_pinyin_map_table.py
+cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py
+cd ../duo_yin_zi/scripts && python make_pattern_table.py
 cd ../../../.. && PYTHONPATH=src python -m refactored.cli.main -t han_serif
 
 # 完全検証

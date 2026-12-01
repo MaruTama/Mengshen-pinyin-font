@@ -13,9 +13,9 @@ outputs
    └── duoyinzi_exceptional_pattern.json <- Used only for exceptional patterns
 ```
 
-duoyinzi_exceptional_pattern.json is not built from a phrase table.
-`make_pattern_table.py` writes out the dictionary in `make_exceptional_pattern()` every time it runs (the dictionary is written by hand).
-The expected readings are written by hand in `phrase_of_exceptional_pattern.txt`.
+`make_pattern_table.py` builds all three from one hand-written phrase table, `phrases.txt`.
+Which pattern a phrase goes to, the `.ssNN` numbers and the lookup names are derived from
+the reading order in `outputs/merged-mapping-table.txt` (the first reading is the default).
 
 The project skill `.claude/skills/phrase-pattern/SKILL.md` has the steps for choosing a pattern for a phrase, adding or removing phrases, and what to do when a default reading changes.
 
@@ -33,7 +33,7 @@ readings, the `order` numbers in the output will have gaps.
 
 For example, `豁` (U+8C41) has four readings in this order in
 `merged-mapping-table.txt`: `huò, huá, huō, hè`. `huá` has no idiom
-examples in the phrase dictionaries (`phrase_of_pattern_one.txt`, etc.),
+examples in the phrase table (`phrases.txt`),
 so no pattern can be built for it and it never appears as a line in
 `duoyinzi_pattern_one.txt`. But `huō` is still the 3rd reading in
 order (`huò`=1, `huá`=2, `huō`=3), so its `order` must be `3`,
@@ -45,7 +45,7 @@ not `2`:
 ```
 
 If an idiom (or a real name, etc.) can be found for a pattern-less
-reading, adding one line to `phrase_of_pattern_one.txt` and re-running
+reading, adding one line to `phrases.txt` and re-running
 `make_pattern_table.py` closes that gap. This actually happened for
 `种` (U+79CD): its `chóng` reading (the surname `种` of a Northern Song
 general) had no idiom example and left a gap, until the historical name
@@ -64,135 +64,84 @@ happened before; see the commit
 
 ```text
 .
-├── phrase_of_exceptional_pattern.txt <- Collection of idioms containing exceptional replacement patterns (Editable)
-├── phrase_of_pattern_one.txt         <- Collection of idioms where only 0-1 characters change in pinyin (Editable)
-├── phrase_of_pattern_two.txt         <- Collection of idioms where 2 or more characters change in pinyin (Editable)
-├── phrase_testcase.txt               <- Test cases used to verify if validate_phrase.py works effectively (read by tests/unit/data/test_validate_phrase.py; the "before" reading in each annotation must match the current default reading, which the test checks)
+├── phrases.txt                       <- The phrase table (Editable; the only hand-written data)
+├── phrase_testcase.txt               <- Test cases used to verify that the phrase-table checks work (read by tests/unit/data/test_validate_phrase.py; the "before" reading in each annotation must match the current default reading, which the test checks)
 └── scripts
-    ├── make_pattern_table.py
-    ├── phrase.py
-    ├── phrase_holder.py
+    ├── make_pattern_table.py         <- Builds the three tables in outputs from phrases.txt
+    ├── phrase_source.py              <- Reading, checking and classifying phrases, exceptional rules (standard library only)
     ├── pinyin_getter.py
-    └── validate_phrase.py
+    └── validate_phrase.py            <- Only checks and prints the classification (writes no outputs)
 ```
+
+## Format of phrases.txt
+
+- One phrase per line, `PHRASE: syl/syl/...` (one syllable per character, with tone marks)
+- Blank lines and lines starting with `#` (headings, notes) are skipped
+- The writer does not choose the pattern. Phrases do not need to move when a default reading changes
 
 # Generation Procedure
 
+It uses the default readings in `merged-mapping-table.txt`, so run `res/phonics/unicode_mapping_table/make_unicode_pinyin_map_table.py` first (only when readings changed).
+
 ```sh
-# First, check the dictionary
+# Only check and print the classification (optional)
 $ python validate_phrase.py
 
-# Generate pattern table
+# Generate pattern tables (also checks)
 $ python make_pattern_table.py
 ```
 
-After changing a phrase table, run `make_pattern_table.py` first (the order matters), then run `python tools/make_duoyinzi_dictionary.py` from the repository root to regenerate `docs/DUOYINZI_DICTIONARY.md` (`--check` only reports whether it is stale).
+Both use paths relative to the script file, so they can be run from any directory (`--source`, `--mapping` and `--out-dir` change them).
+When a check fails, the script prints `Error:` with the reasons and exits with status 1, without rewriting any output.
 
-## Overview of make_pattern_table.py
+After changing the phrase table, run `make_pattern_table.py` first (the order matters), then run `python tools/make_duoyinzi_dictionary.py` from the repository root to regenerate `docs/DUOYINZI_DICTIONARY.md` (`--check` only reports whether it is stale).
 
-```mermaid
-flowchart TB
-    classDef noteclass fill:#fff5ad,stroke:#decc93;
+## Checks (errors that stop generation)
 
-    id0["Is there a word duplication?<br/>validate_phrase.get_duplicate_phrase()"] -- yes --> id1[Remove duplicates]
-    id0 -- no --> id2["Is there a pattern that affects other words?<br/>validate_phrase.get_duplicate_pattern_of_phrase()"]
-    id2 -- yes --> id3["
-        validate_phrase.py stops here
+- Format (no `:`, syllable count differs from the character count)
+- The same phrase twice or more
+- A character missing from `merged-mapping-table.txt`, or a reading that is not one of its readings
+- Two pattern-one phrases where one contains the other with the same readings (e.g. 阿谀 and 胶阿谀; keep the shorter one)
 
-        Generally, conform to the smaller pattern.
-        For example, retain '阿谀' over '胶阿谀'
-        Only when both readings are needed, make it an exceptional pattern
-        (phrase_of_exceptional_pattern.txt and make_exceptional_pattern())
-    "]
-    id2 -- no --> id4["Are there 2 or more characters replaced homographs within a word?<br/>validate_phrase.get_multiple_replacement_by_duoyinzi()"]
-    id4 -- yes --> id5["
-                        Destination is phrase_of_pattern_two.txt
+## Classification
 
-                        Create patterns for context-dependent multiple replacements.
-                        make_pattern_table.make_pattern_two()
-                        
-                        #Glyph names should be 'ss01'~'ss20'.
-                        #ss00 is for glyphs without any Hanzi.
-                        #ss01 is for standard pinyin.
-                        #ss02 and beyond are for variant pinyin readings."]
-    id4 -- no --> id6["
-                        Destination is phrase_of_pattern_one.txt
+"Non-default characters" are counted per position by comparing the phrase reading with the default reading (a character that appears twice counts twice; a neutral tone counts when it differs from the default).
 
-                        Create patterns for characters homographs to be replaced.
-                        make_pattern_table.make_pattern_one()
+1. Exceptional pattern: when phrase A is part of phrase B and B's readings at A's position differ from A's readings, A and B (and phrases linked to them the same way) form one family. E.g. 着手 (zhuó) and 背着手 (zhe); 轴子 and 大轴子, 压轴子
+2. Pattern two: of the rest, phrases with 2 or more non-default characters (`make_pattern_two()`)
+3. Pattern one: of the rest, phrases with 0 or 1 (`make_pattern_one()`). A phrase with 0 becomes a default-reading pattern of its first polyphonic character. `compress_pattern_one_table()` removes a character from the table, and moves its patterns to another character of the phrase, only when the character's patterns hold just one reading and that reading is the default one (a character with only non-default readings, such as 个 gè, stays). If there is no destination, the pattern is dropped (MaruTama/Mengshen-pinyin-font#87)
 
-                        ・When all characters are solely composed of standard pinyin (not homographs):
-                        　　Include characters with multiple pinyin readings (and read in standard pinyin this time) as soon as they are found. Thus, it's first-come, first-served.
-                        　　If the word is composed only of characters with a single reading, exclude it from the pattern table.
-                        ・ When there's only one homograph within a word:
-                        　　Insert the word into the pattern of the target Hanzi.
+## Exceptional rules (phrase_source.derive_exceptional)
 
-                        "]
-    %% Since we can't use NOTE in flowcharts, we use nodes instead
-    id3 -.- SEVLNOTE0["
-        e.g.:
+Exceptional patterns go to `lookup_rclt_2` of the rclt feature (pattern one is `lookup_rclt_0`, pattern two is `lookup_rclt_1`). Rules are tried in order, and only the first rule that matches at a position applies.
 
-        [轴子] and [大轴子,压轴子]
-        [着手] and [背着手]
-        
-        Exception patterns go into lookup_rclt_2 of the rclt feature
-        (pattern one is lookup_rclt_0, pattern two is lookup_rclt_1).
-        Rules are tried in the order they are written in
-        make_exceptional_pattern(), and only the first rule that matches applies.
-        Write the longer phrase (背着手) first.
-        An ignore entry (the character marked with ' is the target,
-        as in 背 着' 手) can put a rule that does nothing first.
-        It is not used now (None).
+- Families are in the order of their first phrase in the table; inside a family longer phrases come first (equal lengths in table order), so 背着手 precedes 着手
+- A phrase with non-default characters: a rule that substitutes them. If a phrase it contains substitutes at a position outside this rule's substituted range, the rule cannot block it, and generation stops with an error
+- A phrase with default readings only:
+  - if it contains a phrase that has a rule, a do-nothing rule that blocks that substitution (`ignore`, e.g. `背 着' 手`; the character marked `'` is the target)
+  - otherwise no rule (轴子)
+- `lookup_pattern_2K`: for each character, the K-th of the `.ssNN` numbers its rules use (reading index in `merged-mapping-table.txt` + 1), in ascending order. For 着, zhuó (ss04) is in `lookup_pattern_20` and zhe (ss05) in `lookup_pattern_21`
 
-        Thus,
-        着手 -> 着 is zhuó
-        背着手 -> 着 is zhe
-        get replaced into separate patterns accordingly.
-        "]:::noteclass
-    id5 -.- SEVLNOTE1["
-        e.g.:
-
-        'lookup_table': {
-        　　# Variant pinyin readings
-        　　# The sequence of numbers should match the index order of marged-mapping-table.txt.
-        　　'lookup_10': {
-        　　　　'占' : '占.ss02',
-        　　　　'卜' : '卜.ss02',
-        　　　　'少' : '少.ss02',
-        　　　　'更' : '更.ss02'
-        　　}
-        }"]:::noteclass
-    id5 -.- SEVLNOTE2["
-            e.g.:
-            
-            兴兴头头: xīng/xìng/tou/tóu,
-            占卜:zhān/bǔ, 吐血:tù/xiě
-            
-            Example notation (for 2 or more replacements):
-            lookup calt {
-            　　sub A' lookup lookup_0 A' lookup lookup_0 F;
-            } calt;
-
-            lookup lookup_0 {
-            　　sub A by X;
-            } lookup_0;
-
-            Thus,
-            AAF -> XXF
-            gets replaced when there are two or more characters changed.
-        "]:::noteclass
-    %% linkStyle 5 stroke-width:0px;
-
-    style id3 text-align:left
-    style id5 text-align:left
-    style id6 text-align:left
-    style SEVLNOTE0 text-align:left
-    style SEVLNOTE1 text-align:left
-    style SEVLNOTE2 text-align:left
+```text
+着: [zháo, zhù, zhāo, zhuó, zhe, zhuo]
+着手: zhuó/shǒu      -> 着 to 着.ss04 (lookup_pattern_20)
+背着手: bèi/zhe/shǒu -> 着 to 着.ss05 (lookup_pattern_21), before 着手
+轴子: zhóu/zǐ        -> default readings only and contains no phrase with a rule: no rule
+大轴子: dà/zhòu/zi   -> 轴 to 轴.ss02, 子 to 子.ss02 (lookup_pattern_20)
 ```
 
-## Rules not shown in the flowchart
+## Lookups of pattern two
 
-- `compress_pattern_one_table()` in pattern one removes a character from the table, and moves its patterns to another character of the phrase, only when the character's patterns hold just one reading and that reading is the default one (a character with only non-default readings, such as 个 gè, stays). If there is no destination, the pattern is dropped (MaruTama/Mengshen-pinyin-font#87).
-- When a default reading (the first reading in `merged-mapping-table.txt`) changes, the number of replaced characters changes and phrases move between pattern one and pattern two. `validate_phrase.py` stops and tells you which phrases to move. The "before" reading in each annotation of `phrase_testcase.txt` must also match the current default reading.
+N in `lookup_pattern_1N` is the reading index - 1 (the ss number - 2).
+
+```text
+占卜: zhān/bǔ
+'lookup_table': {
+    'lookup_10': {'占': '占.ss02', '卜': '卜.ss02'}
+}
+```
+
+## Notes
+
+- When a default reading changes, the number of non-default characters changes and so does the classification. The phrase table does not need editing. The "before" reading in each annotation of `phrase_testcase.txt` must match the current default reading.
 - See `.claude/skills/phrase-pattern/SKILL.md` for the steps and the decision tables.

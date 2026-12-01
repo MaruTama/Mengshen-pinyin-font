@@ -145,11 +145,11 @@ docker-compose -f docker/docker-compose.yml up pipeline-all
 ### ステップ 1: 辞書生成
 
 ```bash
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 ```
 
 ### ステップ 2: ベースフォントを JSON にダンプ（refactored 版）
@@ -227,7 +227,7 @@ lefthook run pre-commit
 
 ### 手順
 
-1. **パターンファイルを編集**: `res/phonics/duo_yin_zi/` に発音パターンを追加
+1. **語句表を編集**: `res/phonics/duo_yin_zi/phrases.txt` に `語句: 読み/読み` を 1 行足す（パターン 1・2・例外への振り分けは生成スクリプトが決める）
 2. **パターンテーブルを再生成**:
 
    ```bash

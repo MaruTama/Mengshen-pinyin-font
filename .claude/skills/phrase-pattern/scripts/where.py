@@ -2,11 +2,11 @@
 """語句がどのパターンの表に入るか（と、今どの表にあるか）を出す。
 
 標準ライブラリのみ。リポジトリのルートから実行する（--root で変えられる）。
-本体の validate_phrase.py / make_pattern_table.py は import せず、同じ判定を
-小さく持つ。読むもの:
+表の振り分け（パターン 1・2・例外）は make_pattern_table.py と同じ
+res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。読むもの:
 
 - outputs/merged-mapping-table.txt  各字の読みの並び（先頭が既定の読み）
-- res/phonics/duo_yin_zi/phrase_of_{pattern_one,pattern_two,exceptional_pattern}.txt
+- res/phonics/duo_yin_zi/phrases.txt  語句表（1 つだけ）
 - outputs/duoyinzi_pattern_one.txt  make_pattern_table.py の出力（order つき）
 
 使い方:
@@ -16,12 +16,13 @@
     python .claude/skills/phrase-pattern/scripts/where.py --verify
 
 `語句: 読み` の形で渡すと、表にない語句も調べられる。語句だけ渡すと、今の表の
-読みを使う。`--verify` は本体の語句表の全語句で「今ある表 == 入るべき表」を確かめ、
-1 字だけ置き換わる語句が outputs/duoyinzi_pattern_one.txt に正しい order で出ている
-ことも確かめる。違いがあれば終了コード 1。
+読みを使う。`--verify` は phrases.txt の全語句で、振り分けが置き換わる字の数と
+合うことと、1 字だけ置き換わる語句が outputs/duoyinzi_pattern_one.txt に正しい
+order で出ていることを確かめる。違いがあれば終了コード 1。
 """
 
 import argparse
+import importlib.util
 import sys
 import unicodedata
 from dataclasses import dataclass, field
@@ -29,11 +30,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 PHRASE_DIR = Path("res/phonics/duo_yin_zi")
-PHRASE_FILES = {
-    "pattern_one": "phrase_of_pattern_one.txt",
-    "pattern_two": "phrase_of_pattern_two.txt",
-    "exceptional": "phrase_of_exceptional_pattern.txt",
-}
+SOURCE_FILE = PHRASE_DIR / "phrases.txt"
+PHRASE_SOURCE_MODULE = PHRASE_DIR / "scripts" / "phrase_source.py"
 MAPPING_FILE = Path("outputs/merged-mapping-table.txt")
 OUTPUT_ONE_FILE = Path("outputs/duoyinzi_pattern_one.txt")
 
@@ -74,15 +72,25 @@ def load_mapping(path: Path) -> Mapping:
     return mapping
 
 
-def load_table(path: Path) -> Table:
-    """`語句: 読み/読み` の行。例外パターンは 1 行に `, ` 区切りで複数ある。"""
-    table: Table = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        for item in line.split(", "):
-            if ": " in item:
-                phrase, reading = item.split(": ", 1)
-                table[phrase] = reading
-    return table
+def load_tables(root: Path) -> Dict[str, Table]:
+    """phrases.txt を、生成と同じ規則でパターン 1・2・例外の表に分ける。"""
+    spec = importlib.util.spec_from_file_location(
+        "phrase_source", root / PHRASE_SOURCE_MODULE
+    )
+    assert spec is not None and spec.loader is not None
+    ps = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ps)
+    phrases = ps.load_phrases(root / SOURCE_FILE)
+    result = ps.classify(phrases, ps.load_reading_table(root / MAPPING_FILE))
+
+    def table(items) -> Table:
+        return {p.text: "/".join(p.readings) for p in items}
+
+    return {
+        "pattern_one": table(result.pattern_one),
+        "pattern_two": table(result.pattern_two),
+        "exceptional": table(p for f in result.exceptional for p in f),
+    }
 
 
 def load_outputs_one(path: Path) -> List[Tuple[int, str, str, List[str]]]:
@@ -100,11 +108,7 @@ def load_outputs_one(path: Path) -> List[Tuple[int, str, str, List[str]]]:
 
 def load_data(root: Path) -> Data:
     mapping = load_mapping(root / MAPPING_FILE)
-    tables = {
-        name: load_table(root / PHRASE_DIR / filename)
-        for name, filename in PHRASE_FILES.items()
-    }
-    return Data(mapping, tables, load_outputs_one(root / OUTPUT_ONE_FILE))
+    return Data(mapping, load_tables(root), load_outputs_one(root / OUTPUT_ONE_FILE))
 
 
 def classify(phrase: str, reading: str, mapping: Mapping) -> Result:
@@ -288,9 +292,7 @@ def parse_spec(spec: str, tables: Dict[str, Table]) -> Tuple[str, Optional[str]]
 
 def print_expected(result: Result, now: List[str]) -> None:
     if "exceptional" in now:
-        print(
-            "  入るべき表: exceptional（手書きの辞書 make_exceptional_pattern() の語句）"
-        )
+        print("  入るべき表: exceptional（ほかの語句と含み合って読みが食い違う）")
     elif result.expected == "pattern_two":
         print("  入るべき表: pattern_two（置き換わる字が 2 個以上）")
     elif result.expected == "out_of_table":
@@ -315,7 +317,10 @@ def print_related(phrase: str, tables: Dict[str, Table]) -> None:
     for other, name, kind in others:
         how = "相手が一部" if kind == "contained" else "相手が含む"
         print(f"  含み合う語句: {other}（{name}、{how}）")
-    print("  -> 含み合いを検査するのは pattern_one の表の中だけ（SKILL.md の振り分け）")
+    print(
+        "  -> 読みが食い違う含み合いは例外パターン、同じ読みの含み合いは"
+        "パターン 1 どうしなら make_pattern_table.py が止める（SKILL.md）"
+    )
 
 
 def print_outputs(result: Result, data: Data, now: List[str]) -> None:

@@ -154,22 +154,24 @@ docker-compose -f docker/docker-compose.yml up pipeline-handwritten
 docker-compose -f docker/docker-compose.yml up pipeline-all
 ```
 
-### 1. Making a polyphone dictionary (optional)
-
-[Details](../res/phonics/duo_yin_zi/README_EN.md)
-
-```bash
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-```
-
-### 2. Make a Unicode table of the target Chinese characters (optional)
+### 1. Make a Unicode table of the target Chinese characters (optional)
 
 [Details](../res/phonics/unicode_mapping_table/README_EN.md)
 
 ```bash
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+```
+
+### 2. Making a polyphone dictionary (optional)
+
+It reads the default readings in `outputs/merged-mapping-table.txt` from step 1, so run it after step 1.
+
+[Details](../res/phonics/duo_yin_zi/README_EN.md)
+
+```bash
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 ```
 
 ### 3. Dump base fonts to JSON
@@ -272,11 +274,11 @@ python -m pytest tests/unit/ tests/security/  # All should pass
 
 # 5. 🧪 Pipeline: Complete pipeline validation
 # Dictionary generation
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 
 # Dump base fonts to editable state (json)
 # glyf table is large and inconvenient for browsing, so separate from other tables

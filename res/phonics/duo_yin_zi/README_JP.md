@@ -13,9 +13,9 @@ outputs
    └── duoyinzi_exceptional_pattern.json <- 特別なパターンのみで使う
 ```
 
-duoyinzi_exceptional_pattern.json は語句表から作らない。
-`make_pattern_table.py` の `make_exceptional_pattern()` に書いた辞書を、実行のたびに出力する（辞書は手で書く）。
-期待値は `phrase_of_exceptional_pattern.txt` に手で書く。
+3 つとも、手で書く 1 つの語句表 `phrases.txt` から `make_pattern_table.py` が作る。
+語句をどのパターンに入れるか、`.ssNN` の番号、lookup の名前は、
+`outputs/merged-mapping-table.txt` の読みの並び（先頭が既定の読み）から決まる。
 
 語句をどのパターンに置くか、足す・消す・既定の読みが変わったときの手順は、プロジェクトのスキル `.claude/skills/phrase-pattern/SKILL.md` にまとめてある。
 
@@ -31,7 +31,7 @@ duoyinzi_exceptional_pattern.json は語句表から作らない。
 
 例えば `豁`（U+8C41）は `merged-mapping-table.txt` 上で
 `huò, huá, huō, hè` の順で4つの読みを持つが、`huá` は熟語辞書
-（`phrase_of_pattern_one.txt` 等）に用例が無くパターンを作れないため、
+（`phrases.txt`）に用例が無くパターンを作れないため、
 `duoyinzi_pattern_one.txt` には行として出力されない。しかし `huō` は
 読み順で3番目（`huò`=1, `huá`=2, `huō`=3）なので、`order` は
 `2` ではなく `3` になる。
@@ -42,7 +42,7 @@ duoyinzi_exceptional_pattern.json は語句表から作らない。
 ```
 
 もしパターン無しの読みに用例（実在の熟語・人名等）を追加できるなら
-`phrase_of_pattern_one.txt` に1行追加して `make_pattern_table.py` を
+`phrases.txt` に1行追加して `make_pattern_table.py` を
 再実行すれば、その番号の歯抜けは解消される。実際に `种`（U+79CD）は
 かつて `chóng` 読み（北宋の武将の姓氏「种」）の用例が無く歯抜けだったが、
 史実の人名 `种谔`（Chóng È）をパターンとして追加したことで
@@ -58,133 +58,84 @@ duoyinzi_exceptional_pattern.json は語句表から作らない。
 
 ```text
 .
-├── phrase_of_exceptional_pattern.txt <- 例外的な置換パターンを含む熟語集（編集可能）  
-├── phrase_of_pattern_one.txt         <- 熟語の中で 0~1文字だけ拼音が変化する熟語集（編集可能）  
-├── phrase_of_pattern_two.txt         <- 熟語の中で 2文字以上拼音が変化する熟語集（編集可能）
-├── phrase_testcase.txt               <- validate_phrase.py が有効的に働くかどうかの確認に使ったテストケース（tests/unit/data/test_validate_phrase.py が入力に使う。注釈の「前」は今の既定の読みに合わせる。テストが確かめる）
+├── phrases.txt                       <- 多音字の語句表（編集可能。手で書くのはこれだけ）
+├── phrase_testcase.txt               <- 語句表の検査が有効的に働くかどうかの確認に使ったテストケース（tests/unit/data/test_validate_phrase.py が入力に使う。注釈の「前」は今の既定の読みに合わせる。テストが確かめる）
 └── scripts
-    ├── make_pattern_table.py
-    ├── phrase.py
-    ├── phrase_holder.py
+    ├── make_pattern_table.py         <- phrases.txt から outputs の 3 つの表を作る
+    ├── phrase_source.py              <- 語句表の読み込み、検査、振り分け、例外パターンの規則（標準ライブラリのみ）
     ├── pinyin_getter.py
-    └── validate_phrase.py
+    └── validate_phrase.py            <- 検査と振り分けの表示だけ（outputs は書かない）
 ```
+
+## phrases.txt の書式
+
+- 1 行に 1 語句、`語句: 読み/読み/...`（字ごとに 1 音節。声調記号つき）
+- 空行と `#` で始まる行（見出し・注釈）は読み飛ばす
+- どのパターンに入るかは書き手が選ばない。既定の読みが変わっても語句を動かす必要はない
 
 # 生成手順
 
+`merged-mapping-table.txt` の既定の読みを使うので、先に `res/phonics/unicode_mapping_table/make_unicode_pinyin_map_table.py` を実行する（読みを変えたときだけ）。
+
 ```sh
-# 最初に辞書のチェックを行う
+# 検査と振り分けの表示だけ（省略可能）
 $ python validate_phrase.py
 
-# パターンテーブル生成
+# パターンテーブル生成（検査も行う）
 $ python make_pattern_table.py
 ```
 
+どちらもこのファイルからの相対パスで読み書きするので、どのディレクトリから実行してもよい（`--source`、`--mapping`、`--out-dir` で変えられる）。
+検査で止まると `Error:` と理由を出し、終了コード 1 で終わる。そのとき outputs は 1 つも書き換えない。
+
 語句表を変えたら、`make_pattern_table.py` を実行した後に（順番が大事）、リポジトリのルートで `python tools/make_duoyinzi_dictionary.py` を実行して `docs/DUOYINZI_DICTIONARY.md` を作り直す（`--check` で古さだけ調べられる）。
 
-## make_pattern_table.py の概略
+## 検査（止まる誤り）
 
-```mermaid
-flowchart TB
-    classDef noteclass fill:#fff5ad,stroke:#decc93;
+- 書式（`:` が無い、音節の数が字数と違う）
+- 同じ語句が 2 回以上ある
+- `merged-mapping-table.txt` に無い字、その字の読みに無い読み
+- パターン 1 の語句どうしが同じ読みで含み合う（例: 阿谀 と 胶阿谀。短い方だけ残す）
 
-    id0["単語の重複がある<br/>validate_phrase.get_duplicate_phrase()"] -- yes --> 重複を削除する
-    id0 -- no --> id1["他の単語に影響するパターンがある<br/>validate_phrase.get_duplicate_pattern_of_phrase()"]
-    id1 -- yes --> id2["
-        validate_phrase.py はここで止まる
+## 振り分け
 
-        基本的に小さいパターンに合わせる
-        例えば、「阿谀」と「胶阿谀」なら阿谀を残す
-        両方の読みが必要なものだけ、例外パターンにする
-        （phrase_of_exceptional_pattern.txt と make_exceptional_pattern()）
-    "]
-    id1 -- no --> id3["単語中で置き換わる文字（多音字)は2文字以上か<br/>validate_phrase.get_multiple_replacement_by_duoyinzi()"]
-    id3 -- yes --> id4["
-                        書き込み先はphrase_of_pattern_two.txtになる
+「既定でない読みの字」は、字の位置ごとに語句の読みと既定の読みを比べて数える（同じ字が 2 回出れば 2 回数える。軽声も既定と違えば数える）。
 
-                        文脈依存の複数置換のパターンを作成する
-                        make_pattern_table.make_pattern_two()
-                        
-                        #グリフの名前は、'ss01'~'ss20'にする。
-                        #ss00 は何も付いていない漢字のグリフにする
-                        #ss01は標準的な拼音
-                        #ss02 以降は異読的な拼音"]
-    id3 -- no --> id5["
-                        書き込み先はphrase_of_pattern_one.txtになる
+1. 例外パターン: 語句 A が別の語句 B の一部で、B の中の A の位置の読みが A の読みと食い違うとき、A と B（と、含み合いでつながった語句）を 1 つの族にする。例: 着手（zhuó）と 背着手（zhe）、轴子 と 大轴子・压轴子
+2. パターン 2: 残りのうち、既定でない読みの字が 2 個以上の語句（`make_pattern_two()`）
+3. パターン 1: 残りのうち、0〜1 個の語句（`make_pattern_one()`）。0 個の語句は、最初の多音字の既定の読みのパターンになる。`compress_pattern_one_table()` は、字のパターンが既定の読み 1 つだけのとき（既定でない読みだけの字は残す）、その字を表から外して語句の別の字へ移す。移し先が無ければそのパターンは落ちる（MaruTama/Mengshen-pinyin-font#87）
 
-                        置き換わる文字（多音字）に対して、パターンを作成する
-                        make_pattern_table.make_pattern_one()
+## 例外パターンの規則（phrase_source.derive_exceptional）
 
-                        ・すべての文字が標準的なピンイン（多音字ではない）のみで構成される単語のとき
-                        　　ピンインを複数持つ(かつ今回は標準的なピンインで読む）漢字を見つけ次第入れる。つまり先勝ちで詰めていく。
-                        　　もし、すべて単一の読みしか持たない漢字で構成される単語ならパターンテーブルから除外する
-                        ・ 単語中に置き換わる文字（多音字)が一文字のとき
-                        　　対象の漢字のパターンに単語を入れる
+例外パターンは rclt feature の `lookup_rclt_2` に入る（パターン 1 は `lookup_rclt_0`、パターン 2 は `lookup_rclt_1`）。規則は書いた順に試され、ある位置で最初に一致した規則だけが働く。
 
-                        "]
-    %% フローチャートだとNOTEが使えないので、nodeで代用する
-    id2 -.- SEVLNOTE0["
-        e.g.:
+- 族は語句表で最初に出る語句の順、族の中は長い語句が先（同じ長さは語句表の順）。背着手 が 着手 より先になる
+- 既定でない読みの字がある語句: その字を置き換える規則。中に含む語句の置き換える位置が、この規則の置き換える範囲の外にあると止められないので、エラーにする
+- 既定の読みだけの語句:
+  - 中に規則を持つ語句があれば、その置き換えを止める何もしない規則（`ignore`、例: `背 着' 手`。`'` の字が対象）
+  - 無ければ規則を作らない（轴子）
+- `lookup_pattern_2K`: 字ごとに、規則で使う `.ssNN`（`merged-mapping-table.txt` の読みの添字 + 1）を小さい順に並べた K 番目。着 は zhuó（ss04）が `lookup_pattern_20`、zhe（ss05）が `lookup_pattern_21`
 
-        [轴子]と[大轴子,压轴子]
-        [着手]と[背着手]
-        
-        例外パターンは rclt feature の lookup_rclt_2 に入る
-        （パターン 1 は lookup_rclt_0、パターン 2 は lookup_rclt_1）
-        規則は make_exceptional_pattern() に書いた順に試され、
-        最初に一致した規則だけが働く。長い語句（背着手）を先に書く
-        ignore（背 着' 手 のように ' を付けた字が対象）で
-        何もしない規則を先に置くこともできる。今は使っていない（None）
-
-        すると
-        着手 -> 着 が zhuó
-        背着手 -> 着 が zhe
-        のように、それぞれ別パターンに置換される
-        "]:::noteclass
-    id4 -.- SEVLNOTE1["
-        e.g.:
-
-        'lookup_table': {
-        　　# 異読的なピンイン
-        　　# 数字の並びは、marged-mapping-table.txt の配列の添字順にする。
-        　　'lookup_10': {
-        　　　　'占' : '占.ss02',
-        　　　　'卜' : '卜.ss02',
-        　　　　'少' : '少.ss02',
-        　　　　'更' : '更.ss02'
-        　　}
-        }"]:::noteclass
-    id4 -.- SEVLNOTE2["
-            e.g.:
-            
-            兴兴头头: xīng/xìng/tou/tóu、
-            占卜:zhān/bǔ、吐血:tù/xiě
-            
-            記述例（2つ以上置き換える）
-            lookup calt {
-            　　sub A' lookup lookup_0 A' lookup lookup_0 F;
-            } calt;
-
-            lookup lookup_0 {
-            　　sub A by X;
-            } lookup_0;
-
-            すると
-            AAF -> XXF
-            のように二文字以上置き換えられる
-        "]:::noteclass
-    %% linkStyle 5 stroke-width:0px;
-
-    style id2 text-align:left
-    style id4 text-align:left
-    style id5 text-align:left
-    style SEVLNOTE0 text-align:left
-    style SEVLNOTE1 text-align:left
-    style SEVLNOTE2 text-align:left
+```text
+着: [zháo, zhù, zhāo, zhuó, zhe, zhuo]
+着手: zhuó/shǒu      -> 着 を 着.ss04（lookup_pattern_20）
+背着手: bèi/zhe/shǒu -> 着 を 着.ss05（lookup_pattern_21）。着手 より先
+轴子: zhóu/zǐ        -> 既定の読みだけで、中に規則を持つ語句も無いので規則なし
+大轴子: dà/zhòu/zi   -> 轴 を 轴.ss02、子 を 子.ss02（lookup_pattern_20）
 ```
 
-## 流れ図に書かれていない規則
+## パターン 2 の lookup
 
-- パターン 1 の `compress_pattern_one_table()` は、字のパターンが既定の読み 1 つだけのとき（既定でない読みだけの字は残す）、その字を表から外して語句の別の字へ移す。移し先が無ければそのパターンは落ちる（MaruTama/Mengshen-pinyin-font#87）。
-- 既定の読み（`merged-mapping-table.txt` の先頭）が変わると、置き換わる字の数が変わり、語句がパターン 1 と 2 の間を移る。`validate_phrase.py` が止めて、移す語句を知らせる。`phrase_testcase.txt` の注釈の「前」も今の既定の読みに合わせる。
+`lookup_pattern_1N` の N は読みの添字 - 1（ss 番号 - 2）。
+
+```text
+占卜: zhān/bǔ
+'lookup_table': {
+    'lookup_10': {'占': '占.ss02', '卜': '卜.ss02'}
+}
+```
+
+## 補足
+
+- 既定の読みが変わると、置き換わる字の数が変わり、語句の振り分けも変わる。語句表は書き換えなくてよい。`phrase_testcase.txt` の注釈の「前」は今の既定の読みに合わせる。
 - 手順と判定の表は `.claude/skills/phrase-pattern/SKILL.md` を見る。

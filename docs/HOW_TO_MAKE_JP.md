@@ -152,22 +152,24 @@ docker-compose -f docker/docker-compose.yml up pipeline-handwritten
 docker-compose -f docker/docker-compose.yml up pipeline-all
 ```
 
-### 1. 多音字の辞書を作る（省略可能）
-
-[詳細へ](../res/phonics/duo_yin_zi/README_JP.md)
-
-```bash
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-```
-
-### 2. 対象の漢字のunicodeテーブルを作る（省略可能）
+### 1. 対象の漢字のunicodeテーブルを作る（省略可能）
 
 [詳細へ](../res/phonics/unicode_mapping_table/README_JP.md)
 
 ```bash
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+```
+
+### 2. 多音字の辞書を作る（省略可能）
+
+1 の `outputs/merged-mapping-table.txt` の既定の読みを使うので、1 の後に実行する。
+
+[詳細へ](../res/phonics/duo_yin_zi/README_JP.md)
+
+```bash
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 ```
 
 ### 3. ベースフォントをJSONにダンプ
@@ -269,11 +271,11 @@ python -m pytest tests/unit/ tests/security/  # すべて成功するはず
 
 # 5. 🧪 Pipeline: 完全なパイプライン検証
 # 辞書生成
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 
 # ベースにするフォントを編集可能の状態（json）にダンプする
 # glyf table はサイズが大きく閲覧のときに不便なので他のテーブルと分離する。

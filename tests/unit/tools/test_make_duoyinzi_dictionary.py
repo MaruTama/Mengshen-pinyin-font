@@ -28,7 +28,30 @@ PATTERN_ONE = (
     "背离: bèi/lí\n背手: bēi/shǒu\n大背: dà/bēi\n勾搭: gōu/dā\n"
 )
 PATTERN_TWO = "占卜: zhān/bǔ\n刨子: bào/zǐ\n"
-EXCEPTIONAL = "轴子: zhóu/zǐ, 大轴子: dà/zhòu/zi, 压轴子: yā/zhòu/zi\n"
+EXCEPTIONAL = "轴子: zhóu/zǐ\n大轴子: dà/zhòu/zi\n压轴子: yā/zhòu/zi\n"
+# 読みの並び（先頭が既定の読み）。上の語句がパターン 1・2・例外に分かれる並びにする
+READINGS = {
+    "阿": "ā,ē",
+    "托": "tuō",
+    "品": "pǐn",
+    "谀": "yú",
+    "背": "bèi,bēi",
+    "着": "zhe,zháo",
+    "手": "shǒu",
+    "离": "lí",
+    "大": "dà,dài",
+    "勾": "gōu,gòu",
+    "搭": "dā",
+    "占": "zhàn,zhān",
+    "卜": "bo,bǔ",
+    "刨": "páo,bào",
+    "子": "zi,zǐ",
+    "轴": "zhóu,zhòu",
+    "压": "yā",
+    "沟": "gōu",
+    "通": "tōng",
+}
+MAPPING = "".join(f"U+{ord(c):04X}: {r}  #{c}\n" for c, r in READINGS.items())
 
 
 def _load_module():
@@ -49,11 +72,14 @@ def _make_root(
 ):
     (root / "outputs").mkdir(parents=True)
     (root / "outputs" / "duoyinzi_pattern_one.txt").write_text(out, encoding="utf-8")
+    (root / "outputs" / "merged-mapping-table.txt").write_text(
+        MAPPING, encoding="utf-8"
+    )
     phrase_dir = root / "res" / "phonics" / "duo_yin_zi"
     phrase_dir.mkdir(parents=True)
-    (phrase_dir / "phrase_of_pattern_one.txt").write_text(one, encoding="utf-8")
-    (phrase_dir / "phrase_of_pattern_two.txt").write_text(two, encoding="utf-8")
-    (phrase_dir / "phrase_of_exceptional_pattern.txt").write_text(exc, encoding="utf-8")
+    # 1 つの語句表。見出しと空行を混ぜる（振り分けは読みの数で決まる）
+    source = f"# heading\n{two}\n{one}\n# exceptional\n{exc}"
+    (phrase_dir / "phrases.txt").write_text(source, encoding="utf-8")
     (root / "docs").mkdir()
     return root
 
@@ -190,18 +216,12 @@ class TestCommittedDocument:
     def test_every_phrase_in_tables_appears_in_doc(self):
         doc = DOC.read_text(encoding="utf-8")
         missing = []
-        for name in (
-            "phrase_of_pattern_one.txt",
-            "phrase_of_pattern_two.txt",
-            "phrase_of_exceptional_pattern.txt",
-        ):
-            text = (PHRASE_DIR / name).read_text(encoding="utf-8")
-            for line in text.splitlines():
-                for item in line.split(", "):
-                    if ": " in item:
-                        phrase = item.split(": ", 1)[0]
-                        if phrase not in doc:
-                            missing.append(phrase)
+        text = (PHRASE_DIR / "phrases.txt").read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if ": " in line and not line.startswith("#"):
+                phrase = line.split(": ", 1)[0]
+                if phrase not in doc:
+                    missing.append(phrase)
         assert missing == []
 
     def test_every_output_row_appears_under_its_char_and_reading(self, gen):

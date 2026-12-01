@@ -124,6 +124,29 @@ class TestExpectedPhrases:
         # Pattern one is the bulk of the data
         assert sum(1 for c in cases if c["source"] == "pattern_one") > 1000
 
+    def test_sources_follow_the_generator_classification(self):
+        """One phrase table (phrases.txt); the source label is derived."""
+        cases = gsub_checker.parse_expected_phrases()
+        by_phrase = {c["phrase"]: c for c in cases}
+        assert by_phrase["参差"]["source"] == "pattern_two"
+        assert by_phrase["阿谀"]["source"] == "pattern_one"
+        assert {p for p, c in by_phrase.items() if c["source"] == "exceptional"} == {
+            "着手",
+            "背着手",
+            "轴子",
+            "大轴子",
+            "压轴子",
+        }
+        phrases_txt = (gsub_checker._phrase_dir() / "phrases.txt").read_text(
+            encoding="utf-8"
+        )
+        listed = [
+            ln.split(": ")[0]
+            for ln in phrases_txt.splitlines()
+            if ": " in ln and not ln.startswith("#")
+        ]
+        assert [c["phrase"] for c in cases] == listed
+
 
 class TestVerifyClassification:
     def test_statuses(self):

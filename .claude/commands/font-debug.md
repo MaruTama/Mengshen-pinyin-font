@@ -378,7 +378,7 @@ curl -s -X POST localhost:8000/api/projects/<id>/gsub/simulate \
 
 「誤置換」が出た場合は、対象文字の `outputs/merged-mapping-table.txt` の読み順を確認し、
 `res/phonics/duo_yin_zi/scripts/make_pattern_table.py` を再実行してパターン表を再生成する
-（`res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt` は手書きなので ss 番号を手動修正）。
+（例外パターンの ss 番号も `res/phonics/duo_yin_zi/phrases.txt` と読みの並びから作り直される）。
 
 **GSUB タブの「グラフ」表示**でも同じ文字を対象に、コンテキスト → lookup → 読みの関係を
 視覚的に確認できる（ignore ルールは赤で表示）。

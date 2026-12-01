@@ -162,17 +162,83 @@ class TestCompressPatternOneTable:
         assert "累~" in result["别"]["patterns"]["bié"]
 
 
-class TestExceptionalPattern:
-    """make_exceptional_pattern の ss 番号の単体テスト。"""
+OUTPUT_NAMES = (
+    "duoyinzi_pattern_one.txt",
+    "duoyinzi_pattern_two.json",
+    "duoyinzi_exceptional_pattern.json",
+)
+SOURCE_FILE = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "phrases.txt"
 
-    def test_ss_numbers_match_current_mapping_table(
-        self, make_pattern_table_module, mapping_table, tmp_path
+
+@pytest.fixture(scope="module")
+def generated(make_pattern_table_module):
+    """phrases.txt から作った 3 つの出力（ファイル名 -> 中身）。"""
+    mpt = make_pattern_table_module
+    phrases = mpt.phrase_source.load_phrases(SOURCE_FILE)
+    return mpt.build_outputs(phrases)
+
+
+class TestGenerateFromSource:
+    """phrases.txt から 3 つの出力を作る。"""
+
+    @pytest.mark.parametrize("name", OUTPUT_NAMES)
+    def test_committed_output_equals_fresh_generation(self, generated, name):
+        """outputs/ のコミット済みのファイルは、今の phrases.txt から作ったものと同じ。"""
+        committed = (OUTPUTS_DIR / name).read_text(encoding="utf-8")
+        assert (
+            generated[name] == committed
+        ), f"outputs/{name} is stale: run make_pattern_table.py"
+
+    def _write_source(self, tmp_path, text):
+        path = tmp_path / "phrases.txt"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_main_writes_all_outputs(self, make_pattern_table_module, tmp_path):
+        source = self._write_source(tmp_path, "# x\n\n阿谀: ē/yú\n参差: cēn/cī\n")
+        out_dir = tmp_path / "out"
+        out_dir.mkdir()
+
+        status = make_pattern_table_module.main(
+            ["--source", str(source), "--out-dir", str(out_dir)]
+        )
+
+        assert status == 0
+        assert sorted(p.name for p in out_dir.iterdir()) == sorted(OUTPUT_NAMES)
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "阿谀: ē/yú\n阿谀: ē/yú\n",  # 重複
+            "阿谀: ē/yú\n胶阿谀: jiāo/ē/yú\n",  # パターン 1 の含み合い
+            "阿谀: xxx/yú\n",  # 表に無い読み
+            "阿谀 ē/yú\n",  # 書式
+        ],
+        ids=["duplicate", "containment", "unknown-reading", "format"],
+    )
+    def test_invalid_source_fails_without_writing(
+        self, make_pattern_table_module, tmp_path, capsys, text
     ):
+        """検査で止まると終了コードは 0 でなく、outputs を 1 つも書かない。"""
+        source = self._write_source(tmp_path, text)
+        out_dir = tmp_path / "out"
+        out_dir.mkdir()
+
+        status = make_pattern_table_module.main(
+            ["--source", str(source), "--out-dir", str(out_dir)]
+        )
+
+        assert status != 0
+        assert list(out_dir.iterdir()) == []
+        assert "Error" in capsys.readouterr().out
+
+
+class TestExceptionalPattern:
+    """例外パターンの ss 番号は今の読みの並びに合う。"""
+
+    def test_ss_numbers_match_current_mapping_table(self, generated, mapping_table):
         """着手の 着 は zhuó、轴子の 轴 は zhòu を指す ss 番号であること。"""
-        mpt = make_pattern_table_module
-        out_file = tmp_path / "exceptional.json"
-        mpt.make_exceptional_pattern(str(out_file))
-        data = json.loads(out_file.read_text(encoding="utf-8"))
+        data = json.loads(generated["duoyinzi_exceptional_pattern.json"])
 
         lookup = data["lookup_table"]["lookup_pattern_20"]
         expected_zhuo_ss = mapping_table["着"].index("zhuó") + 1
@@ -185,10 +251,8 @@ class TestExceptionalPatternSubstitutions:
     """例外パターンが期待どおりの読みへ替えること（yomilint context/phrase 由来）。"""
 
     @pytest.fixture
-    def exceptional(self, make_pattern_table_module, tmp_path):
-        out_file = tmp_path / "exceptional.json"
-        make_pattern_table_module.make_exceptional_pattern(str(out_file))
-        return json.loads(out_file.read_text(encoding="utf-8"))
+    def exceptional(self, generated):
+        return json.loads(generated["duoyinzi_exceptional_pattern.json"])
 
     @staticmethod
     def _substituted_glyphs(data, phrase):

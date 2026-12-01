@@ -10,9 +10,7 @@ on:
       - 'Dockerfile'
       - 'docker/**'
       - 'res/phonics/unicode_mapping_table/overwrite.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_one.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_two.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt'
+      - 'res/phonics/duo_yin_zi/phrases.txt'
   pull_request:
     branches: [ master ]
     paths:
@@ -22,9 +20,7 @@ on:
       - 'Dockerfile'
       - 'docker/**'
       - 'res/phonics/unicode_mapping_table/overwrite.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_one.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_two.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt'
+      - 'res/phonics/duo_yin_zi/phrases.txt'
 
 env:
   DOCKER_BUILDKIT: 1
@@ -134,8 +130,8 @@ jobs:
             bash -c "
               set -e
               echo 'Testing pattern table generation'
-              cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py
-              cd ../../unicode_mapping_table && python make_unicode_pinyin_map_table.py
+              cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py
+              cd ../duo_yin_zi/scripts && python make_pattern_table.py
               ls -la /app/outputs/
             "
             
