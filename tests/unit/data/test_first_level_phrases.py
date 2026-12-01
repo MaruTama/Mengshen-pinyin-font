@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Phrases that keep the old reading after the 120 first-level default changes.
+"""Phrases that keep the old reading after the 119 first-level default changes.
 
 test_first_level_defaults.py pins the new default (first) readings. A word that
 needs the previous default regresses unless phrases.txt lists it, so a

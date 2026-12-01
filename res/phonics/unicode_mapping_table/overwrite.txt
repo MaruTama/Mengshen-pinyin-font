@@ -4684,7 +4684,7 @@ U+8BF5: sòng,song  #诵
 U+8BF6: éi,ēi,ěi,èi  #诶
 U+8BF8: zhū,chú  #诸
 U+8BF9: zōu,zhōu  #诹
-U+8C01: shuí,shéi,séi  #谁
+U+8C01: shéi,shuí,séi  #谁
 U+8C02: shěn,miè  #谂
 U+8C03: diào,tiáo,zhōu,diāo  #调
 U+8C05: liàng,liáng  #谅

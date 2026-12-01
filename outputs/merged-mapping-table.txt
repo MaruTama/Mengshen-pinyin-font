@@ -11982,7 +11982,7 @@ U+8BFD: fěi  #诽
 U+8BFE: kè  #课
 U+8BFF: wěi  #诿
 U+8C00: yú  #谀
-U+8C01: shuí,shéi,séi  #谁
+U+8C01: shéi,shuí,séi  #谁
 U+8C02: shěn,miè  #谂
 U+8C03: diào,tiáo,zhōu,diāo  #调
 U+8C04: chǎn  #谄

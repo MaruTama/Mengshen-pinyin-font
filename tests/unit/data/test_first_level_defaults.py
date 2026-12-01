@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Default readings of 120 一级 characters follow pinyin-data's pinyin.txt.
+"""Default readings of 119 一级 characters follow pinyin-data's pinyin.txt.
 
 For these characters the first reading in overwrite.txt used to differ from
 pinyin.txt while kMandarin_8105.txt (the source of pinyin.txt's first reading)
@@ -125,7 +125,6 @@ FIRST_LEVEL_DEFAULTS = {
     "蝎": "xiē",
     "褐": "hè",
     "触": "chù",
-    "谁": "shuí",
     "豁": "huō",
     "趋": "qū",
     "跌": "diē",
@@ -160,8 +159,8 @@ def _table(path: Path) -> dict[str, list[str]]:
     return table
 
 
-def test_first_level_defaults_has_120_characters():
-    assert len(FIRST_LEVEL_DEFAULTS) == 120
+def test_first_level_defaults_has_119_characters():
+    assert len(FIRST_LEVEL_DEFAULTS) == 119
 
 
 @pytest.mark.parametrize("char", list(FIRST_LEVEL_DEFAULTS))
@@ -177,3 +176,15 @@ def test_merged_default_reading(char):
 def test_default_matches_pinyin_data(char):
     pinyin = _table(PINYIN_TXT)
     assert pinyin[char][0] == unicodedata.normalize("NFC", FIRST_LEVEL_DEFAULTS[char])
+
+
+# cspell:disable
+def test_shei_default_stays_shei():
+    # pinyin-data の kMandarin_8105 は shuí を先頭にするが、辞書の見出しと
+    # 《普通话异读词审音表》(1985) は「谁 shéi，又音 shuí」。本家が直るまで
+    # overwrite.txt に shéi を残す。
+    merged = _table(MERGED)
+    assert merged["谁"][0] == unicodedata.normalize("NFC", "shéi")
+
+
+# cspell:enable
