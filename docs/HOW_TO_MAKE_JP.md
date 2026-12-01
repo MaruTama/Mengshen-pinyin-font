@@ -591,10 +591,6 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 
 ![Typography terminology diagram](../imgs/terminology.png)
 
-## pypinyinで拼音が見つからない漢字まとめ
-
-[FIX_PINYIN.md](./FIX_PINYIN.md)
-
 ## 参考資料
 
 ## 多音字

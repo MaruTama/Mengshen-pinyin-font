@@ -605,10 +605,6 @@ U+5F3A: qiáng,qiǎng,jiàng  #强
 
 ![Typography terminology diagram](../imgs/terminology.png)
 
-## Collection of Chinese Characters Not Found in `pypinyin`
-
-[FIX_PINYIN.md](./FIX_PINYIN.md)
-
 ## References
 
 ## Heteronyms ([多音字](https://zh.wikipedia.org/wiki/%E5%A4%9A%E9%9F%B3%E5%AD%97))
