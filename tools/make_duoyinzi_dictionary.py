@@ -78,9 +78,10 @@ def load_sections(
     """
     ps = _phrase_source()
     phrases = ps.load_phrases(root / SOURCE_PATH)
-    result = ps.classify(phrases, ps.load_reading_table(root / MAPPING_PATH))
-    _, conflicting = ps.containment_pairs(phrases)
-    inner = {a.text for a, _ in conflicting}
+    table = ps.load_reading_table(root / MAPPING_PATH)
+    result = ps.classify(phrases, table)
+    linked, _ = ps.linked_pairs(phrases, table)
+    inner = {a.text for a, _ in linked}
 
     def pair(p) -> Phrase:
         return (p.text, "/".join(p.readings))
@@ -175,7 +176,10 @@ def generate(root: Path) -> str:
         "",
         "## Overlapping phrases",
         "",
-        "There are phrases that contain one another with conflicting readings.",
+        "There are phrases that contain one another and cannot be handled by "
+        "separate rules: the readings conflict, or the longer phrase needs a "
+        "substitution that the shorter one does not make. Their rules are "
+        "ordered, longer phrase first.",
         "",
         *render_overlap(overlap),
         "",

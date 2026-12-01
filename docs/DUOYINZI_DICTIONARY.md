@@ -404,7 +404,7 @@ There is more than one hanzi that can be replaced by variational pronunciation i
 
 ## Overlapping phrases
 
-There are phrases that contain one another with conflicting readings.
+There are phrases that contain one another and cannot be handled by separate rules: the readings conflict, or the longer phrase needs a substitution that the shorter one does not make. Their rules are ordered, longer phrase first.
 
 |Number|be affected phrase|affect phrase|
 |---:|:---|:---|

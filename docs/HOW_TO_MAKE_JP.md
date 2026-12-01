@@ -521,7 +521,7 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 `rclt` は多音字の置換に利用している。この feature は (文脈連鎖依存の置換、文脈依存の異体字) の表示のために利用できる。
   1 字置換は 熟語の中で 0~1 文字だけ拼音が変化する語句
   複数字置換は 熟語の中で 2 文字以上拼音が変化する語句
-  重なり語句は 別の語句の一部になっていて読みが食い違う語句
+  重なり語句は 別の語句の一部になっていて読みが食い違う、または含む語句にだけ必要な置き換えがある語句
   [詳細へ](../res/phonics/duo_yin_zi/README_JP.md)
 
 出力ファイルと GSUB の lookup 名は次のとおり。

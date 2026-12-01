@@ -31,6 +31,11 @@ TABLE = {
     "参": ["cān", "shēn", "cēn", "sān"],
     "差": ["chà", "chā", "chāi", "cī", "cuō"],
     "我": ["wǒ"],
+    "得": ["dé", "de", "děi"],
+    "起": ["qǐ"],
+    "禁": ["jìn", "jīn"],
+    "买": ["mǎi"],
+    "来": ["lái"],
 }
 
 
@@ -110,6 +115,139 @@ class TestCheck:
     def test_conflicting_containment_is_not_an_error(self, ps):
         lines = ("着手: zhuó/shǒu", "背着手: bèi/zhe/shǒu")
         assert ps.check(phrases(ps, *lines), TABLE) == []
+
+
+class TestConsistentContainment:
+    """読みが一致する含み合い。含む語句に、含まれる語句の規則が置き換えない字の
+    置き換えがあるときは、含む語句の規則を先に働かせるため同じ族にする。"""
+
+    def test_single_in_multi_forms_a_family(self, ps):
+        """得起 を足すと 禁得起 の 禁 が置き換わらなくなる、という形。"""
+        items = phrases(ps, "得起: de/qǐ", "禁得起: jīn/de/qǐ")
+        result = ps.classify(items, TABLE)
+        assert result.single == [] and result.multi == []
+        assert [texts(f) for f in result.overlap] == [["禁得起", "得起"]]
+        assert ps.check(items, TABLE) == []
+
+    def test_single_in_multi_rules_and_lookups(self, ps):
+        items = phrases(ps, "得起: de/qǐ", "禁得起: jīn/de/qǐ")
+        data = ps.derive_overlap(ps.classify(items, TABLE).overlap, TABLE)
+        assert data == {
+            "lookup_table": {"lookup_overlap_0": {"禁": "禁.ss02", "得": "得.ss02"}},
+            "patterns": {
+                "禁得起": {
+                    "ignore": None,
+                    "pattern": [
+                        {"禁": "lookup_overlap_0"},
+                        {"得": "lookup_overlap_0"},
+                        {"起": None},
+                    ],
+                },
+                "得起": {
+                    "ignore": None,
+                    "pattern": [{"得": "lookup_overlap_0"}, {"起": None}],
+                },
+            },
+        }
+        assert list(data["patterns"]) == ["禁得起", "得起"]
+
+    def test_order_in_the_table_does_not_matter(self, ps):
+        items = phrases(ps, "禁得起: jīn/de/qǐ", "得起: de/qǐ")
+        result = ps.classify(items, TABLE)
+        assert [texts(f) for f in result.overlap] == [["禁得起", "得起"]]
+
+    def test_multi_in_multi_extra_before(self, ps):
+        items = phrases(ps, "着得: zhe/de", "禁着得: jīn/zhe/de")
+        result = ps.classify(items, TABLE)
+        assert result.multi == [] and result.single == []
+        assert [texts(f) for f in result.overlap] == [["禁着得", "着得"]]
+        data = ps.derive_overlap(result.overlap, TABLE)
+        assert list(data["patterns"]) == ["禁着得", "着得"]
+
+    def test_multi_in_multi_extra_after(self, ps):
+        items = phrases(ps, "着得: zhe/de", "着得参: zhe/de/shēn")
+        result = ps.classify(items, TABLE)
+        assert [texts(f) for f in result.overlap] == [["着得参", "着得"]]
+        data = ps.derive_overlap(result.overlap, TABLE)
+        assert list(data["patterns"]) == ["着得参", "着得"]
+        assert data["patterns"]["着得参"]["pattern"][2] == {"参": "lookup_overlap_0"}
+
+    def test_single_in_multi_extra_only_after(self, ps):
+        items = phrases(ps, "得起: de/qǐ", "得起参: de/qǐ/shēn")
+        result = ps.classify(items, TABLE)
+        assert [texts(f) for f in result.overlap] == [["得起参", "得起"]]
+        data = ps.derive_overlap(result.overlap, TABLE)
+        assert list(data["patterns"]) == ["得起参", "得起"]
+        assert data["lookup_table"] == {
+            "lookup_overlap_0": {"得": "得.ss02", "参": "参.ss02"}
+        }
+
+    def test_inner_without_non_default_reading_is_not_linked(self, ps):
+        items = phrases(ps, "买起: mǎi/qǐ", "禁买起得: jīn/mǎi/qǐ/de")
+        result = ps.classify(items, TABLE)
+        assert result.overlap == []
+        assert texts(result.single) == ["买起"]
+        assert texts(result.multi) == ["禁买起得"]
+        assert ps.check(items, TABLE) == []
+
+    def test_both_single_is_still_an_error(self, ps):
+        items = phrases(ps, "买起: mǎi/qǐ", "禁买起: jīn/mǎi/qǐ")
+        errors = ps.check(items, TABLE)
+        assert any("买起" in e and "禁买起" in e for e in errors)
+
+    def test_outer_adding_nothing_in_multi_is_an_error(self, ps):
+        items = phrases(ps, "着得: zhe/de", "来着得: lái/zhe/de")
+        result = ps.classify(items, TABLE)
+        assert result.overlap == []
+        errors = ps.check(items, TABLE)
+        assert any(
+            "来着得" in e and "着得" in e and "same readings" in e for e in errors
+        )
+
+    def test_inner_occurring_twice_is_linked(self, ps):
+        items = phrases(ps, "得起: de/qǐ", "禁得起得起: jīn/de/qǐ/de/qǐ")
+        result = ps.classify(items, TABLE)
+        assert [texts(f) for f in result.overlap] == [["禁得起得起", "得起"]]
+        data = ps.derive_overlap(result.overlap, TABLE)
+        assert list(data["patterns"]) == ["禁得起得起", "得起"]
+        assert ps.check(items, TABLE) == []
+
+    def test_outer_covered_by_inner_occurring_twice_is_an_error(self, ps):
+        items = phrases(ps, "得起: de/qǐ", "得起得起: de/qǐ/de/qǐ")
+        errors = ps.check(items, TABLE)
+        assert any("得起得起" in e and "same readings" in e for e in errors)
+
+    def test_mixed_family_with_conflicting_and_consistent_links(self, ps):
+        items = phrases(
+            ps,
+            "着手: zhuó/shǒu",
+            "背着手: bèi/zhe/shǒu",
+            "禁背着手: jīn/bèi/zhe/shǒu",
+        )
+        result = ps.classify(items, TABLE)
+        assert [texts(f) for f in result.overlap] == [["禁背着手", "背着手", "着手"]]
+        data = ps.derive_overlap(result.overlap, TABLE)
+        assert list(data["patterns"]) == ["禁背着手", "背着手", "着手"]
+        assert ps.check(items, TABLE) == []
+
+    def test_linked_pairs_split(self, ps):
+        items = phrases(
+            ps,
+            "得起: de/qǐ",
+            "禁得起: jīn/de/qǐ",
+            "买起: mǎi/qǐ",
+            "禁买起得: jīn/mǎi/qǐ/de",
+            "着得: zhe/de",
+            "来着得: lái/zhe/de",
+            "着手: zhuó/shǒu",
+            "背着手: bèi/zhe/shǒu",
+        )
+        linked, redundant = ps.linked_pairs(items, TABLE)
+        assert [(a.text, b.text) for a, b in linked] == [
+            ("得起", "禁得起"),
+            ("着手", "背着手"),
+        ]
+        assert [(a.text, b.text) for a, b in redundant] == [("着得", "来着得")]
 
 
 class TestContainment:
@@ -273,6 +411,16 @@ class TestRealData:
         consistent, conflicting = ps.containment_pairs(real[0])
         assert consistent == []
         assert sorted((a.text, b.text) for a, b in conflicting) == [
+            ("着手", "背着手"),
+            ("轴子", "压轴子"),
+            ("轴子", "大轴子"),
+        ]
+
+    def test_no_consistent_containment_needs_a_decision(self, ps, real):
+        """今の表には、読みが一致する含み合いが無い（得起 のような形は無い）。"""
+        linked, redundant = ps.linked_pairs(*real)
+        assert redundant == []
+        assert sorted((a.text, b.text) for a, b in linked) == [
             ("着手", "背着手"),
             ("轴子", "压轴子"),
             ("轴子", "大轴子"),

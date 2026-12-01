@@ -10,8 +10,9 @@ phrases.txt の書式: 1 行に 1 語句、`語句: 読み/読み/...`（字ご�
 
 振り分け（既定の読み = merged-mapping-table.txt の先頭の読み）:
 
-- 重なり語句: 別の語句の一部になっていて、その位置の読みが食い違う語句と、
-  それを含む語句（含み合いでつながった語句をまとめて 1 つの族にする）
+- 重なり語句: 別の語句の一部になっていて、(a) その位置の読みが食い違う、または
+  (b) 読みは同じだが、含む語句にだけ必要な置き換えがある（得起 と 禁得起 の 禁）
+  語句と、それを含む語句（含み合いでつながった語句をまとめて 1 つの族にする）
 - 複数字置換: 残りのうち、既定でない読みの字が 2 個以上の語句
 - 1 字置換: 残りのうち、既定でない読みの字が 0〜1 個の語句
 """
@@ -107,15 +108,12 @@ def _occurrences(inner: str, outer: str) -> List[int]:
     return found
 
 
-def containment_pairs(
-    phrases: List[Phrase],
-) -> Tuple[List[Tuple[Phrase, Phrase]], List[Tuple[Phrase, Phrase]]]:
-    """(含まれる語句, 含む語句) の組を、読みが一致する組と食い違う組に分ける。
+def _containments(phrases: List[Phrase]) -> List[Tuple[Phrase, Phrase, bool]]:
+    """(含まれる語句, 含む語句, 読みが一致するか)。
 
-    含む語句の中のどこか 1 か所でも読みが違えば食い違う組とする。
+    含む語句の中のどこか 1 か所でも読みが違えば一致しないとする。
     """
-    consistent: List[Tuple[Phrase, Phrase]] = []
-    conflicting: List[Tuple[Phrase, Phrase]] = []
+    found = []
     for inner in phrases:
         for outer in phrases:
             if inner.text == outer.text or inner.text not in outer.text:
@@ -125,14 +123,61 @@ def containment_pairs(
                 outer.readings[at : at + size] == inner.readings
                 for at in _occurrences(inner.text, outer.text)
             )
-            (consistent if agrees else conflicting).append((inner, outer))
+            found.append((inner, outer, agrees))
+    return found
+
+
+def containment_pairs(
+    phrases: List[Phrase],
+) -> Tuple[List[Tuple[Phrase, Phrase]], List[Tuple[Phrase, Phrase]]]:
+    """(含まれる語句, 含む語句) の組を、読みが一致する組と食い違う組に分ける。"""
+    consistent = [(i, o) for i, o, agrees in _containments(phrases) if agrees]
+    conflicting = [(i, o) for i, o, agrees in _containments(phrases) if not agrees]
     return consistent, conflicting
 
 
+def linked_pairs(
+    phrases: List[Phrase], table: Table
+) -> Tuple[List[Tuple[Phrase, Phrase]], List[Tuple[Phrase, Phrase]]]:
+    """(含まれる語句, 含む語句) の組を、同じ族にする組と、書きすぎの組に分ける。
+
+    GSUB の lookup は左から右へ進み、各位置で最初に一致した規則だけを適用して、
+    その規則が置き換える範囲（最初の置き換え位置〜最後の置き換え位置）の後ろへ
+    進む。だから、含まれる語句 I の規則が先に働くと、含む語句 O に必要な置き換えが
+    I の規則に無いとき O の規則は一致しなくなる（I が置き換えた字は元の字と違う）。
+    O の規則を I より前に置いて先に適用させれば、O が全部を置き換え、I は O の
+    外でだけ働く。この順にするのが同じ族にするということ。
+
+    - 読みが食い違う組: 族にする
+    - 読みが一致する組（含む語句の中のすべての出現で一致）:
+      - I に既定でない読みの字が無い: I は置き換えをしないので何もしない（除外）
+      - O の既定でない読みの字がすべて I の規則の置き換え位置に含まれる
+        （I の出現ごとの位置の和集合）: O は I に何も足さない。書きすぎ（redundant）
+      - そうでなければ（O にだけ必要な置き換えがある）: 族にする
+    """
+    linked: List[Tuple[Phrase, Phrase]] = []
+    redundant: List[Tuple[Phrase, Phrase]] = []
+    for inner, outer, agrees in _containments(phrases):
+        if not agrees:
+            linked.append((inner, outer))
+            continue
+        inner_nd = non_default_positions(inner, table)
+        if not inner_nd:
+            continue
+        covered = {
+            at + i for at in _occurrences(inner.text, outer.text) for i in inner_nd
+        }
+        if set(non_default_positions(outer, table)) <= covered:
+            redundant.append((inner, outer))
+        else:
+            linked.append((inner, outer))
+    return linked, redundant
+
+
 def _families(
-    phrases: List[Phrase], conflicting: List[Tuple[Phrase, Phrase]]
+    phrases: List[Phrase], linked: List[Tuple[Phrase, Phrase]]
 ) -> List[List[Phrase]]:
-    """食い違う組でつながった語句をまとめる。族は最初の語句の表の順に並べる。"""
+    """含み合いでつながった語句をまとめる。族は最初の語句の表の順に並べる。"""
     parent = {p.text: p.text for p in phrases}
 
     def root(text: str) -> str:
@@ -140,11 +185,9 @@ def _families(
             text = parent[text]
         return text
 
-    for inner, outer in conflicting:
+    for inner, outer in linked:
         parent[root(inner.text)] = root(outer.text)
-    members = {inner.text for inner, _ in conflicting} | {
-        outer.text for _, outer in conflicting
-    }
+    members = {inner.text for inner, _ in linked} | {outer.text for _, outer in linked}
     groups: Dict[str, List[Phrase]] = {}
     for phrase in phrases:
         if phrase.text in members:
@@ -155,8 +198,8 @@ def _families(
 
 
 def classify(phrases: List[Phrase], table: Table) -> Classification:
-    _, conflicting = containment_pairs(phrases)
-    result = Classification(overlap=_families(phrases, conflicting))
+    linked, _ = linked_pairs(phrases, table)
+    result = Classification(overlap=_families(phrases, linked))
     overlap = {p.text for family in result.overlap for p in family}
     for phrase in phrases:
         if phrase.text in overlap:
@@ -193,11 +236,16 @@ def check(phrases: List[Phrase], table: Table) -> List[str]:
     if errors:
         return errors
 
-    # 1 字置換の語句どうしが同じ読みで含み合うのは書きすぎ。短い方だけ残す。
+    # 同じ読みで含み合うのに含む語句が何も足さないのは書きすぎ。短い方だけ残す。
+    # 1 字置換どうしは、含まれる語句が置き換えをしない場合も同じ扱い。
     one = {p.text for p in classify(phrases, table).single}
     consistent, _ = containment_pairs(phrases)
+    _, redundant = linked_pairs(phrases, table)
+    extra = {(i.text, o.text) for i, o in redundant}
     for inner, outer in consistent:
-        if inner.text in one and outer.text in one:
+        if (inner.text in one and outer.text in one) or (
+            (inner.text, outer.text) in extra
+        ):
             errors.append(
                 f"line {outer.line}: {outer.text} contains {inner.text} "
                 f"(line {inner.line}) with the same readings; remove one of them"
@@ -233,7 +281,22 @@ def _inner_marks(outer: Phrase, family: List[Phrase], targets: Targets) -> List[
 def _rule_for(
     outer: Phrase, family: List[Phrase], targets: Targets
 ) -> Tuple[bool, Optional[str]]:
-    """(規則を作るか, ignore の文字列) を返す。"""
+    """(規則を作るか, ignore の文字列) を返す。
+
+    順序だけで正しくできない形は PhraseSourceError にする（誤った規則は出さない）。
+
+    lookup は左から右へ進み、各位置で最初に一致した規則だけを適用し、その規則の
+    入力範囲（最初の置き換え位置〜最後の置き換え位置）の後ろへ進む。長い語句の
+    規則を先に並べると、outer の規則は自分の最初の置き換え位置 own[0] で先に
+    一致して own[0]..own[-1] を飲み込む。含まれる語句の規則が最初に置き換える位置
+    （mark）がこの範囲の中にあれば、その規則は働かない。範囲の前（mark < own[0]）
+    ならカーソルがそこへ先に着いて含まれる語句の規則が先に働くので、止められない。
+
+    読みが一致する含み合いでは、mark（含まれる語句の既定でない読みの位置）は
+    outer の既定でない読みの位置でもあるので、いつも範囲の中に入る。outer の
+    余分な置き換えが含まれる語句の前にあっても後ろにあっても、含まれる語句が
+    2 回現れても同じ。範囲外になるのは読みが食い違う組だけ。
+    """
     marks = _inner_marks(outer, family, targets)
     own = targets[outer.text]
     if own:

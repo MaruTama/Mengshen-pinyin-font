@@ -4,7 +4,7 @@ Phrases are divided into three groups.
 
 - Single substitution (`single`): the pinyin changes for 0 or 1 character in a phrase.
 - Multi substitution (`multi`): the pinyin changes for 2 or more characters in a phrase.
-- Overlapping phrases (`overlap`): phrases that contain one another with conflicting readings (e.g. 着手 and 背着手).
+- Overlapping phrases (`overlap`): phrases that contain one another with conflicting readings, or where the longer phrase needs a substitution the shorter one does not make (e.g. 着手 and 背着手, 得起 and 禁得起).
 
 The output files and GSUB lookup names are:
 
@@ -111,7 +111,7 @@ After changing the phrase table, run `make_pattern_table.py` first (the order ma
 - Format (no `:`, syllable count differs from the character count)
 - The same phrase twice or more
 - A character missing from `merged-mapping-table.txt`, or a reading that is not one of its readings
-- Two single substitution phrases where one contains the other with the same readings (e.g. 阿谀 and 胶阿谀; keep the shorter one)
+- One phrase contains another with the same readings and adds no substitution (e.g. 阿谀 and 胶阿谀 in single; keep the shorter one)
 
 ## Classification
 

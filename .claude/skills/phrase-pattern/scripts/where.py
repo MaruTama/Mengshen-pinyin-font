@@ -292,7 +292,9 @@ def parse_spec(spec: str, tables: Dict[str, Table]) -> Tuple[str, Optional[str]]
 
 def print_expected(result: Result, now: List[str]) -> None:
     if "overlap" in now:
-        print("  入るべき表: 重なり語句（ほかの語句と含み合って読みが食い違う）")
+        print(
+            "  入るべき表: 重なり語句（ほかの語句と含み合って読みが食い違う、または含む語句にだけ必要な置き換えがある）"
+        )
     elif result.expected == "multi":
         print("  入るべき表: 複数字置換（置き換わる字が 2 個以上）")
     elif result.expected == "out_of_table":
@@ -318,8 +320,8 @@ def print_related(phrase: str, tables: Dict[str, Table]) -> None:
         how = "相手が一部" if kind == "contained" else "相手が含む"
         print(f"  含み合う語句: {other}（{name}、{how}）")
     print(
-        "  -> 読みが食い違う含み合いは重なり語句、同じ読みの含み合いは"
-        "1 字置換どうしなら make_pattern_table.py が止める（SKILL.md）"
+        "  -> 読みが食い違う含み合いは重なり語句。同じ読みの含み合いは、含む語句が"
+        "何も足さないなら make_pattern_table.py が止める（SKILL.md）"
     )
 
 

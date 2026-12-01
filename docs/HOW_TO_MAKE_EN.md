@@ -530,7 +530,7 @@ This feature is used for chaining contextual substitution
 
 - Single substitution (`single`) is phrases where the pronunciation changes for 0 or 1 Chinese character.
 - Multi substitution (`multi`) is phrases where the pronunciation changes for 2 or more Chinese characters.
-- Overlapping phrases (`overlap`) is phrases that contain one another with conflicting readings.
+- Overlapping phrases (`overlap`) is phrases that contain one another with conflicting readings, or where the longer phrase needs a substitution the shorter one does not make.
   [to details](../res/phonics/duo_yin_zi/README_EN.md)
 
 The output files and GSUB lookup names are:
