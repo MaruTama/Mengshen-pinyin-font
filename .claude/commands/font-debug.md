@@ -80,11 +80,11 @@ python find_circular_reference_gid.py
 
 **GSUB lookup の命名規則**
 
-| lookup 名 | 対応パターン |
+| lookup 名 | 対応する種類 |
 | --- | --- |
-| `lookup_pattern_0N` | pattern one（1文字だけ変化） |
-| `lookup_pattern_1N` | pattern two（2文字以上変化） |
-| `lookup_pattern_2N` | exception pattern（例外） |
+| `lookup_single_N` | 1 字置換 |
+| `lookup_multi_N` | 複数字置換 |
+| `lookup_overlap_N` | 重なり語句 |
 
 **診断手順**
 
@@ -348,7 +348,7 @@ pip install fonttools
 
 **原因（典型例）**
 
-`outputs/duoyinzi_pattern_one.txt` や手書きの `duoyinzi_exceptional_pattern.json` に書かれた
+`outputs/duoyinzi_single.txt` や手書きの `duoyinzi_overlap.json`（重なり語句） に書かれた
 読みの ss 番号（`ss01`, `ss02`, ...）が、現在の `outputs/merged-mapping-table.txt` の読み順と
 ずれている。`validate_phrase.py` はパターン表の**内部整合性**（重複・干渉・異読数）しか検証せず、
 「生成された GSUB が実際に期待どおりの拼音を出すか」までは検証しない。
@@ -378,7 +378,7 @@ curl -s -X POST localhost:8000/api/projects/<id>/gsub/simulate \
 
 「誤置換」が出た場合は、対象文字の `outputs/merged-mapping-table.txt` の読み順を確認し、
 `res/phonics/duo_yin_zi/scripts/make_pattern_table.py` を再実行してパターン表を再生成する
-（`res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt` は手書きなので ss 番号を手動修正）。
+（重なり語句の ss 番号も `res/phonics/duo_yin_zi/phrases.txt` と読みの並びから作り直される）。
 
 **GSUB タブの「グラフ」表示**でも同じ文字を対象に、コンテキスト → lookup → 読みの関係を
 視覚的に確認できる（ignore ルールは赤で表示）。
@@ -437,7 +437,7 @@ handwritten スタイルも同様（`res/fonts/` 配下の対応するベース�
 **背景**
 
 `otfccbuild` は壊れた GSUB テーブルでも**警告なくビルドを成功させる**ことがある
-（パターン2・issue #29/#31/otfcc#1 の GSUB 破損バグが典型例）。
+（複数字置換・issue #29/#31/otfcc#1 の GSUB 破損バグが典型例）。
 「ビルドが通った」「unit test が通った」だけでは、実際にシェーピングエンジンが
 正しく解釈できる状態かどうかの証明にならない。
 

@@ -11,10 +11,9 @@ Subcommands (run from the repo root with the project venv python):
   compare --base DIR --head DIR
       For each style: numGlyphs (and spare to 65,535), sanity shaping (银行),
       standalone default of every char whose default/reading set changed, and
-      every phrase of base+head phrase_of_pattern_one/two +
-      phrase_of_exceptional_pattern (+ --extra files). phrase_testcase.txt is
-      not read: it is input for testing validate_phrase.py (duplicates and
-      contradicting readings on purpose), not a table of expected readings.
+      every phrase of base+head phrases.txt (for a ref from before the single
+      phrase table: phrase_of_pattern_one/two + phrase_of_exceptional_pattern)
+      (+ --extra files).
       Prints newly broken (pass on base, fail on head) and fixed lists; exits 1
       when something newly broke or numGlyphs changed (unless
       --allow-glyph-change).
@@ -29,8 +28,8 @@ stops there. Use uharfbuzz >= 0.56.3.
 otfcc: the build needs otfcc-rs (caryll otfcc 0.10.4 breaks the big aalt
 lookup). Pass --otfcc-bin <dir with otfccbuild/otfccdump> or set OTFCC_BIN.
 
-Phrase file lines are "<word>: <py>/<py>/..."; phrase_of_exceptional_pattern.txt
-holds several per line ("着手: zhuó/shǒu, 背着手: bèi/zhe/shǒu"). Only polyphonic chars (per the
+Phrase file lines are "<word>: <py>/<py>/..." (blank and "#" lines skipped); the
+old phrase_of_exceptional_pattern.txt holds several per line ("着手: zhuó/shǒu, 背着手: bèi/zhe/shǒu"). Only polyphonic chars (per the
 font's own merged table) are compared. Readings are decoded from the
 py_alphabet_* components of the shaped glyphs and NFC-normalized.
 
@@ -56,7 +55,10 @@ from pathlib import Path
 STYLES = ("han_serif", "handwritten")
 MERGED = "outputs/merged-mapping-table.txt"
 DUO = "res/phonics/duo_yin_zi"
+# phrases.txt is the single phrase table; the other names are read only for
+# trees from before it existed.
 PHRASE_FILES = (
+    "phrases.txt",
     "phrase_of_pattern_one.txt",
     "phrase_of_pattern_two.txt",
 )
@@ -89,7 +91,9 @@ def load_table(path: Path) -> dict[str, list[str]]:
 
 
 def load_phrases(path: Path) -> dict[str, list[str]]:
-    out = {}
+    out: dict[str, list[str]] = {}
+    if not path.exists():  # a tree has either phrases.txt or the old tables
+        return out
     for line in path.read_text(encoding="utf-8").splitlines():
         if ": " not in line or line.startswith("#"):
             continue
@@ -277,7 +281,8 @@ def cmd_build(args) -> Path:
         data.mkdir(exist_ok=True)
         shutil.copy(tree / MERGED, data / "merged-mapping-table.txt")
         for f in SNAPSHOT_FILES:
-            shutil.copy(tree / DUO / f, data / f)
+            if (tree / DUO / f).exists():
+                shutil.copy(tree / DUO / f, data / f)
         (out / "info.json").write_text(
             json.dumps({"src": src, "sha": sha, "styles": styles}), encoding="utf-8"
         )

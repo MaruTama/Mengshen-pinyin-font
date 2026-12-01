@@ -1,11 +1,11 @@
 {
     "lookup_table": {
-        "lookup_pattern_20": {
+        "lookup_overlap_0": {
             "着": "着.ss04",
             "轴": "轴.ss02",
             "子": "子.ss02"
         },
-        "lookup_pattern_21": {
+        "lookup_overlap_1": {
             "着": "着.ss05"
         }
     },
@@ -17,7 +17,7 @@
                     "背": null
                 },
                 {
-                    "着": "lookup_pattern_21"
+                    "着": "lookup_overlap_1"
                 },
                 {
                     "手": null
@@ -28,7 +28,7 @@
             "ignore": null,
             "pattern": [
                 {
-                    "着": "lookup_pattern_20"
+                    "着": "lookup_overlap_0"
                 },
                 {
                     "手": null
@@ -42,10 +42,10 @@
                     "大": null
                 },
                 {
-                    "轴": "lookup_pattern_20"
+                    "轴": "lookup_overlap_0"
                 },
                 {
-                    "子": "lookup_pattern_20"
+                    "子": "lookup_overlap_0"
                 }
             ]
         },
@@ -56,10 +56,10 @@
                     "压": null
                 },
                 {
-                    "轴": "lookup_pattern_20"
+                    "轴": "lookup_overlap_0"
                 },
                 {
-                    "子": "lookup_pattern_20"
+                    "子": "lookup_overlap_0"
                 }
             ]
         }

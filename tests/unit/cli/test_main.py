@@ -130,11 +130,9 @@ class TestFontGenerationCLI:
         assert paths["alphabet_pinyin"] == Path(
             "/temp/alphabet_for_pinyin_han_serif.json"
         )
-        assert paths["pattern_one"] == Path("/outputs/duoyinzi_pattern_one.txt")
-        assert paths["pattern_two"] == Path("/outputs/duoyinzi_pattern_two.json")
-        assert paths["exception_pattern"] == Path(
-            "/outputs/duoyinzi_exceptional_pattern.json"
-        )
+        assert paths["single"] == Path("/outputs/duoyinzi_single.txt")
+        assert paths["multi"] == Path("/outputs/duoyinzi_multi.json")
+        assert paths["overlap"] == Path("/outputs/duoyinzi_overlap.json")
 
     @pytest.mark.unit
     def test_get_template_paths_handwritten(self):

@@ -16,19 +16,42 @@ DOC = PROJECT_ROOT / "docs" / "DUOYINZI_DICTIONARY.md"
 PHRASE_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi"
 
 # make_pattern_table.py の出力（order, 字, 読み, [パターン]）
-OUTPUT_ONE = (
+OUTPUT_SINGLE = (
     "1, 阿, ā, [~托品]\n"
     "2, 阿, ē, [~谀]\n"
     "1, 背, bèi, [~着手|~离]\n"
     "2, 背, bēi, [~手|大~]\n"
 )
 # 語句表。勾搭 は出力に無い（規則が要らない）
-PATTERN_ONE = (
+SINGLE = (
     "阿托品: ā/tuō/pǐn\n阿谀: ē/yú\n背着手: bèi/zhe/shǒu\n"
     "背离: bèi/lí\n背手: bēi/shǒu\n大背: dà/bēi\n勾搭: gōu/dā\n"
 )
-PATTERN_TWO = "占卜: zhān/bǔ\n刨子: bào/zǐ\n"
-EXCEPTIONAL = "轴子: zhóu/zǐ, 大轴子: dà/zhòu/zi, 压轴子: yā/zhòu/zi\n"
+MULTI = "占卜: zhān/bǔ\n刨子: bào/zǐ\n"
+OVERLAP = "轴子: zhóu/zǐ\n大轴子: dà/zhòu/zi\n压轴子: yā/zhòu/zi\n"
+# 読みの並び（先頭が既定の読み）。上の語句が 1 字置換・複数字置換・重なり語句に分かれる並びにする
+READINGS = {
+    "阿": "ā,ē",
+    "托": "tuō",
+    "品": "pǐn",
+    "谀": "yú",
+    "背": "bèi,bēi",
+    "着": "zhe,zháo",
+    "手": "shǒu",
+    "离": "lí",
+    "大": "dà,dài",
+    "勾": "gōu,gòu",
+    "搭": "dā",
+    "占": "zhàn,zhān",
+    "卜": "bo,bǔ",
+    "刨": "páo,bào",
+    "子": "zi,zǐ",
+    "轴": "zhóu,zhòu",
+    "压": "yā",
+    "沟": "gōu",
+    "通": "tōng",
+}
+MAPPING = "".join(f"U+{ord(c):04X}: {r}  #{c}\n" for c, r in READINGS.items())
 
 
 def _load_module():
@@ -44,16 +67,17 @@ def gen():
     return _load_module()
 
 
-def _make_root(
-    root: Path, one=PATTERN_ONE, two=PATTERN_TWO, exc=EXCEPTIONAL, out=OUTPUT_ONE
-):
+def _make_root(root: Path, one=SINGLE, two=MULTI, exc=OVERLAP, out=OUTPUT_SINGLE):
     (root / "outputs").mkdir(parents=True)
-    (root / "outputs" / "duoyinzi_pattern_one.txt").write_text(out, encoding="utf-8")
+    (root / "outputs" / "duoyinzi_single.txt").write_text(out, encoding="utf-8")
+    (root / "outputs" / "merged-mapping-table.txt").write_text(
+        MAPPING, encoding="utf-8"
+    )
     phrase_dir = root / "res" / "phonics" / "duo_yin_zi"
     phrase_dir.mkdir(parents=True)
-    (phrase_dir / "phrase_of_pattern_one.txt").write_text(one, encoding="utf-8")
-    (phrase_dir / "phrase_of_pattern_two.txt").write_text(two, encoding="utf-8")
-    (phrase_dir / "phrase_of_exceptional_pattern.txt").write_text(exc, encoding="utf-8")
+    # 1 つの語句表。見出しと空行を混ぜる（振り分けは読みの数で決まる）
+    source = f"# heading\n{two}\n{one}\n# overlap\n{exc}"
+    (phrase_dir / "phrases.txt").write_text(source, encoding="utf-8")
     (root / "docs").mkdir()
     return root
 
@@ -72,21 +96,24 @@ class TestRender:
     def test_title_and_generated_note(self, gen, fixture_root):
         text = gen.generate(fixture_root)
         assert text.splitlines()[0] == "# DUOYINZI_DICTIONARY"
-        assert "tools/make_duoyinzi_dictionary.py" in text.split("## pattern 1")[0]
+        assert (
+            "tools/make_duoyinzi_dictionary.py"
+            in text.split("## Single substitution")[0]
+        )
 
     def test_sections_in_order(self, gen, fixture_root):
         text = gen.generate(fixture_root)
         heads = [ln for ln in text.splitlines() if ln.startswith("## ")]
         assert heads == [
-            "## pattern 1",
-            "## pattern 2",
-            "## Exceptional pattern",
+            "## Single substitution",
+            "## Multi substitution",
+            "## Overlapping phrases",
             "## References",
         ]
 
-    def test_pattern_one_follows_output_table(self, gen, fixture_root):
+    def test_single_follows_output_table(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "## pattern 1", "### Phrases without") == [
+        assert _rows(text, "## Single substitution", "### Phrases without") == [
             "|Number|hanzi|pinyin|phrase|",
             "|---:|:---|:---|:---|",
             "|1|阿|ā|阿托品|",
@@ -97,7 +124,7 @@ class TestRender:
 
     def test_phrases_without_rule_listed_in_table_order(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "### Phrases without", "## pattern 2") == [
+        assert _rows(text, "### Phrases without", "## Multi substitution") == [
             "|Number|phrase|pinyin|",
             "|---:|:---|:---|",
             "|1|勾搭|gōu/dā|",
@@ -108,18 +135,18 @@ class TestRender:
         with pytest.raises(ValueError, match="1, 阿, ā"):
             gen.generate(root)
 
-    def test_pattern_two_in_file_order(self, gen, fixture_root):
+    def test_multi_in_file_order(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "## pattern 2", "## Exceptional pattern") == [
+        assert _rows(text, "## Multi substitution", "## Overlapping phrases") == [
             "|Number|phrase|pinyin|",
             "|---:|:---|:---|",
             "|1|占卜|zhān/bǔ|",
             "|2|刨子|bào/zǐ|",
         ]
 
-    def test_exceptional_affected_and_affecting(self, gen, fixture_root):
+    def test_overlap_affected_and_affecting(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "## Exceptional pattern", "## References") == [
+        assert _rows(text, "## Overlapping phrases", "## References") == [
             "|Number|be affected phrase|affect phrase|",
             "|---:|:---|:---|",
             "|1|轴子: zhóu/zǐ|大轴子: dà/zhòu/zi, 压轴子: yā/zhòu/zi|",
@@ -149,10 +176,10 @@ class TestDeterminism:
         assert gen.generate(fixture_root) == gen.generate(fixture_root)
 
     def test_follows_source_order(self, gen, tmp_path):
-        one = PATTERN_ONE + "沟通: gōu/tōng\n"
+        one = SINGLE + "沟通: gōu/tōng\n"
         text = gen.generate(_make_root(tmp_path, one=one))
         assert text.index("勾搭") < text.index("沟通")
-        # 出力の順は語句表の順に依らない（パターン 1 は出力の順）
+        # 出力の順は語句表の順に依らない（1 字置換は出力の順）
         assert text.index("阿托品") < text.index("背着手")
 
 
@@ -190,29 +217,25 @@ class TestCommittedDocument:
     def test_every_phrase_in_tables_appears_in_doc(self):
         doc = DOC.read_text(encoding="utf-8")
         missing = []
-        for name in (
-            "phrase_of_pattern_one.txt",
-            "phrase_of_pattern_two.txt",
-            "phrase_of_exceptional_pattern.txt",
-        ):
-            text = (PHRASE_DIR / name).read_text(encoding="utf-8")
-            for line in text.splitlines():
-                for item in line.split(", "):
-                    if ": " in item:
-                        phrase = item.split(": ", 1)[0]
-                        if phrase not in doc:
-                            missing.append(phrase)
+        text = (PHRASE_DIR / "phrases.txt").read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if ": " in line and not line.startswith("#"):
+                phrase = line.split(": ", 1)[0]
+                if phrase not in doc:
+                    missing.append(phrase)
         assert missing == []
 
     def test_every_output_row_appears_under_its_char_and_reading(self, gen):
         text = DOC.read_text(encoding="utf-8")
-        section = text.split("## pattern 1")[1].split("### Phrases without")[0]
+        section = text.split("## Single substitution")[1].split("### Phrases without")[
+            0
+        ]
         rows = {}
         for line in section.splitlines():
             if line.startswith("|") and not line.startswith("|---"):
                 cells = line.split("|")[1:-1]
                 rows[(cells[1], cells[2])] = cells[3].split(", ")
-        lines = (PROJECT_ROOT / "outputs" / "duoyinzi_pattern_one.txt").read_text(
+        lines = (PROJECT_ROOT / "outputs" / "duoyinzi_single.txt").read_text(
             encoding="utf-8"
         )
         for line in lines.splitlines():

@@ -152,22 +152,24 @@ docker-compose -f docker/docker-compose.yml up pipeline-handwritten
 docker-compose -f docker/docker-compose.yml up pipeline-all
 ```
 
-### 1. 多音字の辞書を作る（省略可能）
-
-[詳細へ](../res/phonics/duo_yin_zi/README_JP.md)
-
-```bash
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-```
-
-### 2. 対象の漢字のunicodeテーブルを作る（省略可能）
+### 1. 対象の漢字のunicodeテーブルを作る（省略可能）
 
 [詳細へ](../res/phonics/unicode_mapping_table/README_JP.md)
 
 ```bash
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+```
+
+### 2. 多音字の辞書を作る（省略可能）
+
+1 の `outputs/merged-mapping-table.txt` の既定の読みを使うので、1 の後に実行する。
+
+[詳細へ](../res/phonics/duo_yin_zi/README_JP.md)
+
+```bash
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 ```
 
 ### 3. ベースフォントをJSONにダンプ
@@ -217,7 +219,7 @@ PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style hand
 
 ### 5. フォント生成
 
-旧ビルダー（`src/legacy/main.py`）は今の出力表を読めない（`outputs/duoyinzi_pattern_one.txt` のような番号が飛ぶ表に未対応）ので、生成手順としては案内しない。
+旧ビルダー（`src/legacy/main.py`）は今の出力表を読めない（`outputs/duoyinzi_single.txt` のような番号が飛ぶ表に未対応）ので、生成手順としては案内しない。
 
 #### リファクタ版
 
@@ -269,11 +271,11 @@ python -m pytest tests/unit/ tests/security/  # すべて成功するはず
 
 # 5. 🧪 Pipeline: 完全なパイプライン検証
 # 辞書生成
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 
 # ベースにするフォントを編集可能の状態（json）にダンプする
 # glyf table はサイズが大きく閲覧のときに不便なので他のテーブルと分離する。
@@ -517,10 +519,18 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
   `aalt_1` は `gsub_alternate`. 拼音が複数の漢字
 
 `rclt` は多音字の置換に利用している。この feature は (文脈連鎖依存の置換、文脈依存の異体字) の表示のために利用できる。
-  `pattern one` は 熟語の中で 1文字だけ拼音が変化するパターン
-  `pattern two` は 熟語の中で 2文字以上拼音が変化するパターン
-  `exception pattern` は 例外的なパターン
+  1 字置換は 熟語の中で 0~1 文字だけ拼音が変化する語句
+  複数字置換は 熟語の中で 2 文字以上拼音が変化する語句
+  重なり語句は 別の語句の一部になっていて読みが食い違う、または含む語句にだけ必要な置き換えがある語句
   [詳細へ](../res/phonics/duo_yin_zi/README_JP.md)
+
+出力ファイルと GSUB の lookup 名は次のとおり。
+
+| 呼び名 | 出力ファイル | rclt の lookup | 字ごとの lookup |
+| --- | --- | --- | --- |
+| 1 字置換 | `outputs/duoyinzi_single.txt` | `lookup_rclt_0` | `lookup_single_N` |
+| 複数字置換 | `outputs/duoyinzi_multi.json` | `lookup_rclt_1` | `lookup_multi_N` |
+| 重なり語句 | `outputs/duoyinzi_overlap.json` | `lookup_rclt_2` | `lookup_overlap_N` |
 
 ## 仕様（制約）
 
@@ -567,11 +577,11 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 
 | lookup table name | reference source |
 | ---: | :--- |
-| lookup_11_N | pattern one（N は読みの番号。2 から） |
-| lookup_pattern_1N | pattern two |
-| lookup_pattern_2N | exception pattern |
+| lookup_single_N | 1 字置換（N は読みの番号。2 から） |
+| lookup_multi_N | 複数字置換 |
+| lookup_overlap_N | 重なり語句 |
 
-- [duoyinzi_pattern_one.txt](../outputs/duoyinzi_pattern_one.txt) の 1~n の並びは、[marged-mapping-table.txt](../outputs/marged-mapping-table.txt) に従う。1 が標準的な読み. ss01 と合わせる
+- [duoyinzi_single.txt](../outputs/duoyinzi_single.txt) の 1~n の並びは、[marged-mapping-table.txt](../outputs/marged-mapping-table.txt) に従う。1 が標準的な読み. ss01 と合わせる
 
     ```csv
     U+5F3A: qiáng,qiǎng,jiàng  #强
@@ -583,9 +593,9 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
     3, 强, jiàng, [~嘴|倔~]
     ```
 
-- lookup rclt は、読みのパターンごとにまとめる。 `rclt0` は pa`ttern one`。 `rclt1` は `pattern two`。 `rclt2` は `exception pattern`.
-- [duoyinzi_pattern_two.json](../outputs/duoyinzi_pattern_two.json) と [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json) は Graphs like な記述
-- [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json) の ignore tag では 影響する漢字に ' をつける
+- lookup rclt は、読みのパターンごとにまとめる。 `rclt0` は 1 字置換。 `rclt1` は 複数字置換。 `rclt2` は 重なり語句。
+- [duoyinzi_multi.json](../outputs/duoyinzi_multi.json) と [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json) は Graphs like な記述
+- [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json) の ignore tag では 影響する漢字に ' をつける
 
 ## 利用している用語
 

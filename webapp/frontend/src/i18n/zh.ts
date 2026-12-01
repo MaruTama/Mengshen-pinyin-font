@@ -151,14 +151,14 @@ export const zh: Resources = {
       supportedCount: '支持 {{count}} 个多音字',
       colChar: '字符',
       colReading: '读音',
-      colPattern: '模式（各读音对应词语）',
-      colPhrases: '复合词 / 例外',
+      colSingle: '单字替换（各读音对应词语）',
+      colPhrases: '多字替换 / 重叠词组',
       moreCount: ' …还有 {{count}} 个',
     },
     pattern: {
       title: '模式关系',
-      patternTwo: '复合模式 (rclt_1)',
-      exceptional: '例外模式 (rclt_2)',
+      multi: '多字替换 (rclt_1)',
+      overlap: '重叠词组 (rclt_2)',
       frameHint: '方框 = 读音切换的位置',
       ignoreContext: '忽略上下文：',
       ignoreNote: '（该位置不切换）',
@@ -175,7 +175,7 @@ export const zh: Resources = {
       featureLookup: 'Feature / Lookup',
       lookupsCount: '（{{count}} 个 lookup）',
       legend:
-        'rclt_0 = 模式一（词语上下文），rclt_1 = 模式二（复合词），rclt_2 = 例外。读音更改会在生成字体时重新生成。',
+        'rclt_0 = 单字替换（词语上下文），rclt_1 = 多字替换，rclt_2 = 重叠词组。读音更改会在生成字体时重新生成。',
       searchPlaceholder: '按字符或字形名称搜索规则',
       rulesCount: '{{count}} 条规则（{{type}}）',
       mode: {

@@ -1,13 +1,13 @@
 #!/usr/bin/env python
-"""語句がどのパターンの表に入るか（と、今どの表にあるか）を出す。
+"""語句がどの種類の表に入るか（と、今どの表にあるか）を出す。
 
 標準ライブラリのみ。リポジトリのルートから実行する（--root で変えられる）。
-本体の validate_phrase.py / make_pattern_table.py は import せず、同じ判定を
-小さく持つ。読むもの:
+表の振り分け（1 字置換・複数字置換・重なり語句）は make_pattern_table.py と同じ
+res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。読むもの:
 
 - outputs/merged-mapping-table.txt  各字の読みの並び（先頭が既定の読み）
-- res/phonics/duo_yin_zi/phrase_of_{pattern_one,pattern_two,exceptional_pattern}.txt
-- outputs/duoyinzi_pattern_one.txt  make_pattern_table.py の出力（order つき）
+- res/phonics/duo_yin_zi/phrases.txt  語句表（1 つだけ）
+- outputs/duoyinzi_single.txt  make_pattern_table.py の出力（order つき）
 
 使い方:
 
@@ -16,12 +16,13 @@
     python .claude/skills/phrase-pattern/scripts/where.py --verify
 
 `語句: 読み` の形で渡すと、表にない語句も調べられる。語句だけ渡すと、今の表の
-読みを使う。`--verify` は本体の語句表の全語句で「今ある表 == 入るべき表」を確かめ、
-1 字だけ置き換わる語句が outputs/duoyinzi_pattern_one.txt に正しい order で出ている
-ことも確かめる。違いがあれば終了コード 1。
+読みを使う。`--verify` は phrases.txt の全語句で、振り分けが置き換わる字の数と
+合うことと、1 字だけ置き換わる語句が outputs/duoyinzi_single.txt に正しい
+order で出ていることを確かめる。違いがあれば終了コード 1。
 """
 
 import argparse
+import importlib.util
 import sys
 import unicodedata
 from dataclasses import dataclass, field
@@ -29,13 +30,10 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 PHRASE_DIR = Path("res/phonics/duo_yin_zi")
-PHRASE_FILES = {
-    "pattern_one": "phrase_of_pattern_one.txt",
-    "pattern_two": "phrase_of_pattern_two.txt",
-    "exceptional": "phrase_of_exceptional_pattern.txt",
-}
+SOURCE_FILE = PHRASE_DIR / "phrases.txt"
+PHRASE_SOURCE_MODULE = PHRASE_DIR / "scripts" / "phrase_source.py"
 MAPPING_FILE = Path("outputs/merged-mapping-table.txt")
-OUTPUT_ONE_FILE = Path("outputs/duoyinzi_pattern_one.txt")
+OUTPUT_SINGLE_FILE = Path("outputs/duoyinzi_single.txt")
 
 Mapping = Dict[str, List[str]]
 Table = Dict[str, str]
@@ -74,15 +72,25 @@ def load_mapping(path: Path) -> Mapping:
     return mapping
 
 
-def load_table(path: Path) -> Table:
-    """`語句: 読み/読み` の行。例外パターンは 1 行に `, ` 区切りで複数ある。"""
-    table: Table = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        for item in line.split(", "):
-            if ": " in item:
-                phrase, reading = item.split(": ", 1)
-                table[phrase] = reading
-    return table
+def load_tables(root: Path) -> Dict[str, Table]:
+    """phrases.txt を、生成と同じ規則で 1 字置換・複数字置換・重なり語句の表に分ける。"""
+    spec = importlib.util.spec_from_file_location(
+        "phrase_source", root / PHRASE_SOURCE_MODULE
+    )
+    assert spec is not None and spec.loader is not None
+    ps = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ps)
+    phrases = ps.load_phrases(root / SOURCE_FILE)
+    result = ps.classify(phrases, ps.load_reading_table(root / MAPPING_FILE))
+
+    def table(items) -> Table:
+        return {p.text: "/".join(p.readings) for p in items}
+
+    return {
+        "single": table(result.single),
+        "multi": table(result.multi),
+        "overlap": table(p for f in result.overlap for p in f),
+    }
 
 
 def load_outputs_one(path: Path) -> List[Tuple[int, str, str, List[str]]]:
@@ -100,11 +108,7 @@ def load_outputs_one(path: Path) -> List[Tuple[int, str, str, List[str]]]:
 
 def load_data(root: Path) -> Data:
     mapping = load_mapping(root / MAPPING_FILE)
-    tables = {
-        name: load_table(root / PHRASE_DIR / filename)
-        for name, filename in PHRASE_FILES.items()
-    }
-    return Data(mapping, tables, load_outputs_one(root / OUTPUT_ONE_FILE))
+    return Data(mapping, load_tables(root), load_outputs_one(root / OUTPUT_SINGLE_FILE))
 
 
 def classify(phrase: str, reading: str, mapping: Mapping) -> Result:
@@ -160,7 +164,7 @@ def _decide(result: Result, syllables: List[str], mapping: Mapping) -> None:
     """数から入るべき表（と 字・order・パターン）を決める。"""
     phrase = result.phrase
     if result.count >= 2:
-        result.expected = "pattern_two"
+        result.expected = "multi"
         return
     if result.count == 1:
         pos = result.positions[0]
@@ -173,7 +177,7 @@ def _decide(result: Result, syllables: List[str], mapping: Mapping) -> None:
             return
         pos = polyphonic[0]
         result.order = 1
-    result.expected = "pattern_one"
+    result.expected = "single"
     result.target_char = phrase[pos]
     result.pattern = phrase[:pos] + "~" + phrase[pos + 1 :]
 
@@ -203,7 +207,7 @@ Row = Tuple[int, str, str, List[str]]
 
 
 def find_in_outputs(result: Result, data: Data) -> List[Row]:
-    """outputs/duoyinzi_pattern_one.txt で、この語句（と読み）になる行を探す。
+    """outputs/duoyinzi_single.txt で、この語句（と読み）になる行を探す。
 
     パターンの ~ を行の字に置き換えた形が語句と同じで、行の読みが語句のその位置の
     読みと同じ行を返す。
@@ -229,11 +233,11 @@ def format_row(row: Row) -> str:
 def check_outputs(
     result: Result, data: Data, problems: List[str], counts: Dict[str, int]
 ) -> None:
-    """pattern_one の語句が outputs に出ているか。1 個の語句は必ず出る。"""
+    """single の語句が outputs に出ているか。1 個の語句は必ず出る。"""
     rows = find_in_outputs(result, data)
     if result.count == 1 and not any(row[0] == result.order for row in rows):
         problems.append(
-            f"{result.phrase}: outputs/duoyinzi_pattern_one.txt に "
+            f"{result.phrase}: outputs/duoyinzi_single.txt に "
             f"{result.order}, {result.target_char}, [{result.pattern}] が無い"
             "（make_pattern_table.py の再生成忘れ?）"
         )
@@ -250,25 +254,25 @@ def verify(data: Data) -> Tuple[List[str], Dict[str, int]]:
     counts = {name: len(table) for name, table in data.tables.items()}
     for key in ("replace0", "replace1", "zero_present", "zero_absent", "zero_moved"):
         counts[key] = 0
-    for name in ("pattern_one", "pattern_two"):
+    for name in ("single", "multi"):
         for phrase, reading in data.tables[name].items():
             result = classify(phrase, reading, data.mapping)
             if result.error:
                 problems.append(f"{phrase}: {result.error}")
                 continue
             ok = result.expected == name or (
-                name == "pattern_one" and result.expected == "out_of_table"
+                name == "single" and result.expected == "out_of_table"
             )
             if not ok:
                 problems.append(
                     f"{phrase}: {name} にあるが、置き換わる字は {result.count} 個"
                     f"（入るべき表は {result.expected}）"
                 )
-            if name == "pattern_one":
+            if name == "single":
                 key = f"replace{result.count}"
                 counts[key] = counts.get(key, 0) + 1
                 check_outputs(result, data, problems, counts)
-    for phrase, reading in data.tables["exceptional"].items():
+    for phrase, reading in data.tables["overlap"].items():
         result = classify(phrase, reading, data.mapping)
         if result.error:
             problems.append(f"{phrase}: {result.error}")
@@ -287,22 +291,22 @@ def parse_spec(spec: str, tables: Dict[str, Table]) -> Tuple[str, Optional[str]]
 
 
 def print_expected(result: Result, now: List[str]) -> None:
-    if "exceptional" in now:
+    if "overlap" in now:
         print(
-            "  入るべき表: exceptional（手書きの辞書 make_exceptional_pattern() の語句）"
+            "  入るべき表: 重なり語句（ほかの語句と含み合って読みが食い違う、または含む語句にだけ必要な置き換えがある）"
         )
-    elif result.expected == "pattern_two":
-        print("  入るべき表: pattern_two（置き換わる字が 2 個以上）")
+    elif result.expected == "multi":
+        print("  入るべき表: 複数字置換（置き換わる字が 2 個以上）")
     elif result.expected == "out_of_table":
-        print("  入るべき表: pattern_one に書いても表から外れる（全字が読み 1 つだけ）")
+        print("  入るべき表: 1 字置換に書いても表から外れる（全字が読み 1 つだけ）")
     elif result.count == 1:
         print(
-            f"  入るべき表: pattern_one。{result.target_char} の order {result.order}、"
+            f"  入るべき表: 1 字置換。{result.target_char} の order {result.order}、"
             f"パターン [{result.pattern}]"
         )
     else:
         print(
-            f"  入るべき表: pattern_one。置き換わる字が 0 個なので、最初の多音字 "
+            f"  入るべき表: 1 字置換。置き換わる字が 0 個なので、最初の多音字 "
             f"{result.target_char} の既定の読み（order 1）に入る。[{result.pattern}]"
         )
 
@@ -315,32 +319,33 @@ def print_related(phrase: str, tables: Dict[str, Table]) -> None:
     for other, name, kind in others:
         how = "相手が一部" if kind == "contained" else "相手が含む"
         print(f"  含み合う語句: {other}（{name}、{how}）")
-    print("  -> 含み合いを検査するのは pattern_one の表の中だけ（SKILL.md の振り分け）")
+    print(
+        "  -> 読みが食い違う含み合いは重なり語句。同じ読みの含み合いは、含む語句が"
+        "何も足さないなら make_pattern_table.py が止める（SKILL.md）"
+    )
 
 
 def print_outputs(result: Result, data: Data, now: List[str]) -> None:
     rows = find_in_outputs(result, data)
     for row in rows:
-        print(f"  outputs/duoyinzi_pattern_one.txt: {format_row(row)}")
-    if rows or result.expected == "pattern_two" or "exceptional" in now:
+        print(f"  outputs/duoyinzi_single.txt: {format_row(row)}")
+    if rows or result.expected == "multi" or "overlap" in now:
         return
     if result.count == 0:
         print(
-            "  outputs/duoyinzi_pattern_one.txt: この語句の行は無い（置き換わる字 0 個の"
+            "  outputs/duoyinzi_single.txt: この語句の行は無い（置き換わる字 0 個の"
             "語句は、compress で移った先の字の行にも、表から落ちて無いこともある）"
         )
     else:
-        print(
-            "  outputs/duoyinzi_pattern_one.txt: この語句の行が無い（表にないか再生成前）"
-        )
+        print("  outputs/duoyinzi_single.txt: この語句の行が無い（表にないか再生成前）")
 
 
 def is_misplaced(result: Result, now: List[str]) -> bool:
-    if not now or "exceptional" in now:
+    if not now or "overlap" in now:
         return False
     return not (
         result.expected == now[0]
-        or (now[0] == "pattern_one" and result.expected == "out_of_table")
+        or (now[0] == "single" and result.expected == "out_of_table")
     )
 
 
@@ -388,11 +393,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.verify:
         problems, counts = verify(data)
         print(
-            f"pattern_one {counts['pattern_one']} 語句"
+            f"1 字置換 {counts['single']} 語句"
             f"（置き換わる字 0 個: {counts['replace0']}、"
             f"1 個: {counts['replace1']}）、"
-            f"pattern_two {counts['pattern_two']} 語句、"
-            f"exceptional {counts['exceptional']} 語句"
+            f"複数字置換 {counts['multi']} 語句、"
+            f"重なり語句 {counts['overlap']} 語句"
         )
         for problem in problems:
             print(f"  NG {problem}")
