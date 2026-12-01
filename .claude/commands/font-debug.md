@@ -40,19 +40,21 @@ otfccbuild: Circular glyph reference found in gid X to gid Y. The reference will
 
 ```bash
 # Step 1: 循環参照しているグリフを特定する
+# スクリプトは ../tmp/json/template.json（トップレベルに "glyf" を持つ otfccdump の JSON）を
+# 読む。パスはスクリプト内に直書きなので、必要に応じて書き換える
 cd tools
 python find_circular_reference_gid.py
 # 出力例: cid10849.ss00
 
-# Step 2: gid から文字を逆引きする（gid は glyph_order の添字）
-# camp.json を検索して該当 Unicode を確認する
+# Step 2: グリフ名から文字を逆引きする
+# tmp/json/template_main_<スタイル>.json の "cmap"（Unicode 10進 → グリフ名）を検索する
 # 例: "11918": "cid10849"  → U+2E8E (⺎)
 
 # Step 3: overwrite.txt で重複文字の発音が同一になっているか確認する
 # 重複している文字はすべて同じ発音が登録されている必要がある
 ```
 
-**修正箇所**: `src/font.py` でグリフの二重登録を防ぐ処理を確認する。
+**修正箇所**: `src/refactored/generation/glyph_manager.py`（`HanziGlyphGenerator` の `_is_duplicate_definition_added`）でグリフの二重登録を防ぐ処理を確認する。
 
 ---
 
@@ -120,7 +122,7 @@ otfccbuild の仕様（または OpenType の仕様）で、アフィン変換�
 { "a": 0.9, "b": 0, "c": 0, "d": 0.91 }
 ```
 
-**確認箇所**: `src/pinyin_glyph.py` のアフィン変換設定部分
+**確認箇所**: `src/refactored/generation/glyph_manager.py`（`PinyinGlyphGenerator`）のアフィン変換設定部分
 
 ---
 
@@ -262,9 +264,8 @@ cat output.json | jq '.GSUB.lookups["lookup_pattern_00"]'
 
 | ファイル | 説明 |
 | --- | --- |
-| `tmp/json/<フォント名>.json` | ベースフォントのメタデータ（glyf 以外） |
-| `tmp/json/<フォント名>_glyf.json` | glyf テーブル（サイズが大きいので分離） |
-| `tmp/json/camp.json` | Unicode（10進）→ グリフ名のマッピング |
+| `tmp/json/template_main_<スタイル>.json` | ベースフォントのメタデータ（`cmap` で Unicode（10進）→ グリフ名を引ける） |
+| `tmp/json/template_glyf_<スタイル>.json` | glyf テーブル（サイズが大きいので分離） |
 
 ### ttx を使う場合（代替手段）
 
@@ -344,13 +345,13 @@ pip install fonttools
 **症状**
 
 - 特定の熟語で拼音が期待と違う読みになる（例: 着手 が zhuó ではなく別の読みになる）
-- `scripts/validate_phrase.py` は通るのに、実際にビルドしたフォントで読みがおかしい
+- `res/phonics/duo_yin_zi/scripts/validate_phrase.py` は通るのに、実際にビルドしたフォントで読みがおかしい
 
 **原因（典型例）**
 
 `outputs/duoyinzi_pattern_one.txt` や手書きの `duoyinzi_exceptional_pattern.json` に書かれた
 読みの ss 番号（`ss01`, `ss02`, ...）が、現在の `outputs/merged-mapping-table.txt` の読み順と
-ずれている。`validate_phrase.py` はパターン表の**内部整合性**（重複・干渉・異読数）しか検証せず、
+ずれている。`res/phonics/duo_yin_zi/scripts/validate_phrase.py` はパターン表の**内部整合性**（重複・干渉・異読数）しか検証せず、
 「生成された GSUB が実際に期待どおりの拼音を出すか」までは検証しない。
 
 **診断ツール**: webapp の 多音字/GSUB → 検証 タブ（`webapp/backend/services/gsub_checker.py`）
@@ -478,6 +479,15 @@ LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 \
 
 **この3段階すべてが揃って初めて「直った」と言える**。1・2だけでは自動置換が
 実際に発火するかまでは分からない。
+
+ビルド済みフォントの読みを仕様ファイルと突き合わせて検査するツールとして
+`tools/yomilint/` もある（詳細は `tools/yomilint/README.md`）:
+
+```bash
+cd tools/yomilint
+python -m yomilint check ../../outputs/Mengshen-HanSerif.ttf --spec mengshen.toml
+python -m yomilint check FONT --spec SPEC --format html > report.html
+```
 
 ---
 

@@ -51,7 +51,7 @@ description: Mengshen 拼音フォントプロジェクト固有のコードレ�
 
 ### セキュリティ（Critical）
 
-- `subprocess.run(cmd, shell=True)` または `shell=True` の使用を検出したら必ず指摘
+- `subprocess.run(cmd, shell=True)` または `shell=True` の使用を検出したら必ず指摘（外部コマンドは `src/refactored/utils/shell_utils.py` 経由で実行する）
 - コマンドインジェクションの可能性がある文字列結合
 - 代替案: `subprocess.run(["cmd", arg1, arg2], shell=False)` を提案
 
@@ -64,20 +64,20 @@ Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB tabl
 ```
 
 - フォントダンプ処理: `src/refactored/scripts/make_template_jsons.py`
-- 拼音処理: `src/refactored/` 内の pinyin 関連モジュール
-- GSUB テーブル: `src/GSUB_table.py`（または refactored 版）
-- エントリーポイント: `src/main.py` / `src/refactored/cli/main.py`
+- 拼音処理: `src/refactored/generation/glyph_manager.py` / `src/refactored/data/pinyin_data.py`
+- GSUB テーブル: `src/refactored/tables/gsub_table_generator.py`
+- エントリーポイント: `src/refactored/cli/main.py`
 
 ### インポート規則
 
 - `src/refactored/` 内のモジュールは `PYTHONPATH=src` を前提としたインポートを使用しているか
-- 例: `from refactored.processing.xxx import yyy`（`src.refactored...` は不可）
+- 例: `from refactored.generation.xxx import yyy`（`src.refactored...` は不可）
 
 ### ファイル配置規則
 
 - 新しいコードは `src/refactored/` に追加する（`src/legacy/` には追加しない）
 - テストは `tests/unit/` または `tests/integration/` の適切な場所に配置する
-- 設定値は `src/config.py` または `src/refactored/` 内の設定モジュールに集約する
+- 設定値は `src/refactored/config/` 内の設定モジュールに集約する
 
 ---
 
@@ -156,9 +156,15 @@ Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB tabl
 
 新しい GSUB feature や lookup を追加・変更するコードに対して：
 
-- `salt` を新たに使っていないか（検証時に Mac で動作しなかった実績あり。詳細は `doc/note2myself/NOTE.md` 参照）
+- `salt` を新たに使っていないか（検証時に Mac で動作しなかった実績あり。詳細は `docs/note2myself/NOTE.md` 参照）
 - 縦書き用の処理が誤って横書きに影響していないか
 - glyf table のグリフ数が 65536 を超えていないか（追加系の変更のとき）
+- ビルド済みフォントの読みの検証には `tools/yomilint/` も使える（詳細は `tools/yomilint/README.md`）:
+
+  ```bash
+  cd tools/yomilint
+  python -m yomilint check ../../outputs/Mengshen-HanSerif.ttf --spec mengshen.toml
+  ```
 
 ---
 
@@ -199,7 +205,7 @@ Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB tabl
 ## 使用例
 
 ```text
-/font-review src/refactored/processing/pinyin_processor.py
+/font-review src/refactored/generation/glyph_manager.py
 /font-review src/refactored/
-/font-review tests/unit/glyph/
+/font-review tests/unit/generation/
 ```

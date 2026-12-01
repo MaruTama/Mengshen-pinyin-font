@@ -31,31 +31,31 @@ TTF → [otfcc dump] → JSON → [拼音処理] → [グリフ統合] → [GSUB
 
 | ステップ | 処理内容 | 主要ファイル |
 | --- | --- | --- |
-| 1. フォントダンプ | TTF → 編集可能 JSON | `src/make_template_jsons.py` / `src/refactored/scripts/make_template_jsons.py` |
-| 2. 拼音処理 | 拼音グリフ・発音マッピング生成 | `src/pinyin_glyph.py`, `src/pinyin_getter.py` |
-| 3. グリフ統合 | ベースフォントグリフ + 拼音グリフを結合 | `src/font.py` |
-| 4. GSUB テーブル生成 | 多音字の文脈的置換ルール作成 | `src/GSUB_table.py` |
-| 5. フォント組み立て | JSON → 最終 TTF | `src/font.py` （otfccbuild 呼び出し） |
+| 1. フォントダンプ | TTF → 編集可能 JSON | `src/refactored/scripts/make_template_jsons.py` |
+| 2. 拼音処理 | 拼音グリフ・発音マッピング生成 | `src/refactored/generation/glyph_manager.py`（`PinyinGlyphGenerator`）, `src/refactored/data/pinyin_data.py` |
+| 3. グリフ統合 | ベースフォントグリフ + 拼音グリフを結合 | `src/refactored/generation/glyph_manager.py`（`HanziGlyphGenerator`）, `src/refactored/generation/font_assembler.py` |
+| 4. GSUB テーブル生成 | 多音字の文脈的置換ルール作成 | `src/refactored/tables/gsub_table_generator.py` |
+| 5. フォント組み立て | JSON → 最終 TTF | `src/refactored/generation/font_builder.py` （otfccbuild 呼び出し） |
 
 ### 主要コンポーネント
 
 | ファイル | 役割 |
 | --- | --- |
-| `src/main.py` | CLI エントリーポイント |
-| `src/font.py` | ビルドプロセス全体の統制（メイン Font クラス） |
-| `src/config.py` | フォントタイプ定義・キャンバスサイズ・トラッキング設定 |
-| `src/pinyin_glyph.py` | 拼音グリフ生成・アルファベット処理 |
-| `src/GSUB_table.py` | OpenType GSUB テーブル生成 |
-| `src/pinyin_getter.py` | Unicode → 拼音マッピング |
-| `src/utility.py` | 文字・グリフ操作ユーティリティ |
-| `src/shell.py` | ⚠️ シェルコマンド実行（`shell=True` セキュリティ警告あり） |
+| `src/refactored/cli/main.py` | CLI エントリーポイント |
+| `src/refactored/generation/font_builder.py` | ビルドプロセス全体の統制（`FontBuilder`） |
+| `src/refactored/config/font_config.py` | フォントタイプ定義・キャンバスサイズ・トラッキング設定 |
+| `src/refactored/generation/glyph_manager.py` | 拼音グリフ生成・アルファベット処理・漢字グリフ生成 |
+| `src/refactored/tables/gsub_table_generator.py` | OpenType GSUB テーブル生成 |
+| `src/refactored/data/pinyin_data.py` | Unicode → 拼音マッピング |
+| `src/refactored/utils/pinyin_utils.py` | 拼音文字列のユーティリティ |
+| `src/refactored/utils/shell_utils.py` | 外部コマンド実行（`shell=True` を使わず、危険な演算子を拒否する） |
 
 ### フォントスタイル
 
 | スタイル | ベースフォント | 拼音フォント | 定数 |
 | --- | --- | --- | --- |
-| han_serif | Source Han Serif CN Regular | M+ M Type-1 medium | `HAN_SERIF_TYPE = 1` |
-| handwritten | Xiaolai MonoSC | SetoFont SP | `HANDWRITTEN_TYPE = 2` |
+| han_serif | Source Han Serif CN Regular | M+ M Type-1 medium | `FontType.HAN_SERIF` |
+| handwritten | Xiaolai MonoSC | SetoFont SP | `FontType.HANDWRITTEN` |
 
 ### ファイル構造
 
@@ -76,7 +76,7 @@ tools/              分析・変換ユーティリティ
 
 - 本番コード → `src/refactored/`（`src/legacy/` には追加しない）
 - テスト → `tests/unit/` または `tests/integration/`
-- 設定値 → `src/config.py` または `src/refactored/` 内の設定モジュール
+- 設定値 → `src/refactored/config/` 内の設定モジュール
 
 ---
 
@@ -171,11 +171,6 @@ PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style hand
 ### ステップ 4: フォント生成
 
 ```bash
-# Legacy 版
-python src/main.py -t han_serif
-python src/main.py -t handwritten
-
-# Refactored 版
 PYTHONPATH=src python -m refactored.cli.main -t han_serif
 PYTHONPATH=src python -m refactored.cli.main -t handwritten
 ```
@@ -190,9 +185,8 @@ python -m pytest tests/integration/test_complete_pipeline.py -v
 
 | ファイル | 説明 |
 | --- | --- |
-| `tmp/json/<フォント名>.json` | ベースフォントのメタデータ（glyf 以外） |
-| `tmp/json/<フォント名>_glyf.json` | glyf テーブル（分離保存） |
-| `tmp/json/camp.json` | Unicode（10進）→ グリフ名のマッピング |
+| `tmp/json/template_main_<スタイル>.json` | ベースフォントのメタデータ（`cmap` で Unicode（10進）→ グリフ名を引ける） |
+| `tmp/json/template_glyf_<スタイル>.json` | glyf テーブル（分離保存） |
 | `outputs/` | 最終 TTF フォントファイル |
 
 ---
@@ -239,7 +233,7 @@ lefthook run pre-commit
 4. **フォントをビルドして回帰確認**:
 
    ```bash
-   python src/main.py -t han_serif
+   PYTHONPATH=src python -m refactored.cli.main -t han_serif
    python -m pytest tests/integration/ -v
    ```
 
@@ -248,8 +242,9 @@ lefthook run pre-commit
 ## ワークフロー 5: 開発環境セットアップ
 
 ```bash
-# Python 依存関係
-pip install -r requirements.txt
+# Python 依存関係（Python 3.11+。uv で仮想環境を作る。詳細は docs/HOW_TO_MAKE_JP.md）
+uv venv
+pip install -e ".[dev]"
 
 # otfcc: caryll otfcc v0.10.4 は大きな GSUB alternate lookup を壊すため otfcc-rs を固定コミットでビルド
 # （MaruTama/otfcc-rs#5。詳細は docs/HOW_TO_MAKE_JP.md の「otfcc（otfcc-rs）」）
