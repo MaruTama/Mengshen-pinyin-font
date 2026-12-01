@@ -7,6 +7,7 @@ contextual substitutions, pattern processing, and legacy compatibility.
 Following TDD principles with comprehensive coverage of all generation phases.
 """
 
+import json
 from pathlib import Path
 from unittest.mock import Mock, mock_open, patch
 
@@ -15,6 +16,18 @@ import pytest
 from refactored.config import FontConstants
 from refactored.data import CharacterDataManager, MappingDataManager
 from refactored.tables.gsub_table_generator import GSUBTableGenerator
+
+
+def _write_tables(tmp_path, multi="{}", overlap="{}", single=""):
+    """Write the three polyphone table files and return their paths."""
+    paths = (
+        tmp_path / "single.txt",
+        tmp_path / "multi.json",
+        tmp_path / "overlap.json",
+    )
+    for path, content in zip(paths, (single, multi, overlap)):
+        path.write_text(content, encoding="utf-8")
+    return paths
 
 
 class TestGSUBTableGeneratorInitialization:
@@ -138,39 +151,31 @@ class TestGSUBTableGeneratorInitialization:
 class TestGSUBTableGeneratorPatternLoading:
     """Test pattern file loading functionality."""
 
-    def _create_test_generator(
-        self, single_exists=True, multi_exists=True, exception_exists=True
-    ):
-        """Create test generator with mock file existence."""
+    def _create_test_generator(self, tmp_path, single_content=""):
+        """Create test generator whose three table files exist."""
         character_manager = Mock(spec=CharacterDataManager)
         mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {"19968": "uni4E00", "20013": "uni4E2D"}
 
-        single_table_path = Mock(spec=Path)
-        single_table_path.exists.return_value = single_exists
-
-        multi_table_path = Mock(spec=Path)
-        multi_table_path.exists.return_value = multi_exists
-
-        exception_path = Mock(spec=Path)
-        exception_path.exists.return_value = exception_exists
+        single_table_path = tmp_path / "single.txt"
+        single_table_path.write_text(single_content, encoding="utf-8")
+        multi_table_path = tmp_path / "multi.json"
+        multi_table_path.write_text("{}", encoding="utf-8")
+        overlap_table_path = tmp_path / "overlap.json"
+        overlap_table_path.write_text("{}", encoding="utf-8")
 
         return GSUBTableGenerator(
             single_table_path=single_table_path,
             multi_table_path=multi_table_path,
-            overlap_table_path=exception_path,
+            overlap_table_path=overlap_table_path,
             character_manager=character_manager,
             mapping_manager=mapping_manager,
             cmap_table=cmap_table,
         )
 
     @pytest.mark.unit
-    def test_load_single_file(self):
+    def test_load_single_file(self, tmp_path):
         """Test loading single substitution file."""
-        generator = self._create_test_generator(
-            single_exists=True, multi_exists=False, exception_exists=False
-        )
-
         # Mock single substitution file content
         single_content = [
             "1, 中, zhōng, [~的~之]\n",
@@ -178,8 +183,10 @@ class TestGSUBTableGeneratorPatternLoading:
             "3, 中, zhòng, [打~|中~意]\n",
         ]
 
-        with patch("builtins.open", mock_open(read_data="".join(single_content))):
-            generator._load_pattern_data()
+        generator = self._create_test_generator(
+            tmp_path, single_content="".join(single_content)
+        )
+        generator._load_pattern_data()
 
         # Verify single substitution data (order 1 is skipped, order 2+ becomes index 0+)
         assert len(generator.single) == 2  # Orders 2 and 3 -> indices 0 and 1
@@ -195,19 +202,17 @@ class TestGSUBTableGeneratorPatternLoading:
         assert generator.single[1]["中"]["patterns"] == "[打~|中~意]"
 
     @pytest.mark.unit
-    def test_load_single_skip_order_1(self):
+    def test_load_single_skip_order_1(self, tmp_path):
         """Test that single substitution skips order 1 entries."""
-        generator = self._create_test_generator(
-            single_exists=True, multi_exists=False, exception_exists=False
-        )
-
         single_content = [
             "1, 行, xíng, [~走]\n",  # Should be skipped
             "2, 行, háng, [银~]\n",  # Should be loaded at index 0
         ]
 
-        with patch("builtins.open", mock_open(read_data="".join(single_content))):
-            generator._load_pattern_data()
+        generator = self._create_test_generator(
+            tmp_path, single_content="".join(single_content)
+        )
+        generator._load_pattern_data()
 
         # Should only have 1 pattern (order 2 -> index 0)
         assert len(generator.single) == 1
@@ -215,9 +220,9 @@ class TestGSUBTableGeneratorPatternLoading:
         assert generator.single[0]["行"]["variational_pronunciation"] == "háng"
 
     @pytest.mark.unit
-    def test_load_multi_file(self):
+    def test_load_multi_file(self, tmp_path):
         """Test loading multi substitution JSON file."""
-        generator = self._create_test_generator()
+        generator = self._create_test_generator(tmp_path)
 
         multi_data = {
             "lookup_table": {
@@ -236,9 +241,9 @@ class TestGSUBTableGeneratorPatternLoading:
         assert "patterns" in generator.multi
 
     @pytest.mark.unit
-    def test_load_overlap_file(self):
+    def test_load_overlap_file(self, tmp_path):
         """Test loading overlapping phrases JSON file."""
-        generator = self._create_test_generator()
+        generator = self._create_test_generator(tmp_path)
 
         exception_data = {
             "lookup_table": {"lookup_exception_0": {"特": "特.ss10"}},
@@ -256,34 +261,18 @@ class TestGSUBTableGeneratorPatternLoading:
         assert generator.overlap == exception_data
 
     @pytest.mark.unit
-    def test_load_pattern_data_nonexistent_files(self):
-        """Test loading when pattern files don't exist."""
-        generator = self._create_test_generator(
-            single_exists=False, multi_exists=False, exception_exists=False
-        )
-
-        generator._load_pattern_data()
-
-        # Should have default empty structures
-        assert generator.single == [{}]
-        assert generator.multi == {}
-        assert generator.overlap == {}
-
-    @pytest.mark.unit
-    def test_load_single_malformed_lines(self):
+    def test_load_single_malformed_lines(self, tmp_path):
         """Test handling of malformed single substitution lines."""
-        generator = self._create_test_generator(
-            single_exists=True, multi_exists=False, exception_exists=False
-        )
-
         single_content = [
             "2, 中, zhòng\n",  # Missing patterns field
             "invalid line\n",  # Completely invalid
             "2, 行, háng, [银~]\n",  # Valid line
         ]
 
-        with patch("builtins.open", mock_open(read_data="".join(single_content))):
-            generator._load_pattern_data()
+        generator = self._create_test_generator(
+            tmp_path, single_content="".join(single_content)
+        )
+        generator._load_pattern_data()
 
         # Should only load the valid line
         assert len(generator.single) == 1
@@ -1066,7 +1055,7 @@ class TestGSUBTableGeneratorIntegration:
     """Test complete GSUB table generation integration."""
 
     @pytest.mark.unit
-    def test_generate_gsub_table_complete_flow(self):
+    def test_generate_gsub_table_complete_flow(self, tmp_path):
         """Test complete GSUB table generation flow."""
         character_manager = Mock(spec=CharacterDataManager)
         mapping_manager = Mock(spec=MappingDataManager)
@@ -1083,19 +1072,15 @@ class TestGSUBTableGeneratorIntegration:
         # Mock mapping
         mapping_manager.has_glyph_for_character.return_value = True
 
+        single, multi, overlap = _write_tables(tmp_path)
         generator = GSUBTableGenerator(
-            single_table_path=Mock(spec=Path),
-            multi_table_path=Mock(spec=Path),
-            overlap_table_path=Mock(spec=Path),
+            single_table_path=single,
+            multi_table_path=multi,
+            overlap_table_path=overlap,
             character_manager=character_manager,
             mapping_manager=mapping_manager,
             cmap_table=cmap_table,
         )
-
-        # Mock file existence
-        generator.single_table_path.exists.return_value = False
-        generator.multi_table_path.exists.return_value = False
-        generator.overlap_table_path.exists.return_value = False
 
         with patch("builtins.print"):  # Suppress debug output
             result = generator.generate_gsub_table()
@@ -1115,7 +1100,7 @@ class TestGSUBTableGeneratorIntegration:
         assert "lookup_aalt_0" in result["lookupOrder"]
 
     @pytest.mark.unit
-    def test_generate_gsub_table_with_all_patterns(self):
+    def test_generate_gsub_table_with_all_patterns(self, tmp_path):
         """Test GSUB generation with all pattern types."""
         character_manager = Mock(spec=CharacterDataManager)
         mapping_manager = Mock(spec=MappingDataManager)
@@ -1137,34 +1122,29 @@ class TestGSUBTableGeneratorIntegration:
 
         mapping_manager.has_glyph_for_character.return_value = True
 
+        multi = {
+            "lookup_table": {"lookup_pt2_0": {"中": "中.ss05"}},
+            "patterns": {"中國": [{"中": "lookup_pt2_0"}]},
+        }
+        overlap = {
+            "lookup_table": {"lookup_exc_0": {"中": "中.ss10"}},
+            "patterns": {"中国": {"pattern": [{"中": "lookup_exc_0"}]}},
+        }
+        single_path, multi_path, overlap_path = _write_tables(
+            tmp_path,
+            single="2, 中, zhòng, [~心]\n",
+            multi=json.dumps(multi, ensure_ascii=False),
+            overlap=json.dumps(overlap, ensure_ascii=False),
+        )
+
         generator = GSUBTableGenerator(
-            single_table_path=Mock(spec=Path),
-            multi_table_path=Mock(spec=Path),
-            overlap_table_path=Mock(spec=Path),
+            single_table_path=single_path,
+            multi_table_path=multi_path,
+            overlap_table_path=overlap_path,
             character_manager=character_manager,
             mapping_manager=mapping_manager,
             cmap_table=cmap_table,
         )
-
-        # Set up all pattern data
-        generator.single = [
-            {"中": {"variational_pronunciation": "zhòng", "patterns": "[~心]"}}
-        ]
-
-        generator.multi = {
-            "lookup_table": {"lookup_pt2_0": {"中": "中.ss05"}},
-            "patterns": {"中國": [{"中": "lookup_pt2_0"}]},
-        }
-
-        generator.overlap = {
-            "lookup_table": {"lookup_exc_0": {"中": "中.ss10"}},
-            "patterns": {"中国": {"pattern": [{"中": "lookup_exc_0"}]}},
-        }
-
-        # Mock file existence
-        generator.single_table_path.exists.return_value = False
-        generator.multi_table_path.exists.return_value = False
-        generator.overlap_table_path.exists.return_value = False
 
         with patch("builtins.print"):  # Suppress debug output
             result = generator.generate_gsub_table()
@@ -1198,54 +1178,34 @@ class TestGSUBTableGeneratorIntegration:
 class TestGSUBTableGeneratorErrorHandling:
     """Test error handling and edge cases."""
 
-    @pytest.mark.unit
-    def test_pattern_loading_file_error(self):
-        """Test handling of file reading errors."""
-        character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
-        cmap_table = {}
-
-        generator = GSUBTableGenerator(
-            single_table_path=Mock(spec=Path),
-            multi_table_path=Mock(spec=Path),
-            overlap_table_path=Mock(spec=Path),
-            character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+    @staticmethod
+    def _generator_for(tmp_path, **contents):
+        single, multi, overlap = _write_tables(tmp_path, **contents)
+        return GSUBTableGenerator(
+            single_table_path=single,
+            multi_table_path=multi,
+            overlap_table_path=overlap,
+            character_manager=Mock(spec=CharacterDataManager),
+            mapping_manager=Mock(spec=MappingDataManager),
+            cmap_table={},
         )
 
-        # Mock file existence but reading fails
-        generator.single_table_path.exists.return_value = True
+    @pytest.mark.unit
+    def test_pattern_loading_file_error(self, tmp_path):
+        """Test handling of file reading errors."""
+        generator = self._generator_for(tmp_path)
 
         with patch("builtins.open", side_effect=IOError("File read error")):
             with pytest.raises(IOError):
                 generator._load_pattern_data()
 
     @pytest.mark.unit
-    def test_json_parsing_error(self):
-        """Test handling of JSON parsing errors."""
-        character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
-        cmap_table = {}
+    def test_json_parsing_error(self, tmp_path):
+        """Malformed JSON in a table is an error, not an empty table."""
+        generator = self._generator_for(tmp_path, multi="{ invalid json")
 
-        generator = GSUBTableGenerator(
-            single_table_path=Mock(spec=Path),
-            multi_table_path=Mock(spec=Path),
-            overlap_table_path=Mock(spec=Path),
-            character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
-        )
-
-        # Mock file existence
-        generator.single_table_path.exists.return_value = False
-        generator.multi_table_path.exists.return_value = True
-        generator.overlap_table_path.exists.return_value = False
-
-        with patch("builtins.open", mock_open()):
-            with patch("orjson.loads", side_effect=ValueError("Invalid JSON")):
-                with pytest.raises(ValueError):
-                    generator._load_pattern_data()
+        with pytest.raises(ValueError):
+            generator._load_pattern_data()
 
     @pytest.mark.unit
     def test_empty_cmap_table_handling(self):
@@ -1279,3 +1239,56 @@ class TestGSUBTableGeneratorErrorHandling:
             0
         ]
         assert len(aalt_0_subtables) == 0
+
+
+class TestGSUBTableGeneratorMissingTables:
+    """A missing polyphone table must stop the build, never degrade silently."""
+
+    @staticmethod
+    def _make(single: Path, multi: Path, overlap: Path) -> GSUBTableGenerator:
+        return GSUBTableGenerator(
+            single_table_path=single,
+            multi_table_path=multi,
+            overlap_table_path=overlap,
+            character_manager=Mock(spec=CharacterDataManager),
+            mapping_manager=Mock(spec=MappingDataManager),
+            cmap_table={},
+        )
+
+    @staticmethod
+    def _write_valid(tmp_path: Path) -> dict:
+        paths = {
+            "single": tmp_path / "duoyinzi_single.txt",
+            "multi": tmp_path / "duoyinzi_multi.json",
+            "overlap": tmp_path / "duoyinzi_overlap.json",
+        }
+        paths["single"].write_text("", encoding="utf-8")
+        for key in ("multi", "overlap"):
+            paths[key].write_text(
+                '{"lookup_table": {}, "patterns": {}}', encoding="utf-8"
+            )
+        return paths
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("missing", ["single", "multi", "overlap"])
+    def test_missing_table_raises_with_path_and_hint(self, tmp_path, missing):
+        paths = self._write_valid(tmp_path)
+        paths[missing].unlink()
+
+        generator = self._make(paths["single"], paths["multi"], paths["overlap"])
+
+        with pytest.raises(FileNotFoundError) as raised:
+            generator.generate_gsub_table()
+
+        message = str(raised.value)
+        assert str(paths[missing]) in message
+        assert "make_pattern_table.py" in message
+
+    @pytest.mark.unit
+    def test_all_tables_present_loads(self, tmp_path):
+        paths = self._write_valid(tmp_path)
+        generator = self._make(paths["single"], paths["multi"], paths["overlap"])
+        generator._load_pattern_data()
+        assert generator.single == [{}]
+        assert generator.multi == {"lookup_table": {}, "patterns": {}}
+        assert generator.overlap == {"lookup_table": {}, "patterns": {}}
