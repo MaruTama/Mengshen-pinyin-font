@@ -567,7 +567,7 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 
 | lookup table name | reference source |
 | ---: | :--- |
-| lookup_pattern_0N | pattern one |
+| lookup_11_N | pattern one（N は読みの番号。2 から） |
 | lookup_pattern_1N | pattern two |
 | lookup_pattern_2N | exception pattern |
 
