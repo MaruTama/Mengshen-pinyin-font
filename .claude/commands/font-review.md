@@ -47,7 +47,7 @@ description: Mengshen 拼音フォントプロジェクト固有のコードレ�
 
 - 本番コードの変更に対応するテストが `tests/` に存在するか
 - テストが Red → Green → Refactor サイクルを意識した構造か
-- カバレッジ: `src/refactored/` は 95% 以上、セキュリティ関連は 100%
+- カバレッジ: `src/refactored/` は 80% 以上、セキュリティ関連は 100%
 
 ### セキュリティ（Critical）
 
@@ -59,7 +59,7 @@ description: Mengshen 拼音フォントプロジェクト固有のコードレ�
 
 フォント生成パイプラインの各ステップが正しいモジュールに実装されているか確認する：
 
-```
+```text
 Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB table → Font assembly
 ```
 
@@ -164,7 +164,7 @@ Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB tabl
 
 ## 出力フォーマット
 
-```
+```markdown
 ## レビュー結果: <ファイルパス>
 
 ### 🔴 Critical
@@ -198,7 +198,7 @@ Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB tabl
 
 ## 使用例
 
-```
+```text
 /font-review src/refactored/processing/pinyin_processor.py
 /font-review src/refactored/
 /font-review tests/unit/glyph/

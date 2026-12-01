@@ -12,14 +12,14 @@
 
 v2.0 以降のフォントを cn-font-split で分割しようとするとパニックが発生する。
 
-```
+```text
 thread '<unnamed>' panicked at harfbuzz_rs_now-2.3.2/src/face.rs:179:46:
 called `Option::unwrap()` on a `None` value
 ```
 
 TTX でデコンパイル時にも GSUB テーブルエラーが発生する：
 
-```
+```text
 WARNING: Unknown Coverage format: 42792
 ERROR: An exception occurred during the decompilation of the 'GSUB' table
 ```

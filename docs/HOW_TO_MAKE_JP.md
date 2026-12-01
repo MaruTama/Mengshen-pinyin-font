@@ -567,7 +567,7 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 
 | lookup table name | reference source |
 | ---: | :--- |
-| lookup_pattern_0N | pattern one |
+| lookup_11_N | pattern one（N は読みの番号。2 から） |
 | lookup_pattern_1N | pattern two |
 | lookup_pattern_2N | exception pattern |
 
@@ -590,10 +590,6 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 ## 利用している用語
 
 ![Typography terminology diagram](../imgs/terminology.png)
-
-## pypinyinで拼音が見つからない漢字まとめ
-
-[FIX_PINYIN.md](./FIX_PINYIN.md)
 
 ## 参考資料
 

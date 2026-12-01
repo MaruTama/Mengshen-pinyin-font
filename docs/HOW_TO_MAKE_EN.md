@@ -578,7 +578,7 @@ This feature is used for chaining contextual substitution
 
 | lookup table name | reference source |
 | ---: | :--- |
-| lookup_pattern_0N | pattern one |
+| lookup_11_N | pattern one (N is the reading number, starting at 2) |
 | lookup_pattern_1N | pattern two |
 | lookup_pattern_2N | exception pattern |
 
@@ -604,10 +604,6 @@ U+5F3A: qiáng,qiǎng,jiàng  #强
 ## Terminology Used
 
 ![Typography terminology diagram](../imgs/terminology.png)
-
-## Collection of Chinese Characters Not Found in `pypinyin`
-
-[FIX_PINYIN.md](./FIX_PINYIN.md)
 
 ## References
 
