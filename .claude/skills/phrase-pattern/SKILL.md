@@ -1,13 +1,13 @@
 ---
 name: phrase-pattern
-description: Mengshen 拼音フォントの多音字の語句表（res/phonics/duo_yin_zi/phrases.txt）に語句を足す・消す・読みを直すための手順とチェックリストのスキル。語句がパターン 1・パターン 2・例外パターンのどれになるか（生成スクリプトが既定の読みから決める）を確かめる。語句を足したい、語句がどのパターンに入るか知りたい、既定の読みを変えたら語句の振り分けがどう変わるか、validate_phrase.py や make_pattern_table.py が止まった（Error が出る）、例外パターン（含み合って読みが食い違う語句）を足したい、と言われたら使う。$ARGUMENTS に語句（`語句` または `語句: 読み/読み`）を渡せる。
+description: Mengshen 拼音フォントの多音字の語句表（res/phonics/duo_yin_zi/phrases.txt）に語句を足す・消す・読みを直すための手順とチェックリストのスキル。語句が 1 字置換・複数字置換・重なり語句のどれになるか（生成スクリプトが既定の読みから決める）を確かめる。語句を足したい、語句がどのパターンに入るか知りたい、既定の読みを変えたら語句の振り分けがどう変わるか、validate_phrase.py や make_pattern_table.py が止まった（Error が出る）、重なり語句（含み合って読みが食い違う語句）を足したい、と言われたら使う。$ARGUMENTS に語句（`語句` または `語句: 読み/読み`）を渡せる。
 ---
 
 <!-- cspell:words rclt yomilint duoyinzi -->
 
 # phrase-pattern
 
-多音字の語句は 1 つの表 `res/phonics/duo_yin_zi/phrases.txt` に書く。パターン 1・パターン 2・例外パターンへの振り分け、`.ssNN` の番号、lookup の名前は、`make_pattern_table.py` が `outputs/merged-mapping-table.txt` の読みの並びから決める。書き手が選ぶのは読みだけ。振り分けの規則の詳しい説明は `res/phonics/duo_yin_zi/README_JP.md`（EN も同じ）にある。ここには判定の表と手順だけを書く。
+多音字の語句は 1 つの表 `res/phonics/duo_yin_zi/phrases.txt` に書く。1 字置換・複数字置換・重なり語句への振り分け、`.ssNN` の番号、lookup の名前は、`make_pattern_table.py` が `outputs/merged-mapping-table.txt` の読みの並びから決める。書き手が選ぶのは読みだけ。振り分けの規則の詳しい説明は `res/phonics/duo_yin_zi/README_JP.md`（EN も同じ）にある。ここには判定の表と手順だけを書く。
 
 `$ARGUMENTS` に語句があれば、最初に `where.py` を実行して、入る表と含み合う語句を見る。
 
@@ -21,27 +21,29 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 - 1 行に 1 語句、`語句: 読み/読み/...`（コロンの後に空白 1 つ、音節は `/` で区切る、字数と同じ数）
 - 空行と `#` で始まる行（見出し・注釈）は読み飛ばす
-- 今の並びは、旧パターン 1 の表の順、旧パターン 2 の表の順、例外パターンの 5 語句。パターン 1 の出力の中の順は、この表の順で決まる（並べ替えると `outputs/duoyinzi_pattern_one.txt` の行の中の順が変わる）
+- 今の並びは、旧 `phrase_of_pattern_one.txt` の順、旧 `phrase_of_pattern_two.txt` の順、重なり語句の 5 語句。1 字置換の出力の中の順は、この表の順で決まる（並べ替えると `outputs/duoyinzi_pattern_one.txt` の行の中の順が変わる）
 
-## 3 つのパターンと、フォントの中での姿
+## 3 つの種類と、フォントの中での姿
 
-| | パターン 1 | パターン 2 | 例外パターン |
+| | 1 字置換 | 複数字置換 | 重なり語句 |
 | --- | --- | --- | --- |
 | 条件 | 置き換わる字が 0〜1 個 | 置き換わる字が 2 個以上 | ほかの語句と含み合い、読みが食い違う |
 | 出力 | `outputs/duoyinzi_pattern_one.txt` | `outputs/duoyinzi_pattern_two.json` | `outputs/duoyinzi_exceptional_pattern.json` |
 | GSUB の lookup | `lookup_rclt_0` | `lookup_rclt_1` | `lookup_rclt_2` |
 | 異読にする lookup | `lookup_11_{order}`（`order` ごとに 1 つの `gsub_single`。字 → `字.ss{order}`） | `lookup_pattern_1{N}`（`N` = 読みの添字 − 1） | `lookup_pattern_2{K}`（字ごとに使う ss 番号を小さい順に並べた K 番目） |
 
+呼び名は 1 字置換・複数字置換・重なり語句に改めたが、出力ファイルと GSUB の lookup の名前は旧名（pattern one / pattern two / exceptional pattern）のまま。改名は出力形式の整理と合わせて行う予定。
+
 - 3 つの lookup は `rclt` feature に `lookup_rclt_0` → `lookup_rclt_1` → `lookup_rclt_2` の順で入る（`src/refactored/tables/gsub_table_generator.py` の `features` と `_make_lookup_order`）。前の lookup が書き換えた並びに、次の lookup がかかる。規則の `match` は元の字のグリフで書かれるので、前の lookup で異読のグリフに変わった字は、後の lookup の規則に一致しない（この連鎖の影響はコードから読んだもの。実フォントでの確認は下の「既知の落とし穴」）。
-- パターン 1 は 1 つのパターン（`~` が置き換える位置、ほかは文脈）が 1 つの規則になり、`lookup_rclt_0` に入る。`order` が 2 以上の行だけが規則になる（`_load_pattern_data` が `order == 1` を読み飛ばす）。`order` は読みの添字 + 1 で、`ss` の番号と同じ。`order` が 12 以上の行があると `ValueError`（`_make_rclt0_feature` の `max_num_patterns > 10`）。
-- パターン 2 は語句 1 つが 1 つの規則（語句全体を文脈にして、置き換わる位置それぞれに lookup をかける）。規則の順は語句表の順。
-- 例外パターンは規則の順に試され、ある位置で最初に一致した規則だけが働く。順と `ignore` は生成スクリプトが決める（下の「例外パターン」）。
+- 1 字置換は 1 つのパターン（`~` が置き換える位置、ほかは文脈）が 1 つの規則になり、`lookup_rclt_0` に入る。`order` が 2 以上の行だけが規則になる（`_load_pattern_data` が `order == 1` を読み飛ばす）。`order` は読みの添字 + 1 で、`ss` の番号と同じ。`order` が 12 以上の行があると `ValueError`（`_make_rclt0_feature` の `max_num_patterns > 10`）。
+- 複数字置換は語句 1 つが 1 つの規則（語句全体を文脈にして、置き換わる位置それぞれに lookup をかける）。規則の順は語句表の順。
+- 重なり語句は規則の順に試され、ある位置で最初に一致した規則だけが働く。順と `ignore` は生成スクリプトが決める（下の「重なり語句」）。
 
 ## 振り分けの規則（`phrase_source.py`）
 
-1. 例外パターン: 語句 A が別の語句 B の一部で、B の中の A の位置の読みが A と食い違う組を探す（語句表の全語句の組。表の位置は関係ない）。食い違う組でつながった語句を 1 つの族にして、例外パターンに入れる。今は 2 族（着手・背着手、轴子・大轴子・压轴子）
-2. パターン 2: 残りのうち、置き換わる字が 2 個以上
-3. パターン 1: 残りのうち、0〜1 個
+1. 重なり語句: 語句 A が別の語句 B の一部で、B の中の A の位置の読みが A と食い違う組を探す（語句表の全語句の組。表の位置は関係ない）。食い違う組でつながった語句を 1 つの族にして、重なり語句に入れる。今は 2 族（着手・背着手、轴子・大轴子・压轴子）
+2. 複数字置換: 残りのうち、置き換わる字が 2 個以上
+3. 1 字置換: 残りのうち、0〜1 個
 
 ### 止める検査（`phrase_source.check`）
 
@@ -50,9 +52,9 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 | 書式（`:` が無い、音節の数が字数と違う） | 行を直す |
 | 同じ語句が 2 行以上（読みが違っても重複） | 重複を消す。読みが食い違うなら正しい方だけ残す |
 | `merged-mapping-table.txt` に無い字、その字の読みに無い読み | 字・読みを直す（全角空白、ASCII、末尾の空白、打ち間違いもここで止まる） |
-| パターン 1 の語句どうしが同じ読みで含み合う（阿谀 と 胶阿谀） | 短い方を残して長い方を消す |
+| 1 字置換の語句どうしが同じ読みで含み合う（阿谀 と 胶阿谀） | 短い方を残して長い方を消す |
 
-パターン 2 の語句が絡む同じ読みの含み合いは止めない（今の表には 0 組）。止まると `Error:` と理由を出して終了コード 1 で終わり、outputs は 1 つも書き換えない。
+複数字置換の語句が絡む同じ読みの含み合いは止めない（今の表には 0 組）。止まると `Error:` と理由を出して終了コード 1 で終わり、outputs は 1 つも書き換えない。
 
 ### 置き換わる字の数え方（`non_default_positions`）
 
@@ -60,7 +62,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 - 同じ字が 2 回出る語句は位置ごとに数える。颤颤巍巍 `chàn/chàn/wēi/wēi` は 巍 の 2 か所で 2、兴兴头头 `xīng/xìng/tou/tóu` は 兴 の 2 つ目と 头 の 1 つ目で 2、累累 `lěi/lèi` は 1（テスト `REPEATED_CHAR_EXPECTED_COUNT`）。
 - 軽声は別の読みなので、既定でなければ置き換わる字になる（子 の既定は zǐ、zi は置き換わる。刨子 `bào/zǐ` の 子 は置き換わらない）。
 
-### パターン 1 の中の入り先（`make_pattern_one`）
+### 1 字置換の中の入り先（`make_pattern_one`）
 
 - 置き換わる字が 1 個: その字（`order` = その読みの添字 + 1）の表に、`~` を置き換える位置にしたパターンとして入る。
 - 置き換わる字が 0 個: 語句の字を前から見て、読みを複数持つ字（軽声だけの字も含む。人 `rén,ren`、粮 `liáng,liang`）で最初に見つかった字の、既定の読み（`order` 1）に入る（先勝ち）。全部の字が読み 1 つだけの語句は表から外れる（今の語句表には 0 語）。
@@ -74,7 +76,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 - 移し先は、語句の中で、元の字以外の、表に既にあって、パターンの読みが 2 種類以上ある最初の字。その字の既定の読みの行に入る。見つからなければ、そのパターンは表から落ちる。
 - 今の master で、置き換わる字 0 個の 1,027 語句のうち、outputs に出ているのは 1,010（うち 125 は別の字へ移った）、出ていないのは 17（`where.py --verify` の最後の行）。
 
-### 例外パターン（`phrase_source.derive_exceptional`）
+### 重なり語句（`phrase_source.derive_exceptional`）
 
 - 族は語句表で最初に出る語句の順、族の中は長い語句が先（同じ長さは語句表の順）。背着手 が 着手 より先になる。
 - 置き換わる字がある語句: その字を置き換える規則（大轴子 は 轴 と 子 の 2 か所）。中に含む語句の置き換える位置が、この規則の置き換える範囲（最初から最後の置き換える位置）の外にあると止められないので、エラーで止まる。
@@ -90,15 +92,15 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 1. 読みを決める。各音節は `merged-mapping-table.txt` にあるその字の読み（NFC）から選ぶ。
 2. `where.py "語句: 読み/読み"` を実行する。「入るべき表」「含み合う語句」「注意」を読む。
 3. `phrases.txt` の、関係する見出しの下（無ければ末尾）に 1 行足す。
-   - 含み合う語句があり読みが同じで、両方ともパターン 1 なら短い方だけ残す（検査が止める）。
-   - 読みが食い違うなら、そのまま両方書く。例外パターンになる。
-4. 規則の文脈（語句の中の、置き換えない字）が、別のパターン 1 の規則で先に書き換わらないか確かめる（「既知の落とし穴」）。
+   - 含み合う語句があり読みが同じで、両方とも 1 字置換なら短い方だけ残す（検査が止める）。
+   - 読みが食い違うなら、そのまま両方書く。重なり語句になる。
+4. 規則の文脈（語句の中の、置き換えない字）が、別の 1 字置換の規則で先に書き換わらないか確かめる（「既知の落とし穴」）。
 5. 再生成と検証へ。
 
 ### 語句を消す
 
-1. 行を消す。パターン 1 の字の表は、その字を置き換える最後のパターンが無くなると、その行ごと `outputs/duoyinzi_pattern_one.txt` から消える。
-2. 例外パターンの族の語句を消すと、残りの語句は族でなくなり、パターン 1・2 へ移ることがある（`ignore` や規則の順も変わる）。
+1. 行を消す。1 字置換の字の表は、その字を置き換える最後のパターンが無くなると、その行ごと `outputs/duoyinzi_pattern_one.txt` から消える。
+2. 重なり語句の族の語句を消すと、残りの語句は族でなくなり、1 字置換・複数字置換へ移ることがある（`ignore` や規則の順も変わる）。
 3. 置き換わる字 0 個の語句を消すと、`compress_pattern_one_table` の結果が変わることがある（移し先に使っていた字の表が変わる）。再生成して `git diff` で差分が意図した行だけか見る。
 
 ### 語句の読みを直す
@@ -111,9 +113,9 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 `overwrite.txt` などで字の読みの先頭が変わると、置き換わる字の数が変わり、振り分けも変わる。語句表は書き換えなくてよい。
 
 1. mapping を先に再生成する（`make_unicode_pinyin_map_table.py`。pattern は `outputs/merged-mapping-table.txt` を読む）。
-2. `make_pattern_table.py` を実行する。差分が意図した字だけか `git diff --stat` と `git diff outputs/` で見る。例外パターンの `ss` 番号も作り直される。
+2. `make_pattern_table.py` を実行する。差分が意図した字だけか `git diff --stat` と `git diff outputs/` で見る。重なり語句の `ss` 番号も作り直される。
 3. `phrase_testcase.txt` の注釈（`字: 前 -> 後`）の「前」は今の既定の読みに合わせる。`python -m pytest tests/unit/data/test_validate_phrase.py -q` が、どの字の注釈をどの値に直すかを出して落ちる。
-4. 新しい既定の読みで、パターン 1 の語句どうしが同じ読みで含み合うようになると、検査が止める。短い方を残す。
+4. 新しい既定の読みで、1 字置換の語句どうしが同じ読みで含み合うようになると、検査が止める。短い方を残す。
 
 ## 止まったとき
 
@@ -124,10 +126,10 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 | `line N: duplicate phrase X (also line M)` | 同じ語句が 2 行以上 | 重複を消す |
 | `X: C is not in merged-mapping-table.txt` | 表に無い字（全角空白、ASCII など） | 字を直す |
 | `X: C 'r' is not one of the readings [...]` | その字の読みに無い読み（末尾の空白、打ち間違い） | 読みを直す |
-| `line N: B contains A (line M) with the same readings` | パターン 1 の語句どうしの含み合い | 短い方を残す |
-| `PhraseSourceError: X: its rule starts after ...` | 例外パターンで、長い語句の規則が短い語句の規則を止められない | 語句を見直す（README の「例外パターンの規則」） |
+| `line N: B contains A (line M) with the same readings` | 1 字置換の語句どうしの含み合い | 短い方を残す |
+| `PhraseSourceError: X: its rule starts after ...` | 重なり語句で、長い語句の規則が短い語句の規則を止められない | 語句を見直す（README の「重なり語句の規則」） |
 
-## パターン 1 の表の番号（order）
+## 1 字置換の表の番号（order）
 
 - 各行は `order, 字, 読み, [パターン|…]`。`order` は `merged-mapping-table.txt` のその字の読みの添字 + 1（`ss` の番号）。パターンのある読みだけに連番を振り直さない。詰め直すと GSUB の `ss` の参照がずれて別の読みに替わる（`README_JP.md` の「番号（order）について」）。
 - パターンの無い読みがあれば `order` は歯抜けになる。それは正しい。用例を足して埋めるのは任意。
@@ -146,12 +148,12 @@ python tools/make_duoyinzi_dictionary.py
 - [ ] `git status` と `git diff --stat` で、`outputs/duoyinzi_pattern_one.txt`、`duoyinzi_pattern_two.json`、`duoyinzi_exceptional_pattern.json` の差分が意図した字・語句だけ
 - [ ] `python -m pytest tests/unit/data -q`（`test_phrase_source.py`、`test_validate_phrase.py`、`test_pattern_table_consistency.py` を含む）と `python -m pytest tests/unit -q`
 - [ ] ビルドして `phrase_check.py`（base と head の比較、newly broken 0）と yomilint `check` / `diff`。手順と合格の基準は reading-triage の「phrase_check.py」「yomilint」「検証チェックリスト」を見る（ここには書かない）
-- [ ] 例外パターンが変わったときは、その語句が yomilint `context/phrase` を通る
+- [ ] 重なり語句が変わったときは、その語句が yomilint `context/phrase` を通る
 - [ ] `res/phonics/` の `*.md` 以外を変える PR は、master へのマージでフォントのリリースが走る。PR 本文に検証結果を書く。`.claude/` と `*.md` だけの変更は走らない
 
 ## 既知の落とし穴
 
-- パターン 1 の文脈の字（`~` 以外）が、`lookup_rclt_0` の別の規則で先に別のグリフに書き換わると、その規則は一致しない。以前の作業で 高兴地 は 兴 が xìng に変わるため文脈に使えなかったと記録されている（今回は再現していない）。文脈の字がほかの規則でも置き換わる語句を足すときは、ビルドして読まれ方を確かめる。
+- 1 字置換の文脈の字（`~` 以外）が、`lookup_rclt_0` の別の規則で先に別のグリフに書き換わると、その規則は一致しない。以前の作業で 高兴地 は 兴 が xìng に変わるため文脈に使えなかったと記録されている（今回は再現していない）。文脈の字がほかの規則でも置き換わる語句を足すときは、ビルドして読まれ方を確かめる。
 - 含み合いは語句表の中の語句どうしだけを見る。表に無い語（フォントが実際に出会う文）との干渉は見ない。
 
 ## 参照

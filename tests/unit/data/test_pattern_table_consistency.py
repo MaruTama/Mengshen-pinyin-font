@@ -210,7 +210,7 @@ class TestGenerateFromSource:
         "text",
         [
             "阿谀: ē/yú\n阿谀: ē/yú\n",  # 重複
-            "阿谀: ē/yú\n胶阿谀: jiāo/ē/yú\n",  # パターン 1 の含み合い
+            "阿谀: ē/yú\n胶阿谀: jiāo/ē/yú\n",  # 1 字置換の含み合い
             "阿谀: xxx/yú\n",  # 表に無い読み
             "阿谀 ē/yú\n",  # 書式
         ],
@@ -234,7 +234,7 @@ class TestGenerateFromSource:
 
 
 class TestExceptionalPattern:
-    """例外パターンの ss 番号は今の読みの並びに合う。"""
+    """重なり語句の ss 番号は今の読みの並びに合う。"""
 
     def test_ss_numbers_match_current_mapping_table(self, generated, mapping_table):
         """着手の 着 は zhuó、轴子の 轴 は zhòu を指す ss 番号であること。"""
@@ -248,7 +248,7 @@ class TestExceptionalPattern:
 
 
 class TestExceptionalPatternSubstitutions:
-    """例外パターンが期待どおりの読みへ替えること（yomilint context/phrase 由来）。"""
+    """重なり語句が期待どおりの読みへ替えること（yomilint context/phrase 由来）。"""
 
     @pytest.fixture
     def exceptional(self, generated):

@@ -12,11 +12,11 @@
 
 書くもの（outputs/）:
 
-- duoyinzi_pattern_one.txt          パターン 1（lookup_rclt_0）
-- duoyinzi_pattern_two.json         パターン 2（lookup_rclt_1）
-- duoyinzi_exceptional_pattern.json 例外パターン（lookup_rclt_2）
+- duoyinzi_pattern_one.txt          1 字置換（lookup_rclt_0）
+- duoyinzi_pattern_two.json         複数字置換（lookup_rclt_1）
+- duoyinzi_exceptional_pattern.json 重なり語句（lookup_rclt_2）
 
-振り分けと例外パターンの規則は phrase_source.py が決める。検査で止まったときは
+振り分けと重なり語句の規則は phrase_source.py が決める。検査で止まったときは
 終了コード 1 で、outputs を 1 つも書かない。
 """
 
@@ -296,7 +296,7 @@ def make_pattern_two(phrases):
 
 
 """
-ここから exceptional_pattern のための関数
+ここから重なり語句（出力名は exceptional_pattern）のための関数
 """
 
 
@@ -338,11 +338,11 @@ def _write_all(outputs: Dict[str, str], out_dir: Path) -> None:
 def _print_summary(phrases) -> None:
     result = phrase_source.classify(phrases, PINYIN_MAPPING_TABLE)
     print(
-        f"pattern one: {len(result.pattern_one)} phrases, "
-        f"pattern two: {len(result.pattern_two)} phrases"
+        f"single substitution: {len(result.pattern_one)} phrases, "
+        f"multi substitution: {len(result.pattern_two)} phrases"
     )
     for family in result.exceptional:
-        print("exceptional: " + ", ".join(p.text for p in family))
+        print("overlapping phrases: " + ", ".join(p.text for p in family))
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

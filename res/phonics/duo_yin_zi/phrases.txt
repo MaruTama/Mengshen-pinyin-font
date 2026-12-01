@@ -1,9 +1,9 @@
 # 多音字の語句表。1 行に 1 語句、`語句: 読み/読み/...`（字ごとに 1 音節）。
 # 空行と `#` で始まる行は読み飛ばす。
-# パターン 1・パターン 2・例外パターンの振り分けは make_pattern_table.py が
+# 1 字置換・複数字置換・重なり語句の振り分けは make_pattern_table.py が
 # outputs/merged-mapping-table.txt の既定の読みから決める（README_JP.md）。
 
-# 既定でない読みの字が 0〜1 個の語句（旧 phrase_of_pattern_one.txt の順）
+# 1 字置換: 既定でない読みの字が 0〜1 個の語句（旧 phrase_of_pattern_one.txt の順）
 阿托品: ā/tuō/pǐn
 阿谀: ē/yú
 背离: bèi/lí
@@ -1867,7 +1867,7 @@
 隐隐地: yǐn/yǐn/de
 多多地: duō/duō/de
 
-# 既定でない読みの字が 2 個以上の語句（旧 phrase_of_pattern_two.txt の順）
+# 複数字置換: 既定でない読みの字が 2 個以上の語句（旧 phrase_of_pattern_two.txt の順）
 间作离间: jiàn/zuò/lí/jiàn
 兴兴头头: xīng/xìng/tou/tóu
 参差: cēn/cī
@@ -1908,7 +1908,7 @@
 臊子: sào/zi
 酩酊: mǐng/dǐng
 
-# 含み合って読みが食い違う語句（旧 phrase_of_exceptional_pattern.txt）
+# 重なり語句: 含み合って読みが食い違う語句（旧 phrase_of_exceptional_pattern.txt）
 着手: zhuó/shǒu
 背着手: bèi/zhe/shǒu
 轴子: zhóu/zǐ

@@ -257,7 +257,7 @@ class TestContainment:
         assert phrase in {inner.text for inner, _ in consistent + conflicting}
 
     def test_consistent_containment_in_pattern_one_is_an_error(self, ps, table):
-        """阿谀 を含む 3 語句（読みは一致）はパターン 1 の書きすぎとして止まる。"""
+        """阿谀 を含む 3 語句（読みは一致）は 1 字置換の書きすぎとして止まる。"""
         lines = _containing_lines("阿谀")
         assert {phrase_of(ln) for ln in lines} == {"阿谀", "胶阿谀", "阿谀谄媚"}
 
@@ -266,7 +266,7 @@ class TestContainment:
         assert errors and all("contains 阿谀" in e for e in errors)
 
     def test_conflicting_containment_becomes_exceptional(self, ps, table):
-        """着手 と 背着手（着 の読みが違う）は止めず、例外パターンの族にする。"""
+        """着手 と 背着手（着 の読みが違う）は止めず、重なり語句の族にする。"""
         lines = _containing_lines("着手")
 
         items = parse(ps, lines)
@@ -373,7 +373,7 @@ class TestCountAndClassify:
     def test_annotated_phrase_goes_to_pattern_two_iff_two_or_more(
         self, ps, table, line, expected
     ):
-        """注釈で 2 つ以上置き換わる語句はパターン 2、それ以外はパターン 1。"""
+        """注釈で 2 つ以上置き換わる語句は複数字置換、それ以外は 1 字置換。"""
         items = parse(ps, [line])
         (item,) = items
 
@@ -391,7 +391,9 @@ class TestCommand:
         assert vp.main(["--source", str(SOURCE_FILE)]) == 0
         out = capsys.readouterr().out
         assert "success!" in out and "Error" not in out
-        assert "exceptional: 背着手, 着手" in out
+        assert "single substitution: " in out
+        assert "multi substitution: " in out
+        assert "overlapping phrases: 背着手, 着手" in out
 
     def test_duplicate_fails_with_non_zero_status(self, vp, tmp_path, capsys):
         path = tmp_path / "phrases.txt"

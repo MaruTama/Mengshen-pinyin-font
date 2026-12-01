@@ -1,8 +1,18 @@
 # 多音字について
 
-pattern one は 熟語の中で 0~1 文字だけ拼音が変化するパターン  
-pattern two は 熟語の中で 2 文字以上拼音が変化するパターン  
-exception pattern は 例外的なパターン  
+語句は 3 つに分ける。
+
+- 1 字置換: 熟語の中で 0~1 文字だけ拼音が変化する語句
+- 複数字置換: 熟語の中で 2 文字以上拼音が変化する語句
+- 重なり語句: 別の語句の一部になっていて、読みが食い違う語句（例: 着手 と 背着手）
+
+生成されるファイルと GSUB の lookup には、まだ旧名（pattern one / pattern two / exceptional pattern）が残っている。対応は次のとおり。改名は出力形式の整理と合わせて行う予定。
+
+| 呼び名 | 出力ファイル | rclt の lookup | 字ごとの lookup |
+| --- | --- | --- | --- |
+| 1 字置換 | `outputs/duoyinzi_pattern_one.txt` | `lookup_rclt_0` | `lookup_11_N` |
+| 複数字置換 | `outputs/duoyinzi_pattern_two.json` | `lookup_rclt_1` | `lookup_pattern_1N` |
+| 重なり語句 | `outputs/duoyinzi_exceptional_pattern.json` | `lookup_rclt_2` | `lookup_pattern_2N` |
 
 # ファイル構成
 
@@ -10,14 +20,14 @@ exception pattern は 例外的なパターン
 outputs
    ├── duoyinzi_pattern_one.txt          <- make_pattern_table.py によって生成される
    ├── duoyinzi_pattern_two.json         <- make_pattern_table.py によって生成される
-   └── duoyinzi_exceptional_pattern.json <- 特別なパターンのみで使う
+   └── duoyinzi_exceptional_pattern.json <- 重なり語句のみで使う
 ```
 
 3 つとも、手で書く 1 つの語句表 `phrases.txt` から `make_pattern_table.py` が作る。
-語句をどのパターンに入れるか、`.ssNN` の番号、lookup の名前は、
+語句をどの種類（1 字置換・複数字置換・重なり語句）に入れるか、`.ssNN` の番号、lookup の名前は、
 `outputs/merged-mapping-table.txt` の読みの並び（先頭が既定の読み）から決まる。
 
-語句をどのパターンに置くか、足す・消す・既定の読みが変わったときの手順は、プロジェクトのスキル `.claude/skills/phrase-pattern/SKILL.md` にまとめてある。
+語句をどの種類に置くか、足す・消す・既定の読みが変わったときの手順は、プロジェクトのスキル `.claude/skills/phrase-pattern/SKILL.md` にまとめてある。
 
 ## duoyinzi_pattern_one.txt の番号（order）について
 
@@ -62,7 +72,7 @@ outputs
 ├── phrase_testcase.txt               <- 語句表の検査が有効的に働くかどうかの確認に使ったテストケース（tests/unit/data/test_validate_phrase.py が入力に使う。注釈の「前」は今の既定の読みに合わせる。テストが確かめる）
 └── scripts
     ├── make_pattern_table.py         <- phrases.txt から outputs の 3 つの表を作る
-    ├── phrase_source.py              <- 語句表の読み込み、検査、振り分け、例外パターンの規則（標準ライブラリのみ）
+    ├── phrase_source.py              <- 語句表の読み込み、検査、振り分け、重なり語句の規則（標準ライブラリのみ）
     ├── pinyin_getter.py
     └── validate_phrase.py            <- 検査と振り分けの表示だけ（outputs は書かない）
 ```
@@ -71,7 +81,7 @@ outputs
 
 - 1 行に 1 語句、`語句: 読み/読み/...`（字ごとに 1 音節。声調記号つき）
 - 空行と `#` で始まる行（見出し・注釈）は読み飛ばす
-- どのパターンに入るかは書き手が選ばない。既定の読みが変わっても語句を動かす必要はない
+- どの種類に入るかは書き手が選ばない。既定の読みが変わっても語句を動かす必要はない
 
 # 生成手順
 
@@ -95,19 +105,19 @@ $ python make_pattern_table.py
 - 書式（`:` が無い、音節の数が字数と違う）
 - 同じ語句が 2 回以上ある
 - `merged-mapping-table.txt` に無い字、その字の読みに無い読み
-- パターン 1 の語句どうしが同じ読みで含み合う（例: 阿谀 と 胶阿谀。短い方だけ残す）
+- 1 字置換の語句どうしが同じ読みで含み合う（例: 阿谀 と 胶阿谀。短い方だけ残す）
 
 ## 振り分け
 
 「既定でない読みの字」は、字の位置ごとに語句の読みと既定の読みを比べて数える（同じ字が 2 回出れば 2 回数える。軽声も既定と違えば数える）。
 
-1. 例外パターン: 語句 A が別の語句 B の一部で、B の中の A の位置の読みが A の読みと食い違うとき、A と B（と、含み合いでつながった語句）を 1 つの族にする。例: 着手（zhuó）と 背着手（zhe）、轴子 と 大轴子・压轴子
-2. パターン 2: 残りのうち、既定でない読みの字が 2 個以上の語句（`make_pattern_two()`）
-3. パターン 1: 残りのうち、0〜1 個の語句（`make_pattern_one()`）。0 個の語句は、最初の多音字の既定の読みのパターンになる。`compress_pattern_one_table()` は、字のパターンが既定の読み 1 つだけのとき（既定でない読みだけの字は残す）、その字を表から外して語句の別の字へ移す。移し先が無ければそのパターンは落ちる（MaruTama/Mengshen-pinyin-font#87）
+1. 重なり語句: 語句 A が別の語句 B の一部で、B の中の A の位置の読みが A の読みと食い違うとき、A と B（と、含み合いでつながった語句）を 1 つの族にする。例: 着手（zhuó）と 背着手（zhe）、轴子 と 大轴子・压轴子
+2. 複数字置換: 残りのうち、既定でない読みの字が 2 個以上の語句（`make_pattern_two()`）
+3. 1 字置換: 残りのうち、0〜1 個の語句（`make_pattern_one()`）。0 個の語句は、最初の多音字の既定の読みのパターンになる。`compress_pattern_one_table()` は、字のパターンが既定の読み 1 つだけのとき（既定でない読みだけの字は残す）、その字を表から外して語句の別の字へ移す。移し先が無ければそのパターンは落ちる（MaruTama/Mengshen-pinyin-font#87）
 
-## 例外パターンの規則（phrase_source.derive_exceptional）
+## 重なり語句の規則（phrase_source.derive_exceptional）
 
-例外パターンは rclt feature の `lookup_rclt_2` に入る（パターン 1 は `lookup_rclt_0`、パターン 2 は `lookup_rclt_1`）。規則は書いた順に試され、ある位置で最初に一致した規則だけが働く。
+重なり語句は rclt feature の `lookup_rclt_2` に入る（1 字置換は `lookup_rclt_0`、複数字置換は `lookup_rclt_1`）。規則は書いた順に試され、ある位置で最初に一致した規則だけが働く。
 
 - 族は語句表で最初に出る語句の順、族の中は長い語句が先（同じ長さは語句表の順）。背着手 が 着手 より先になる
 - 既定でない読みの字がある語句: その字を置き換える規則。中に含む語句の置き換える位置が、この規則の置き換える範囲の外にあると止められないので、エラーにする
@@ -124,7 +134,7 @@ $ python make_pattern_table.py
 大轴子: dà/zhòu/zi   -> 轴 を 轴.ss02、子 を 子.ss02（lookup_pattern_20）
 ```
 
-## パターン 2 の lookup
+## 複数字置換の lookup
 
 `lookup_pattern_1N` の N は読みの添字 - 1（ss 番号 - 2）。
 

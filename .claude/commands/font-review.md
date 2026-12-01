@@ -105,11 +105,11 @@ Font dump (TTF→JSON) → Pinyin processing → Glyph integration → GSUB tabl
 
 ### GSUB lookup 命名規則
 
-| lookup 名 | 対応パターン |
+| lookup 名 | 対応する種類 |
 | --- | --- |
-| `lookup_pattern_0N` | pattern one（熟語内で1文字だけ拼音が変化） |
-| `lookup_pattern_1N` | pattern two（熟語内で2文字以上拼音が変化） |
-| `lookup_pattern_2N` | exception pattern（例外的なパターン） |
+| `lookup_pattern_0N` | 1 字置換（旧 pattern one。熟語内で 0~1 文字だけ拼音が変化） |
+| `lookup_pattern_1N` | 複数字置換（旧 pattern two。熟語内で2文字以上拼音が変化） |
+| `lookup_pattern_2N` | 重なり語句（旧 exception pattern。含み合って読みが食い違う語句） |
 
 ### feature tag の使用規則
 

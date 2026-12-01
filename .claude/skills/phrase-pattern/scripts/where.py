@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""語句がどのパターンの表に入るか（と、今どの表にあるか）を出す。
+"""語句がどの種類の表に入るか（と、今どの表にあるか）を出す。
 
 標準ライブラリのみ。リポジトリのルートから実行する（--root で変えられる）。
-表の振り分け（パターン 1・2・例外）は make_pattern_table.py と同じ
+表の振り分け（1 字置換・複数字置換・重なり語句）は make_pattern_table.py と同じ
 res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。読むもの:
 
 - outputs/merged-mapping-table.txt  各字の読みの並び（先頭が既定の読み）
@@ -73,7 +73,7 @@ def load_mapping(path: Path) -> Mapping:
 
 
 def load_tables(root: Path) -> Dict[str, Table]:
-    """phrases.txt を、生成と同じ規則でパターン 1・2・例外の表に分ける。"""
+    """phrases.txt を、生成と同じ規則で 1 字置換・複数字置換・重なり語句の表に分ける。"""
     spec = importlib.util.spec_from_file_location(
         "phrase_source", root / PHRASE_SOURCE_MODULE
     )
@@ -292,19 +292,19 @@ def parse_spec(spec: str, tables: Dict[str, Table]) -> Tuple[str, Optional[str]]
 
 def print_expected(result: Result, now: List[str]) -> None:
     if "exceptional" in now:
-        print("  入るべき表: exceptional（ほかの語句と含み合って読みが食い違う）")
+        print("  入るべき表: 重なり語句（ほかの語句と含み合って読みが食い違う）")
     elif result.expected == "pattern_two":
-        print("  入るべき表: pattern_two（置き換わる字が 2 個以上）")
+        print("  入るべき表: 複数字置換（置き換わる字が 2 個以上）")
     elif result.expected == "out_of_table":
-        print("  入るべき表: pattern_one に書いても表から外れる（全字が読み 1 つだけ）")
+        print("  入るべき表: 1 字置換に書いても表から外れる（全字が読み 1 つだけ）")
     elif result.count == 1:
         print(
-            f"  入るべき表: pattern_one。{result.target_char} の order {result.order}、"
+            f"  入るべき表: 1 字置換。{result.target_char} の order {result.order}、"
             f"パターン [{result.pattern}]"
         )
     else:
         print(
-            f"  入るべき表: pattern_one。置き換わる字が 0 個なので、最初の多音字 "
+            f"  入るべき表: 1 字置換。置き換わる字が 0 個なので、最初の多音字 "
             f"{result.target_char} の既定の読み（order 1）に入る。[{result.pattern}]"
         )
 
@@ -318,8 +318,8 @@ def print_related(phrase: str, tables: Dict[str, Table]) -> None:
         how = "相手が一部" if kind == "contained" else "相手が含む"
         print(f"  含み合う語句: {other}（{name}、{how}）")
     print(
-        "  -> 読みが食い違う含み合いは例外パターン、同じ読みの含み合いは"
-        "パターン 1 どうしなら make_pattern_table.py が止める（SKILL.md）"
+        "  -> 読みが食い違う含み合いは重なり語句、同じ読みの含み合いは"
+        "1 字置換どうしなら make_pattern_table.py が止める（SKILL.md）"
     )
 
 
@@ -393,11 +393,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.verify:
         problems, counts = verify(data)
         print(
-            f"pattern_one {counts['pattern_one']} 語句"
+            f"1 字置換 {counts['pattern_one']} 語句"
             f"（置き換わる字 0 個: {counts['replace0']}、"
             f"1 個: {counts['replace1']}）、"
-            f"pattern_two {counts['pattern_two']} 語句、"
-            f"exceptional {counts['exceptional']} 語句"
+            f"複数字置換 {counts['pattern_two']} 語句、"
+            f"重なり語句 {counts['exceptional']} 語句"
         )
         for problem in problems:
             print(f"  NG {problem}")

@@ -519,10 +519,18 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
   `aalt_1` は `gsub_alternate`. 拼音が複数の漢字
 
 `rclt` は多音字の置換に利用している。この feature は (文脈連鎖依存の置換、文脈依存の異体字) の表示のために利用できる。
-  `pattern one` は 熟語の中で 1文字だけ拼音が変化するパターン
-  `pattern two` は 熟語の中で 2文字以上拼音が変化するパターン
-  `exception pattern` は 例外的なパターン
+  1 字置換は 熟語の中で 0~1 文字だけ拼音が変化する語句
+  複数字置換は 熟語の中で 2 文字以上拼音が変化する語句
+  重なり語句は 別の語句の一部になっていて読みが食い違う語句
   [詳細へ](../res/phonics/duo_yin_zi/README_JP.md)
+
+生成されるファイルと GSUB の lookup には、まだ旧名（pattern one / pattern two / exceptional pattern）が残っている。改名は出力形式の整理と合わせて行う予定。
+
+| 呼び名 | 出力ファイル | rclt の lookup | 字ごとの lookup |
+| --- | --- | --- | --- |
+| 1 字置換 | `outputs/duoyinzi_pattern_one.txt` | `lookup_rclt_0` | `lookup_11_N` |
+| 複数字置換 | `outputs/duoyinzi_pattern_two.json` | `lookup_rclt_1` | `lookup_pattern_1N` |
+| 重なり語句 | `outputs/duoyinzi_exceptional_pattern.json` | `lookup_rclt_2` | `lookup_pattern_2N` |
 
 ## 仕様（制約）
 
@@ -569,9 +577,9 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 
 | lookup table name | reference source |
 | ---: | :--- |
-| lookup_11_N | pattern one（N は読みの番号。2 から） |
-| lookup_pattern_1N | pattern two |
-| lookup_pattern_2N | exception pattern |
+| lookup_11_N | 1 字置換（N は読みの番号。2 から） |
+| lookup_pattern_1N | 複数字置換 |
+| lookup_pattern_2N | 重なり語句 |
 
 - [duoyinzi_pattern_one.txt](../outputs/duoyinzi_pattern_one.txt) の 1~n の並びは、[marged-mapping-table.txt](../outputs/marged-mapping-table.txt) に従う。1 が標準的な読み. ss01 と合わせる
 
@@ -585,7 +593,7 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
     3, 强, jiàng, [~嘴|倔~]
     ```
 
-- lookup rclt は、読みのパターンごとにまとめる。 `rclt0` は pa`ttern one`。 `rclt1` は `pattern two`。 `rclt2` は `exception pattern`.
+- lookup rclt は、読みのパターンごとにまとめる。 `rclt0` は 1 字置換。 `rclt1` は 複数字置換。 `rclt2` は 重なり語句。
 - [duoyinzi_pattern_two.json](../outputs/duoyinzi_pattern_two.json) と [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json) は Graphs like な記述
 - [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json) の ignore tag では 影響する漢字に ' をつける
 

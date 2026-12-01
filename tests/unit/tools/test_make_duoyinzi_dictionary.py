@@ -29,7 +29,7 @@ PATTERN_ONE = (
 )
 PATTERN_TWO = "占卜: zhān/bǔ\n刨子: bào/zǐ\n"
 EXCEPTIONAL = "轴子: zhóu/zǐ\n大轴子: dà/zhòu/zi\n压轴子: yā/zhòu/zi\n"
-# 読みの並び（先頭が既定の読み）。上の語句がパターン 1・2・例外に分かれる並びにする
+# 読みの並び（先頭が既定の読み）。上の語句が 1 字置換・複数字置換・重なり語句に分かれる並びにする
 READINGS = {
     "阿": "ā,ē",
     "托": "tuō",
@@ -98,21 +98,24 @@ class TestRender:
     def test_title_and_generated_note(self, gen, fixture_root):
         text = gen.generate(fixture_root)
         assert text.splitlines()[0] == "# DUOYINZI_DICTIONARY"
-        assert "tools/make_duoyinzi_dictionary.py" in text.split("## pattern 1")[0]
+        assert (
+            "tools/make_duoyinzi_dictionary.py"
+            in text.split("## Single substitution")[0]
+        )
 
     def test_sections_in_order(self, gen, fixture_root):
         text = gen.generate(fixture_root)
         heads = [ln for ln in text.splitlines() if ln.startswith("## ")]
         assert heads == [
-            "## pattern 1",
-            "## pattern 2",
-            "## Exceptional pattern",
+            "## Single substitution",
+            "## Multi substitution",
+            "## Overlapping phrases",
             "## References",
         ]
 
     def test_pattern_one_follows_output_table(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "## pattern 1", "### Phrases without") == [
+        assert _rows(text, "## Single substitution", "### Phrases without") == [
             "|Number|hanzi|pinyin|phrase|",
             "|---:|:---|:---|:---|",
             "|1|阿|ā|阿托品|",
@@ -123,7 +126,7 @@ class TestRender:
 
     def test_phrases_without_rule_listed_in_table_order(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "### Phrases without", "## pattern 2") == [
+        assert _rows(text, "### Phrases without", "## Multi substitution") == [
             "|Number|phrase|pinyin|",
             "|---:|:---|:---|",
             "|1|勾搭|gōu/dā|",
@@ -136,7 +139,7 @@ class TestRender:
 
     def test_pattern_two_in_file_order(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "## pattern 2", "## Exceptional pattern") == [
+        assert _rows(text, "## Multi substitution", "## Overlapping phrases") == [
             "|Number|phrase|pinyin|",
             "|---:|:---|:---|",
             "|1|占卜|zhān/bǔ|",
@@ -145,7 +148,7 @@ class TestRender:
 
     def test_exceptional_affected_and_affecting(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert _rows(text, "## Exceptional pattern", "## References") == [
+        assert _rows(text, "## Overlapping phrases", "## References") == [
             "|Number|be affected phrase|affect phrase|",
             "|---:|:---|:---|",
             "|1|轴子: zhóu/zǐ|大轴子: dà/zhòu/zi, 压轴子: yā/zhòu/zi|",
@@ -178,7 +181,7 @@ class TestDeterminism:
         one = PATTERN_ONE + "沟通: gōu/tōng\n"
         text = gen.generate(_make_root(tmp_path, one=one))
         assert text.index("勾搭") < text.index("沟通")
-        # 出力の順は語句表の順に依らない（パターン 1 は出力の順）
+        # 出力の順は語句表の順に依らない（1 字置換は出力の順）
         assert text.index("阿托品") < text.index("背着手")
 
 
@@ -226,7 +229,9 @@ class TestCommittedDocument:
 
     def test_every_output_row_appears_under_its_char_and_reading(self, gen):
         text = DOC.read_text(encoding="utf-8")
-        section = text.split("## pattern 1")[1].split("### Phrases without")[0]
+        section = text.split("## Single substitution")[1].split("### Phrases without")[
+            0
+        ]
         rows = {}
         for line in section.splitlines():
             if line.startswith("|") and not line.startswith("|---"):

@@ -3,7 +3,7 @@
 
 読むもの（標準ライブラリのみ。リポジトリのルートから実行する）:
 
-- outputs/duoyinzi_pattern_one.txt  make_pattern_table.py の出力。パターン 1 の表
+- outputs/duoyinzi_pattern_one.txt  make_pattern_table.py の出力。1 字置換の表
 - outputs/merged-mapping-table.txt  各字の読みの並び（振り分けに使う）
 - res/phonics/duo_yin_zi/phrases.txt
 
@@ -14,9 +14,9 @@
     python tools/make_duoyinzi_dictionary.py           # 文書を書き直す
     python tools/make_duoyinzi_dictionary.py --check   # 古ければ終了コード 1（書かない）
 
-パターン 1 は outputs/duoyinzi_pattern_one.txt の行をそのまま並べる（字と読みは
+1 字置換は outputs/duoyinzi_pattern_one.txt の行をそのまま並べる（字と読みは
 出力の順、語句は ~ を字に戻したもの）。出力に無い語句（compress_pattern_one_table が
-外したもの）は、語句表の順に別表で出す。パターン 2・例外パターンへの振り分けは
+外したもの）は、語句表の順に別表で出す。複数字置換・重なり語句への振り分けは
 make_pattern_table.py と同じ res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。
 """
 
@@ -71,9 +71,9 @@ def _phrase_source():
 def load_sections(
     root: Path,
 ) -> Tuple[List[Phrase], List[Phrase], List[List[Phrase]]]:
-    """phrases.txt を (パターン 1, パターン 2, 例外パターンの行) に分ける。
+    """phrases.txt を (1 字置換, 複数字置換, 重なり語句の行) に分ける。
 
-    例外パターンは族ごとに 1 行。先頭に、ほかの語句の一部になっている語句
+    重なり語句は族ごとに 1 行。先頭に、ほかの語句の一部になっている語句
     （影響を受ける語句）、続けてそれを含む語句を、どちらも語句表の順に並べる。
     """
     ps = _phrase_source()
@@ -152,7 +152,16 @@ def generate(root: Path) -> str:
         "Run `make_pattern_table.py` first, then this command. "
         "Do not edit it by hand.",
         "",
-        "## pattern 1",
+        "The three groups were called pattern one, pattern two and exceptional "
+        "pattern. The generated files and GSUB lookups still carry the old names: "
+        "single substitution is `outputs/duoyinzi_pattern_one.txt` "
+        "(`lookup_rclt_0`), multi substitution is "
+        "`outputs/duoyinzi_pattern_two.json` (`lookup_rclt_1`), overlapping "
+        "phrases is `outputs/duoyinzi_exceptional_pattern.json` "
+        "(`lookup_rclt_2`). Renaming them is planned together with the output "
+        "format cleanup.",
+        "",
+        "## Single substitution",
         "",
         "There is one hanzi only that can be replaced by variational "
         "pronunciation in a phrase.",
@@ -162,20 +171,20 @@ def generate(root: Path) -> str:
         "### Phrases without a rule",
         "",
         "These phrases are kept in the phrase table but need no substitution "
-        "rule, so they are not in the pattern 1 table above.",
+        "rule, so they are not in the single substitution table above.",
         "",
         *render_without_rule([item for item in one if item[0] not in in_font]),
         "",
-        "## pattern 2",
+        "## Multi substitution",
         "",
         "There is more than one hanzi that can be replaced by variational "
         "pronunciation in a phrase.",
         "",
         *render_pattern_two(two),
         "",
-        "## Exceptional pattern",
+        "## Overlapping phrases",
         "",
-        "There are duplicates that affect phrases of pattern 1 or 2.",
+        "There are phrases that contain one another with conflicting readings.",
         "",
         *render_exceptional(exceptional),
         "",

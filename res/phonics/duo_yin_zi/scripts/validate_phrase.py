@@ -8,9 +8,9 @@
 - 書式（`語句: 読み/読み`、音節の数 = 字数）
 - 同じ語句が 2 回以上ある
 - merged-mapping-table.txt に無い字、その字の読みに無い読み
-- パターン 1 の語句どうしが同じ読みで含み合う（短い方だけ残す）
+- 1 字置換の語句どうしが同じ読みで含み合う（短い方だけ残す）
 
-含み合って読みが食い違う語句は誤りではなく、例外パターンになる。
+含み合って読みが食い違う語句は誤りではなく、重なり語句になる。
 """
 
 import argparse
@@ -43,10 +43,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     result = phrase_source.classify(phrases, table)
     print("success!")
-    print("pattern one: {} phrases".format(len(result.pattern_one)))
-    print("pattern two: {} phrases".format(len(result.pattern_two)))
+    print("single substitution: {} phrases".format(len(result.pattern_one)))
+    print("multi substitution: {} phrases".format(len(result.pattern_two)))
     for family in result.exceptional:
-        print("exceptional: " + ", ".join(p.text for p in family))
+        print("overlapping phrases: " + ", ".join(p.text for p in family))
     return 0
 
 

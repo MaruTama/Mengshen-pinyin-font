@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""多音字の語句表 phrases.txt を読み、パターン 1・2・例外パターンに振り分ける。
+"""多音字の語句表 phrases.txt を読み、1 字置換・複数字置換・重なり語句に振り分ける。
 
 標準ライブラリだけを使う（tools/make_duoyinzi_dictionary.py、webapp、skill の
 スクリプトからも読み込む）。パスはこのファイルからの相対で決めるので、どこから
@@ -10,10 +10,10 @@ phrases.txt の書式: 1 行に 1 語句、`語句: 読み/読み/...`（字ご�
 
 振り分け（既定の読み = merged-mapping-table.txt の先頭の読み）:
 
-- 例外パターン: 別の語句の一部になっていて、その位置の読みが食い違う語句と、
+- 重なり語句: 別の語句の一部になっていて、その位置の読みが食い違う語句と、
   それを含む語句（含み合いでつながった語句をまとめて 1 つの族にする）
-- パターン 2: 残りのうち、既定でない読みの字が 2 個以上の語句
-- パターン 1: 残りのうち、既定でない読みの字が 0〜1 個の語句
+- 複数字置換: 残りのうち、既定でない読みの字が 2 個以上の語句
+- 1 字置換: 残りのうち、既定でない読みの字が 0〜1 個の語句
 """
 
 import os
@@ -193,7 +193,7 @@ def check(phrases: List[Phrase], table: Table) -> List[str]:
     if errors:
         return errors
 
-    # パターン 1 の語句どうしが同じ読みで含み合うのは書きすぎ。短い方だけ残す。
+    # 1 字置換の語句どうしが同じ読みで含み合うのは書きすぎ。短い方だけ残す。
     one = {p.text for p in classify(phrases, table).pattern_one}
     consistent, _ = containment_pairs(phrases)
     for inner, outer in consistent:
@@ -269,7 +269,7 @@ def _ss_numbers_by_char(
 
 
 def derive_exceptional(families: List[List[Phrase]], table: Table) -> dict:
-    """例外パターンの規則（duoyinzi_exceptional_pattern.json の中身）を作る。
+    """重なり語句の規則（duoyinzi_exceptional_pattern.json の中身）を作る。
 
     - 規則は族の順、族の中は長い語句が先（lookup は最初に一致した規則だけが働く）
     - 既定でない読みの字がある語句: その字を置き換える規則

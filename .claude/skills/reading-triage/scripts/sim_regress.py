@@ -1,18 +1,18 @@
 #!/usr/bin/env python
 """Estimate common-word regressions between two states of the reading data.
 
-Approximates the font's lookup (pattern two phrases -> duoyinzi_pattern_one.txt
+Approximates the font's lookup (multi substitution phrases -> duoyinzi_pattern_one.txt
 -> default = first reading of merged-mapping-table.txt) for every word of
 pypinyin's phrases_dict (<= --max-len chars) and compares the result with the
 word's pypinyin reading. A word is "regressed" when base renders it correctly
 and head does not, "improved" for the opposite. Only chars whose default or
 patterns differ between base and head are evaluated (--all-chars: every char).
 
-This is an approximation: no chain-context interaction, and the exceptional
-patterns (the third lookup, lookup_rclt_2: duoyinzi_exceptional_pattern.json)
+This is an approximation: no chain-context interaction, and the overlapping
+phrases (the third lookup, lookup_rclt_2: duoyinzi_exceptional_pattern.json)
 are NOT read. A word that
 contains one of them (着手, 背着手, 轴子, 大轴子, 压轴子) is rendered here
-without its exceptional rule. Confirm findings with phrase_check.py (HarfBuzz
+without its overlapping-phrase rule. Confirm findings with phrase_check.py (HarfBuzz
 on built fonts), which does check those phrases.
 
     python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
@@ -41,7 +41,7 @@ from pathlib import Path
 
 MERGED = "outputs/merged-mapping-table.txt"
 P1 = "outputs/duoyinzi_pattern_one.txt"
-# Pattern two = the phrases of outputs/duoyinzi_pattern_two.json, with their
+# Multi substitution = the phrases of outputs/duoyinzi_pattern_two.json, with their
 # readings from phrases.txt. A ref from before the single phrase table has
 # res/phonics/duo_yin_zi/phrase_of_pattern_two.txt instead.
 P2_JSON = "outputs/duoyinzi_pattern_two.json"
