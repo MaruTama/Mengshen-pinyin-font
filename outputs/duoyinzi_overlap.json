@@ -1,23 +1,20 @@
 {
     "lookup_table": {
         "lookup_overlap_0": {
-            "着": "着.ss04",
+            "着": "着.ss05",
             "轴": "轴.ss02",
             "子": "子.ss02"
-        },
-        "lookup_overlap_1": {
-            "着": "着.ss05"
         }
     },
     "patterns": {
         "背着手": {
-            "ignore": null,
+            "ignore": "背 着' 手",
             "pattern": [
                 {
                     "背": null
                 },
                 {
-                    "着": "lookup_overlap_1"
+                    "着": null
                 },
                 {
                     "手": null

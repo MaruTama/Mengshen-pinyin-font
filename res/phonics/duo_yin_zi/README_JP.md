@@ -123,14 +123,14 @@ $ python make_pattern_table.py
 - 族は語句表で最初に出る語句の順、族の中は長い語句が先（同じ長さは語句表の順）。背着手 が 着手 より先になる
 - 既定でない読みの字がある語句: その字を置き換える規則。中に含む語句の置き換える位置が、この規則の置き換える範囲の外にあると止められないので、エラーにする
 - 既定の読みだけの語句:
-  - 中に規則を持つ語句があれば、その置き換えを止める何もしない規則（`ignore`、例: `背 着' 手`。`'` の字が対象）
+  - 中に規則を持つ語句があれば、その置き換えを止める何もしない規則（`ignore`、例: `背 着' 手`。`'` の字が対象。背着手 で使っている）
   - 無ければ規則を作らない（轴子）
-- `lookup_overlap_K`: 字ごとに、規則で使う `.ssNN`（`merged-mapping-table.txt` の読みの添字 + 1）を小さい順に並べた K 番目。着 は zhuó（ss04）が `lookup_overlap_0`、zhe（ss05）が `lookup_overlap_1`
+- `lookup_overlap_K`: 字ごとに、規則で使う `.ssNN`（`merged-mapping-table.txt` の読みの添字 + 1）を小さい順に並べた K 番目。着 は zhuó（ss05）だけなので `lookup_overlap_0`（zhe は既定の読みで ss は使わない）
 
 ```text
-着: [zháo, zhù, zhāo, zhuó, zhe, zhuo]
-着手: zhuó/shǒu      -> 着 を 着.ss04（lookup_overlap_0）
-背着手: bèi/zhe/shǒu -> 着 を 着.ss05（lookup_overlap_1）。着手 より先
+着: [zhe, zháo, zhù, zhāo, zhuó, zhuo]
+着手: zhuó/shǒu      -> 着 を 着.ss05（lookup_overlap_0）
+背着手: bèi/zhe/shǒu -> 着 は既定の読み zhe なので何も替えない（ignore で 着手 の規則を止める）。着手 より先
 轴子: zhóu/zǐ        -> 既定の読みだけで、中に規則を持つ語句も無いので規則なし
 大轴子: dà/zhòu/zi   -> 轴 を 轴.ss02、子 を 子.ss02（lookup_overlap_0）
 ```

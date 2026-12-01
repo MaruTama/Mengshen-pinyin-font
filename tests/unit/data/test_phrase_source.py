@@ -381,6 +381,40 @@ MASTER_OVERLAP = {
     },
 }
 
+# 一级 120 字の既定の読みを pinyin.txt に合わせた後の実データ。着 の既定の読みが
+# zhe になったので 背着手 は何も替えず（ignore で 着手 を止める）、着手 は ss05。
+CURRENT_OVERLAP = {
+    "lookup_table": {
+        "lookup_overlap_0": {"着": "着.ss05", "轴": "轴.ss02", "子": "子.ss02"},
+    },
+    "patterns": {
+        "背着手": {
+            "ignore": "背 着' 手",
+            "pattern": [{"背": None}, {"着": None}, {"手": None}],
+        },
+        "着手": {
+            "ignore": None,
+            "pattern": [{"着": "lookup_overlap_0"}, {"手": None}],
+        },
+        "大轴子": {
+            "ignore": None,
+            "pattern": [
+                {"大": None},
+                {"轴": "lookup_overlap_0"},
+                {"子": "lookup_overlap_0"},
+            ],
+        },
+        "压轴子": {
+            "ignore": None,
+            "pattern": [
+                {"压": None},
+                {"轴": "lookup_overlap_0"},
+                {"子": "lookup_overlap_0"},
+            ],
+        },
+    },
+}
+
 FAMILY_LINES = (
     "着手: zhuó/shǒu",
     "背着手: bèi/zhe/shǒu",
@@ -443,7 +477,7 @@ class TestRealData:
 
     def test_classification_counts(self, ps, real):
         result = ps.classify(*real)
-        assert (len(result.single), len(result.multi)) == (1862, 39)
+        assert (len(result.single), len(result.multi)) == (1866, 35)
         assert [texts(f) for f in result.overlap] == [
             ["背着手", "着手"],
             ["大轴子", "压轴子", "轴子"],
@@ -471,4 +505,4 @@ class TestRealData:
     def test_overlap_rules(self, ps, real):
         items, table = real
         data = ps.derive_overlap(ps.classify(items, table).overlap, table)
-        assert data == MASTER_OVERLAP
+        assert data == CURRENT_OVERLAP

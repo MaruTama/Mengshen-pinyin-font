@@ -127,14 +127,14 @@ Overlapping phrases go to `lookup_rclt_2` of the rclt feature (single substituti
 - Families are in the order of their first phrase in the table; inside a family longer phrases come first (equal lengths in table order), so 背着手 precedes 着手
 - A phrase with non-default characters: a rule that substitutes them. If a phrase it contains substitutes at a position outside this rule's substituted range, the rule cannot block it, and generation stops with an error
 - A phrase with default readings only:
-  - if it contains a phrase that has a rule, a do-nothing rule that blocks that substitution (`ignore`, e.g. `背 着' 手`; the character marked `'` is the target)
+  - if it contains a phrase that has a rule, a do-nothing rule that blocks that substitution (`ignore`, e.g. `背 着' 手`; the character marked `'` is the target; used for 背着手)
   - otherwise no rule (轴子)
-- `lookup_overlap_K`: for each character, the K-th of the `.ssNN` numbers its rules use (reading index in `merged-mapping-table.txt` + 1), in ascending order. For 着, zhuó (ss04) is in `lookup_overlap_0` and zhe (ss05) in `lookup_overlap_1`
+- `lookup_overlap_K`: for each character, the K-th of the `.ssNN` numbers its rules use (reading index in `merged-mapping-table.txt` + 1), in ascending order. For 着, only zhuó (ss05) is used, so it is `lookup_overlap_0` (zhe is the default reading and uses no ss)
 
 ```text
-着: [zháo, zhù, zhāo, zhuó, zhe, zhuo]
-着手: zhuó/shǒu      -> 着 to 着.ss04 (lookup_overlap_0)
-背着手: bèi/zhe/shǒu -> 着 to 着.ss05 (lookup_overlap_1), before 着手
+着: [zhe, zháo, zhù, zhāo, zhuó, zhuo]
+着手: zhuó/shǒu      -> 着 to 着.ss05 (lookup_overlap_0)
+背着手: bèi/zhe/shǒu -> zhe is the default reading of 着, so nothing is substituted (ignore blocks the 着手 rule), before 着手
 轴子: zhóu/zǐ        -> default readings only and contains no phrase with a rule: no rule
 大轴子: dà/zhòu/zi   -> 轴 to 轴.ss02, 子 to 子.ss02 (lookup_overlap_0)
 ```
