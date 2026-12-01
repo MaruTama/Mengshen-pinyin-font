@@ -84,9 +84,9 @@
 　壳: ké -> qiào
 乐曲: yuè/qǔ
  乐: lè -> yuè
-　曲: qǔ -> qǔ
+　曲: qū -> qǔ
 漂泊: piāo/bó
- 漂: piào -> piāo
+ 漂: piāo -> piāo
 　泊: bó -> bó
 翘棱: qiáo/lēng
  翘: qiào -> qiáo
@@ -97,7 +97,7 @@
 数得着: shǔ/de/zháo
  数: shù -> shǔ
 　得: dé -> de
-　着: zháo -> zháo
+　着: zhe -> zháo
 踏实: tā/shi
  踏: tà -> tā
 　实: shí -> shi

@@ -318,13 +318,13 @@ class TestGetDuplicatePatternOfPhrase:
 # --------------------------------------------------------------------------
 # 節「単語中に複数の文字が存在するテスト」: 同じ字が語句に複数回出る場合も、
 # 字の位置ごとに標準の読みと比べて数える。期待値は 位置ごとの数え方:
-#   颤颤巍巍 chàn/chàn/wēi/wēi : 巍 の標準は wéi → 巍 2 つが置き換わる = 2
+#   颤颤巍巍 chàn/chàn/wēi/wēi : 颤 の標準は chàn、巍 の標準は wēi なので 0
 #   间作离间 jiàn/zuò/lí/jiàn  : 间 の標準は jiān → 间 2 つが置き換わる = 2
 #   兴兴头头 xīng/xìng/tou/tóu : 兴 の 2 つ目と 头 の 1 つ目が置き換わる = 2
 #   無色無臭・一唱一和・累累・血淋淋 : 置き換わる字は 1 つ
-#   臭烘烘・臭乎乎・乐呵呵・载歌载舞 : 全部標準の読みなので 0
+#   颤颤巍巍・臭烘烘・臭乎乎・乐呵呵・载歌载舞 : 全部標準の読みなので 0
 REPEATED_CHAR_EXPECTED_COUNT = {
-    "颤颤巍巍": 2,
+    "颤颤巍巍": 0,
     "臭烘烘": 0,
     "臭乎乎": 0,
     "无色无臭": 1,
@@ -451,13 +451,12 @@ class TestGetMultipleReplacementByDuoyinzi:
 
     def test_repeated_char_section_returns_only_two_or_more(self, vp, tmp_path):
         """節「単語中に複数の文字が存在するテスト」: 位置ごとに数えて 2 つ以上の
-        3 語句だけが、ファイルの順に返る。"""
+        2 語句だけが、ファイルの順に返る。"""
         path = write_phrase_file(
             tmp_path, reading_lines(section(HEADING_REPEATED_CHAR))
         )
 
         assert vp.get_multiple_replacement_by_duoyinzi(path) == [
-            "颤颤巍巍",
             "间作离间",
             "兴兴头头",
         ]

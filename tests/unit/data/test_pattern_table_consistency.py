@@ -205,13 +205,15 @@ class TestExceptionalPatternSubstitutions:
     def _ss(mapping_table, hanzi, reading):
         return f"{hanzi}.ss{mapping_table[hanzi].index(reading) + 1:02d}"
 
-    def test_beizhuoshou_substitutes_zhe(self, exceptional, mapping_table):
-        """背着手 の 着 は zhe のグリフへ替える。"""
-        assert self._substituted_glyphs(exceptional, "背着手") == [
-            None,
-            self._ss(mapping_table, "着", "zhe"),
-            None,
-        ]
+    def test_beizhuoshou_keeps_default_zhe(self, exceptional, mapping_table):
+        """背着手 の 着 は既定の読み zhe のままで、何も替えない。
+
+        zhe は 着 の既定の読みなのでグリフを替える必要がない。着手 の規則が
+        働かないよう、何もしない規則（ignore）を先に置いて止める。
+        """
+        assert mapping_table["着"][0] == "zhe"
+        assert self._substituted_glyphs(exceptional, "背着手") == [None, None, None]
+        assert exceptional["patterns"]["背着手"]["ignore"] == "背 着' 手"
 
     def test_beizhuoshou_rule_precedes_zhuoshou(self, exceptional):
         """最初に一致した規則だけが働くので 背着手 は 着手 より前に並ぶ。"""

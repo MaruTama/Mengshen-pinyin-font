@@ -1016,7 +1016,6 @@
 娱乐: yú/lè
 乐池: yuè/chí
 乐谱: yuè/pǔ
-乐曲: yuè/qǔ
 乐器: yuè/qì
 乐团: yuè/tuán
 乐章: yuè/zhāng
@@ -1860,3 +1859,8 @@
 甜甜地: tián/tián/de
 隐隐地: yǐn/yǐn/de
 多多地: duō/duō/de
+尽着: jǐn/zhe
+舍得: shě/de
+要挟: yāo/xié
+悄寂: qiǎo/jì
+五斗柜: wǔ/dǒu/guì

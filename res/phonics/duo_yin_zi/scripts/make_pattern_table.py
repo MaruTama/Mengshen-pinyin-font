@@ -299,19 +299,19 @@ def make_exceptional_pattern(OUTPUT_EXCEPTION_PATTERN_TABLE_FILE):
     dict_base = {
         "lookup_table": {
             # ss 番号は merged-mapping-table.txt の読みの添字 + 1
-            # 着: [zháo, zhù, zhāo, zhuó, zhe, zhuo] -> zhuó = ss04
+            # 着: [zhe, zháo, zhù, zhāo, zhuó, zhuo] -> zhuó = ss05
             # 轴: [zhóu, zhòu, zhú] -> zhòu = ss02
             # 子: [zǐ, zi] -> zi = ss02
-            "lookup_pattern_20": {"着": "着.ss04", "轴": "轴.ss02", "子": "子.ss02"},
-            # 着 -> zhe = ss05（lookup_pattern_20 の 着 は zhuó なので別の lookup）
-            "lookup_pattern_21": {"着": "着.ss05"},
+            "lookup_pattern_20": {"着": "着.ss05", "轴": "轴.ss02", "子": "子.ss02"},
         },
         # 規則は書いた順に試され、最初に一致したものだけが働く。
         # 着手 を含む 背着手 は 着手 より前に置く。
         "patterns": {
+            # 背着手 の 着 は既定の読み zhe なので何も替えない。ignore で
+            # 何もしない規則を置き、着手 の規則を止める。
             "背着手": {
-                "ignore": None,
-                "pattern": [{"背": None}, {"着": "lookup_pattern_21"}, {"手": None}],
+                "ignore": "背 着' 手",
+                "pattern": [{"背": None}, {"着": None}, {"手": None}],
             },
             "着手": {
                 "ignore": None,
