@@ -86,6 +86,8 @@ $ python validate_phrase.py
 $ python make_pattern_table.py
 ```
 
+After changing a phrase table, run `python tools/make_duoyinzi_dictionary.py` from the repository root to regenerate `docs/DUOYINZI_DICTIONARY.md` (`--check` only reports whether it is stale).
+
 ## Overview of make_pattern_table.py
 
 ```mermaid
