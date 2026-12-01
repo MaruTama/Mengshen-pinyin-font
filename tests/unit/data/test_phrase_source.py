@@ -383,11 +383,43 @@ MASTER_OVERLAP = {
 
 # 一级 120 字の既定の読みを pinyin.txt に合わせた後の実データ。着 の既定の読みが
 # zhe になったので 背着手 は何も替えず（ignore で 着手 を止める）、着手 は ss05。
+# 旧い既定の読みの語を足した後は、强嘴拗舌・薄寒中人 が 强嘴・中人 と族になる
+# （强嘴 の 强 は jiàng、中人 は 薄寒中人 の 薄 と 中 に別の規則が要る）。
 CURRENT_OVERLAP = {
     "lookup_table": {
-        "lookup_overlap_0": {"着": "着.ss05", "轴": "轴.ss02", "子": "子.ss02"},
+        "lookup_overlap_0": {
+            "中": "中.ss02",
+            "子": "子.ss02",
+            "强": "强.ss03",
+            "拗": "拗.ss02",
+            "着": "着.ss05",
+            "薄": "薄.ss02",
+            "轴": "轴.ss02",
+        },
     },
     "patterns": {
+        "强嘴拗舌": {
+            "ignore": None,
+            "pattern": [
+                {"强": "lookup_overlap_0"},
+                {"嘴": None},
+                {"拗": "lookup_overlap_0"},
+                {"舌": None},
+            ],
+        },
+        "强嘴": {
+            "ignore": None,
+            "pattern": [{"强": "lookup_overlap_0"}, {"嘴": None}],
+        },
+        "薄寒中人": {
+            "ignore": None,
+            "pattern": [
+                {"薄": "lookup_overlap_0"},
+                {"寒": None},
+                {"中": "lookup_overlap_0"},
+                {"人": None},
+            ],
+        },
         "背着手": {
             "ignore": "背 着' 手",
             "pattern": [{"背": None}, {"着": None}, {"手": None}],
@@ -477,26 +509,31 @@ class TestRealData:
 
     def test_classification_counts(self, ps, real):
         result = ps.classify(*real)
-        assert (len(result.single), len(result.multi)) == (1866, 35)
+        assert (len(result.single), len(result.multi)) == (2128, 56)
         assert [texts(f) for f in result.overlap] == [
+            ["强嘴拗舌", "强嘴"],
+            ["薄寒中人", "中人"],
             ["背着手", "着手"],
             ["大轴子", "压轴子", "轴子"],
         ]
 
     def test_containment_pairs(self, ps, real):
         consistent, conflicting = ps.containment_pairs(real[0])
-        assert consistent == []
+        assert [(a.text, b.text) for a, b in consistent] == [("强嘴", "强嘴拗舌")]
         assert sorted((a.text, b.text) for a, b in conflicting) == [
+            ("中人", "薄寒中人"),
             ("着手", "背着手"),
             ("轴子", "压轴子"),
             ("轴子", "大轴子"),
         ]
 
     def test_no_consistent_containment_needs_a_decision(self, ps, real):
-        """今の表には、読みが一致する含み合いが無い（得起 のような形は無い）。"""
+        """読みが一致する含み合い 强嘴 と 强嘴拗舌 は、含む語句にだけ置き換え（拗）があるので族になる。"""
         linked, redundant = ps.linked_pairs(*real)
         assert redundant == []
         assert sorted((a.text, b.text) for a, b in linked) == [
+            ("中人", "薄寒中人"),
+            ("强嘴", "强嘴拗舌"),
             ("着手", "背着手"),
             ("轴子", "压轴子"),
             ("轴子", "大轴子"),

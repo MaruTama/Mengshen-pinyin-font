@@ -45,13 +45,30 @@
             "耙": "耙.ss02",
             "臊": "臊.ss02",
             "酩": "酩.ss02",
-            "酊": "酊.ss02"
+            "酊": "酊.ss02",
+            "哄": "哄.ss02",
+            "散": "散.ss02",
+            "熏": "熏.ss02",
+            "蒙": "蒙.ss02",
+            "舍": "舍.ss02",
+            "重": "重.ss02",
+            "菲": "菲.ss02",
+            "薄": "薄.ss02",
+            "鲜": "鲜.ss02",
+            "萎": "萎.ss02",
+            "靡": "靡.ss02",
+            "长": "长.ss02",
+            "发": "发.ss02",
+            "豁": "豁.ss02",
+            "撇": "撇.ss02"
         },
         "lookup_multi_1": {
             "参": "参.ss03",
             "揣": "揣.ss03",
             "和": "和.ss03",
-            "服": "服.ss03"
+            "服": "服.ss03",
+            "一": "一.ss03",
+            "种": "种.ss03"
         },
         "lookup_multi_2": {
             "差": "差.ss04",
@@ -389,6 +406,252 @@
             },
             {
                 "酊": "lookup_multi_0"
+            }
+        ],
+        "一哄而上": [
+            {
+                "一": "lookup_multi_1"
+            },
+            {
+                "哄": "lookup_multi_0"
+            },
+            {
+                "而": null
+            },
+            {
+                "上": null
+            }
+        ],
+        "散曲": [
+            {
+                "散": "lookup_multi_0"
+            },
+            {
+                "曲": "lookup_multi_0"
+            }
+        ],
+        "曲子": [
+            {
+                "曲": "lookup_multi_0"
+            },
+            {
+                "子": "lookup_multi_0"
+            }
+        ],
+        "间奏曲": [
+            {
+                "间": "lookup_multi_0"
+            },
+            {
+                "奏": null
+            },
+            {
+                "曲": "lookup_multi_0"
+            }
+        ],
+        "曲高和寡": [
+            {
+                "曲": "lookup_multi_0"
+            },
+            {
+                "高": null
+            },
+            {
+                "和": "lookup_multi_1"
+            },
+            {
+                "寡": null
+            }
+        ],
+        "熏着": [
+            {
+                "熏": "lookup_multi_0"
+            },
+            {
+                "着": "lookup_multi_0"
+            }
+        ],
+        "蒙着": [
+            {
+                "蒙": "lookup_multi_0"
+            },
+            {
+                "着": "lookup_multi_0"
+            }
+        ],
+        "数不着": [
+            {
+                "数": "lookup_multi_3"
+            },
+            {
+                "不": null
+            },
+            {
+                "着": "lookup_multi_0"
+            }
+        ],
+        "犯得着": [
+            {
+                "犯": null
+            },
+            {
+                "得": "lookup_multi_0"
+            },
+            {
+                "着": "lookup_multi_0"
+            }
+        ],
+        "百舍重茧": [
+            {
+                "百": null
+            },
+            {
+                "舍": "lookup_multi_0"
+            },
+            {
+                "重": "lookup_multi_0"
+            },
+            {
+                "茧": null
+            }
+        ],
+        "百舍重趼": [
+            {
+                "百": null
+            },
+            {
+                "舍": "lookup_multi_0"
+            },
+            {
+                "重": "lookup_multi_0"
+            },
+            {
+                "趼": null
+            }
+        ],
+        "菲薄": [
+            {
+                "菲": "lookup_multi_0"
+            },
+            {
+                "薄": "lookup_multi_0"
+            }
+        ],
+        "广种薄收": [
+            {
+                "广": null
+            },
+            {
+                "种": "lookup_multi_1"
+            },
+            {
+                "薄": "lookup_multi_0"
+            },
+            {
+                "收": null
+            }
+        ],
+        "德薄能鲜": [
+            {
+                "德": null
+            },
+            {
+                "薄": "lookup_multi_0"
+            },
+            {
+                "能": null
+            },
+            {
+                "鲜": "lookup_multi_0"
+            }
+        ],
+        "菲食薄衣": [
+            {
+                "菲": "lookup_multi_0"
+            },
+            {
+                "食": null
+            },
+            {
+                "薄": "lookup_multi_0"
+            },
+            {
+                "衣": null
+            }
+        ],
+        "萎靡": [
+            {
+                "萎": "lookup_multi_0"
+            },
+            {
+                "靡": "lookup_multi_0"
+            }
+        ],
+        "长恶靡悛": [
+            {
+                "长": "lookup_multi_0"
+            },
+            {
+                "恶": null
+            },
+            {
+                "靡": "lookup_multi_0"
+            },
+            {
+                "悛": null
+            }
+        ],
+        "靡靡之乐": [
+            {
+                "靡": "lookup_multi_0"
+            },
+            {
+                "靡": "lookup_multi_0"
+            },
+            {
+                "之": null
+            },
+            {
+                "乐": "lookup_multi_0"
+            }
+        ],
+        "靡靡之音": [
+            {
+                "靡": "lookup_multi_0"
+            },
+            {
+                "靡": "lookup_multi_0"
+            },
+            {
+                "之": null
+            },
+            {
+                "音": null
+            }
+        ],
+        "发秃齿豁": [
+            {
+                "发": "lookup_multi_0"
+            },
+            {
+                "秃": null
+            },
+            {
+                "齿": null
+            },
+            {
+                "豁": "lookup_multi_0"
+            }
+        ],
+        "左撇子": [
+            {
+                "左": null
+            },
+            {
+                "撇": "lookup_multi_0"
+            },
+            {
+                "子": "lookup_multi_0"
             }
         ]
     }
