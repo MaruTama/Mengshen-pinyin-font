@@ -164,8 +164,13 @@ jobs:
           echo "- Release Tag: ${RELEASE_TAG} (timestamp-based)"
           echo "- Date: ${CURRENT_DATE}"
 
+          # Apply the same badge updates to the Japanese README
+          sed -i "s|\[\!\[version\](https://img.shields.io/badge/Version-[^-]*-brightgreen.svg)\]([^)]*)|[![version](https://img.shields.io/badge/Version-${PROJECT_VERSION}-brightgreen.svg)](https://github.com/${{ github.repository }}/releases/tag/${RELEASE_TAG})|g" README_ja.md
+          sed -i "s|\!\[updated\](https://img.shields.io/badge/Updated-[^-]*-green.svg)|![updated](https://img.shields.io/badge/Updated-${CURRENT_DATE}-green.svg)|g" README_ja.md
+
           # Show the updated lines
           grep -n "version\|updated" README.md | head -2
+          grep -n "version\|updated" README_ja.md | head -2
 
       - name: Commit updated README
         if: success()
@@ -173,11 +178,11 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-          if git diff --quiet README.md; then
-            echo "No changes to README.md"
+          if git diff --quiet README.md README_ja.md; then
+            echo "No changes to README.md or README_ja.md"
           else
-            git add README.md
+            git add README.md README_ja.md
             git commit -m "docs: update README badges to ${{ steps.release_info.outputs.date }}"
             git push origin master
-            echo "README.md updated and pushed to master"
+            echo "README.md and README_ja.md updated and pushed to master"
           fi

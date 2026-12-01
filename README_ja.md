@@ -2,8 +2,8 @@
 
 OSS の多音字に対応した拼音フォント及びその作成ツールです。
 
-[![version](https://img.shields.io/badge/Version-v2.0.0-brightgreen.svg)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/tag/v20250816-153246)
-![updated](https://img.shields.io/badge/Updated-Aug_16,_2025-green.svg)
+[![version](https://img.shields.io/badge/Version-v2.0.0-brightgreen.svg)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/tag/v20261130-154725)
+![updated](https://img.shields.io/badge/Updated-Nov_30,_2026-green.svg)
 
 > 英語・中国語版: [README.md](./README.md)
 
@@ -184,4 +184,4 @@ pip install -e ".[webapp]"
 
 ## カンパ
 
-[点击进入打赏页面](./docs/DONATE.md)
+[カンパページはこちら](./docs/DONATE.md)
