@@ -386,6 +386,7 @@ MASTER_OVERLAP = {
 # 旧い既定の読みの語を足した後は、强嘴拗舌・薄寒中人 が 强嘴・中人 と族になる
 # （强嘴 の 强 は jiàng、中人 は 薄寒中人 の 薄 と 中 に別の規則が要る）。
 # 闹哄哄 も 闹哄 と族になる（哄 を 2 か所とも hōng にする規則が要る）。
+# 二级字の既定を揃えた後は、踉踉跄跄 も 踉跄 と族になる（踉 の 1 つ目にも規則が要る）。
 CURRENT_OVERLAP = {
     "lookup_table": {
         "lookup_overlap_0": {
@@ -397,6 +398,8 @@ CURRENT_OVERLAP = {
             "薄": "薄.ss02",
             "轴": "轴.ss02",
             "哄": "哄.ss02",
+            "踉": "踉.ss02",
+            "跄": "跄.ss02",
         },
     },
     "patterns": {
@@ -457,6 +460,19 @@ CURRENT_OVERLAP = {
         "闹哄": {
             "ignore": None,
             "pattern": [{"闹": None}, {"哄": "lookup_overlap_0"}],
+        },
+        "踉踉跄跄": {
+            "ignore": None,
+            "pattern": [
+                {"踉": "lookup_overlap_0"},
+                {"踉": "lookup_overlap_0"},
+                {"跄": "lookup_overlap_0"},
+                {"跄": "lookup_overlap_0"},
+            ],
+        },
+        "踉跄": {
+            "ignore": None,
+            "pattern": [{"踉": "lookup_overlap_0"}, {"跄": "lookup_overlap_0"}],
         },
     },
 }
@@ -524,10 +540,11 @@ class TestRealData:
 
     def test_classification_counts(self, ps, real):
         result = ps.classify(*real)
-        assert (len(result.single), len(result.multi)) == (2144, 57)
+        assert (len(result.single), len(result.multi)) == (2152, 60)
         assert [texts(f) for f in result.overlap] == [
             ["强嘴拗舌", "强嘴"],
             ["薄寒中人", "中人"],
+            ["踉踉跄跄", "踉跄"],
             ["压轴子", "大轴子", "轴子"],
             ["背着手", "着手"],
             ["闹哄哄", "闹哄"],
@@ -537,6 +554,7 @@ class TestRealData:
         consistent, conflicting = ps.containment_pairs(real[0])
         assert sorted((a.text, b.text) for a, b in consistent) == [
             ("强嘴", "强嘴拗舌"),
+            ("踉跄", "踉踉跄跄"),
             ("闹哄", "闹哄哄"),
         ]
         assert sorted((a.text, b.text) for a, b in conflicting) == [
@@ -554,6 +572,7 @@ class TestRealData:
             ("中人", "薄寒中人"),
             ("强嘴", "强嘴拗舌"),
             ("着手", "背着手"),
+            ("踉跄", "踉踉跄跄"),
             ("轴子", "压轴子"),
             ("轴子", "大轴子"),
             ("闹哄", "闹哄哄"),
