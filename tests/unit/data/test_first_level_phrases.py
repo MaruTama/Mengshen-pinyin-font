@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Phrases that keep the old reading after the 119 first-level default changes.
+"""Phrases that keep the old reading after the first-level default changes.
 
 test_first_level_defaults.py pins the new default (first) readings. A word that
 needs the previous default regresses unless phrases.txt lists it, so a
@@ -81,6 +81,14 @@ EXPECTED_PHRASES = {
     "这个": "zhè/ge",
     "那个": "nà/ge",
     "哪个": "nǎ/ge",
+    # 刹 shā default
+    "古刹": "gǔ/chà",
+    "刹那": "chà/nà",
+    "梵刹": "fàn/chà",
+    "宝刹": "bǎo/chà",
+    "罗刹": "luó/chà",
+    # 哩 lī default
+    "咖哩": "kā/lǐ",
 }
 # cspell:enable
 

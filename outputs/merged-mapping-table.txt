@@ -852,7 +852,7 @@ U+5235: èr  #刵
 U+5236: zhì  #制
 U+5237: shuā,shuà,shua  #刷
 U+5238: quàn,xuàn  #券
-U+5239: shà,chà,shā  #刹
+U+5239: shā,shà,chà  #刹
 U+523A: cì,cī,là  #刺
 U+523B: kè,kē  #刻
 U+523D: guì  #刽
@@ -1358,7 +1358,7 @@ U+54E5: gē,ge  #哥
 U+54E6: ó,é,ò,o  #哦
 U+54E7: chī,chi  #哧
 U+54E8: shào,shao  #哨
-U+54E9: lǐ,li,lī,lí  #哩
+U+54E9: lī,lǐ,li,lí  #哩
 U+54EA: nǎ,na,nuó,něi,né  #哪
 U+54EB: zú  #哫
 U+54ED: kū,ku  #哭
@@ -4147,7 +4147,7 @@ U+63B3: lǔ,luǒ  #掳
 U+63B4: guāi,guó  #掴
 U+63B7: zhì,zhí  #掷
 U+63B8: dǎn,shàn  #掸
-U+63BA: shān,càn,shǎn,chān,xiān  #掺
+U+63BA: chān,shān,càn,shǎn,xiān  #掺
 U+63BC: guàn  #掼
 U+63BD: pèng  #掽
 U+63BE: yuàn  #掾
@@ -9670,7 +9670,7 @@ U+8086: sì  #肆
 U+8087: zhào  #肇
 U+8089: ròu,rù  #肉
 U+808A: yì  #肊
-U+808B: lè,lē,lèi  #肋
+U+808B: lèi,lè,lē  #肋
 U+808C: jī  #肌
 U+808F: cào  #肏
 U+8090: gē  #肐
