@@ -549,7 +549,7 @@ U+5473: wèi,wei  #味
 U+5474: xǔ,hōu,hǒu,gòu  #呴
 U+5475: hē,ō,a,kē,ā  #呵
 U+5476: náo  #呶
-U+5477: xiá,gā,xiā  #呷
+U+5477: xiā,xiá,gā  #呷
 U+547C: hū,hu  #呼
 U+547E: dàn,dá  #呾
 U+547F: qū,qù  #呿
@@ -709,7 +709,7 @@ U+55C6: qiàng,qiāng,qiáng  #嗆
 U+55CC: ài,yì  #嗌
 U+55CE: ma,mǎ,má,mà,mā  #嗎
 U+55CF: chá,chā  #嗏
-U+55D1: kē,kè,hé  #嗑
+U+55D1: kè,hé,kē  #嗑
 U+55D5: rù,nòu  #嗕
 U+55D6: sōu  #嗖
 U+55D9: pǎng,bēng  #嗙
@@ -762,7 +762,7 @@ U+5674: pēn,pèn,fen,pen  #噴
 U+5677: xīn,heng,hěn,hèn  #噷
 U+567B: sài,sāi  #噻
 U+5682: làn,hǎn,lán,xiàn  #嚂
-U+5684: ǒ,huò,huō  #嚄
+U+5684: huò,ǒ,huō  #嚄
 U+568C: jì,jiē,zhāi,ji  #嚌
 U+5695: lū,lǔ,lu  #嚕
 U+5697: bō,bó,bào,pào  #嚗
@@ -2213,7 +2213,7 @@ U+69D3: gàng,gāng  #槓
 U+69D9: diān,zhěn,zhēn  #槙
 U+69DC: zuì,zhì  #槜
 U+69E6: yóng,yōng,róng  #槦
-U+69ED: cù,qī,qì,sè  #槭
+U+69ED: qì,cù,qī,sè  #槭
 U+69EE: sēn,sǎn  #槮
 U+69F3: jiǎng  #槳
 U+69F6: kuì,guì,guó  #槶
@@ -2589,7 +2589,7 @@ U+6E63: mǐn,hūn  #湣
 U+6E65: tú,tū  #湥
 U+6E67: yǒng,chōng  #湧
 U+6E69: dòng,zhòng  #湩
-U+6E6B: jiū,jiǎo,qiū  #湫
+U+6E6B: qiū,jiū,jiǎo  #湫
 U+6E6F: tāng,shāng,tang  #湯
 U+6E77: chuí,zhuāng,hún  #湷
 U+6E83: kuì,huì,xiè  #溃
@@ -2792,7 +2792,7 @@ U+7121: wú,mó,mú  #無
 U+7122: hōng,kòng  #焢
 U+7125: yuē,wò,ài  #焥
 U+7126: jiāo  #焦
-U+712F: zhuó,chāo,zhuō  #焯
+U+712F: zhuō,zhuó,chāo  #焯
 U+7131: yàn  #焱
 U+7144: zhōng,zhǒng  #煄
 U+7147: huī,yùn,xūn  #煇
@@ -3035,7 +3035,7 @@ U+7531: yóu  #由
 U+7532: jiǎ,jià,jia  #甲
 U+7538: diàn,diān,tián,shèng  #甸
 U+7539: pīng,píng  #甹
-U+753A: dīng,tǐng,tīng  #町
+U+753A: tǐng,dīng,tīng  #町
 U+753B: huà,hua  #画
 U+753D: quǎn,zhèn  #甽
 U+753F: méng  #甿

@@ -540,7 +540,7 @@ class TestRealData:
 
     def test_classification_counts(self, ps, real):
         result = ps.classify(*real)
-        assert (len(result.single), len(result.multi)) == (2152, 60)
+        assert (len(result.single), len(result.multi)) == (2153, 60)
         assert [texts(f) for f in result.overlap] == [
             ["强嘴拗舌", "强嘴"],
             ["薄寒中人", "中人"],

@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Default readings of 47 二级 characters (30 follow pinyin-data's pinyin.txt).
+"""Default readings of 47 二级 characters (29 follow pinyin-data's pinyin.txt).
 
 For these characters of the second level (二级, 序号 3501-6500 of the 通用规范
 汉字表) the first reading in overwrite.txt used to differ from pinyin.txt while
 the overwrite readings were a proper subset of pinyin.txt's. 30 of them carry no
 "->" / "?" doubt note in kMandarin_8105.txt (the source of pinyin.txt's first
 reading), so their first reading now follows pinyin.txt. The set of readings and
-the relative order of the others are unchanged. The other 17 are pinned as they
-are (11 kept, 6 undecided).
+the relative order of the others are unchanged. 嗑 is the exception: it keeps
+its old default kè on purpose. 11 characters keep their default because the
+kMandarin_8105 doubt note candidate equals it; 6 characters (町 呷 嚄 槭 湫 焯)
+take the doubt note candidate as the default, which differs from pinyin.txt.
 """
 
 from __future__ import annotations
@@ -31,7 +33,6 @@ SECOND_LEVEL_DEFAULTS = {
     "偈": ["jì", "jié"],
     "儋": ["dān", "dàn"],
     "剽": ["piāo", "piào"],
-    "嗑": ["kē", "kè", "hé"],
     "噢": ["ō", "yǔ"],
     "噫": ["yī", "yì"],
     "坳": ["ào", "āo"],
@@ -72,16 +73,31 @@ KEPT_DEFAULTS = {
     "隗": ["wěi", "kuí"],
 }
 
-# pending: doubt note candidate differs from both defaults; unchanged until decided
-PENDING_DEFAULTS = {
-    "呷": ["xiá", "gā", "xiā"],
-    "嚄": ["ǒ", "huò", "huō"],
-    "槭": ["cù", "qī", "qì", "sè"],
-    "湫": ["jiū", "jiǎo", "qiū"],
-    "焯": ["zhuó", "chāo", "zhuō"],
-    "町": ["dīng", "tǐng", "tīng"],
+# follow the kMandarin_8105 doubt note candidate (differs from pinyin.txt's first)
+NOTE_CANDIDATE_DEFAULTS = {
+    "町": ["tǐng", "dīng", "tīng"],
+    "呷": ["xiā", "xiá", "gā"],
+    "嚄": ["huò", "ǒ", "huō"],
+    "槭": ["qì", "cù", "qī", "sè"],
+    "湫": ["qiū", "jiū", "jiǎo"],
+    "焯": ["zhuō", "zhuó", "chāo"],
+}
+
+# differs from pinyin.txt (kē first) on purpose: the old default kè is kept
+INTENTIONAL_DEFAULTS = {
+    "嗑": ["kè", "hé", "kē"],
 }
 # cspell:enable
+
+
+ALL_PINNED = {
+    **SECOND_LEVEL_DEFAULTS,
+    **KEPT_DEFAULTS,
+    **NOTE_CANDIDATE_DEFAULTS,
+    **INTENTIONAL_DEFAULTS,
+}
+# characters whose default differs from pinyin.txt's first reading
+DIFFERS = {**KEPT_DEFAULTS, **NOTE_CANDIDATE_DEFAULTS, **INTENTIONAL_DEFAULTS}
 
 
 def _table(path: Path) -> dict[str, list[str]]:
@@ -104,16 +120,16 @@ def _nfc(readings: list[str]) -> list[str]:
 
 
 def test_counts():
-    assert len(SECOND_LEVEL_DEFAULTS) == 30
+    assert len(SECOND_LEVEL_DEFAULTS) == 29
     assert len(KEPT_DEFAULTS) == 11
-    assert len(PENDING_DEFAULTS) == 6
+    assert len(NOTE_CANDIDATE_DEFAULTS) == 6
+    assert len(INTENTIONAL_DEFAULTS) == 1
+    assert len(ALL_PINNED) == 47
 
 
-@pytest.mark.parametrize(
-    "char", list({**SECOND_LEVEL_DEFAULTS, **KEPT_DEFAULTS, **PENDING_DEFAULTS})
-)
+@pytest.mark.parametrize("char", list(ALL_PINNED))
 def test_merged_readings(char):
-    expected = {**SECOND_LEVEL_DEFAULTS, **KEPT_DEFAULTS, **PENDING_DEFAULTS}[char]
+    expected = ALL_PINNED[char]
     merged = _table(MERGED)
     assert merged[char] == _nfc(expected)
     assert len(set(merged[char])) == len(merged[char])
@@ -129,8 +145,26 @@ def test_default_matches_pinyin_data(char):
 
 
 @pytest.mark.skipif(not PINYIN_TXT.exists(), reason="pinyin-data submodule is empty")
-@pytest.mark.parametrize("char", list({**KEPT_DEFAULTS, **PENDING_DEFAULTS}))
-def test_kept_and_pending_differ_from_pinyin_data(char):
+@pytest.mark.parametrize("char", list(DIFFERS))
+def test_kept_candidate_and_intentional_differ_from_pinyin_data(char):
     pinyin = _table(PINYIN_TXT)
-    expected = {**KEPT_DEFAULTS, **PENDING_DEFAULTS}[char]
+    expected = DIFFERS[char]
     assert pinyin[char][0] != _nfc(expected)[0]
+
+
+K8105 = ROOT / "res" / "pinyin-data" / "kMandarin_8105.txt"
+
+
+@pytest.mark.skipif(not K8105.exists(), reason="pinyin-data submodule is empty")
+@pytest.mark.parametrize("char", list(NOTE_CANDIDATE_DEFAULTS))
+def test_note_candidate_matches_the_8105_doubt_note(char):
+    notes = {}
+    for line in K8105.read_text(encoding="utf-8").splitlines():
+        if line.startswith("U+") and "->" in line:
+            code, rest = line.split(":", 1)
+            notes[chr(int(code[2:], 16))] = unicodedata.normalize(
+                "NFC", rest.split("->")[1].strip()
+            )
+    assert notes[char] == unicodedata.normalize("NFC", NOTE_CANDIDATE_DEFAULTS[char][0])
+    pinyin = _table(PINYIN_TXT)
+    assert set(NOTE_CANDIDATE_DEFAULTS[char]) <= set(_nfc(pinyin[char]))
