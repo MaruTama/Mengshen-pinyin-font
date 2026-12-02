@@ -327,7 +327,7 @@ U+4F64: wǎ  #佤
 U+4F65: qiān  #佥
 U+4F67: kǎ  #佧
 U+4F69: pèi  #佩
-U+4F6A: huái,huí  #佪
+U+4F6A: huí,huái  #佪
 U+4F6B: hè,gé  #佫
 U+4F6C: lǎo  #佬
 U+4F6E: gé  #佮
@@ -561,7 +561,7 @@ U+5099: bèi  #備
 U+509A: xiào  #傚
 U+509B: yóng,róng,yǒng  #傛
 U+509C: yáo  #傜
-U+509D: tà,tàn  #傝
+U+509D: tàn,tà  #傝
 U+509E: suō  #傞
 U+50A2: jiā  #傢
 U+50A3: dǎi  #傣
@@ -573,7 +573,7 @@ U+50AC: cuī  #催
 U+50AD: yōng,yóng,yòng  #傭
 U+50AE: zāo,cáo  #傮
 U+50AF: zǒng  #傯
-U+50B0: péng,bēng  #傰
+U+50B0: bēng,péng  #傰
 U+50B1: sǒng  #傱
 U+50B2: ào  #傲
 U+50B3: chuán,zhuàn  #傳
@@ -593,7 +593,7 @@ U+50C4: piāo,piào,biāo  #僄
 U+50C5: jǐn,jìn,fù,nú  #僅
 U+50C6: liàn  #僆
 U+50C7: lù  #僇
-U+50C8: màn,mán  #僈
+U+50C8: mán,màn  #僈
 U+50C9: qiān  #僉
 U+50CA: xiān  #僊
 U+50CB: làn,qiú,tàn,tǎn  #僋
@@ -636,7 +636,7 @@ U+5100: yí  #儀
 U+5102: nóng  #儂
 U+5103: shàn,chán,tǎn  #儃
 U+5104: yì,yī  #億
-U+5105: dāng,dàng  #儅
+U+5105: dàng,dāng  #儅
 U+5106: jǐng  #儆
 U+5107: xuān  #儇
 U+5108: kuài  #儈
@@ -1772,7 +1772,7 @@ U+5720: yà  #圠
 U+5722: tǐng  #圢
 U+5723: shèng,kū  #圣
 U+5728: zài,zai  #在
-U+5729: yú,wéi,xū  #圩
+U+5729: wéi,xū,yú  #圩
 U+572A: gē,yì  #圪
 U+572B: ào,yù,zhūn  #圫
 U+572C: wū  #圬
@@ -1959,7 +1959,7 @@ U+5823: yú  #堣
 U+5824: dī,tí  #堤
 U+5825: máo,móu,wǔ  #堥
 U+5827: ruán  #堧
-U+5828: ài,è,yè  #堨
+U+5828: è,ài,yè  #堨
 U+5829: gèng  #堩
 U+582A: kān  #堪
 U+582C: yú  #堬
@@ -2278,7 +2278,7 @@ U+59E4: gòu,dù  #姤
 U+59E5: lǎo,lao,mǔ  #姥
 U+59E6: jiān  #姦
 U+59E8: yí  #姨
-U+59E9: nián,niàn  #姩
+U+59E9: niàn,nián  #姩
 U+59EA: zhí  #姪
 U+59EC: jī,zhěn  #姬
 U+59ED: xiàn  #姭
@@ -2403,7 +2403,7 @@ U+5A95: ān,yǎn  #媕
 U+5A96: yīng  #媖
 U+5A97: xuān  #媗
 U+5A9A: mèi  #媚
-U+5A9B: yuán,yuàn  #媛
+U+5A9B: yuàn,yuán  #媛
 U+5A9C: zhēn,zhēng  #媜
 U+5A9D: qiū  #媝
 U+5A9E: tí,shì  #媞
@@ -3047,7 +3047,7 @@ U+5E11: tǎng,nú  #帑
 U+5E14: pèi  #帔
 U+5E15: pà  #帕
 U+5E16: tiē,tiě,tiè  #帖
-U+5E17: fú,bō  #帗
+U+5E17: bō,fú  #帗
 U+5E18: lián  #帘
 U+5E19: zhì  #帙
 U+5E1A: zhǒu,zhou  #帚
@@ -3941,7 +3941,7 @@ U+62B4: yè  #抴
 U+62B5: dǐ,zhǐ  #抵
 U+62B6: chì  #抶
 U+62B8: zā,jiā  #抸
-U+62B9: mǒ,mò,mā  #抹
+U+62B9: mǒ,mā,mò  #抹
 U+62BB: shèn,chēn  #抻
 U+62BC: yā,yá  #押
 U+62BD: chōu,chou  #抽
@@ -4136,7 +4136,7 @@ U+63A7: kòng  #控
 U+63A8: tuī  #推
 U+63A9: yǎn  #掩
 U+63AA: cuò  #措
-U+63AB: zōu,zhōu,chōu  #掫
+U+63AB: zhōu,zōu,chōu  #掫
 U+63AC: jú,jū  #掬
 U+63AD: tiàn  #掭
 U+63AE: qián  #掮
@@ -4194,7 +4194,7 @@ U+63EE: huī,hún  #揮
 U+63EF: gēng,gèng,gèn  #揯
 U+63F0: chòng,dǒng  #揰
 U+63F1: xiāo  #揱
-U+63F2: shé,dié,yè  #揲
+U+63F2: dié,shé,yè  #揲
 U+63F3: xiē  #揳
 U+63F4: yuán  #援
 U+63F5: qián,jiàn,jiǎn  #揵
@@ -4787,7 +4787,7 @@ U+6713: tiào,tiǎo  #朓
 U+6714: shuò  #朔
 U+6715: zhèn  #朕
 U+6717: lǎng,lang  #朗
-U+6718: juān,zuī  #朘
+U+6718: zuī,juān  #朘
 U+671B: wàng,wang  #望
 U+671D: cháo,zhāo,zhū  #朝
 U+671F: qī,jī,qí  #期
@@ -4809,7 +4809,7 @@ U+6733: bā  #朳
 U+6734: pǔ,pú,pò,piáo,pō  #朴
 U+6735: duǒ,duo,duō  #朵
 U+6738: lì  #朸
-U+6739: qiú,guǐ  #朹
+U+6739: guǐ,qiú  #朹
 U+673A: jī,jǐ  #机
 U+673B: jiū  #朻
 U+673C: bǐ  #朼
@@ -5404,7 +5404,7 @@ U+6A4E: fán,fǎn  #橎
 U+6A4F: zhǎn,jiǎn  #橏
 U+6A50: tuó  #橐
 U+6A51: lǎo,liáo  #橑
-U+6A54: tuí,dūn  #橔
+U+6A54: dūn,tuí  #橔
 U+6A55: chēng  #橕
 U+6A56: táng,chēng  #橖
 U+6A58: jú  #橘
@@ -5649,7 +5649,7 @@ U+6BB3: shū  #殳
 U+6BB4: ōu,qū  #殴
 U+6BB5: duàn  #段
 U+6BB6: zhù  #殶
-U+6BB7: yīn,yǐn,yān  #殷
+U+6BB7: yīn,yān,yǐn  #殷
 U+6BBA: shā,shài,shà,sha  #殺
 U+6BBC: ké,qiào,què,ke  #殼
 U+6BBD: xiáo,yáo,xiào  #殽
@@ -6067,7 +6067,7 @@ U+6DAE: shuàn  #涮
 U+6DAF: yá  #涯
 U+6DB2: yè,yì  #液
 U+6DB3: kōng,náng  #涳
-U+6DB4: wò,wǎn,yuān  #涴
+U+6DB4: wò,yuān,wǎn  #涴
 U+6DB5: hán,han  #涵
 U+6DB7: dōng,dòng  #涷
 U+6DB8: hé,hào  #涸
@@ -6553,7 +6553,7 @@ U+700A: pán  #瀊
 U+700B: shěn,chén  #瀋
 U+700C: biāo  #瀌
 U+700D: chán  #瀍
-U+700E: miè,mò  #瀎
+U+700E: mò,miè  #瀎
 U+700F: liú,liū  #瀏
 U+7011: pù,bào  #瀑
 U+7014: gǔ  #瀔
@@ -6679,7 +6679,7 @@ U+70B5: dōng,tóng,tōng  #炵
 U+70B7: zhù  #炷
 U+70B8: zhà,zhá,dàn  #炸
 U+70B9: diǎn,dian  #点
-U+70BA: wéi,wèi  #為
+U+70BA: wèi,wéi  #為
 U+70BB: shí  #炻
 U+70BC: liàn,làn  #炼
 U+70BD: chì  #炽
@@ -6693,7 +6693,7 @@ U+70C6: xíng,héng  #烆
 U+70C7: quàn,quǎn  #烇
 U+70C8: liè  #烈
 U+70CA: yáng,yàng  #烊
-U+70CB: xiāo,xiū  #烋
+U+70CB: xiū,xiāo  #烋
 U+70CD: xiǎn  #烍
 U+70CE: yín  #烎
 U+70CF: wū,wù  #烏
@@ -7191,7 +7191,7 @@ U+7372: huò,huái  #獲
 U+7373: nóu,nòu,rú  #獳
 U+7374: měng,méng  #獴
 U+7375: liè,què,xí  #獵
-U+7376: náo,nǎo,yōu  #獶
+U+7376: nǎo,yōu,náo  #獶
 U+7377: guǎng  #獷
 U+7378: shòu  #獸
 U+737A: tà,tǎ  #獺
@@ -7450,7 +7450,7 @@ U+74B8: bīn,pián  #璸
 U+74BA: wèn  #璺
 U+74BB: zuǐ  #璻
 U+74BD: xǐ,xī  #璽
-U+74BE: jì,zī  #璾
+U+74BE: zī,jì  #璾
 U+74BF: xuán  #璿
 U+74C0: ruǎn  #瓀
 U+74C1: huò,wò  #瓁
@@ -7573,13 +7573,13 @@ U+7576: dāng,dàng,dǎng,dang  #當
 U+7577: zhuó,zhuì  #畷
 U+7578: jī  #畸
 U+7579: wǎn  #畹
-U+757D: tuǎn,tǔn  #畽
+U+757D: tǔn,tuǎn  #畽
 U+757E: léi  #畾
 U+757F: jī,qí  #畿
 U+7580: chā  #疀
 U+7581: liú  #疁
 U+7583: tuǎn,tǔn  #疃
-U+7584: lín,lìn  #疄
+U+7584: lìn,lín  #疄
 U+7586: jiāng,qiáng  #疆
 U+7587: chóu  #疇
 U+758A: dié,dá  #疊
@@ -7861,7 +7861,7 @@ U+76EF: dīng  #盯
 U+76F0: gǎn,gàn  #盰
 U+76F1: xū  #盱
 U+76F2: máng,mang  #盲
-U+76F3: máng,wàng  #盳
+U+76F3: wàng,máng  #盳
 U+76F4: zhí  #直
 U+76F5: qì  #盵
 U+76F7: tián,xuán,xián,mín  #盷
@@ -8204,7 +8204,7 @@ U+78C1: cí  #磁
 U+78C3: sī,tí  #磃
 U+78C4: táng  #磄
 U+78C5: bàng,pāng,páng,bèng  #磅
-U+78C8: kuǐ,wěi  #磈
+U+78C8: wěi,kuǐ  #磈
 U+78C9: sǎng  #磉
 U+78CA: lěi  #磊
 U+78CB: cuō  #磋
@@ -8529,7 +8529,7 @@ U+7A8C: jiào,liáo,liù  #窌
 U+7A8D: qiào  #窍
 U+7A8E: diào  #窎
 U+7A8F: wū  #窏
-U+7A90: wā,guī  #窐
+U+7A90: guī,wā  #窐
 U+7A91: yáo  #窑
 U+7A92: zhì  #窒
 U+7A94: yào,yǎo  #窔
@@ -8650,7 +8650,7 @@ U+7B46: bǐ  #筆
 U+7B47: qióng  #筇
 U+7B48: guā,kuò  #筈
 U+7B49: děng  #等
-U+7B4A: jiǎo,xiáo,jiào  #筊
+U+7B4A: xiáo,jiǎo,jiào  #筊
 U+7B4B: jīn,jin  #筋
 U+7B4C: quán  #筌
 U+7B4D: sǔn  #筍
@@ -8692,13 +8692,13 @@ U+7B7C: yún,xūn  #筼
 U+7B7E: qiān  #签
 U+7B80: jiǎn  #简
 U+7B82: lái  #箂
-U+7B84: pái,bēi,bǐ,bī,bì  #箄
+U+7B84: bǐ,bēi,bī,bì,pái  #箄
 U+7B85: bì  #箅
 U+7B87: gè,gě,ge  #箇
 U+7B88: tái,chí  #箈
 U+7B8A: yū  #箊
 U+7B8B: jiān  #箋
-U+7B8C: zhào,dào  #箌
+U+7B8C: dào,zhào  #箌
 U+7B8D: gū  #箍
 U+7B8E: chí  #箎
 U+7B8F: zhēng,zheng  #箏
@@ -8785,7 +8785,7 @@ U+7BFE: miè  #篾
 U+7BFF: tuán,zhuān  #篿
 U+7C00: zé  #簀
 U+7C01: xǐ,shāi  #簁
-U+7C02: guó,guì  #簂
+U+7C02: guì,guó  #簂
 U+7C03: yí  #簃
 U+7C05: chǎn  #簅
 U+7C06: kòu  #簆
@@ -9239,7 +9239,7 @@ U+7E77: náo,nǒng  #繷
 U+7E78: suì  #繸
 U+7E79: yì,shì  #繹
 U+7E7A: shā,shǎi  #繺
-U+7E7B: rú,xū  #繻
+U+7E7B: xū,rú  #繻
 U+7E7C: jì  #繼
 U+7E7D: bīn  #繽
 U+7E7E: qiǎn  #繾
@@ -9688,7 +9688,7 @@ U+809F: wū,wò  #肟
 U+80A0: cháng,chang  #肠
 U+80A1: gǔ,gu  #股
 U+80A2: zhī,zhi  #肢
-U+80A3: qín,hán,hàn  #肣
+U+80A3: hán,hàn,qín  #肣
 U+80A4: fū,fǔ  #肤
 U+80A5: féi  #肥
 U+80A9: jiān,jian  #肩
@@ -9810,7 +9810,7 @@ U+813A: cuì,cuī,suì  #脺
 U+813D: shuí  #脽
 U+813E: pí  #脾
 U+813F: biāo  #脿
-U+8143: juàn,kuì,quán,quān  #腃
+U+8143: kuì,quān,quán,juàn  #腃
 U+8144: chuí,zhuī,hóu,chuái  #腄
 U+8146: tiǎn  #腆
 U+8147: něi  #腇
@@ -10456,7 +10456,7 @@ U+845F: huáng  #葟
 U+8460: shēn  #葠
 U+8461: pú  #葡
 U+8463: dǒng  #董
-U+8465: qián,jiàn  #葥
+U+8465: jiàn,qián  #葥
 U+8466: wěi  #葦
 U+8467: bó  #葧
 U+8468: wēi  #葨
@@ -10558,7 +10558,7 @@ U+84E7: diào,tiáo,dí  #蓧
 U+84E8: xiū,tiāo,tiáo  #蓨
 U+84E9: mào,mǎo  #蓩
 U+84EA: tōng  #蓪
-U+84EB: zhú,chù  #蓫
+U+84EB: chù,zhú  #蓫
 U+84EC: péng,peng  #蓬
 U+84EE: lián,liǎn  #蓮
 U+84EF: cōng  #蓯
@@ -10792,7 +10792,7 @@ U+8604: qí,jī  #蘄
 U+8605: héng  #蘅
 U+8606: lú,hù,lu  #蘆
 U+8607: sū,sù  #蘇
-U+8609: máng,méng  #蘉
+U+8609: méng,máng  #蘉
 U+860A: yùn,wēn  #蘊
 U+860B: píng,pín,pēng  #蘋
 U+860C: yǔ,yù  #蘌
@@ -11137,7 +11137,7 @@ U+87AE: dì  #螮
 U+87AF: áo  #螯
 U+87B0: lù  #螰
 U+87B1: wèi  #螱
-U+87B2: dié,zhì  #螲
+U+87B2: zhì,dié  #螲
 U+87B3: táng  #螳
 U+87B4: chén  #螴
 U+87B5: piāo  #螵
@@ -11666,7 +11666,7 @@ U+8A72: gāi  #該
 U+8A73: xiáng,yáng,xiang  #詳
 U+8A74: wēi,huì  #詴
 U+8A75: shēn  #詵
-U+8A76: chóu,zhòu  #詶
+U+8A76: zhòu,chóu  #詶
 U+8A77: tóng,dòng  #詷
 U+8A79: zhān  #詹
 U+8A7A: míng,mìng,zhào  #詺
@@ -12182,7 +12182,7 @@ U+8CF3: zāi  #賳
 U+8CF4: lài  #賴
 U+8CF5: fèng  #賵
 U+8CF8: shèng  #賸
-U+8CF9: ài,yì  #賹
+U+8CF9: yì,ài  #賹
 U+8CFA: zhuàn,zuàn  #賺
 U+8CFB: fù  #賻
 U+8CFC: gòu  #購
@@ -12666,7 +12666,7 @@ U+8F54: lín,lìn  #轔
 U+8F55: gé  #轕
 U+8F56: sè  #轖
 U+8F57: kǎn  #轗
-U+8F58: huàn,huán  #轘
+U+8F58: huán,huàn  #轘
 U+8F59: yǐ  #轙
 U+8F5A: jí  #轚
 U+8F5B: duì,zhuì  #轛
@@ -13061,7 +13061,7 @@ U+9139: zōu  #鄹
 U+913A: kuàng,guǎng  #鄺
 U+913B: liǎn  #鄻
 U+913E: yōu  #鄾
-U+913F: qí,jī  #鄿
+U+913F: jī,qí  #鄿
 U+9140: yàn,yān,yǎn  #酀
 U+9141: chán  #酁
 U+9142: cuó,zàn,cuán  #酂
@@ -13210,7 +13210,7 @@ U+91F5: chāi,chā  #釵
 U+91F7: tǔ  #釷
 U+91F8: xì,xī  #釸
 U+91F9: nǚ  #釹
-U+91FD: pī,pì,zhāo  #釽
+U+91FD: pì,pī,zhāo  #釽
 U+91FF: yín,jīn  #釿
 U+9200: bā,bǎ,pá,bá  #鈀
 U+9201: fāng  #鈁
@@ -13251,7 +13251,7 @@ U+9234: líng  #鈴
 U+9236: yí,sì,cí,tái  #鈶
 U+9237: gū,gǔ,gú,gù  #鈷
 U+9238: bá,bó  #鈸
-U+9239: pí,pī  #鈹
+U+9239: pī,pí  #鈹
 U+923A: yù  #鈺
 U+923D: bù,bū  #鈽
 U+923E: yòu,yóu,zhòu  #鈾
@@ -13570,7 +13570,7 @@ U+93FC: suǒ,sè  #鏼
 U+93FD: xiù,yòu  #鏽
 U+93FE: sǎn,xiàn,sà  #鏾
 U+93FF: chēng  #鏿
-U+9400: guì,kuì  #鐀
+U+9400: kuì,guì  #鐀
 U+9403: náo,nào  #鐃
 U+9406: suì  #鐆
 U+9407: fán  #鐇
@@ -14022,7 +14022,7 @@ U+961F: duì,zhuì  #队
 U+9620: xùn,xìn  #阠
 U+9621: qiān  #阡
 U+9622: wù  #阢
-U+9623: yì,gài  #阣
+U+9623: gài,yì  #阣
 U+9624: tuó,yǐ,zhì  #阤
 U+9628: è,ài  #阨
 U+962A: bǎn  #阪
@@ -14190,7 +14190,7 @@ U+96F8: án  #雸
 U+96F9: báo,bó  #雹
 U+96FA: wù,méng  #雺
 U+96FB: diàn  #電
-U+96FD: hū,hù  #雽
+U+96FD: hù,hū  #雽
 U+96FE: wù  #雾
 U+96FF: zhào,diào  #雿
 U+9700: xū,rú,xu  #需
@@ -14518,7 +14518,7 @@ U+98BA: yáng  #颺
 U+98BB: yáo,yào  #颻
 U+98BC: sōu  #颼
 U+98BD: kǎi  #颽
-U+98BE: sāo,sōu  #颾
+U+98BE: sōu,sāo  #颾
 U+98BF: fán,fān  #颿
 U+98C0: liú  #飀
 U+98C1: xí  #飁
@@ -14954,7 +14954,7 @@ U+9AFD: zhuā  #髽
 U+9AFE: shāo  #髾
 U+9B01: lì  #鬁
 U+9B03: zōng  #鬃
-U+9B04: tì,dí  #鬄
+U+9B04: dí,tì  #鬄
 U+9B05: péng  #鬅
 U+9B06: sōng  #鬆
 U+9B08: quán  #鬈
@@ -15040,7 +15040,7 @@ U+9B77: yóu  #魷
 U+9B7A: hé,gě  #魺
 U+9B7B: xiá  #魻
 U+9B7C: qū  #魼
-U+9B7D: hān,hán  #魽
+U+9B7D: hán,hān  #魽
 U+9B7E: pī,pí  #魾
 U+9B80: tuó  #鮀
 U+9B82: qiú  #鮂
@@ -15062,7 +15062,7 @@ U+9BA2: zhū  #鮢
 U+9BA4: liè  #鮤
 U+9BA5: luò,gé  #鮥
 U+9BA6: tóng  #鮦
-U+9BA8: qí,yì  #鮨
+U+9BA8: yì,qí  #鮨
 U+9BAA: wěi  #鮪
 U+9BAB: jiāo  #鮫
 U+9BAD: guī,xié,guì  #鮭
@@ -15392,7 +15392,7 @@ U+9D88: qī  #鶈
 U+9D89: chún,tuán  #鶉
 U+9D8A: gēng  #鶊
 U+9D8B: jū  #鶋
-U+9D8C: qū,jué  #鶌
+U+9D8C: jué,qū  #鶌
 U+9D90: shù  #鶐
 U+9D92: chì  #鶒
 U+9D94: róu  #鶔
@@ -15699,7 +15699,7 @@ U+9EFE: mǐn,miǎn,měng  #黾
 U+9EFF: yuán  #黿
 U+9F00: cù  #鼀
 U+9F01: qù  #鼁
-U+9F06: měng,méng  #鼆
+U+9F06: méng,měng  #鼆
 U+9F07: áo  #鼇
 U+9F09: tuó  #鼉
 U+9F0A: bì  #鼊
