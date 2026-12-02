@@ -15,6 +15,9 @@ phrases.txt の書式: 1 行に 1 語句、`語句: 読み/読み/...`（字ご�
   語句と、それを含む語句（含み合いでつながった語句をまとめて 1 つの族にする）
 - 複数字置換: 残りのうち、既定でない読みの字が 2 個以上の語句
 - 1 字置換: 残りのうち、既定でない読みの字が 0〜1 個の語句
+
+どの組も rule_order（語が長い順、同じ長さなら文字コード順）で並べる。重なり語句の
+族どうしは族の最長の語句で並べる。だから phrases.txt の行の順は結果に効かない。
 """
 
 import os
@@ -49,8 +52,16 @@ class Phrase(NamedTuple):
 class Classification:
     single: List[Phrase] = field(default_factory=list)
     multi: List[Phrase] = field(default_factory=list)
-    # 族のリスト。族の中は長い語句が先（同じ長さは表の順）
+    # 族のリスト。族の中は長い語句が先（同じ長さは文字コード順）
     overlap: List[List[Phrase]] = field(default_factory=list)
+
+
+def rule_order(phrase: Phrase) -> Tuple[int, str]:
+    """生成物の並び順の鍵: 語が長い順、同じ長さなら語の文字コード順。
+
+    表の行の順には依らない（phrases.txt をどう並べ替えても生成物は同じ）。
+    """
+    return (-len(phrase.text), phrase.text)
 
 
 def parse_phrases(text: str, name: str = "phrases.txt") -> List[Phrase]:
@@ -177,7 +188,10 @@ def linked_pairs(
 def _families(
     phrases: List[Phrase], linked: List[Tuple[Phrase, Phrase]]
 ) -> List[List[Phrase]]:
-    """含み合いでつながった語句をまとめる。族は最初の語句の表の順に並べる。"""
+    """含み合いでつながった語句をまとめる。
+
+    族の中は rule_order、族どうしは族の最長の語句（= 族の先頭）の rule_order。
+    """
     parent = {p.text: p.text for p in phrases}
 
     def root(text: str) -> str:
@@ -192,9 +206,8 @@ def _families(
     for phrase in phrases:
         if phrase.text in members:
             groups.setdefault(root(phrase.text), []).append(phrase)
-    return [
-        sorted(group, key=lambda p: (-len(p.text), p.line)) for group in groups.values()
-    ]
+    families = [sorted(group, key=rule_order) for group in groups.values()]
+    return sorted(families, key=lambda family: rule_order(family[0]))
 
 
 def classify(phrases: List[Phrase], table: Table) -> Classification:
@@ -208,6 +221,8 @@ def classify(phrases: List[Phrase], table: Table) -> Classification:
             result.multi.append(phrase)
         else:
             result.single.append(phrase)
+    result.single.sort(key=rule_order)
+    result.multi.sort(key=rule_order)
     return result
 
 

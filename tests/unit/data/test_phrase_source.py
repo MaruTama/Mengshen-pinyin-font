@@ -324,10 +324,10 @@ class TestClassify:
         result = ps.classify(items, TABLE)
         assert texts(result.single) == ["阿谀"]
         assert result.multi == []
-        # 族は最初の語句の順。族の中は長い語句が先（同じ長さは表の順）
+        # 族どうしは族の最長の語句（長い順、同じ長さは文字コード順）。族の中は長い語句が先（同じ長さは文字コード順）
         assert [texts(f) for f in result.overlap] == [
+            ["压轴子", "大轴子", "轴子"],
             ["背着手", "着手"],
-            ["大轴子", "压轴子", "轴子"],
         ]
 
     def test_repeated_char_is_counted_per_position(self, ps):
@@ -475,9 +475,10 @@ class TestDeriveOverlap:
         families = ps.classify(phrases(ps, *FAMILY_LINES), TABLE).overlap
         data = ps.derive_overlap(families, TABLE)
         assert data == MASTER_OVERLAP
-        # 規則の順（最初に一致した規則だけが働く）と lookup の順も同じ
-        assert list(data["patterns"]) == list(MASTER_OVERLAP["patterns"])
-        assert list(data["lookup_table"]["lookup_overlap_0"]) == ["着", "轴", "子"]
+        # 規則の順（最初に一致した規則だけが働く）と lookup の順
+        # 並びは族の順（族の最長の語句が長い順、同じ長さは文字コード順）
+        assert list(data["patterns"]) == ["压轴子", "大轴子", "背着手", "着手"]
+        assert list(data["lookup_table"]["lookup_overlap_0"]) == ["轴", "子", "着"]
 
     def test_ss_numbers_follow_the_reading_order(self, ps):
         table = dict(TABLE, 着=["zhuó", "zháo", "zhe"])
@@ -527,8 +528,8 @@ class TestRealData:
         assert [texts(f) for f in result.overlap] == [
             ["强嘴拗舌", "强嘴"],
             ["薄寒中人", "中人"],
+            ["压轴子", "大轴子", "轴子"],
             ["背着手", "着手"],
-            ["大轴子", "压轴子", "轴子"],
             ["闹哄哄", "闹哄"],
         ]
 

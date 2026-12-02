@@ -5,9 +5,9 @@
             "拗": "拗.ss02",
             "薄": "薄.ss02",
             "中": "中.ss02",
-            "着": "着.ss05",
             "轴": "轴.ss02",
             "子": "子.ss02",
+            "着": "着.ss05",
             "哄": "哄.ss02"
         }
     },
@@ -57,6 +57,34 @@
                 }
             ]
         },
+        "压轴子": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "压": null
+                },
+                {
+                    "轴": "lookup_overlap_0"
+                },
+                {
+                    "子": "lookup_overlap_0"
+                }
+            ]
+        },
+        "大轴子": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "大": null
+                },
+                {
+                    "轴": "lookup_overlap_0"
+                },
+                {
+                    "子": "lookup_overlap_0"
+                }
+            ]
+        },
         "背着手": {
             "ignore": "背 着' 手",
             "pattern": [
@@ -79,34 +107,6 @@
                 },
                 {
                     "手": null
-                }
-            ]
-        },
-        "大轴子": {
-            "ignore": null,
-            "pattern": [
-                {
-                    "大": null
-                },
-                {
-                    "轴": "lookup_overlap_0"
-                },
-                {
-                    "子": "lookup_overlap_0"
-                }
-            ]
-        },
-        "压轴子": {
-            "ignore": null,
-            "pattern": [
-                {
-                    "压": null
-                },
-                {
-                    "轴": "lookup_overlap_0"
-                },
-                {
-                    "子": "lookup_overlap_0"
                 }
             ]
         },
