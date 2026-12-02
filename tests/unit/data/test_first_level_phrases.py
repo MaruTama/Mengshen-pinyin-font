@@ -91,6 +91,8 @@ EXPECTED_PHRASES = {
     "咖哩": "gā/lí",
     "咖喱": "gā/lí",
     "名刹": "míng/chà",
+    # 媛 yuàn default (pinyin-data); 婵媛 is chán yuán on 汉典
+    "婵媛": "chán/yuán",
 }
 # cspell:enable
 
