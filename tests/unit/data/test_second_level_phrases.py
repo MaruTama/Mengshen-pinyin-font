@@ -19,6 +19,8 @@ PHRASES = ROOT / "res" / "phonics" / "duo_yin_zi" / "phrases.txt"
 # word -> reading
 # cspell:disable
 EXPECTED_PHRASES = {
+    # 佝 gōu default (CC-CEDICT, confirmed by the user; 汉典 says gōu/mào)
+    "佝瞀": "kòu/mào",
     # 侗 dòng default
     "倥侗": "kōng/tóng",
     # 儋 dān default
