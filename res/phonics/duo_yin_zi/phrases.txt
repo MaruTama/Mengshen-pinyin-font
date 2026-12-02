@@ -1914,3 +1914,348 @@
 轴子: zhóu/zǐ
 大轴子: dà/zhòu/zi
 压轴子: yā/zhòu/zi
+
+# 一级 119 字の既定の読みを pinyin-data に揃えたあとも、旧い既定の読みで読む語（PR 104）
+
+# 哄: hōng で読む語（既定は hǒng）
+哄传: hōng/chuán
+哄动: hōng/dòng
+哄抢: hōng/qiǎng
+哄笑: hōng/xiào
+哄闹: hōng/nào
+闹哄: nào/hōng
+一哄而上: yì/hōng/ér/shàng
+趁哄打劫: chèn/hōng/dǎ/jié
+乱哄哄: luàn/hōng/hōng
+闹哄哄: nào/hōng/hōng
+
+# 哄: hòng で読む語（既定は hǒng、旧い既定は hōng）
+一哄而起: yī/hòng/ér/qǐ
+
+# 曲: qǔ で読む語（既定は qū）
+作曲: zuò/qǔ
+俗曲: sú/qǔ
+俚曲: lǐ/qǔ
+元曲: yuán/qǔ
+剧曲: jù/qǔ
+北曲: běi/qǔ
+夜曲: yè/qǔ
+套曲: tào/qǔ
+小曲: xiǎo/qǔ
+序曲: xù/qǔ
+度曲: dù/qǔ
+散曲: sǎn/qǔ
+昆曲: kūn/qǔ
+曲剧: qǔ/jù
+曲子: qǔ/zi
+曲目: qǔ/mù
+琴曲: qín/qǔ
+舞曲: wǔ/qǔ
+词曲: cí/qǔ
+谱曲: pǔ/qǔ
+选曲: xuǎn/qǔ
+配曲: pèi/qǔ
+金曲: jīn/qǔ
+三部曲: sān/bù/qǔ
+交响曲: jiāo/xiǎng/qǔ
+催眠曲: cuī/mián/qǔ
+旋曲: xuán/qǔ
+前奏曲: qián/zòu/qǔ
+协奏曲: xié/zòu/qǔ
+间奏曲: jiān/zòu/qǔ
+变奏曲: biàn/zòu/qǔ
+安魂曲: ān/hún/qǔ
+幻想曲: huàn/xiǎng/qǔ
+摇篮曲: yáo/lán/qǔ
+狂想曲: kuáng/xiǎng/qǔ
+独奏曲: dú/zòu/qǔ
+畅想曲: chàng/xiǎng/qǔ
+练习曲: liàn/xí/qǔ
+船夫曲: chuán/fū/qǔ
+一曲阳关: yī/qǔ/yáng/guān
+千里一曲: qiān/lǐ/yī/qǔ
+同工异曲: tóng/gōng/yì/qǔ
+周郎顾曲: zhōu/láng/gù/qǔ
+异曲同工: yì/qǔ/tóng/gōng
+改曲易调: gǎi/qǔ/yì/diào
+曲不离口: qǔ/bù/lí/kǒu
+曲终奏雅: qǔ/zhōng/zòu/yǎ
+曲高和寡: qǔ/gāo/hè/guǎ
+淫词艳曲: yín/cí/yàn/qǔ
+清辞丽曲: qīng/cí/lì/qǔ
+薮中荆曲: sǒu/zhōng/jīng/qǔ
+顾曲周郎: gù/qǔ/zhōu/láng
+
+# 拗: niù で読む語（既定は ǎo）
+执拗: zhí/niù
+拗不过: niù/bù/guò
+三不拗六: sān/bù/niù/liù
+四不拗六: sì/bù/niù/liù
+强嘴拗舌: jiàng/zuǐ/niù/shé
+
+# 着: zháo で読む語（既定は zhe）
+找着: zhǎo/zháo
+点着: diǎn/zháo
+熏着: xùn/zháo
+猜着: cāi/zháo
+着忙: zháo/máng
+着慌: zháo/huāng
+着火: zháo/huǒ
+着风: zháo/fēng
+着魔: zháo/mó
+睡着: shuì/zháo
+蒙着: mēng/zháo
+该着: gāi/zháo
+不犯着: bù/fàn/zháo
+摸不着: mō/bù/zháo
+数不着: shǔ/bù/zháo
+犯不着: fàn/bù/zháo
+犯得着: fàn/de/zháo
+说不着: shuō/bù/zháo
+摸头不着: mō/tóu/bù/zháo
+摸门不着: mō/mén/bù/zháo
+歪打正着: wāi/dǎ/zhèng/zháo
+百下百着: bǎi/xià/bǎi/zháo
+知疼着热: zhī/téng/zháo/rè
+知疼着痒: zhī/téng/zháo/yǎng
+
+# 舍: shè で読む語（既定は shě）
+农舍: nóng/shè
+寒舍: hán/shè
+房舍: fáng/shè
+旅舍: lǚ/shè
+村舍: cūn/shè
+校舍: xiào/shè
+瓦舍: wǎ/shè
+田舍: tián/shè
+舍亲: shè/qīn
+舍监: shè/jiān
+茅舍: máo/shè
+邻舍: lín/shè
+左邻右舍: zuǒ/lín/yòu/shè
+打家劫舍: dǎ/jiā/jié/shè
+白云亲舍: bái/yún/qīn/shè
+百舍重茧: bǎi/shè/chóng/jiǎn
+百舍重趼: bǎi/shè/chóng/jiǎn
+筑舍道傍: zhù/shè/dào/bàng
+退避三舍: tuì/bì/sān/shè
+魂不守舍: hún/bù/shǒu/shè
+东家西舍: dōng/jiā/xī/shè
+打家截舍: dǎ/jiā/jié/shè
+
+# 薄: bó で読む語（既定は báo）
+佻薄: tiāo/bó
+刻薄: kè/bó
+单薄: dān/bó
+命薄: mìng/bó
+喷薄: pēn/bó
+微薄: wēi/bó
+厚薄: hòu/bó
+瘠薄: jí/bó
+轻口薄舌: qīng/kǒu/bó/shé
+浅薄: qiǎn/bó
+浇薄: jiāo/bó
+淡薄: dàn/bó
+稀薄: xī/bó
+菲薄: fěi/bó
+薄产: bó/chǎn
+薄利: bó/lì
+薄命: bó/mìng
+薄幸: bó/xìng
+薄弱: bó/ruò
+薄待: bó/dài
+薄情: bó/qíng
+薄技: bó/jì
+薄晓: bó/xiǎo
+薄暮: bó/mù
+薄田: bó/tián
+薄葬: bó/zàng
+薄酒: bó/jiǔ
+薄酬: bó/chóu
+薄雾: bó/wù
+薄面: bó/miàn
+轻薄: qīng/bó
+鄙薄: bǐ/bó
+临深履薄: lín/shēn/lǚ/bó
+义薄云天: yì/bó/yún/tiān
+功薄蝉翼: gōng/bó/chán/yì
+厚今薄古: hòu/jīn/bó/gǔ
+厚古薄今: hòu/gǔ/bó/jīn
+厚此薄彼: hòu/cǐ/bó/bǐ
+厚积薄发: hòu/jī/bó/fā
+口轻舌薄: kǒu/qīng/shé/bó
+如履薄冰: rú/lǚ/bó/bīng
+小眼薄皮: xiǎo/yǎn/bó/pí
+尖嘴薄舌: jiān/zuǐ/bó/shé
+履薄临深: lǚ/bó/lín/shēn
+帷薄不修: wéi/bó/bù/xiū
+广种薄收: guǎng/zhòng/bó/shōu
+得薄能鲜: dé/bó/néng/xiān
+德薄才疏: dé/bó/cái/shū
+德薄能鲜: dé/bó/néng/xiǎn
+悉索薄赋: xī/suǒ/bó/fù
+慕古薄今: mù/gǔ/bó/jīn
+才疏德薄: cái/shū/dé/bó
+才轻德薄: cái/qīng/dé/bó
+日薄西山: rì/bó/xī/shān
+材薄质衰: cái/bó/zhì/shuāi
+材轻德薄: cái/qīng/dé/bó
+浇风薄俗: jiāo/fēng/bó/sú
+激薄停浇: jī/bó/tíng/jiāo
+短见薄识: duǎn/jiàn/bó/shí
+绵力薄材: mián/lì/bó/cái
+绵里薄材: mián/lǐ/bó/cái
+肉薄骨并: ròu/bó/gǔ/bìng
+色厉胆薄: sè/lì/dǎn/bó
+菲食薄衣: fěi/shí/bó/yī
+薄寒中人: bó/hán/zhòng/rén
+薄物细故: bó/wù/xì/gù
+衣单食薄: yī/dān/shí/bó
+贫嘴薄舌: pín/zuǐ/bó/shé
+身单力薄: shēn/dān/lì/bó
+轻嘴薄舌: qīng/zuǐ/bó/shé
+门单户薄: mén/dān/hù/bó
+高义薄云: gāo/yì/bó/yún
+
+# 伺: sì で読む語（既定は cì）
+伺弄: sì/nòng
+伺机: sì/jī
+伺隙: sì/xì
+环伺: huán/sì
+窥伺: kuī/sì
+伺瑕导蠙: sì/xiá/dǎo/pín
+伺瑕导隙: sì/xiá/dǎo/xì
+伺瑕抵蠙: sì/xiá/dǐ/pín
+伺瑕抵隙: sì/xiá/dǐ/xì
+掎挈伺诈: jǐ/qiè/sì/zhà
+无间可伺: wú/jiān/kě/sì
+黄雀伺蝉: huáng/què/sì/chán
+
+# 佣: yòng で読む語（既定は yōng）
+佣金: yòng/jīn
+佣钱: yòng/qián
+回佣: huí/yòng
+佣中佼佼: yòng/zhōng/jiǎo/jiǎo
+
+# 靡: mǐ で読む語（既定は mí）
+委靡: wěi/mǐ
+披靡: pī/mǐ
+萎靡: wěi/mǐ
+靡丽: mǐ/lì
+风靡: fēng/mǐ
+凤靡鸾吪: fèng/mǐ/luán/é
+长恶靡悛: cháng/è/mǐ/quān
+随风而靡: suí/fēng/ér/mǐ
+靡有孑遗: mǐ/yǒu/jié/yí
+靡然从风: mǐ/rán/cóng/fēng
+靡衣偷食: mǐ/yī/tōu/shí
+靡靡之乐: mǐ/mǐ/zhī/yuè
+靡靡之音: mǐ/mǐ/zhī/yīn
+风驰草靡: fēng/chí/cǎo/mǐ
+
+# 横: hèng で読む語（既定は héng）
+刁横: diāo/hèng
+强横: qiáng/hèng
+横事: hèng/shì
+横暴: hèng/bào
+横死: hèng/sǐ
+横蛮: hèng/mán
+横议: hèng/yì
+横话: hèng/huà
+横逆: hèng/nì
+耍横: shuǎ/hèng
+豪横: háo/hèng
+横征暴赋: hèng/zhēng/bào/fù
+横征苛役: hèng/zhēng/kē/yì
+横征苛敛: hèng/zhēng/kē/liǎn
+横恩滥赏: hèng/ēn/làn/shǎng
+横抢武夺: hèng/qiǎng/wǔ/duó
+横抢硬夺: hèng/qiǎng/yìng/duó
+横无忌惮: hèng/wú/jì/dàn
+横殃飞祸: hèng/yāng/fēi/huò
+横灾飞祸: hèng/zāi/fēi/huò
+横科暴敛: hèng/kē/bào/liǎn
+
+# 撩: liáo で読む語（既定は liāo）
+撩乱: liáo/luàn
+撩人: liáo/rén
+撩动: liáo/dòng
+撩开: liáo/kāi
+撩拨: liáo/bō
+撩逗: liáo/dòu
+剔蝎撩蜂: tī/xiē/liáo/fēng
+拨云撩雨: bō/yún/liáo/yǔ
+拨嘴撩牙: bō/zuǐ/liáo/yá
+拨雨撩云: bō/yǔ/liáo/yún
+撩云拨雨: liáo/yún/bō/yǔ
+撩火加油: liáo/huǒ/jiā/yóu
+撩蜂吃螫: liáo/fēng/chī/shì
+梦撒撩丁: mèng/sā/liáo/dīng
+课嘴撩牙: kè/zuǐ/liáo/yá
+鼻孔撩天: bí/kǒng/liáo/tiān
+
+# 扒: pá で読む語（既定は bā）
+反扒: fǎn/pá
+扒手: pá/shǒu
+扒灰: pá/huī
+扒窃: pá/qiè
+扒粪: pá/fèn
+扒糕: pá/gāo
+扒草: pá/cǎo
+扒鸡: pá/jī
+吃里扒外: chī/lǐ/pá/wài
+扒耳搔腮: pá/ěr/sāo/sāi
+
+# 豁: huò で読む語（既定は huō）
+显豁: xiǎn/huò
+豁朗: huò/lǎng
+醒豁: xǐng/huò
+开豁: kāi/huò
+发秃齿豁: fà/tū/chǐ/huò
+头童齿豁: tóu/tóng/chǐ/huò
+豁人耳目: huò/rén/ěr/mù
+
+# 叶: xié で読む語（既定は yè）
+叶韵: xié/yùn
+
+# 咋: zé で読む語（既定は zǎ）
+咋舌: zé/shé
+
+# 撒: sǎ で読む語（既定は sā）
+喷撒: pēn/sǎ
+撒布: sǎ/bù
+撒播: sǎ/bō
+撒施: sǎ/shī
+撒种: sǎ/zhǒng
+撒落: sǎ/luò
+播撒: bō/sǎ
+撒豆成兵: sǎ/dòu/chéng/bīng
+
+# 撇: piě で読む語（既定は piē）
+撇嘴: piě/zuǐ
+撇条: piě/tiáo
+左撇子: zuǒ/piě/zi
+撇呆打堕: piě/dāi/dǎ/duò
+
+# 么: yāo で読む語（既定は me）
+挑么挑六: tiāo/yāo/tiāo/liù
+
+# 晃: huàng で読む語（既定は huǎng）
+摇晃: yáo/huàng
+晃动: huàng/dòng
+晃悠: huàng/yōu
+晃摇: huàng/yáo
+晃荡: huàng/dàng
+摇头晃脑: yáo/tóu/huàng/nǎo
+
+# 眯: mǐ で読む語（既定は mī）
+播糠眯目: bō/kāng/mǐ/mù
+
+# 术: zhú で読む語（既定は shù）
+白术: bái/zhú
+苍术: cāng/zhú
+
+# 个: ge（軽声）で読む語（既定は gè）
+这个: zhè/ge
+那个: nà/ge
+哪个: nǎ/ge

@@ -1,23 +1,70 @@
 {
     "lookup_table": {
         "lookup_overlap_0": {
-            "着": "着.ss04",
+            "强": "强.ss03",
+            "拗": "拗.ss02",
+            "薄": "薄.ss02",
+            "中": "中.ss02",
+            "着": "着.ss05",
             "轴": "轴.ss02",
-            "子": "子.ss02"
-        },
-        "lookup_overlap_1": {
-            "着": "着.ss05"
+            "子": "子.ss02",
+            "哄": "哄.ss02"
         }
     },
     "patterns": {
-        "背着手": {
+        "强嘴拗舌": {
             "ignore": null,
+            "pattern": [
+                {
+                    "强": "lookup_overlap_0"
+                },
+                {
+                    "嘴": null
+                },
+                {
+                    "拗": "lookup_overlap_0"
+                },
+                {
+                    "舌": null
+                }
+            ]
+        },
+        "强嘴": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "强": "lookup_overlap_0"
+                },
+                {
+                    "嘴": null
+                }
+            ]
+        },
+        "薄寒中人": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "薄": "lookup_overlap_0"
+                },
+                {
+                    "寒": null
+                },
+                {
+                    "中": "lookup_overlap_0"
+                },
+                {
+                    "人": null
+                }
+            ]
+        },
+        "背着手": {
+            "ignore": "背 着' 手",
             "pattern": [
                 {
                     "背": null
                 },
                 {
-                    "着": "lookup_overlap_1"
+                    "着": null
                 },
                 {
                     "手": null
@@ -60,6 +107,31 @@
                 },
                 {
                     "子": "lookup_overlap_0"
+                }
+            ]
+        },
+        "闹哄哄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "闹": null
+                },
+                {
+                    "哄": "lookup_overlap_0"
+                },
+                {
+                    "哄": "lookup_overlap_0"
+                }
+            ]
+        },
+        "闹哄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "闹": null
+                },
+                {
+                    "哄": "lookup_overlap_0"
                 }
             ]
         }
