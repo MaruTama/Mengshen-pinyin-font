@@ -88,7 +88,9 @@ EXPECTED_PHRASES = {
     "宝刹": "bǎo/chà",
     "罗刹": "luó/chà",
     # 哩 lī default
-    "咖哩": "kā/lǐ",
+    "咖哩": "gā/lí",
+    "咖喱": "gā/lí",
+    "名刹": "míng/chà",
 }
 # cspell:enable
 
