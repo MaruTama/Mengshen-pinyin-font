@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Default readings of 48 三级 / 8105 外の繁体字 (23 change, 25 are pinned as they are).
+"""Default readings of 48 三级 / 8105 外の繁体字 (23 change, 25 are pinned as they are)
+plus 51 rare characters (38 change, 13 are pinned as they are).
 
 三级 (序号 6501-8105 of the 通用规范汉字表) and traditional characters outside
 the 8105 had an overwrite.txt default that differs from pinyin.txt's first
@@ -13,6 +14,11 @@ reading while the overwrite readings are a subset of pinyin.txt's.
   equals pinyin.txt's first reading.
 - B-5 (11): the simplified character's default equals the current default;
   unchanged.
+
+- C-1 (38): rare characters outside the 8105 whose simplified form is the same
+  character; pinyin.txt's first reading becomes the default.
+- C-2 (13): the same kind of characters whose default is kept (variants of
+  common characters, or the first reading in 汉典 equals the current default).
 
 The set of readings and the relative order of the others are unchanged.
 """
@@ -100,6 +106,65 @@ TRADITIONAL_KEPT = {
     "黽": ["mǐn", "měng", "miǎn"],
 }
 
+# C-1: 8105 外のまれな字。pinyin.txt の先頭に揃える（簡体字変換で字が変わらない字）
+RARE_ALIGNED = {
+    "偞": ["xiè", "yè"],
+    "儃": ["chán", "shàn", "tǎn"],
+    "剸": ["tuán", "zhuān"],
+    "呾": ["dá", "dàn"],
+    "啈": ["hēng", "hèng"],
+    "啋": ["cǎi", "xiāo"],
+    "噣": ["zhòu", "zhuó"],
+    "坢": ["bàn", "pǎn"],
+    "坶": ["mǔ", "mù"],
+    "娕": ["chuò", "lài"],
+    "抪": ["bù", "pū"],
+    "挐": ["ná", "rú"],
+    "朾": ["chéng", "tīng", "chēng"],
+    "沕": ["mì", "wù"],
+    "淰": ["niǎn", "shěn"],
+    "潒": ["dàng", "xiàng"],
+    "潚": ["sù", "xiāo"],
+    "燂": ["tán", "qián"],
+    "甽": ["zhèn", "quǎn"],
+    "痭": ["bēng", "péng"],
+    "穈": ["méi", "mén"],
+    "笓": ["bì", "pí"],
+    "箵": ["xīng", "shěng"],
+    "艐": ["kè", "zōng"],
+    "茠": ["hāo", "xiū"],
+    "藃": ["xiāo", "hào"],
+    "蛣": ["qī", "jié"],
+    "蟺": ["shàn", "chán"],
+    "衹": ["zhǐ", "qí", "zhī"],
+    "襢": ["tǎn", "zhàn"],
+    "誃": ["yí", "chǐ", "chì"],
+    "跕": ["diǎn", "dié", "tiē"],
+    "跰": ["pián", "bèng"],
+    "踳": ["chuǎn", "chǔn"],
+    "蹍": ["niǎn", "zhǎn"],
+    "轑": ["lǎo", "láo"],
+    "顐": ["wèn", "hún"],
+    "鱦": ["yìng", "shéng"],
+}
+
+# C-2: 8105 外のまれな字。よく使う字の異体字、または汉典の先頭読みが現在の既定と同じなので変えない
+RARE_KEPT = {
+    "勦": ["jiǎo", "chāo"],
+    "彊": ["qiáng", "qiǎng", "jiàng"],
+    "筩": ["tǒng", "tóng", "yǒng"],
+    "荅": ["dá", "dā"],
+    "婑": ["wǒ", "ruí"],
+    "擭": ["huò", "wò"],
+    "諕": ["xià", "háo"],
+    "豰": ["hù", "bó"],
+    "輘": ["líng", "léng"],
+    "脀": ["zhēng", "chéng"],
+    "掜": ["nǐ", "yì", "niè"],
+    "橝": ["tán", "diàn"],
+    "欥": ["yù", "yì"],
+}
+
 # B-4 の繁体字 -> 対応する簡体字（簡体字側の既定を overwrite.txt / pinyin.txt から引く）
 SIMPLIFIED = {
     "嘽": "啴",
@@ -122,11 +187,18 @@ ALL_PINNED = {
     **THIRD_LEVEL_KEPT,
     **TRADITIONAL_ALIGNED,
     **TRADITIONAL_KEPT,
+    **RARE_ALIGNED,
+    **RARE_KEPT,
 }
 # default differs from pinyin.txt's first reading
-DIFFERS = {**THIRD_LEVEL_NOTE_CANDIDATE, **THIRD_LEVEL_KEPT, **TRADITIONAL_KEPT}
+DIFFERS = {
+    **THIRD_LEVEL_NOTE_CANDIDATE,
+    **THIRD_LEVEL_KEPT,
+    **TRADITIONAL_KEPT,
+    **RARE_KEPT,
+}
 # default equals pinyin.txt's first reading
-SAME = {**THIRD_LEVEL_ALIGNED, **TRADITIONAL_ALIGNED}
+SAME = {**THIRD_LEVEL_ALIGNED, **TRADITIONAL_ALIGNED, **RARE_ALIGNED}
 
 
 def _table(path: Path) -> dict[str, list[str]]:
@@ -166,7 +238,9 @@ def test_counts():
     assert len(THIRD_LEVEL_KEPT) == 14
     assert len(TRADITIONAL_ALIGNED) == 11
     assert len(TRADITIONAL_KEPT) == 11
-    assert len(ALL_PINNED) == 48
+    assert len(RARE_ALIGNED) == 38
+    assert len(RARE_KEPT) == 13
+    assert len(ALL_PINNED) == 99
 
 
 @pytest.mark.parametrize("char", list(ALL_PINNED))
