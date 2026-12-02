@@ -16,7 +16,9 @@
 - duoyinzi_multi.json         複数字置換（lookup_rclt_1）
 - duoyinzi_overlap.json 重なり語句（lookup_rclt_2）
 
-振り分けと重なり語句の規則は phrase_source.py が決める。検査で止まったときは
+振り分けと重なり語句の規則は phrase_source.py が決める。出力の順は phrases.txt の
+行の順に依らない（single と multi は語が長い順、同じ長さなら語の文字コード順。
+重なり語句は族の中も長い語が先で、族どうしは族の最長の語を同じ規則で並べる）。検査で止まったときは
 終了コード 1 で、outputs を 1 つも書かない。
 """
 

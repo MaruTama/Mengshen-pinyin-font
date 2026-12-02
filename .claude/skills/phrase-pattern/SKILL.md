@@ -21,7 +21,9 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 - 1 行に 1 語句、`語句: 読み/読み/...`（コロンの後に空白 1 つ、音節は `/` で区切る、字数と同じ数）
 - 空行と `#` で始まる行（見出し・注釈）は読み飛ばす
-- 今の並びは、旧 `phrase_of_pattern_one.txt` の順、旧 `phrase_of_pattern_two.txt` の順、重なり語句の 5 語句。1 字置換の出力の中の順は、この表の順で決まる（並べ替えると `outputs/duoyinzi_single.txt` の行の中の順が変わる）
+- 語はどこに足してもよい。足したら `python res/phonics/duo_yin_zi/scripts/format_phrases.py` で字ごとに並べ直す（見出しはツールが作る。`--check` で整形済みか調べられる。テスト `tests/unit/data/test_format_phrases.py` も整形済みか調べる）
+- 並びは字ごと: 節の字（語の中で既定でない読みの字のうち最も左。全部既定の読みの語は、読みを 2 つ以上持つ字のうち最も左。無ければ先頭の字）の既定の読みの拼音順 → 節の中は節の字の読みごと（既定が先） → 語が短い順（同じ長さは文字コード順）
+- 並びは生成物に影響しない。`make_pattern_table.py` が single / multi を「語が長い順、同じ長さは文字コード順」に、重なり語句の族を「族の最長の語」の同じ順に並べ直す
 
 ## 3 つの種類と、フォントの中での姿
 
@@ -34,7 +36,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 - 3 つの lookup は `rclt` feature に `lookup_rclt_0` → `lookup_rclt_1` → `lookup_rclt_2` の順で入る（`src/refactored/tables/gsub_table_generator.py` の `features` と `_make_lookup_order`）。前の lookup が書き換えた並びに、次の lookup がかかる。規則の `match` は元の字のグリフで書かれるので、前の lookup で異読のグリフに変わった字は、後の lookup の規則に一致しない（この連鎖の影響はコードから読んだもの。実フォントでの確認は下の「既知の落とし穴」）。
 - 1 字置換は 1 つのパターン（`~` が置き換える位置、ほかは文脈）が 1 つの規則になり、`lookup_rclt_0` に入る。`order` が 2 以上の行だけが規則になる（`_load_pattern_data` が `order == 1` を読み飛ばす）。`order` は読みの添字 + 1 で、`ss` の番号と同じ。`order` が 12 以上の行があると `ValueError`（`_make_rclt0_feature` の `max_num_patterns > 10`）。
-- 複数字置換は語句 1 つが 1 つの規則（語句全体を文脈にして、置き換わる位置それぞれに lookup をかける）。規則の順は語句表の順。
+- 複数字置換は語句 1 つが 1 つの規則（語句全体を文脈にして、置き換わる位置それぞれに lookup をかける）。規則の順は、語が長い順（同じ長さは文字コード順）で、語句表の行の順には依らない。
 - 重なり語句は規則の順に試され、ある位置で最初に一致した規則だけが働く。順と `ignore` は生成スクリプトが決める（下の「重なり語句」）。
 
 ## 振り分けの規則（`phrase_source.py`）
@@ -76,7 +78,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 ### 重なり語句（`phrase_source.derive_overlap`）
 
-- 族は語句表で最初に出る語句の順、族の中は長い語句が先（同じ長さは語句表の順）。背着手 が 着手 より先になる。
+- 族どうしは族の最長の語句の順（長い順、同じ長さは文字コード順）、族の中は長い語句が先（同じ長さは文字コード順）。語句表の行の順には依らない。背着手 が 着手 より先になる。
 - 置き換わる字がある語句: その字を置き換える規則（大轴子 は 轴 と 子 の 2 か所）。中に含む語句の置き換える位置が、この規則の置き換える範囲（最初から最後の置き換える位置）の外にあると止められないので、エラーで止まる。
 - 置き換わる字が無い語句: 中に規則を持つ語句があれば、その置き換えを止める何もしない規則（`ignore`、`"背 着' 手"` のように `'` の字が対象）。無ければ規則を作らない（轴子）。今の表では `ignore` は 背着手 だけ（着 の既定の読みが zhe なので替える lookup が無い）。
 - `ss` の番号は `merged-mapping-table.txt` の読みの添字 + 1。手で書く番号は無い。
@@ -89,7 +91,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 1. 読みを決める。各音節は `merged-mapping-table.txt` にあるその字の読み（NFC）から選ぶ。
 2. `where.py "語句: 読み/読み"` を実行する。「入るべき表」「含み合う語句」「注意」を読む。
-3. `phrases.txt` の、関係する見出しの下（無ければ末尾）に 1 行足す。
+3. `phrases.txt` の好きな場所（末尾でよい）に 1 行足し、`format_phrases.py` で並べ直す。
    - 含み合う語句があり読みが同じで、含む語句が何も足さないなら短い方だけ残す（検査が止める）。
    - 読みが食い違う、または含む語句にだけ必要な置き換えがあるなら、そのまま両方書く。重なり語句になる。
 4. 規則の文脈（語句の中の、置き換えない字）が、別の 1 字置換の規則で先に書き換わらないか確かめる（「既知の落とし穴」）。
@@ -135,11 +137,13 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 ## 再生成と検証チェックリスト
 
 ```bash
+python res/phonics/duo_yin_zi/scripts/format_phrases.py       # phrases.txt を字ごとに並べ直す（語を足したとき。--check は書かずに調べる）
 python res/phonics/duo_yin_zi/scripts/validate_phrase.py      # 検査と振り分けの表示だけ（省略可能）
 python res/phonics/duo_yin_zi/scripts/make_pattern_table.py   # 最後が「success!」と 3 つの「Output ...」。止まると終了コード 1
 python tools/make_duoyinzi_dictionary.py
 ```
 
+- [ ] 語を足した・直したら、先に `format_phrases.py` を実行する（`--check` が通ること）。`outputs/` と文書は並べ替えでは変わらない
 - [ ] `make_pattern_table.py` の後（`outputs/duoyinzi_single.txt` を読むので順番が大事）に `python tools/make_duoyinzi_dictionary.py` で `docs/DUOYINZI_DICTIONARY.md` を作り直す（`--check` で古さだけ確かめられる。テスト `tests/unit/tools/test_make_duoyinzi_dictionary.py` も古い文書を落とす）
 - [ ] `where.py --verify` が `OK`（`outputs/` を更新した後に実行する）
 - [ ] `git status` と `git diff --stat` で、`outputs/duoyinzi_single.txt`、`duoyinzi_multi.json`、`duoyinzi_overlap.json` の差分が意図した字・語句だけ

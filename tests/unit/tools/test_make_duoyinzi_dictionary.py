@@ -122,7 +122,7 @@ class TestRender:
             "||背|bēi|背手, 大背|",
         ]
 
-    def test_phrases_without_rule_listed_in_table_order(self, gen, fixture_root):
+    def test_phrases_without_rule_listed_longest_first(self, gen, fixture_root):
         text = gen.generate(fixture_root)
         assert _rows(text, "### Phrases without", "## Multi substitution") == [
             "|Number|phrase|pinyin|",
@@ -135,13 +135,13 @@ class TestRender:
         with pytest.raises(ValueError, match="1, 阿, ā"):
             gen.generate(root)
 
-    def test_multi_in_file_order(self, gen, fixture_root):
+    def test_multi_longest_first_then_by_code_point(self, gen, fixture_root):
         text = gen.generate(fixture_root)
         assert _rows(text, "## Multi substitution", "## Overlapping phrases") == [
             "|Number|phrase|pinyin|",
             "|---:|:---|:---|",
-            "|1|占卜|zhān/bǔ|",
-            "|2|刨子|bào/zǐ|",
+            "|1|刨子|bào/zǐ|",
+            "|2|占卜|zhān/bǔ|",
         ]
 
     def test_overlap_affected_and_affecting(self, gen, fixture_root):
@@ -149,7 +149,7 @@ class TestRender:
         assert _rows(text, "## Overlapping phrases", "## References") == [
             "|Number|be affected phrase|affect phrase|",
             "|---:|:---|:---|",
-            "|1|轴子: zhóu/zǐ|大轴子: dà/zhòu/zi, 压轴子: yā/zhòu/zi|",
+            "|1|轴子: zhóu/zǐ|压轴子: yā/zhòu/zi, 大轴子: dà/zhòu/zi|",
         ]
 
     def test_every_phrase_appears(self, gen, fixture_root):

@@ -16,7 +16,7 @@
 
 1 字置換は outputs/duoyinzi_single.txt の行をそのまま並べる（字と読みは
 出力の順、語句は ~ を字に戻したもの）。出力に無い語句（compress_single_table が
-外したもの）は、語句表の順に別表で出す。複数字置換・重なり語句への振り分けは
+外したもの）は、別表で出す（長い語句が先、同じ長さは文字コード順）。複数字置換・重なり語句への振り分けは
 make_pattern_table.py と同じ res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。
 """
 
@@ -74,7 +74,8 @@ def load_sections(
     """phrases.txt を (1 字置換, 複数字置換, 重なり語句の行) に分ける。
 
     重なり語句は族ごとに 1 行。先頭に、ほかの語句の一部になっている語句
-    （影響を受ける語句）、続けてそれを含む語句を、どちらも語句表の順に並べる。
+    （影響を受ける語句）、続けてそれを含む語句を、どちらも長い語句が先、同じ長さは
+    文字コード順に並べる（語句表の行の順には依らない）。
     """
     ps = _phrase_source()
     phrases = ps.load_phrases(root / SOURCE_PATH)
@@ -88,9 +89,8 @@ def load_sections(
 
     rows = []
     for family in result.overlap:
-        ordered = sorted(family, key=lambda p: p.line)
-        affected = [p for p in ordered if p.text in inner]
-        affecting = [p for p in ordered if p.text not in inner]
+        affected = [p for p in family if p.text in inner]
+        affecting = [p for p in family if p.text not in inner]
         rows.append([pair(p) for p in affected + affecting])
     return (
         [pair(p) for p in result.single],
