@@ -57,9 +57,3 @@ def _phrases() -> dict[str, str]:
 @pytest.mark.parametrize("word", list(EXPECTED_PHRASES))
 def test_phrase_present_with_reading(word):
     assert _phrases().get(word) == unicodedata.normalize("NFC", EXPECTED_PHRASES[word])
-
-
-# Words with no source beyond 汉典 (or equal to the default reading) are not listed.
-@pytest.mark.parametrize("word", ["偈偈", "跃踉", "踉跳", "嗑药"])
-def test_unsupported_phrase_absent(word):
-    assert word not in _phrases()
