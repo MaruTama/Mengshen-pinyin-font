@@ -5,6 +5,8 @@
             "拗": "拗.ss02",
             "薄": "薄.ss02",
             "中": "中.ss02",
+            "踉": "踉.ss02",
+            "跄": "跄.ss02",
             "轴": "轴.ss02",
             "子": "子.ss02",
             "着": "着.ss05",
@@ -54,6 +56,34 @@
                 },
                 {
                     "人": null
+                }
+            ]
+        },
+        "踉踉跄跄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "踉": "lookup_overlap_0"
+                },
+                {
+                    "踉": "lookup_overlap_0"
+                },
+                {
+                    "跄": "lookup_overlap_0"
+                },
+                {
+                    "跄": "lookup_overlap_0"
+                }
+            ]
+        },
+        "踉跄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "踉": "lookup_overlap_0"
+                },
+                {
+                    "跄": "lookup_overlap_0"
                 }
             ]
         },
