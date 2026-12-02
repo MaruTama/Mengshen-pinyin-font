@@ -74,8 +74,9 @@ happened before; see the commit
 
 ```text
 .
-├── phrases.txt                       <- The phrase table (Editable; the only hand-written data)
+├── phrases.txt                       <- The phrase table (Editable; the only hand-written data; arranged by character)
 └── scripts
+    ├── format_phrases.py             <- Rearranges phrases.txt by character (writes the headings; has --check)
     ├── make_pattern_table.py         <- Builds the three tables in outputs from phrases.txt
     ├── phrase_source.py              <- Reading, checking and classifying phrases, overlapping-phrase rules (standard library only)
     ├── pinyin_getter.py
@@ -86,6 +87,8 @@ happened before; see the commit
 
 - One phrase per line, `PHRASE: syl/syl/...` (one syllable per character, with tone marks)
 - Blank lines and lines starting with `#` (headings, notes) are skipped
+- A phrase can be added anywhere. After adding, run `format_phrases.py`. The file is arranged by character (sections ordered by the pinyin of the section character's default reading, readings inside a section, shorter phrases first inside a reading) and the tool writes the headings. Do not arrange it by hand (`--check` reports whether it is formatted)
+- The arrangement does not affect the outputs (`make_pattern_table.py` re-sorts by phrase length and code point)
 - The writer does not choose the group. Phrases do not need to move when a default reading changes
 
 # Generation Procedure
@@ -93,6 +96,9 @@ happened before; see the commit
 It uses the default readings in `merged-mapping-table.txt`, so run `res/phonics/unicode_mapping_table/make_unicode_pinyin_map_table.py` first (only when readings changed).
 
 ```sh
+# Rearrange phrases.txt by character (after adding phrases; --check only reports)
+$ python format_phrases.py
+
 # Only check and print the classification (optional)
 $ python validate_phrase.py
 
@@ -124,7 +130,7 @@ After changing the phrase table, run `make_pattern_table.py` first (the order ma
 
 Overlapping phrases go to `lookup_rclt_2` of the rclt feature (single substitution is `lookup_rclt_0`, multi substitution is `lookup_rclt_1`). Rules are tried in order, and only the first rule that matches at a position applies.
 
-- Families are in the order of their first phrase in the table; inside a family longer phrases come first (equal lengths in table order), so 背着手 precedes 着手
+- Families are ordered by their longest phrase (longer first, equal lengths by code point); inside a family longer phrases come first (equal lengths by code point), so 背着手 precedes 着手
 - A phrase with non-default characters: a rule that substitutes them. If a phrase it contains substitutes at a position outside this rule's substituted range, the rule cannot block it, and generation stops with an error
 - A phrase with default readings only:
   - if it contains a phrase that has a rule, a do-nothing rule that blocks that substitution (`ignore`, e.g. `背 着' 手`; the character marked `'` is the target; used for 背着手)

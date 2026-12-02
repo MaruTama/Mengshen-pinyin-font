@@ -535,7 +535,7 @@ class TestRealData:
 
     def test_containment_pairs(self, ps, real):
         consistent, conflicting = ps.containment_pairs(real[0])
-        assert [(a.text, b.text) for a, b in consistent] == [
+        assert sorted((a.text, b.text) for a, b in consistent) == [
             ("强嘴", "强嘴拗舌"),
             ("闹哄", "闹哄哄"),
         ]
