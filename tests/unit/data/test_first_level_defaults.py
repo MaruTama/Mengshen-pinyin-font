@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Default readings of 119 一级 characters follow pinyin-data's pinyin.txt.
+"""Default readings of 123 一级 characters (119 follow pinyin-data's pinyin.txt).
 
 For these characters the first reading in overwrite.txt used to differ from
 pinyin.txt while kMandarin_8105.txt (the source of pinyin.txt's first reading)
@@ -140,6 +140,11 @@ FIRST_LEVEL_DEFAULTS = {
     "雌": "cí",
     "靡": "mí",
     "鞠": "jū",
+    # 一级 characters whose pinyin.txt first reading is wrong or differs (noted)
+    "掺": "chān",
+    "肋": "lèi",
+    "刹": "shā",
+    "哩": "lī",
 }
 # cspell:enable
 
@@ -159,8 +164,8 @@ def _table(path: Path) -> dict[str, list[str]]:
     return table
 
 
-def test_first_level_defaults_has_119_characters():
-    assert len(FIRST_LEVEL_DEFAULTS) == 119
+def test_first_level_defaults_has_123_characters():
+    assert len(FIRST_LEVEL_DEFAULTS) == 123
 
 
 @pytest.mark.parametrize("char", list(FIRST_LEVEL_DEFAULTS))
@@ -171,8 +176,15 @@ def test_merged_default_reading(char):
     assert len(set(merged[char])) == len(merged[char])
 
 
+# pinyin-data's first reading is judged wrong for these two (càn for 掺, lē for
+# 肋 in pinyin.txt), so overwrite.txt keeps its own line until upstream is fixed.
+DIVERGES_FROM_PINYIN_DATA = {"掺", "肋"}
+
+
 @pytest.mark.skipif(not PINYIN_TXT.exists(), reason="pinyin-data submodule is empty")
-@pytest.mark.parametrize("char", list(FIRST_LEVEL_DEFAULTS))
+@pytest.mark.parametrize(
+    "char", [c for c in FIRST_LEVEL_DEFAULTS if c not in DIVERGES_FROM_PINYIN_DATA]
+)
 def test_default_matches_pinyin_data(char):
     pinyin = _table(PINYIN_TXT)
     assert pinyin[char][0] == unicodedata.normalize("NFC", FIRST_LEVEL_DEFAULTS[char])

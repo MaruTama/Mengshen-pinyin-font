@@ -362,7 +362,7 @@ U+522B: bié,biè,bie,biē  #别
 U+522C: chǎn,chàn,chān  #刬
 U+5233: kū  #刳
 U+5237: shuā,shuà,shua  #刷
-U+5239: shà,chà,shā  #刹
+U+5239: shā,shà,chà  #刹
 U+523A: cì,cī,là  #刺
 U+523B: kè,kē  #刻
 U+5240: kǎi,ái  #剀
@@ -612,7 +612,7 @@ U+54E5: gē,ge  #哥
 U+54E6: ó,é,ò,o  #哦
 U+54E7: chī,chi  #哧
 U+54E8: shào,shao  #哨
-U+54E9: lǐ,li,lī,lí  #哩
+U+54E9: lī,lǐ,li,lí  #哩
 U+54EA: nǎ,na,nuó,něi,né  #哪
 U+54ED: kū,ku  #哭
 U+54EE: xiāo,xiào  #哮
@@ -1736,7 +1736,7 @@ U+63AB: zōu,zhōu,chōu  #掫
 U+63AC: jú,jū  #掬
 U+63B3: lǔ,luǒ  #掳
 U+63B7: zhì,zhí  #掷
-U+63BA: shān,càn,shǎn,chān,xiān  #掺
+U+63BA: chān,shān,càn,shǎn,xiān  #掺
 U+63BE: yuàn  #掾
 U+63C3: jiǎn,jiān  #揃
 U+63C4: yú,yáo,yóu  #揄
@@ -3791,7 +3791,7 @@ U+8077: zhí  #職
 U+807D: tīng,ting  #聽
 U+8084: yì  #肄
 U+8086: sì  #肆
-U+808B: lè,lē,lèi  #肋
+U+808B: lèi,lè,lē  #肋
 U+808C: jī  #肌
 U+8090: gē  #肐
 U+8092: huán,huàn  #肒

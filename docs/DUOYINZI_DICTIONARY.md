@@ -328,6 +328,8 @@ There is one hanzi only that can be replaced by variational pronunciation in a p
 |161|晃|huàng|摇晃, 晃动, 晃悠, 晃摇, 晃荡, 摇头晃脑|
 |162|眯|mǐ|播糠眯目|
 |163|术|zhú|白术, 苍术|
+|164|刹|chà|古刹, 刹那, 梵刹, 宝刹, 罗刹, 名刹|
+|165|咖|gā|咖喱|
 
 ### Phrases without a rule
 
@@ -415,6 +417,7 @@ There is more than one hanzi that can be replaced by variational pronunciation i
 |54|靡靡之音|mǐ/mǐ/zhī/yīn|
 |55|发秃齿豁|fà/tū/chǐ/huò|
 |56|左撇子|zuǒ/piě/zi|
+|57|咖哩|gā/lí|
 
 ## Overlapping phrases
 
