@@ -15830,7 +15830,7 @@ U+9FCD: gàng  #鿍
 U+9FCE: tǎ,dá  #鿎
 U+9FCF: mài  #鿏
 U+FA0C: wù,wū  #兀
-U+FA0D: hù,huò  #嗀
+U+FA0D: hù  #嗀
 U+20164: xí  #𠅤
 U+20676: ǒu  #𠙶
 U+20CD0: bāng  #𠳐

@@ -3802,7 +3802,7 @@ U+9F82: yín,kěn  #龂
 U+9F8D: lóng,lǒng  #龍
 U+9F99: lóng,lǒng  #龙
 U+FA0C: wù,wū  #兀
-U+FA0D: hù,huò  #嗀
+U+FA0D: hù  #嗀
 U+2BAC7: ě  #𫫇
 U+2C1D5: màn  #𬇕
 U+2C488: hú,què  #𬒈
