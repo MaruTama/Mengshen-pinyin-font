@@ -18,6 +18,14 @@ on:
       - '!**/*.md'
   workflow_dispatch:
 
+# One release at a time, in merge order. A run that starts while another is
+# going waits instead of overlapping, so the newest commit finishes last and
+# keeps the "Latest" release. cancel-in-progress stays false: a release that
+# has begun is never cut short.
+concurrency:
+  group: release-fonts
+  cancel-in-progress: false
+
 env:
   DOCKER_BUILDKIT: 1
   COMPOSE_DOCKER_CLI_BUILD: 1
@@ -35,6 +43,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
+          # The commit that triggered this run, not whatever master is by now
+          ref: ${{ github.sha }}
           fetch-depth: 0
           submodules: recursive
 
@@ -148,6 +158,11 @@ jobs:
       - name: Update README badges
         if: success()
         run: |
+          # An earlier queued run may have pushed its own README commit since
+          # this run checked out. Start from master's README, not this checkout's.
+          git fetch origin master
+          git show origin/master:README.md > README.md
+
           # Get current date in format: Month_DD,_YYYY
           CURRENT_DATE=$(date +'%b_%d,_%Y')
           RELEASE_TAG="v${{ steps.release_info.outputs.date }}"
@@ -173,11 +188,23 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-          if git diff --quiet README.md; then
-            echo "No changes to README.md"
-          else
+          # This run built an older commit than master may now be at, so put the
+          # README commit on top of the current master and retry if it moves.
+          for attempt in 1 2 3; do
+            git fetch origin master
+            git reset --quiet origin/master
+            if git diff --quiet README.md; then
+              echo "No changes to README.md"
+              exit 0
+            fi
             git add README.md
             git commit -m "docs: update README badges to ${{ steps.release_info.outputs.date }}"
-            git push origin master
-            echo "README.md updated and pushed to master"
-          fi
+            if git push origin HEAD:master; then
+              echo "README.md updated and pushed to master"
+              exit 0
+            fi
+            echo "push rejected (attempt $attempt), retrying"
+            git reset --quiet --soft HEAD~1
+            git restore --staged README.md
+          done
+          exit 1
