@@ -10,11 +10,11 @@ IVS で読みを選べる TTF を 2 書体（`han_serif`、`handwritten`）作�
 pstack の poteto-mode で進める。ここに書くのは、このリポジトリでの上書きと約束だけ。
 
 - 読みやデータの方針の分かれ目（どれを既定の読みにするか、読みを消すか、語句を足すか）は、
-  `AskUserQuestion` で operator に聞く。元に戻せる実装上の選択は聞かずに決め、報告する。
+  `AskUserQuestion` で ユーザー に聞く。元に戻せる実装上の選択は聞かずに決め、報告する。
 - `overwrite.txt`・`phrases.txt` と `src/` のコードは、変更の前に失敗するテストを書く。
   文書、skill、CI の設定、試作は対象外。
-- operator への返答、PR 本文、issue のコメントは日本語。コミットの件名は英語の `type(scope): subject`。
-- マージは operator の指示があったときだけ。フォントが変わる PR は 1 本ずつマージし、
+- ユーザー への返答、PR 本文、issue のコメントは日本語。コミットの件名は英語の `type(scope): subject`。
+- マージは ユーザー の指示があったときだけ。フォントが変わる PR は 1 本ずつマージし、
   `Release Fonts` ワークフローの完了を待ってから次をマージする。
 - データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
   `.agents/playbooks/mengshen-data-and-code.md` の変更を重ねる。読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
@@ -33,7 +33,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`。語は `cspell.json` に足す |
 | カバレッジ | なし（`pytest.ini` が `pyproject.toml` の `--cov-fail-under=80` を上書きして無効にしている。CI は測るだけ） |
 | フォントが変わる PR は 1 本ずつマージする | なし（文章のみ。`.github/workflows/release.yml` に concurrency の設定がない） |
-| マージは operator の指示があったときだけ | なし（文章のみ） |
+| マージは ユーザー の指示があったときだけ | なし（文章のみ） |
 
 ## コマンド
 
