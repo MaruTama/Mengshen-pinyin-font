@@ -15,8 +15,6 @@ The kept pairs are those that have another source of evidence:
 
 - counterpart: the simplified counterpart has the reading
   (test_traditional_keeps_simplified_readings.py),
-- traditional-counterpart: the character is the simplified counterpart of a traditional
-  character whose counterpart row relies on the reading (e.g. 幂 mù for 冪),
 - phrase-data: a word in the phrase-pinyin-data vocabulary uses it,
 - zdic-only-counterpart: zdic.txt lists it for a non-8105 character and the
   simplified counterpart has it,
@@ -251,37 +249,41 @@ def test_counterpart_rows_name_a_simplified_character_that_has_the_reading():
     assert offenders == []
 
 
-def test_traditional_counterpart_rows_name_traditional_characters_that_need_them():
-    merged = _table(MERGED)
-    kept = _kept()
-    rows = {}
-    for line in KEPT_FILE.read_text(encoding="utf-8").splitlines():
-        if not line or line.startswith("#"):
-            continue
-        kind, code, reading, _char, note = line.split("\t")[:5]
-        if kind == "traditional-counterpart":
-            rows[(code, unicodedata.normalize("NFC", reading))] = note
-    assert set(rows) == kept.get("traditional-counterpart", set())
+KINDS = {
+    "counterpart",
+    "zdic-only-counterpart",
+    "phrase-data",
+    "phrase-index",
+    "test-pinned",
+    "zdic-only-pinned",
+}
 
-    counterpart_rows = kept["counterpart"] | kept["zdic-only-counterpart"]
-    notes = {}
-    for line in KEPT_FILE.read_text(encoding="utf-8").splitlines():
-        if not line or line.startswith("#"):
-            continue
-        kind, code, reading, _char, note = line.split("\t")[:5]
-        if kind in ("counterpart", "zdic-only-counterpart"):
-            notes[(code, unicodedata.normalize("NFC", reading))] = note
+# Simplified old defaults that were kept only because the traditional form needed
+# them while the traditional form needed them because the simplified form had them
+# (no source for either side); dropped together with the traditional readings.
+# cspell:disable
+DROPPED_SIMPLIFIED = [
+    ("媪", "wēn"),
+    ("孪", "lüán"),
+    ("峥", "chéng"),
+    ("幂", "mù"),
+    ("挛", "lüán"),
+    ("脔", "lüǎn"),
+    ("腽", "wēn"),
+    ("蛊", "chóng"),
+    ("蹑", "shè"),
+]
+# cspell:enable
 
-    offenders = []
-    for (code, reading), traditional in sorted(rows.items()):
-        # every named traditional character keeps the reading, and names this
-        # character as its counterpart
-        for trad in traditional:
-            trad_code = f"U+{ord(trad):04X}"
-            if reading not in merged.get(trad_code, []):
-                offenders.append((code, reading, trad, "traditional lacks it"))
-            if chr(int(code[2:], 16)) not in notes.get((trad_code, reading), ""):
-                offenders.append((code, reading, trad, "no counterpart row"))
-        if reading not in merged.get(code, []):
-            offenders.append((code, reading, traditional, "missing"))
-    assert offenders == [] and counterpart_rows
+
+def test_fixture_uses_only_documented_kinds():
+    assert set(_kept()) <= KINDS
+
+
+@pytest.mark.parametrize(("char", "reading"), DROPPED_SIMPLIFIED)
+def test_circular_old_defaults_are_gone(char, reading):
+    code = f"U+{ord(char):04X}"
+    effective = _table(OVERWRITE).get(code, _table(PINYIN_DATA / "pinyin.txt")[code])
+    assert reading not in effective
+    assert reading not in _table(MERGED)[code]
+    assert (code, reading) not in _all_kept()

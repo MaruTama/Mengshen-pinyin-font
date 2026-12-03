@@ -229,7 +229,6 @@ U+518F: jiǒng  #冏
 U+5193: gòu  #冓
 U+5194: xǔ,xú  #冔
 U+51A5: míng  #冥
-U+51AA: mì,mù  #冪
 U+51B0: bīng  #冰
 U+51B7: lěng  #冷
 U+51BC: shěng,xiǎn  #冼
@@ -744,10 +743,9 @@ U+5A90: xī,yí  #媐
 U+5A92: méi  #媒
 U+5A95: ān,yǎn  #媕
 U+5A9E: tí,shì  #媞
-U+5AAA: ǎo,wēn  #媪
+U+5AAA: ǎo  #媪
 U+5AB2: pì  #媲
 U+5AB5: yìng  #媵
-U+5ABC: ǎo,wēn  #媼
 U+5ABD: mā,ma  #媽
 U+5AC2: sǎo,sao  #嫂
 U+5AC8: yīng  #嫈
@@ -776,9 +774,7 @@ U+5B4E: zhú,chuò  #孎
 U+5B50: zǐ,zi  #子
 U+5B57: zì,zi  #字
 U+5B59: sūn,xùn  #孙
-U+5B6A: luán,lüán  #孪
 U+5B71: chán,càn  #孱
-U+5B7F: luán,lüán  #孿
 U+5B83: tā,tuó  #它
 U+5B85: zhái  #宅
 U+5B8C: wán  #完
@@ -835,12 +831,10 @@ U+5CA4: xuè,xué  #岤
 U+5CAC: jiǎ  #岬
 U+5CDB: lǐ  #峛
 U+5CDE: wéi  #峞
-U+5CE5: zhēng,chéng  #峥
 U+5CFF: wú,yǔ  #峿
 U+5D01: kàn,kǎn  #崁
 U+5D0E: qí  #崎
 U+5D1B: jué  #崛
-U+5D22: zhēng,chéng  #崢
 U+5D2D: zhǎn,chán  #崭
 U+5D34: wǎi,wēi  #崴
 U+5D3E: yǎo  #崾
@@ -883,7 +877,6 @@ U+5E18: lián  #帘
 U+5E1A: zhǒu,zhou  #帚
 U+5E2E: bāng,bang  #帮
 U+5E40: zhèng,zhēn  #幀
-U+5E42: mì,mù  #幂
 U+5E45: fú,bī,fu  #幅
 U+5E55: mù  #幕
 U+5E58: zé  #幘
@@ -1134,7 +1127,6 @@ U+6307: zhǐ,zhi  #指
 U+6308: qiè,qì  #挈
 U+630C: gé  #挌
 U+6310: ná,rú  #挐
-U+631B: luán,lüán  #挛
 U+6320: náo,nao  #挠
 U+632B: cuò  #挫
 U+632F: zhèn,zhēn  #振
@@ -1279,7 +1271,6 @@ U+6509: huō,huò  #攉
 U+6518: rǎng,rang  #攘
 U+651D: shè,niè,zhé  #攝
 U+6522: zǎn,cuán  #攢
-U+6523: luán,liàn,lüán  #攣
 U+6529: dǎng  #攩
 U+652F: zhī  #支
 U+653E: fàng,fǎng  #放
@@ -2509,7 +2500,6 @@ U+8101: tiào,tiǎo  #脁
 U+8102: zhī,zhǐ,zhi  #脂
 U+8105: xié,xiàn  #脅
 U+810A: jǐ,jí,ji  #脊
-U+8114: luán,lüǎn,jī  #脔
 U+8116: bó  #脖
 U+8118: wǎn  #脘
 U+811E: cuǒ  #脞
@@ -2530,11 +2520,9 @@ U+8170: yāo,yao  #腰
 U+8173: jiǎo,jué,jiao  #腳
 U+8178: cháng,chang  #腸
 U+817C: miǎn,tiǎn  #腼
-U+817D: wà,wēn  #腽
 U+817E: téng,teng  #腾
 U+817F: tuǐ,tui  #腿
 U+8180: bǎng,páng,pāng,bàng  #膀
-U+8183: wà,wēn  #膃
 U+818A: bó,bo  #膊
 U+8195: guó  #膕
 U+8198: biāo  #膘
@@ -2551,7 +2539,7 @@ U+81D1: nào,rú,ér  #臑
 U+81D8: là,xī  #臘
 U+81DA: lú  #臚
 U+81DF: zàng,zāng  #臟
-U+81E0: luán,lüǎn,jī  #臠
+U+81E0: luán,jī  #臠
 U+81E2: zā  #臢
 U+81E5: wò,wo  #臥
 U+81EA: zì,zi  #自
@@ -2799,7 +2787,6 @@ U+86B5: kē,hé  #蚵
 U+86B6: hān  #蚶
 U+86C3: bǐng,bīng  #蛃
 U+86C7: shé,yí  #蛇
-U+86CA: gǔ,chóng  #蛊
 U+86D0: qū,qu  #蛐
 U+86D1: móu  #蛑
 U+86D8: yáng  #蛘
@@ -2882,7 +2869,7 @@ U+881F: là,zhà  #蠟
 U+8820: mǐn  #蠠
 U+8821: lí,lǐ  #蠡
 U+8829: zhū  #蠩
-U+8831: gǔ,chóng  #蠱
+U+8831: gǔ  #蠱
 U+8836: cán,tiǎn  #蠶
 U+8838: quán  #蠸
 U+883E: zhú  #蠾
@@ -3189,7 +3176,6 @@ U+8E44: tí  #蹄
 U+8E45: chǎ  #蹅
 U+8E4A: xī,qī,qi  #蹊
 U+8E4D: niǎn,zhǎn  #蹍
-U+8E51: niè,shè  #蹑
 U+8E54: zàn  #蹔
 U+8E5A: tāng  #蹚
 U+8E5B: dài  #蹛
@@ -3207,7 +3193,6 @@ U+8E87: chú  #躇
 U+8E8D: yuè  #躍
 U+8E92: lì,luò  #躒
 U+8E94: chán  #躔
-U+8EA1: niè,shè  #躡
 U+8EA6: zuān,cuó  #躦
 U+8EA9: jué  #躩
 U+8EAB: shēn,juān,shen  #身
