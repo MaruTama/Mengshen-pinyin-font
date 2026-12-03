@@ -18,6 +18,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
   `Release Fonts` ワークフローの完了を待ってから次をマージする。
 - データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
   `.agents/playbooks/mengshen-data-and-code.md` の変更を重ねる。読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
+- 変更をビルドしたフォントで確かめる（両書体を作り、HarfBuzz で読みを見る）ときは `.claude/skills/verify/SKILL.md` に従う。
 - フォント形式の制約は `docs/HOW_TO_MAKE_JP.md` の「仕様（制約）」と `docs/agent-notes/font-facts.md`。
 
 ## ルール → 強制する仕組み
