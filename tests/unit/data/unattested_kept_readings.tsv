@@ -4,6 +4,7 @@
 # zdic-only-counterpart: only zdic.txt lists it for a non-8105 character, and the simplified counterpart has it;
 # phrase-index: removing it would renumber the stylistic sets of duoyinzi outputs, because a later reading of the character is used by a phrase;
 # test-pinned: a simplified character whose reading test_traditional_keeps_simplified_readings.py or test_restored_readings.py requires;
+# external-source: a reading that an external source lists although no pinyin-data file does (see the note of the row);
 # zdic-only-pinned: the same kind of pair, pinned by KEPT in test_zdic_only_non8105_readings.py (e.g. 诶 ēi, Issue #30).
 phrase-data	U+4E09	sā	三	岁寒三友
 phrase-data	U+4E8E	wū	于	于戏/于熙/于穆
@@ -235,3 +236,4 @@ test-pinned	U+9E43	jiān	鹃	required by test_traditional_keeps_simplified_readi
 test-pinned	U+8D4D	jí	赍	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
 test-pinned	U+9F99	lǒng	龙	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
 test-pinned	U+54CF	hēn	哏	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+external-source	U+55C0	huò	嗀	en.wiktionary 嗀: hù, huò; ref. 教育部異體字字典 B00394

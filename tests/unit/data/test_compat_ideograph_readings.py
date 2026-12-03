@@ -41,3 +41,8 @@ def test_compatibility_ideograph_has_the_readings_of_its_unified_form(compat, un
         chr(compat),
         chr(unified),
     )
+
+
+def test_huo_of_the_unified_form_is_kept():
+    # en.wiktionary lists hù, huò for 嗀; ref. 教育部異體字字典 B00394
+    assert _table(MERGED)["U+55C0"] == ["hù", "huò"]
