@@ -4,8 +4,8 @@
 
 OpenSource Pinyin font and creation tool that supports homographs (多音字).
 
-[![version](https://img.shields.io/badge/Version-v2.0.0-brightgreen.svg)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/tag/v20261202-152845)
-![updated](https://img.shields.io/badge/Updated-Dec_02,_2026-green.svg)
+[![version](https://img.shields.io/badge/Version-v2.0.0-brightgreen.svg)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/tag/v20261203-030955)
+![updated](https://img.shields.io/badge/Updated-Dec_03,_2026-green.svg)
 
 > 日本語版: [README_ja.md](./README_ja.md)
 
