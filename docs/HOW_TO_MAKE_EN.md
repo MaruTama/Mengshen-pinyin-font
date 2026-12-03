@@ -546,8 +546,7 @@ The output files and GSUB lookup names are:
 - This font assumes horizontal writing only
 - The glyf table can only store up to 65536
 - The glyf table is large, save it as another json
-- Duplicately defined Chinese characters refer to the same glyph to reduce the number of glyphs.
- (⺎:U+2E8E, 兀:U+5140, 兀:U+FA0C and 嗀:U+55C0, 嗀:U+FA0D )
+- Duplicately defined Chinese characters (⺎:U+2E8E, 兀:U+5140, 兀:U+FA0C and 嗀:U+55C0, 嗀:U+FA0D) share one pinyin glyph when the base font's cmap points them at the same glyph (han_serif). Where the base font has a separate glyph for each (U+FA0C and U+FA0D in handwritten), each one gets its own pinyin.
 - The only font that can be used as a glyf is Fixed-width latin alphabet only
 - The json of the standard python library becomes bloated and slow when converted to dict, so use [orjson](https://github.com/ijl/orjson)
     Refer to [Choosing a faster JSON library for Python](https://pythonspeed.com/articles/faster-json-library/),
