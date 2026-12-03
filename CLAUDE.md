@@ -34,6 +34,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
 | カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
 | フォントが変わる PR は 1 本ずつマージする | `.github/workflows/release.yml` の `concurrency`（group `release-fonts`、`cancel-in-progress: false`）が Release Fonts を順番に実行し、README のコミットは最新の master に載せ直して push する。マージの間隔そのものは強制しない |
+| ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
 
 ## コマンド
