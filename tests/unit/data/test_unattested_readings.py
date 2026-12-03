@@ -23,6 +23,8 @@ The kept pairs are those that have another source of evidence:
 - test-pinned: a reading that test_traditional_keeps_simplified_readings.py or
   test_restored_readings.py requires (the simplified counterpart of a restored
   traditional reading, 哏 hēn),
+- external-source: a reading that an external source lists although no pinyin-data
+  file does (嗀 huò: en.wiktionary, ref. 教育部異體字字典 B00394),
 - zdic-only-pinned: the same kind of pair, pinned by test_zdic_only_non8105_readings.py
   (e.g. 诶 ēi, Issue #30).
 
@@ -256,6 +258,7 @@ KINDS = {
     "phrase-index",
     "test-pinned",
     "zdic-only-pinned",
+    "external-source",
 }
 
 # Simplified old defaults that were kept only because the traditional form needed

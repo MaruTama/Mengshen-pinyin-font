@@ -507,6 +507,7 @@ U+55AD: yàn  #喭
 U+55AE: dān,shàn,chán  #單
 U+55B3: zhā,chā  #喳
 U+55B7: pēn,pèn,fen,pen  #喷
+U+55C0: hù,huò  #嗀
 U+55C4: á,shà  #嗄
 U+55C6: qiàng,qiāng  #嗆
 U+55CC: ài,yì  #嗌
