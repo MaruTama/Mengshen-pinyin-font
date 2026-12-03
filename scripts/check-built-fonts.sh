@@ -10,8 +10,8 @@
 #      homographs), and
 #   2. yomilint check with that style's baseline (a missing reading is an ERROR).
 # A missing font is a failure, and so is a skipped test: a gate that skips is
-# not a gate. It installs nothing: it needs python with fonttools, uharfbuzz
-# >= 0.56.3 and pytest on PATH (override with PYTHON=...).
+# not a gate. It installs nothing: it needs python with only fonttools,
+# uharfbuzz >= 0.56.3 and pytest on PATH (override with PYTHON=...).
 set -u
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -45,8 +45,10 @@ for style in "${styles[@]}"; do
     continue
   fi
 
-  out="$(cd "$root" && MENGSHEN_FONT_DIR="$fonts_dir" PYTHONPATH=src "$python_bin" -m pytest \
-    tests/integration/test_built_font_gsub.py -k "$select" -q --no-cov -p no:cacheprovider 2>&1)"
+  # --noconftest: tests/conftest.py imports the build package, whose
+  # dependencies the gate does not need and the CI runner does not install.
+  out="$(cd "$root" && MENGSHEN_FONT_DIR="$fonts_dir" "$python_bin" -m pytest \
+    tests/integration/test_built_font_gsub.py -k "$select" -q --noconftest -p no:cacheprovider 2>&1)"
   rc=$?
   echo "$out" | tail -n 15
   if [ $rc -ne 0 ]; then
