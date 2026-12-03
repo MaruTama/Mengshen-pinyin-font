@@ -47,7 +47,19 @@ OTHER_SOURCES = [
 ]
 
 # (character, removed reading, default reading); a sample of the 246 pairs
-KEPT = {("U+8BF6", "ēi")}  # 诶: Issue #30 requires ēi/éi/ěi/èi
+# 诶: Issue #30 requires ēi/éi/ěi/èi; the rest are old defaults that stay in the
+# list after test_category4_defaults.py aligned the default to pinyin.txt
+KEPT = {
+    ("U+8BF6", "ēi"),
+    ("U+5481", "gān"),
+    ("U+6262", "xì"),
+    ("U+6567", "qī"),
+    ("U+67CD", "yāng"),
+    ("U+75C1", "diàn"),
+    ("U+80D0", "kū"),
+    ("U+959C", "kě"),
+    ("U+9835", "jūn"),
+}
 
 SAMPLE = [
     ("俉", "wù", "wú"),
