@@ -213,7 +213,12 @@
 
 # ==== 便（既定 biàn）
 # 便 pián
+便佞: pián/nìng
+便嬖: pián/bì
 便嬛: pián/xuān
+大腹便便: dà/fù/pián/pián
+空腹便便: kōng/fù/pián/pián
+腹笥便便: fù/sì/pián/pián
 
 # ==== 辨（既定 biàn）
 # 辨 biàn
@@ -1922,11 +1927,19 @@
 
 # ==== 繆（既定 móu）
 # 繆 miù
+悖繆: bèi/miù
 紕繆: pī/miù
+大繆不然: dà/miù/bù/rán
+繆種流傳: miù/zhǒng/liú/chuán
+繩愆糾繆: shéng/qiān/jiū/miù
 
 # ==== 缪（既定 móu）
 # 缪 miù
+悖缪: bèi/miù
 纰缪: pī/miù
+大缪不然: dà/miù/bù/rán
+绳愆纠缪: shéng/qiān/jiū/miù
+缪种流传: miù/zhǒng/liú/chuán
 
 # ==== 坶（既定 mǔ）
 # 坶 mù
@@ -3246,6 +3259,8 @@
 重申: chóng/shēn
 重阳: chóng/yáng
 重霄: chóng/xiāo
+重紕貤繆: chóng/pī/yí/miù
+重纰貤缪: chóng/pī/yí/miù
 
 # ==== 轴（既定 zhóu）
 # 轴 zhóu
