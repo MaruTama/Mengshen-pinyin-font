@@ -175,7 +175,7 @@ python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
 
 - [ ] グリフ数が base と同じ（読みの追加・削除を意図したときは差分が期待どおり）
 - [ ] `phrase_check.py` で newly broken 0（base 比）、银行サニティ OK
-- [ ] yomilint `check`（`--baseline` つき、`baselines/Mengshen-<書体>.json`）で新しい指摘 0。Handwritten は基準のビルドでも 203 件のエラーが出る（2026-12-03、master 4263601）ので、`diff base head` で増えていないことを見る
+- [ ] yomilint `check`（`--baseline` つき、`baselines/Mengshen-<書体>.json`）で新しい指摘 0（両書体とも `0 errors, 0 warnings`。`scripts/check-built-fonts.sh` が同じ検査をする）
 - [ ] yomilint `diff base head`: 既定の読みが変わった字が意図したものだけ、`pass->fail` の語句 0、グリフ数の増減が意図どおり
 - [ ] 重なり語句が変わったときは、`duoyinzi_overlap.json` の差分が意図どおりで、5 語句（着手 背着手 轴子 大轴子 压轴子）を含めて yomilint `context/phrase` と `phrase_check.py` が通る
 - [ ] 再生成の後の `git status` で `outputs/` の 4 ファイル（`duoyinzi_single.txt`、`duoyinzi_multi.json`、`duoyinzi_overlap.json`、`merged-mapping-table.txt`）の差分が意図どおり

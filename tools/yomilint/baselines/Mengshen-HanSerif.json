@@ -2,10 +2,6 @@
   "known": [
     {
       "check": "geometry/centered",
-      "subject": "仴"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "俄"
     },
     {
@@ -46,15 +42,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "哑"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "哦"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "唈"
     },
     {
       "check": "geometry/centered",
@@ -106,10 +94,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "圔"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "垩"
     },
     {
@@ -146,10 +130,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "婐"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "屙"
     },
     {
@@ -170,10 +150,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "嶭"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "廅"
     },
     {
@@ -187,10 +163,6 @@
     {
       "check": "geometry/centered",
       "subject": "愕"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "我"
     },
     {
       "check": "geometry/centered",
@@ -218,10 +190,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "櫱"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "欸"
     },
     {
@@ -239,10 +207,6 @@
     {
       "check": "geometry/centered",
       "subject": "涐"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "猗"
     },
     {
       "check": "geometry/centered",
@@ -306,15 +270,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蘖"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蚅"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蚵"
     },
     {
       "check": "geometry/centered",

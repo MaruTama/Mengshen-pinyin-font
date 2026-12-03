@@ -30,7 +30,7 @@ Preconditions:
 
 - The build's check lets a 65,536-entry `glyf` through, one more than `maxp.numGlyphs` can count. Treat 65,535 as the cap, as `phrase_check.py` and yomilint do.
 - yomilint's `format/glyph-count` warns once the spare drops under `glyph_headroom = 500` (`tools/yomilint/mengshen.toml`).
-- Handwritten at 4263601 already has `203 errors, 5 warnings, 9440 known` with its baseline: 兀 U+FA0C and 嗀 U+FA0D show no pinyin, plus `geometry/no-overlap` and `geometry/advance-matches-base` findings not in the baseline. A change passes when head equals base, not when it reaches zero.
+- Both styles read `0 errors, 0 warnings` with their baselines (the two geometry classes `no-overlap` and `advance-matches-base` are in the baseline; the gate is `scripts/check-built-fonts.sh`). Any error is new: a build without pinyin on U+FA0C and U+FA0D reads `10 errors, 4 warnings`.
 - yomilint exits 1 on any ERROR. Inside `$( )` or a pipe, check the summary line, not the pipeline status.
 - Homebrew `otfccbuild` (caryll 0.10.4) builds a font whose GSUB fontTools cannot parse, with no error. `OTFCC_BIN` from `otfcc.sh` avoids it; the doctor's `GSUB:` line catches it.
 - `tests/integration/test_built_font_gsub.py` skips, not fails, when the font files are missing. Read the count in its output.
