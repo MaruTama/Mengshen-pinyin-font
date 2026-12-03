@@ -31,7 +31,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。lefthook pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
 | `src/legacy/` を変えない | `scripts/check-legacy-frozen.sh`。lefthook pre-commit の `legacy-frozen`（ステージ済みの変更）と、`.github/workflows/code-quality.yml` の `legacy-frozen` ジョブ（PR の差分）が呼ぶ |
 | Python は black・isort・flake8 に従う | lefthook pre-commit（`format-python`、`import-check`、`format-check`、`python-lint-basic`）、`.github/workflows/code-quality.yml`（black、isort、flake8、`src/refactored/` の mypy） |
-| スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`。語は `cspell.json` に足す |
+| スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
 | カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
 | フォントが変わる PR は 1 本ずつマージする | `.github/workflows/release.yml` の `concurrency`（group `release-fonts`、`cancel-in-progress: false`）が Release Fonts を順番に実行し、README のコミットは最新の master に載せ直して push する。マージの間隔そのものは強制しない |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |

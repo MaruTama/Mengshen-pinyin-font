@@ -14,6 +14,9 @@ on:
       - '.markdownlint.json'
       - 'cspell.json'
       - '*.md'
+      # Agent instructions: skills, project playbooks
+      - '.claude/**'
+      - '.agents/**'
   pull_request:
     branches: [ master ]
     paths:
@@ -27,6 +30,9 @@ on:
       - '.markdownlint.json'
       - 'cspell.json'
       - '*.md'
+      # Agent instructions: skills, project playbooks
+      - '.claude/**'
+      - '.agents/**'
 
 jobs:
   legacy-frozen:
@@ -141,7 +147,7 @@ jobs:
         
       - name: Run spell check
         run: |
-          cspell "src/refactored/**/*.py" "tests/**/*.py" "*.md" "docs/*.md" --config cspell.json
+          cspell "src/refactored/**/*.py" "tests/**/*.py" "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config cspell.json
 
   markdown-lint:
     name: Markdown Lint
@@ -163,4 +169,4 @@ jobs:
         
       - name: Lint Markdown files
         run: |
-          markdownlint "*.md" "docs/*.md" --config .markdownlint.json --ignore node_modules
+          markdownlint "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config .markdownlint.json --ignore node_modules
