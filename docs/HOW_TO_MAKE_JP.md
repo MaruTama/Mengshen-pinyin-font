@@ -537,7 +537,7 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 - このフォントは横書きのみ想定
 - glyf table は 65536 までしか格納できない
 - glyf table は大きいので別の json として保存している
-- 重複して定義されている漢字をグリフ数削減のために同一のグリフを参照するようにしている（ ⺎:U+2E8E, 兀:U+5140, 兀:U+FA0C と 嗀:U+55C0, 嗀:U+FA0D ）
+- 重複して定義されている漢字（ ⺎:U+2E8E, 兀:U+5140, 兀:U+FA0C と 嗀:U+55C0, 嗀:U+FA0D ）は、元のフォントの cmap が同じグリフを指していれば同じ拼音付きグリフを共有する（han_serif）。元のフォントが別々のグリフを持つ場合（handwritten の U+FA0C・U+FA0D）は、それぞれに拼音を付ける
 - 拼音のグリフとして使えるフォントは等幅英字のみ
 - python の標準ライブラリの json は dict に変換すると肥大化して遅くなるので、 [orjson](https://github.com/ijl/orjson) を利用する
     refer to [Choosing a faster JSON library for Python](https://pythonspeed.com/articles/faster-json-library/),

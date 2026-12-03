@@ -97,17 +97,6 @@ class FontConstants:
     NAME_TABLE = "name"
     GLYPH_ORDER = "glyph_order"
 
-    # Duplicate definition handling
-    # > 定義が重複している文字に関しては、基本的に同一のグリフが使われているはず
-    # > どれかがグリフに発音を追加したら無視する。
-    # > もし、別のグリフが用意されているなら、グリフ数削減のためにも参照を先を統一する。
-    DUPLICATE_WU4_UNICODES = [
-        0x2E8E,
-        0x5140,
-        0xFA0C,
-    ]  # ⺎(U+2E8E) 兀(U+5140) 兀(U+FA0C)
-    DUPLICATE_HU4_UNICODES = [0x55C0, 0xFA0D]  # 嗀(U+55C0) 嗀(U+FA0D)
-
     # Performance settings
     LRU_CACHE_SIZE_SMALL = 128
     LRU_CACHE_SIZE_MEDIUM = 512
