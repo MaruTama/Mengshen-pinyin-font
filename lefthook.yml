@@ -119,13 +119,13 @@ pre-commit:
 
     # スペルチェック（変更されたファイルのみ）
     spell-check:
-      glob: "**/*.{py,md}"
+      glob: "*.{py,md}"
       run: cspell {staged_files} --config cspell.json --no-must-find-files
       fail_text: "スペルチェックエラーが見つかりました。辞書への追加または修正が必要です。"
 
     # Markdownリンティングと自動修正（変更されたファイルのみ）
     markdown-lint:
-      glob: "**/*.md"
+      glob: "*.md"
       run: |
         # Auto-fix markdownlint issues
         markdownlint --fix {staged_files} --config .markdownlint.json
