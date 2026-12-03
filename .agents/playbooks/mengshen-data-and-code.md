@@ -8,7 +8,7 @@ when: A change to the readings data (res/phonics/unicode_mapping_table/overwrite
 Two terms the changes below use.
 
 - **Rule test.** A pytest test in the style of `tests/unit/data/test_*.py`: it names the characters or phrases and the readings the change must produce, keeps long lists in a fixture file next to it (`tests/unit/data/*.tsv`), and reads the committed data and `outputs/`. Run it and see it fail before you touch the data or the code.
-- **Font proof.** Regenerate in order (`make_unicode_pinyin_map_table.py`, then `make_pattern_table.py`, then `tools/make_duoyinzi_dictionary.py`; the commands are in `CLAUDE.md`), build both styles for base and head, and shape them with `.claude/skills/reading-triage/scripts/phrase_check.py` as `.claude/skills/reading-triage/SKILL.md` describes. It passes with no newly broken phrase and no unintended glyph count change.
+- **Font proof.** Regenerate in order (`make_unicode_pinyin_map_table.py`, then `make_pattern_table.py`, then `tools/make_duoyinzi_dictionary.py`; the commands are in `CLAUDE.md`), then follow `.claude/skills/verify/SKILL.md`: launch, doctor, and drive the features the change touches. It passes with no newly broken phrase and no unintended glyph count change, with the evidence in the run's `evidence/` directory.
 
 ## Changes
 
