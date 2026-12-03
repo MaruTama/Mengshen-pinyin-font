@@ -76,7 +76,8 @@ class FontConstants:
     IVS_BASE = 0xE01E0  # 917984
 
     # Font limits
-    MAX_GLYPHS = 65536
+    # maxp.numGlyphs is a uint16
+    MAX_GLYPHS = 65535
 
     # External tool timeout for font conversion (in seconds)
     CONVERSION_TIMEOUT_SECONDS = 600
