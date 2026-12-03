@@ -110,6 +110,10 @@ KEPT = {
     ("U+9EBC", "mó"),  # 麼
     ("U+9F4E", "jí"),  # 齎
     ("U+9F8D", "lǒng"),  # 龍
+    # characters whose other readings were dropped later; the counterpart has it
+    ("U+514C", "yuè"),  # 兌, 兑
+    ("U+514C", "ruì"),  # 兌, 兑
+    ("U+51C8", "chēng"),  # 凈, 净
 }
 
 SAMPLE = [

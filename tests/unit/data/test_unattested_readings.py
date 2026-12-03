@@ -219,3 +219,28 @@ def test_pinned_readings_remain():
     overwrite = _table(OVERWRITE)
     for code, reading in PINNED:
         assert reading in overwrite[code]
+
+
+def test_counterpart_rows_name_a_simplified_character_that_has_the_reading():
+    merged = _table(MERGED)  # the final table: a character it lacks has no readings
+    kept = _kept()
+    rows = kept["counterpart"] | kept["zdic-only-counterpart"]
+    notes = {}
+    for line in KEPT_FILE.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        kind, code, reading, _char, note = line.split("\t")[:5]
+        if kind in ("counterpart", "zdic-only-counterpart"):
+            notes[(code, unicodedata.normalize("NFC", reading))] = note
+    assert set(notes) == rows
+
+    def effective(char: str) -> list[str]:
+        code = f"U+{ord(char):04X}"
+        return merged.get(code, [])
+
+    offenders = [
+        (code, reading, notes[(code, reading)])
+        for code, reading in sorted(rows)
+        if not any(reading in effective(c) for c in notes[(code, reading)])
+    ]
+    assert offenders == []
