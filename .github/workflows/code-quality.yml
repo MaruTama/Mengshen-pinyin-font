@@ -29,6 +29,22 @@ on:
       - '*.md'
 
 jobs:
+  legacy-frozen:
+    name: src/legacy is frozen
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail if the PR touches src/legacy/
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          scripts/check-legacy-frozen.sh "origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }}"
+
   lint:
     name: Code Quality Checks
     runs-on: ubuntu-latest

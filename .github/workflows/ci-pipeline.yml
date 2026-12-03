@@ -7,20 +7,44 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'pyproject.toml'
-      - 'Dockerfile'
+      - 'pytest.ini'
+      - 'lefthook.yml'
       - 'docker/**'
+      # Readings, phrase tables and the scripts that generate from them
       - 'res/phonics/unicode_mapping_table/overwrite.txt'
+      - 'res/phonics/unicode_mapping_table/*.py'
       - 'res/phonics/duo_yin_zi/phrases.txt'
+      - 'res/phonics/duo_yin_zi/scripts/**'
+      # The submodule the readings come from (its pinned commit)
+      - 'res/pinyin-data'
+      # Generated files the staleness tests compare against
+      - 'outputs/**'
+      - 'docs/DUOYINZI_DICTIONARY.md'
+      # Generators and tools (yomilint has its own checks)
+      - 'tools/**'
+      - '!tools/yomilint/**'
   pull_request:
     branches: [ master ]
     paths:
       - 'src/**'
       - 'tests/**'
       - 'pyproject.toml'
-      - 'Dockerfile'
+      - 'pytest.ini'
+      - 'lefthook.yml'
       - 'docker/**'
+      # Readings, phrase tables and the scripts that generate from them
       - 'res/phonics/unicode_mapping_table/overwrite.txt'
+      - 'res/phonics/unicode_mapping_table/*.py'
       - 'res/phonics/duo_yin_zi/phrases.txt'
+      - 'res/phonics/duo_yin_zi/scripts/**'
+      # The submodule the readings come from (its pinned commit)
+      - 'res/pinyin-data'
+      # Generated files the staleness tests compare against
+      - 'outputs/**'
+      - 'docs/DUOYINZI_DICTIONARY.md'
+      # Generators and tools (yomilint has its own checks)
+      - 'tools/**'
+      - '!tools/yomilint/**'
 
 env:
   DOCKER_BUILDKIT: 1
@@ -59,7 +83,10 @@ jobs:
 
       - name: Run unit tests with coverage
         run: |
-          PYTHONPATH=src python -m pytest tests/unit/ --cov=src --cov-report=xml --cov-report=html -v
+          # Floor: the measured total (62.61% on src/refactored) rounded down.
+          # Raise it when coverage rises; it is not in pytest.ini so a quick
+          # local run of one test file does not fail on coverage.
+          PYTHONPATH=src python -m pytest tests/unit/ --cov=src/refactored --cov-fail-under=62 --cov-report=xml --cov-report=html -v
 
       - name: Run security tests
         run: |

@@ -26,14 +26,14 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | ルール | 強制する仕組み |
 | --- | --- |
 | `overwrite.txt`・`phrases.txt`・`src/` は失敗するテストを先に書く | なし（文章のみ） |
-| 生成物（`outputs/*`、`docs/DUOYINZI_DICTIONARY.md`）は手で直さず、mapping → pattern → dictionary の順に再生成する | `tests/unit/data/test_pattern_table_consistency.py`、`tests/unit/data/test_output_order.py`（`outputs/duoyinzi_*`）、`tests/unit/tools/test_make_duoyinzi_dictionary.py`（文書）。`outputs/merged-mapping-table.txt` が新しいかを見るテストはない |
+| 生成物（`outputs/*`、`docs/DUOYINZI_DICTIONARY.md`）は手で直さず、mapping → pattern → dictionary の順に再生成する | `tests/unit/data/test_pattern_table_consistency.py`、`tests/unit/data/test_output_order.py`（`outputs/duoyinzi_*`）、`tests/unit/tools/test_make_duoyinzi_dictionary.py`（文書）、`tests/unit/data/test_merged_mapping_table_fresh.py`（`outputs/merged-mapping-table.txt`）。`.github/workflows/ci-pipeline.yml` は `outputs/**`、`docs/DUOYINZI_DICTIONARY.md`、生成スクリプト、`res/pinyin-data` の変更でも動く |
 | `phrases.txt` は `語句: 読み/読み` の書式で、`format_phrases.py` で整形済み | `tests/unit/data/test_format_phrases.py`、`tests/unit/data/test_phrase_source.py`、`make_pattern_table.py` の検査（誤りで終了コード 1） |
 | 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。lefthook pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
-| `src/legacy/` を変えない | なし（文章のみ。lefthook は `src/legacy/` を検査から外すだけ） |
+| `src/legacy/` を変えない | `scripts/check-legacy-frozen.sh`。lefthook pre-commit の `legacy-frozen`（ステージ済みの変更）と、`.github/workflows/code-quality.yml` の `legacy-frozen` ジョブ（PR の差分）が呼ぶ |
 | Python は black・isort・flake8 に従う | lefthook pre-commit（`format-python`、`import-check`、`format-check`、`python-lint-basic`）、`.github/workflows/code-quality.yml`（black、isort、flake8、`src/refactored/` の mypy） |
 | スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`。語は `cspell.json` に足す |
-| カバレッジ | なし（`pytest.ini` が `pyproject.toml` の `--cov-fail-under=80` を上書きして無効にしている。CI は測るだけ） |
-| フォントが変わる PR は 1 本ずつマージする | なし（文章のみ。`.github/workflows/release.yml` に concurrency の設定がない） |
+| カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
+| フォントが変わる PR は 1 本ずつマージする | `.github/workflows/release.yml` の `concurrency`（group `release-fonts`、`cancel-in-progress: false`）が Release Fonts を順番に実行し、README のコミットは最新の master に載せ直して push する。マージの間隔そのものは強制しない |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
 
 ## コマンド
