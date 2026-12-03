@@ -15,6 +15,8 @@ The kept pairs are those that have another source of evidence:
 
 - counterpart: the simplified counterpart has the reading
   (test_traditional_keeps_simplified_readings.py),
+- traditional-counterpart: the character is the simplified counterpart of a traditional
+  character whose counterpart row relies on the reading (e.g. 幂 mù for 冪),
 - phrase-data: a word in the phrase-pinyin-data vocabulary uses it,
 - zdic-only-counterpart: zdic.txt lists it for a non-8105 character and the
   simplified counterpart has it,
@@ -34,6 +36,9 @@ phrases.txt uses (e.g. 门 mēn) are out of scope.
 The remaining readings keep their order, so the default (first reading) of every
 touched character is unchanged. A line that becomes identical to pinyin.txt is
 deleted.
+
+The defaults that test_unattested_defaults.py aligned later are the exception: the
+SAMPLE below names the default that holds after that change.
 """
 
 from __future__ import annotations
@@ -68,15 +73,15 @@ SAMPLE = [
     ("芈", "miē", "mǐ"),  # 三级
     ("鳒", "qiàn", "jiān"),  # 三级
     ("噆", "zā", "zǎn"),  # 外
-    ("柭", "bá", "bō"),  # 外
+    ("柭", "bá", "bā"),  # 外
     ("篰", "pǒu", "bù"),  # 外
-    ("謅", "zhǒu", "zōu"),  # 外
-    ("顩", "qǐn", "qiān"),  # 外
+    ("謅", "zhǒu", "zhōu"),  # 外
+    ("顩", "qǐn", "yǎn"),  # 外
     ("噷", "hěn", "xīn"),  # 外, zdic only
-    ("敪", "què", "duó"),  # 外, zdic only
-    ("澋", "jǐng", "hèng"),  # 外, zdic only
-    ("罧", "shēn", "sēn"),  # 外, zdic only
-    ("雃", "jiān", "yǎ"),  # 外, zdic only
+    ("敪", "què", "duō"),  # 外, zdic only
+    ("澋", "jǐng", "hòng"),  # 外, zdic only
+    ("罧", "shēn", "shèn"),  # 外, zdic only
+    ("雃", "jiān", "qiān"),  # 外, zdic only
 ]
 # cspell:enable
 
@@ -244,3 +249,39 @@ def test_counterpart_rows_name_a_simplified_character_that_has_the_reading():
         if not any(reading in effective(c) for c in notes[(code, reading)])
     ]
     assert offenders == []
+
+
+def test_traditional_counterpart_rows_name_traditional_characters_that_need_them():
+    merged = _table(MERGED)
+    kept = _kept()
+    rows = {}
+    for line in KEPT_FILE.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        kind, code, reading, _char, note = line.split("\t")[:5]
+        if kind == "traditional-counterpart":
+            rows[(code, unicodedata.normalize("NFC", reading))] = note
+    assert set(rows) == kept.get("traditional-counterpart", set())
+
+    counterpart_rows = kept["counterpart"] | kept["zdic-only-counterpart"]
+    notes = {}
+    for line in KEPT_FILE.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        kind, code, reading, _char, note = line.split("\t")[:5]
+        if kind in ("counterpart", "zdic-only-counterpart"):
+            notes[(code, unicodedata.normalize("NFC", reading))] = note
+
+    offenders = []
+    for (code, reading), traditional in sorted(rows.items()):
+        # every named traditional character keeps the reading, and names this
+        # character as its counterpart
+        for trad in traditional:
+            trad_code = f"U+{ord(trad):04X}"
+            if reading not in merged.get(trad_code, []):
+                offenders.append((code, reading, trad, "traditional lacks it"))
+            if chr(int(code[2:], 16)) not in notes.get((trad_code, reading), ""):
+                offenders.append((code, reading, trad, "no counterpart row"))
+        if reading not in merged.get(code, []):
+            offenders.append((code, reading, traditional, "missing"))
+    assert offenders == [] and counterpart_rows

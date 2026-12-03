@@ -1,5 +1,6 @@
 # Readings that stay in overwrite.txt although no pinyin-data source lists them (or only zdic.txt does).
 # kind	code	reading	char	note
+# traditional-counterpart: the character is the simplified counterpart of a traditional character whose counterpart row above relies on this reading (note = the traditional characters);
 # counterpart: the simplified counterpart has the reading; phrase-data: phrase-pinyin-data has a word with it;
 # zdic-only-counterpart: only zdic.txt lists it for a non-8105 character, and the simplified counterpart has it;
 # phrase-index: removing it would renumber the stylistic sets of duoyinzi outputs, because a later reading of the character is used by a phrase;
@@ -29,10 +30,14 @@ phrase-data	U+5792	lǜ	垒	郁垒/郁垒神荼/郁垒符
 phrase-data	U+5806	tuī	堆	堆高车
 counterpart	U+580A	shèng	堊	垩
 counterpart	U+58BE	yín	墾	垦
+traditional-counterpart	U+5AAA	wēn	媪	媼
 counterpart	U+5ABC	wēn	媼	媪
+traditional-counterpart	U+5B6A	lüán	孪	孿
 counterpart	U+5B7F	lüán	孿	孪
 counterpart	U+5BE7	zhù	寧	宁
+traditional-counterpart	U+5CE5	chéng	峥	崢
 counterpart	U+5D22	chéng	崢	峥
+traditional-counterpart	U+5E42	mù	幂	冪
 counterpart	U+5E63	yìn	幣	币
 phrase-data	U+5E72	qián	干	旋干转坤/干丝/干乔
 counterpart	U+5EE3	yǎn	廣	广
@@ -49,6 +54,7 @@ counterpart	U+61CD	lǎn	懍	懔
 counterpart	U+61F7	fù	懷	怀
 counterpart	U+61FA	qiān	懺	忏
 counterpart	U+61FA	qiǎn	懺	忏
+traditional-counterpart	U+631B	lüán	挛	攣
 phrase-data	U+6458	tì	摘	摘瑕指瑜
 counterpart	U+649A	niē	撚	捻
 counterpart	U+64FE	yòu	擾	扰
@@ -65,9 +71,11 @@ phrase-data	U+6809	jié	栉	栉水母
 counterpart	U+689D	dí	條	条
 counterpart	U+68B2	tuō	梲	棁
 counterpart	U+6A89	jué	檉	柽
+counterpart	U+6A94	dǎng	檔	档
 counterpart	U+6AAF	yí	檯	台
 counterpart	U+6AB8	chǔ	檸	柠
 counterpart	U+6AC3	jǔ	櫃	柜
+counterpart	U+6ADB	jié	櫛	栉
 counterpart	U+6B4E	yòu	歎	叹
 phrase-data	U+6D4E	qí	济	济济漆漆/济济跄跄/济济锵锵
 counterpart	U+6E19	huì	渙	涣
@@ -88,6 +96,7 @@ counterpart	U+7A4D	zhǐ	積	积
 counterpart	U+7AAA	guī	窪	洼
 counterpart	U+7C72	xū	籲	吁
 counterpart	U+7CF0	qiú	糰	团
+counterpart	U+7D2E	zhá	紮	扎
 counterpart	U+7DA0	lù	綠	绿
 counterpart	U+7E34	xiān	縴	纤
 counterpart	U+7E6D	chóng	繭	茧
@@ -96,9 +105,11 @@ phrase-data	U+7F00	chuò	缀	弦诵不缀
 counterpart	U+7FA8	yí	羨	羡
 counterpart	U+8056	kū	聖	圣
 counterpart	U+8072	qìng	聲	声
+traditional-counterpart	U+8114	lüǎn	脔	臠
 counterpart	U+8123	zhēn	脣	唇
 counterpart	U+812B	tuì	脫	脱
 phrase-data	U+817C	tiǎn	腼	腼脸
+traditional-counterpart	U+817D	wēn	腽	膃
 counterpart	U+8183	wēn	膃	腽
 counterpart	U+81A0	xiáo	膠	胶
 counterpart	U+81D8	xī	臘	腊
@@ -114,6 +125,7 @@ phrase-data	U+85B4	zhù	薴	荠薴
 counterpart	U+8606	hù	蘆	芦
 counterpart	U+860B	pēng	蘋	苹
 counterpart	U+8667	yú	虧	亏
+traditional-counterpart	U+86CA	chóng	蛊	蠱
 phrase-data	U+870E	juān	蜎	渊蜎蠖伏
 counterpart	U+87F2	huǐ	蟲	虫
 counterpart	U+8814	cì	蠔	蚝
@@ -127,6 +139,7 @@ counterpart	U+8AF6	shèn	諶	谌
 counterpart	U+8B0E	mèi	謎	谜
 phrase-data	U+8D32	fèn	贲	贲信/贲军/贲海
 counterpart	U+8D95	qián	趕	赶
+traditional-counterpart	U+8E51	shè	蹑	躡
 counterpart	U+8EA1	shè	躡	蹑
 counterpart	U+9054	tì	達	达
 counterpart	U+9069	kuò	適	适
@@ -141,6 +154,7 @@ counterpart	U+96D9	huāng	雙	双
 phrase-data	U+9765	yǎn	靥	披毛索靥
 counterpart	U+98B1	yí	颱	台
 counterpart	U+9918	xú	餘	余
+counterpart	U+9A41	áo	驁	骜
 counterpart	U+9A4F	chǎn	驏	骣
 phrase-data	U+9A91	jì	骑	东方千骑/候骑/千骑
 counterpart	U+9AAF	háng	骯	肮
