@@ -16,7 +16,8 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 - operator への返答、PR 本文、issue のコメントは日本語。コミットの件名は英語の `type(scope): subject`。
 - マージは operator の指示があったときだけ。フォントが変わる PR は 1 本ずつマージし、
   `Release Fonts` ワークフローの完了を待ってから次をマージする。
-- 読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
+- データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
+  `.agents/playbooks/mengshen-data-and-code.md` の変更を重ねる。読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
 - フォント形式の制約は `docs/HOW_TO_MAKE_JP.md` の「仕様（制約）」と `docs/agent-notes/font-facts.md`。
 
 ## ルール → 強制する仕組み
@@ -31,7 +32,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | Python は black・isort・flake8 に従う | lefthook pre-commit（`format-python`、`import-check`、`format-check`、`python-lint-basic`）、`.github/workflows/code-quality.yml`（black、isort、flake8、`src/refactored/` の mypy） |
 | スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`。語は `cspell.json` に足す |
 | カバレッジ | なし（`pytest.ini` が `pyproject.toml` の `--cov-fail-under=80` を上書きして無効にしている。CI は測るだけ） |
-| フォントが変わる PR は 1 本ずつマージする | なし（文章のみ。`release.yml` に concurrency の設定がない） |
+| フォントが変わる PR は 1 本ずつマージする | なし（文章のみ。`.github/workflows/release.yml` に concurrency の設定がない） |
 | マージは operator の指示があったときだけ | なし（文章のみ） |
 
 ## コマンド
