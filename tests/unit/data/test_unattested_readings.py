@@ -34,6 +34,9 @@ phrases.txt uses (e.g. 门 mēn) are out of scope.
 The remaining readings keep their order, so the default (first reading) of every
 touched character is unchanged. A line that becomes identical to pinyin.txt is
 deleted.
+
+The defaults that test_unattested_defaults.py aligned later are the exception: the
+SAMPLE below names the default that holds after that change.
 """
 
 from __future__ import annotations
@@ -68,15 +71,15 @@ SAMPLE = [
     ("芈", "miē", "mǐ"),  # 三级
     ("鳒", "qiàn", "jiān"),  # 三级
     ("噆", "zā", "zǎn"),  # 外
-    ("柭", "bá", "bō"),  # 外
+    ("柭", "bá", "bā"),  # 外
     ("篰", "pǒu", "bù"),  # 外
-    ("謅", "zhǒu", "zōu"),  # 外
-    ("顩", "qǐn", "qiān"),  # 外
+    ("謅", "zhǒu", "zhōu"),  # 外
+    ("顩", "qǐn", "yǎn"),  # 外
     ("噷", "hěn", "xīn"),  # 外, zdic only
-    ("敪", "què", "duó"),  # 外, zdic only
-    ("澋", "jǐng", "hèng"),  # 外, zdic only
-    ("罧", "shēn", "sēn"),  # 外, zdic only
-    ("雃", "jiān", "yǎ"),  # 外, zdic only
+    ("敪", "què", "duō"),  # 外, zdic only
+    ("澋", "jǐng", "hòng"),  # 外, zdic only
+    ("罧", "shēn", "shèn"),  # 外, zdic only
+    ("雃", "jiān", "qiān"),  # 外, zdic only
 ]
 # cspell:enable
 
@@ -244,3 +247,43 @@ def test_counterpart_rows_name_a_simplified_character_that_has_the_reading():
         if not any(reading in effective(c) for c in notes[(code, reading)])
     ]
     assert offenders == []
+
+
+KINDS = {
+    "counterpart",
+    "zdic-only-counterpart",
+    "phrase-data",
+    "phrase-index",
+    "test-pinned",
+    "zdic-only-pinned",
+}
+
+# Simplified old defaults that were kept only because the traditional form needed
+# them while the traditional form needed them because the simplified form had them
+# (no source for either side); dropped together with the traditional readings.
+# cspell:disable
+DROPPED_SIMPLIFIED = [
+    ("媪", "wēn"),
+    ("孪", "lüán"),
+    ("峥", "chéng"),
+    ("幂", "mù"),
+    ("挛", "lüán"),
+    ("脔", "lüǎn"),
+    ("腽", "wēn"),
+    ("蛊", "chóng"),
+    ("蹑", "shè"),
+]
+# cspell:enable
+
+
+def test_fixture_uses_only_documented_kinds():
+    assert set(_kept()) <= KINDS
+
+
+@pytest.mark.parametrize(("char", "reading"), DROPPED_SIMPLIFIED)
+def test_circular_old_defaults_are_gone(char, reading):
+    code = f"U+{ord(char):04X}"
+    effective = _table(OVERWRITE).get(code, _table(PINYIN_DATA / "pinyin.txt")[code])
+    assert reading not in effective
+    assert reading not in _table(MERGED)[code]
+    assert (code, reading) not in _all_kept()

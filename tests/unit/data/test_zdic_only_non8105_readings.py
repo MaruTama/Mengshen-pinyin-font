@@ -114,6 +114,10 @@ KEPT = {
     ("U+514C", "yuè"),  # 兌, 兑
     ("U+514C", "ruì"),  # 兌, 兑
     ("U+51C8", "chēng"),  # 凈, 净
+    # characters whose unattested default was dropped by test_unattested_defaults.py
+    ("U+54BC", "wā"),  # 咼, 呙
+    ("U+7185", "yūn"),  # 熅, 煴
+    ("U+7185", "yǔn"),  # 熅, 煴
 }
 
 SAMPLE = [
