@@ -8,8 +8,10 @@ overwrite.txt had 246 (character, reading) pairs where all of these hold:
 - the reading carries a tone mark (not neutral) and is not the default (first),
 - no phrase in phrases.txt uses it.
 
-245 of the pairs are removed; 诶 ēi is kept because Issue #30 requires all four
+197 of the pairs stay removed. 诶 ēi is kept because Issue #30 requires all four
 tones of the interjection (test_mapping_overwrite.py, test_restored_readings.py).
+48 pairs of traditional characters were restored because the simplified
+counterpart has the reading (test_traditional_keeps_simplified_readings.py).
 Characters that also have a reading no pinyin-data file attests are out of scope.
 
 The pairs are removed. The remaining readings keep their order, so the default
@@ -59,6 +61,55 @@ KEPT = {
     ("U+80D0", "kū"),
     ("U+959C", "kě"),
     ("U+9835", "jūn"),
+    # simplified counterpart has the reading
+    ("U+525D", "bāo"),  # 剝
+    ("U+52E3", "jì"),  # 勣
+    ("U+5436", "nè"),  # 吶
+    ("U+55AC", "jiāo"),  # 喬
+    ("U+5653", "shī"),  # 噓
+    ("U+5967", "yù"),  # 奧
+    ("U+59CD", "shàn"),  # 姍
+    ("U+5E40", "zhēn"),  # 幀
+    ("U+5F7F", "fù"),  # 彿
+    ("U+647B", "xiān"),  # 摻
+    ("U+64DA", "jū"),  # 據
+    ("U+6A02", "lào"),  # 樂
+    ("U+6A6B", "hèng"),  # 橫
+    ("U+6AAE", "dǎo"),  # 檮
+    ("U+6E22", "fēng"),  # 渢
+    ("U+6F70", "huì"),  # 潰
+    ("U+71B0", "ǒu"),  # 熰
+    ("U+7576", "dǎng"),  # 當
+    ("U+7787", "mí"),  # 瞇
+    ("U+78A9", "shí"),  # 碩
+    ("U+7E15", "yūn"),  # 縕
+    ("U+7E15", "wēn"),  # 縕
+    ("U+7E3E", "jì"),  # 績
+    ("U+7E88", "xiè"),  # 纈
+    ("U+8396", "jìng"),  # 莖
+    ("U+84CB", "hé"),  # 蓋
+    ("U+8766", "hā"),  # 蝦
+    ("U+89A1", "xī"),  # 覡
+    ("U+89B7", "qū"),  # 覷
+    ("U+8A31", "xū"),  # 許
+    ("U+8A87", "kuà"),  # 誇
+    ("U+8CE7", "dǎn"),  # 賧
+    ("U+8DE1", "jì"),  # 跡
+    ("U+8E5F", "jì"),  # 蹟
+    ("U+8EFB", "kě"),  # 軻
+    ("U+9410", "liào"),  # 鐐
+    ("U+958C", "kāng"),  # 閌
+    ("U+95C6", "pàn"),  # 闆
+    ("U+9748", "lìng"),  # 靈
+    ("U+975A", "liàng"),  # 靚
+    ("U+99B4", "xùn"),  # 馴
+    ("U+9C13", "xǐ"),  # 鰓
+    ("U+9C3E", "piào"),  # 鰾
+    ("U+9D51", "jiān"),  # 鵑
+    ("U+9DBA", "jī"),  # 鶺
+    ("U+9EBC", "mó"),  # 麼
+    ("U+9F4E", "jí"),  # 齎
+    ("U+9F8D", "lǒng"),  # 龍
 }
 
 SAMPLE = [
