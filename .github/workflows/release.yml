@@ -66,6 +66,22 @@ jobs:
           echo "Generated fonts:"
           ls -la outputs/
 
+      # Stops the job before the tag and the release below: a font with a
+      # missing reading or an unparseable GSUB is never published.
+      - name: Set up Python 3.11 for the built-font check
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install built-font check dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # uharfbuzz below 0.56.3 mis-shapes fonts over 32,768 glyphs
+          pip install fonttools 'uharfbuzz>=0.56.3' pytest
+
+      - name: Check the built fonts
+        run: scripts/check-built-fonts.sh
+
       - name: Get release info
         id: release_info
         run: |
