@@ -7,6 +7,7 @@ dependency injection, template loading, and font generation orchestration.
 """
 
 from pathlib import Path
+from typing import Dict, cast
 from unittest.mock import Mock, mock_open, patch
 
 import pytest
@@ -14,7 +15,18 @@ import pytest
 from refactored.config import FontConfig, FontConstants, FontType, ProjectPaths
 from refactored.data import CharacterDataManager, MappingDataManager, PinyinDataManager
 from refactored.data.character_data import CharacterInfo
+from refactored.font_types import CmapTable, FontData, GlyphData
 from refactored.generation.font_builder import ExternalToolInterface, FontBuilder
+
+
+def _cmap_uvs(builder: FontBuilder) -> CmapTable:
+    """Return the cmap_uvs table that _add_cmap_uvs wrote into the font data."""
+    font_data = builder._font_data
+    assert font_data is not None
+    assert "cmap_uvs" in font_data
+    cmap_uvs = font_data["cmap_uvs"]
+    assert isinstance(cmap_uvs, dict)
+    return cast(CmapTable, cmap_uvs)
 
 
 class MockExternalTool:
@@ -237,8 +249,11 @@ class TestFontBuilder:
     def test_initialize_managers(self):
         """Test _initialize_managers functionality."""
         template_main = Path("/mock/template_main.json")
-        mock_font_data = {"cmap": {"20013": "cid00001"}, "head": {"fontRevision": 1.0}}
-        mock_glyf_data = {"cid00001": {"advanceWidth": 1000}}
+        mock_font_data: FontData = {
+            "cmap": {"20013": "cid00001"},
+            "head": {"fontRevision": 1.0},
+        }
+        mock_glyf_data: Dict[str, GlyphData] = {"cid00001": {"advanceWidth": 1000}}
 
         # Create mock managers
         mock_glyph_manager = Mock()
@@ -286,7 +301,7 @@ class TestFontBuilder:
     def test_add_cmap_uvs_single_pronunciation(self):
         """Test _add_cmap_uvs for single pronunciation characters."""
         # Create test data
-        mock_font_data = {"cmap": {"20013": "cid00001"}}
+        mock_font_data: FontData = {"cmap": {"20013": "cid00001"}}
 
         # Create mock character info
         char_info = CharacterInfo(character="中", pronunciations=["zhōng"])
@@ -322,8 +337,7 @@ class TestFontBuilder:
             builder._add_cmap_uvs()
 
             # Verify cmap_uvs was added
-            assert "cmap_uvs" in builder._font_data
-            cmap_uvs = builder._font_data["cmap_uvs"]
+            cmap_uvs = _cmap_uvs(builder)
 
             # Verify IVS entry was added
             unicode_value = ord("中")  # 20013
@@ -335,7 +349,7 @@ class TestFontBuilder:
     def test_add_cmap_uvs_multiple_pronunciations(self):
         """Test _add_cmap_uvs for multiple pronunciation characters."""
         # Create test data
-        mock_font_data = {"cmap": {"20013": "cid00001"}}
+        mock_font_data: FontData = {"cmap": {"20013": "cid00001"}}
 
         # Create mock character info
         char_info = CharacterInfo(character="中", pronunciations=["zhōng", "zhòng"])
@@ -371,8 +385,7 @@ class TestFontBuilder:
             builder._add_cmap_uvs()
 
             # Verify cmap_uvs was added
-            assert "cmap_uvs" in builder._font_data
-            cmap_uvs = builder._font_data["cmap_uvs"]
+            cmap_uvs = _cmap_uvs(builder)
 
             # Verify IVS entries were added (3 variants: ss00, ss01, ss02)
             unicode_value = ord("中")  # 20013
@@ -385,7 +398,7 @@ class TestFontBuilder:
     def test_add_cmap_uvs_no_glyph_character(self):
         """Test _add_cmap_uvs skips characters without glyphs."""
         # Create test data
-        mock_font_data = {"cmap": {"20013": "cid00001"}}
+        mock_font_data: FontData = {"cmap": {"20013": "cid00001"}}
 
         # Create mock character info
         char_info = CharacterInfo(character="中", pronunciations=["zhōng"])
@@ -420,8 +433,7 @@ class TestFontBuilder:
             builder._add_cmap_uvs()
 
             # Verify cmap_uvs was added but is empty
-            assert "cmap_uvs" in builder._font_data
-            cmap_uvs = builder._font_data["cmap_uvs"]
+            cmap_uvs = _cmap_uvs(builder)
             assert len(cmap_uvs) == 0
 
     # @pytest.mark.unit
@@ -582,8 +594,7 @@ class TestFontBuilderIntegration:
             builder._add_cmap_uvs()
 
             # Verify cmap_uvs was populated correctly
-            assert "cmap_uvs" in builder._font_data
-            cmap_uvs = builder._font_data["cmap_uvs"]
+            cmap_uvs = _cmap_uvs(builder)
 
             # Should have entries for both single and multiple pronunciation chars
             assert len(cmap_uvs) > 0

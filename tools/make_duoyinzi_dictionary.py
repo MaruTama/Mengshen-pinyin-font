@@ -85,7 +85,8 @@ def load_sections(
     inner = {a.text for a, _ in linked}
 
     def pair(p) -> Phrase:
-        return (p.text, "/".join(p.readings))
+        phrase: Phrase = (p.text, "/".join(p.readings))
+        return phrase
 
     rows = []
     for family in result.overlap:

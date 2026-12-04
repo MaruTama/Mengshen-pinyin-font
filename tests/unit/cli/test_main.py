@@ -38,6 +38,7 @@ class TestFontGenerationCLI:
         parser = cli._create_argument_parser()
 
         assert isinstance(parser, argparse.ArgumentParser)
+        assert parser.description is not None
         assert "Mengshen Pinyin Font" in parser.description
 
         # Test default arguments
@@ -156,7 +157,7 @@ class TestFontGenerationCLI:
         cli = FontGenerationCLI()
 
         with pytest.raises(ValueError, match="Unsupported font type"):
-            cli._get_template_paths("invalid_type")
+            cli._get_template_paths("invalid_type")  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.unit
     def test_get_output_path_default(self):
@@ -189,7 +190,9 @@ class TestFontGenerationCLI:
         cli = FontGenerationCLI()
 
         with pytest.raises(ValueError, match="Unsupported font type"):
-            cli._get_output_path("invalid_type", None)
+            cli._get_output_path(
+                "invalid_type", None  # ty: ignore[invalid-argument-type]
+            )
 
     @pytest.mark.unit
     def test_validate_prerequisites_all_exist(self):

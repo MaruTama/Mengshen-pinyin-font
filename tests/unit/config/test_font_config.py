@@ -117,7 +117,7 @@ class TestFontConfig:
     def test_invalid_font_type(self):
         """Test that invalid font types raise appropriate errors."""
         with pytest.raises(ValueError, match="Unsupported font type"):
-            FontConfig.get_config(999)  # Invalid font type
+            FontConfig.get_config(999)  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.unit
     def test_font_config_immutability(self):
@@ -126,13 +126,13 @@ class TestFontConfig:
 
         # Dataclass is frozen, so these should raise AttributeError
         with pytest.raises(AttributeError):
-            config.pinyin_canvas.width = 999
+            config.pinyin_canvas.width = 999  # ty: ignore[invalid-assignment]
 
         with pytest.raises(AttributeError):
-            config.hanzi_canvas.width = 999
+            config.hanzi_canvas.width = 999  # ty: ignore[invalid-assignment]
 
         with pytest.raises(AttributeError):
-            config.is_avoid_overlapping_mode = True
+            config.is_avoid_overlapping_mode = True  # ty: ignore[invalid-assignment]
 
     @pytest.mark.unit
     def test_pinyin_canvas_helper_methods(self):
@@ -207,10 +207,10 @@ class TestPinyinCanvas:
 
         # Should not be able to modify attributes
         with pytest.raises(AttributeError):
-            canvas.width = 900.0
+            canvas.width = 900.0  # ty: ignore[invalid-assignment]
 
         with pytest.raises(AttributeError):
-            canvas.height = 400.0
+            canvas.height = 400.0  # ty: ignore[invalid-assignment]
 
     @pytest.mark.unit
     def test_pinyin_canvas_equality(self):
@@ -241,10 +241,10 @@ class TestHanziCanvas:
 
         # Should not be able to modify attributes
         with pytest.raises(AttributeError):
-            canvas.width = 1200.0
+            canvas.width = 1200.0  # ty: ignore[invalid-assignment]
 
         with pytest.raises(AttributeError):
-            canvas.height = 1200.0
+            canvas.height = 1200.0  # ty: ignore[invalid-assignment]
 
     @pytest.mark.unit
     def test_hanzi_canvas_equality(self):
@@ -293,10 +293,12 @@ class TestFontMetadata:
 
         # Should not be able to modify attributes
         with pytest.raises(AttributeError):
-            metadata.is_avoid_overlapping_mode = False
+            metadata.is_avoid_overlapping_mode = False  # ty: ignore[invalid-assignment]
 
         with pytest.raises(AttributeError):
-            metadata.x_scale_reduction_for_avoid_overlapping = 0.2
+            metadata.x_scale_reduction_for_avoid_overlapping = (  # ty: ignore[invalid-assignment]
+                0.2
+            )
 
     @pytest.mark.unit
     def test_font_metadata_validation(self):

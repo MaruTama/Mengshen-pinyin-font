@@ -105,9 +105,10 @@ pre-commit:
       run: "{py} flake8 {staged_files} --count --select=E9,F63,F7,F82 --show-source --statistics"
       fail_text: "Flake8重要エラーが見つかりました。修正してください。"
 
-    # 型チェック（CI同様）。src/refactored 全体を ty で検査する
+    # 型チェック（CI同様）。pyproject.toml の [tool.ty.src] の範囲を ty で検査する
     type-check:
-      glob: "src/refactored/**/*.py"
+      glob: "*.py"
+      exclude: "tools/yomilint/"
       env:
         PATH: ".venv/bin:$PATH"
       run: scripts/check-types.sh

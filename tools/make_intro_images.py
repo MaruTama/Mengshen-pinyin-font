@@ -170,7 +170,10 @@ def is_hanzi(code_point: int) -> bool:
 
 def coverage(font: Path) -> dict[str, str]:
     """Count the characters of each list that the font has, as "have / all"."""
-    cmap = set(TTFont(font, lazy=True).getBestCmap())
+    best = TTFont(font, lazy=True).getBestCmap()
+    if best is None:
+        raise ValueError(f"{font} has no Unicode cmap")
+    cmap = set(best)
     counts = {}
     for key, (path, pattern) in CHARACTER_LISTS.items():
         found = (

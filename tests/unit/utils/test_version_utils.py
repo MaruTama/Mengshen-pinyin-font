@@ -16,7 +16,9 @@ from refactored.utils.version_utils import (
 def _pyproject_version() -> str:
     root = Path(__file__).resolve().parents[3]
     with open(root / "pyproject.toml", "rb") as f:
-        return tomllib.load(f)["project"]["version"]
+        version = tomllib.load(f)["project"]["version"]
+    assert isinstance(version, str)
+    return version
 
 
 class TestGetProjectVersion:

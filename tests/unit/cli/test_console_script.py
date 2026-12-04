@@ -6,13 +6,16 @@ from __future__ import annotations
 import importlib
 import tomllib
 from pathlib import Path
+from typing import cast
 
 PYPROJECT = Path(__file__).resolve().parents[3] / "pyproject.toml"
 
 
 def console_scripts() -> dict[str, str]:
     with PYPROJECT.open("rb") as handle:
-        return tomllib.load(handle)["project"]["scripts"]
+        scripts = tomllib.load(handle)["project"]["scripts"]
+    assert isinstance(scripts, dict)
+    return cast(dict[str, str], scripts)
 
 
 def test_mengshen_font_points_at_a_callable() -> None:

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import threading
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, cast
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
@@ -31,6 +31,7 @@ from ..schemas import (
     Project,
 )
 from .custom_glyphs import extra_letter_glyphs
+from .font_inspector import best_cmap
 from .glyph_composer import contours_to_svg_path
 from .pipeline import font_metadata_from_project
 
@@ -55,10 +56,10 @@ class _FontOutlines:
 
     def __init__(self, path: str, sha256: str):
         self.font = _load_font(path, sha256)
-        self.cmap = self.font.getBestCmap()
+        self.cmap = best_cmap(self.font)
         self.glyph_set = self.font.getGlyphSet()
         self.hmtx = self.font["hmtx"]
-        self.upem = int(self.font["head"].unitsPerEm)
+        self.upem = int(self.font["head"].unitsPerEm)  # ty: ignore[missing-attribute]
 
     def glyph_name(self, char: str) -> Optional[str]:
         return self.cmap.get(ord(char))
@@ -66,7 +67,8 @@ class _FontOutlines:
     def svg_path(self, glyph_name: str) -> str:
         pen = SVGPathPen(self.glyph_set)
         self.glyph_set[glyph_name].draw(pen)
-        return pen.getCommands()
+        commands: str = pen.getCommands()
+        return commands
 
     def advance_width(self, glyph_name: str) -> float:
         return float(self.hmtx[glyph_name][0])
@@ -126,7 +128,7 @@ def _pinyin_references(
     glyph = generator.get_pronunciation_glyphs().get(simplified)
     if glyph is None:
         return []
-    return list(glyph.get("references", []))
+    return list(cast(List[dict], glyph.get("references", [])))
 
 
 @lru_cache(maxsize=1)

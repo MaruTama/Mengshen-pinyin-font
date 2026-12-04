@@ -43,15 +43,35 @@ dev = [
     "fonttools>=4.0.0",
 ]
 
-# ty type-checks src/refactored (scripts/check-types.sh). The version is pinned
-# because a new ty release can report new diagnostics. tools/yomilint has its
-# own ty.toml and is checked with `scripts/check-types.sh --project tools/yomilint`.
+# ty type-checks the Python of this repository (scripts/check-types.sh). The
+# version is pinned because a new ty release can report new diagnostics.
+# tools/yomilint has its own ty.toml and is checked with
+# `scripts/check-types.sh --project tools/yomilint`. src/legacy is frozen and
+# res/pinyin-data is a submodule, so neither is listed.
 [tool.ty.src]
-include = ["src/refactored"]
+include = [
+    "src/refactored",
+    "tests",
+    "tools",
+    "scripts",
+    "webapp/backend",
+    "res/phonics",
+]
+exclude = [
+    "tools/yomilint",
+    # Old web scrapers that only src/legacy uses; never formatted or checked.
+    "tools/createduoyinziJson.py",
+    "res/phonics/duo_yin_zi/scripts/pinyin_getter.py",
+]
 
 [tool.ty.environment]
 python-version = "3.11"
-extra-paths = ["src"]
+# The tests import the phrase scripts by adding their folder to sys.path.
+extra-paths = ["src", "res/phonics/duo_yin_zi/scripts"]
+
+[tool.ty.analysis]
+# Imported only by the old UFO conversion scripts in tools/; not dependencies.
+allowed-unresolved-imports = ["extractor.**", "defcon.**", "ufo2ft.**"]
 
 [tool.ty.rules]
 # Off by default: a function must not return Any (or a value partly made of

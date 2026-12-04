@@ -31,7 +31,7 @@ class OverlayPinyinDataSource:
             return base
         if override.mode == "replace":
             return list(override.pronunciations)
-        merged = list(base or [])
+        merged: List[str] = list(base or [])
         merged.extend(p for p in override.pronunciations if p not in merged)
         return merged
 

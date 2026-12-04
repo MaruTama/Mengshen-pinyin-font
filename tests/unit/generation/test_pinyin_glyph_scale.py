@@ -6,22 +6,25 @@ needed: the pinyin letters must be scaled uniformly.
 """
 
 from types import SimpleNamespace
+from typing import cast
 
 import orjson
 import pytest
 
-from refactored.config import FontType
+from refactored.config import FontMetadata, FontType
 from refactored.generation import glyph_manager
 from refactored.generation.glyph_manager import PinyinGlyphGenerator
 
 
-def _font_config(avoid_overlapping: bool = False) -> SimpleNamespace:
-    return SimpleNamespace(
+def _font_config(avoid_overlapping: bool = False) -> FontMetadata:
+    # Duck-typed stand-in: only the fields PinyinGlyphGenerator reads.
+    stand_in = SimpleNamespace(
         hanzi_canvas=SimpleNamespace(width=1000, height=1000),
         pinyin_canvas=SimpleNamespace(tracking=0),
         is_avoid_overlapping_mode=avoid_overlapping,
         x_scale_reduction_for_avoid_overlapping=0.1,
     )
+    return cast(FontMetadata, stand_in)
 
 
 @pytest.fixture

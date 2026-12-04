@@ -9,7 +9,7 @@ the generated font carries its upstream attribution.
 
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import List, Tuple
 
 from src.refactored.config.font_name_tables import VERSION, FontNameEntry
 
@@ -21,10 +21,8 @@ GENERATOR_CREDIT = (
     "(https://github.com/MaruTama/Mengshen-pinyin-font)"
 )
 
-_PLATFORMS = [
-    {"platformID": 1, "encodingID": 0, "languageID": 0},
-    {"platformID": 3, "encodingID": 1, "languageID": 1033},
-]
+# (platformID, encodingID, languageID)
+_PLATFORMS: List[Tuple[int, int, int]] = [(1, 0, 0), (3, 1, 1033)]
 
 
 def _entry_value(info: LicenseInfo, name_id: int) -> str:
@@ -48,7 +46,7 @@ def _compose_multi(project: Project, name_id: int, fallback: str = "") -> str:
     return "\n".join(parts)
 
 
-def build_name_table(project: Project) -> List[Dict[str, object]]:
+def build_name_table(project: Project) -> List[FontNameEntry]:
     family = sanitize_family_name(project.output.family_name)
     style = project.output.style_name or "Regular"
     full_name = f"{family}-{style}" if style != "Regular" else family
@@ -78,13 +76,15 @@ def build_name_table(project: Project) -> List[Dict[str, object]]:
         name_values.append((14, license_url))
 
     entries: List[FontNameEntry] = []
-    for platform in _PLATFORMS:
+    for platform_id, encoding_id, language_id in _PLATFORMS:
         for name_id, value in name_values:
             entries.append(
                 {
-                    **platform,  # type: ignore[typeddict-item]
+                    "platformID": platform_id,
+                    "encodingID": encoding_id,
+                    "languageID": language_id,
                     "nameID": name_id,
                     "nameString": value,
                 }
             )
-    return entries  # type: ignore[return-value]
+    return entries

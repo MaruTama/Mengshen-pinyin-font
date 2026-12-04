@@ -25,13 +25,17 @@ def parse_unicode(input_str: str) -> int:
         return int(s)
 
 
-def extract_glyph_svg(font_path: str, unicode_input: str, output_path: str = None):
+def extract_glyph_svg(
+    font_path: str, unicode_input: str, output_path: str | None = None
+):
     """Extract glyph as SVG and save to file. Returns the SVG path."""
     codepoint = parse_unicode(unicode_input)
     char = chr(codepoint)
 
     font = TTFont(font_path)
     cmap = font.getBestCmap()
+    if cmap is None:
+        raise ValueError(f"{font_path} has no Unicode cmap")
 
     if codepoint not in cmap:
         print(f"Error: U+{codepoint:04X} ({char!r}) not found in cmap of {font_path}")
@@ -44,7 +48,7 @@ def extract_glyph_svg(font_path: str, unicode_input: str, output_path: str = Non
     glyph = glyph_set[glyph_name]
 
     width = glyph.width
-    units_per_em = font["head"].unitsPerEm
+    units_per_em = font["head"].unitsPerEm  # ty: ignore[missing-attribute]
 
     # Get actual bounding box (handles composite glyphs too)
     bounds_pen = BoundsPen(glyph_set)

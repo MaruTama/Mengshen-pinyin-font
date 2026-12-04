@@ -53,22 +53,22 @@ class TestSafeCommandExecution:
     def test_safe_command_execution_rejects_non_list(self):
         """Test that non-list commands are rejected."""
         with pytest.raises(SecurityError, match="Command must be a list"):
-            safe_command_execution(123)
+            safe_command_execution(123)  # ty: ignore[invalid-argument-type]
 
         with pytest.raises(SecurityError, match="Command must be a list"):
-            safe_command_execution(None)
+            safe_command_execution(None)  # ty: ignore[invalid-argument-type]
 
     def test_safe_command_execution_validates_list_elements(self):
         """Test that all command elements must be strings."""
         with pytest.raises(
             SecurityError, match="All command arguments must be strings"
         ):
-            safe_command_execution(["echo", 123])
+            safe_command_execution(["echo", 123])  # ty: ignore[invalid-argument-type]
 
         with pytest.raises(
             SecurityError, match="All command arguments must be strings"
         ):
-            safe_command_execution(["echo", None])
+            safe_command_execution(["echo", None])  # ty: ignore[invalid-argument-type]
 
     def test_safe_command_execution_empty_list(self):
         """Test that empty command lists are handled."""
@@ -127,10 +127,10 @@ class TestShellExecutor:
         executor = ShellExecutor()
 
         with pytest.raises(SecurityError):
-            executor.execute(["echo", 123])  # Non-string argument
+            executor.execute(["echo", 123])  # ty: ignore[invalid-argument-type]
 
         with pytest.raises(SecurityError):
-            executor.execute(None)  # None input
+            executor.execute(None)  # ty: ignore[invalid-argument-type]
 
 
 class TestSecurityValidation:
