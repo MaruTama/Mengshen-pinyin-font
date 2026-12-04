@@ -99,7 +99,7 @@ pre-commit:
 
     # ワークフローの検査（CI と同じ scripts/check-workflows.sh。actionlint と zizmor）
     workflow-lint:
-      glob: ".github/workflows/*.yml"
+      glob: ".github/{workflows/*,dependabot}.yml"
       env:
         PATH: ".venv/bin:$PATH"
       run: scripts/check-workflows.sh

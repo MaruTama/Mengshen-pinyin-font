@@ -1,0 +1,36 @@
+# Dependabot keeps what this repository pins up to date: the Python packages
+# in uv.lock (and the versions pinned in pyproject.toml) and the commit each
+# GitHub Action is pinned to. One grouped pull request per ecosystem a week.
+#
+# cooldown: a version is proposed only once it has been out for a week, so a
+# release that is withdrawn or found malicious in its first days is skipped.
+# Security updates are not delayed.
+#
+# The prefixes keep the titles in the form the "PR title" check requires.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]

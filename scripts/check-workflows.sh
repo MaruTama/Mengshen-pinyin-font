@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Checks the GitHub Actions workflows in .github/workflows/.
+# Checks the GitHub Actions workflows in .github/workflows/ and the Dependabot
+# configuration (.github/dependabot.yml, zizmor only).
 #
 #   scripts/check-workflows.sh
 #
@@ -26,4 +27,4 @@ done
 # -shellcheck= -pyflakes=: the same result whether or not they are on PATH
 actionlint -shellcheck= -pyflakes=
 # --offline: no GitHub API calls, so no token is needed
-zizmor --offline .github/workflows
+zizmor --offline .github/workflows .github/dependabot.yml
