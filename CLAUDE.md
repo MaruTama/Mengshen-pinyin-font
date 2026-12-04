@@ -14,8 +14,10 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 - `overwrite.txt`・`phrases.txt` と `src/` のコードは、変更の前に失敗するテストを書く。
   文書、skill、CI の設定、試作は対象外。
 - ユーザー への返答、PR 本文、issue のコメントは日本語。コミットの件名は英語の `type(scope): subject`。
-- マージは ユーザー の指示があったときだけ。フォントが変わる PR は 1 本ずつマージし、
-  `Release Fonts` ワークフローの完了を待ってから次をマージする。
+- マージは ユーザー の指示があったときだけ。リリース PR（release-please が作る `chore(master): release X.Y.Z`）も同じ。
+  リリースは、リリース PR をマージしたときだけ出る。ふつうの PR はマージしてもリリースされない。
+- コミットの種類が変更履歴と版番号を決める。`feat`（マイナーを上げる）、`data`・`fix`（パッチを上げる）が
+  `CHANGELOG.md` に載る。利用者に関係のない変更は `chore`・`ci`・`docs`・`refactor`・`test` にする。
 - データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
   `.agents/playbooks/mengshen-data-and-code.md` の変更を重ねる。読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
 - 変更をビルドしたフォントで確かめる（両書体を作り、HarfBuzz で読みを見る）ときは `.claude/skills/verify/SKILL.md` に従う。
@@ -33,7 +35,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | Python は black・isort・flake8 に従う | lefthook pre-commit（`format-python`、`import-check`、`format-check`、`python-lint-basic`）、`.github/workflows/code-quality.yml`（black、isort、flake8、`src/refactored/` の mypy） |
 | スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
 | カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
-| フォントが変わる PR は 1 本ずつマージする | `.github/workflows/release.yml` の `concurrency`（group `release-fonts`、`cancel-in-progress: false`）が Release Fonts を順番に実行し、README のコミットは最新の master に載せ直して push する。マージの間隔そのものは強制しない |
+| リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
 | ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
 

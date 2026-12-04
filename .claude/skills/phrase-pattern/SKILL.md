@@ -150,7 +150,7 @@ python tools/make_duoyinzi_dictionary.py
 - [ ] `python -m pytest tests/unit/data -q`（`test_phrase_source.py`、`test_validate_phrase.py`、`test_pattern_table_consistency.py` を含む）と `python -m pytest tests/unit -q`
 - [ ] ビルドして `phrase_check.py`（base と head の比較、newly broken 0）と yomilint `check` / `diff`。手順と合格の基準は reading-triage の「phrase_check.py」「yomilint」「検証チェックリスト」を見る（ここには書かない）
 - [ ] 重なり語句が変わったときは、その語句が yomilint `context/phrase` を通る
-- [ ] `res/phonics/` の `*.md` 以外を変える PR は、master へのマージでフォントのリリースが走る。PR 本文に検証結果を書く。`.claude/` と `*.md` だけの変更は走らない
+- [ ] 語句表を変えるコミットの件名は `data(phrases): ...` にする（次のリリースの変更履歴に載る）。PR 本文に検証結果を書く。リリースはリリース PR をマージしたときだけ出る
 
 ## 既知の落とし穴
 

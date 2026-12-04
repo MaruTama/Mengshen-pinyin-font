@@ -169,4 +169,4 @@ jobs:
         
       - name: Lint Markdown files
         run: |
-          markdownlint "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config .markdownlint.json --ignore node_modules
+          markdownlint "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config .markdownlint.json --ignore node_modules --ignore CHANGELOG.md

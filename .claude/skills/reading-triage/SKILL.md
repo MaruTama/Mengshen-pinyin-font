@@ -28,7 +28,7 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
 - グリフ数上限 65,535（#38）。残りは `.claude/skills/verify/scripts/doctor.py` が `spare` として出す（2026-12-03 の master で Handwritten 6,229、HanSerif 8,287）。読みを 1 つ足すと 1 グリフ、読みが 1 つだけの字が複数の読みを持つようになるとさらに 1 グリフ増える。意図しない増減は不可。
 - overwrite の大半は PR #17（b07db87）で取り込んだ ToneOZ 表で、台湾 国语 順に寄っていることが多い（括 guā、茄 qié、盛 chéng）。ToneOZ の並びは独立した根拠にならない。
 - フォントのシェーピングを確かめるには uharfbuzz 0.56.3 以上（HarfBuzz 14.6.0 以上）が要る。HarfBuzz 12.3.0〜14.5.0（uharfbuzz 0.53.2〜0.56.2）は、グリフが 32768 個を超えるフォント（Mengshen の両書体）で、直前にシェーピングした字によって文脈の規則の結果が変わる（グリフ n と n+32768 の取り違え。MaruTama/Mengshen-pinyin-font#93）。`phrase_check.py` と yomilint はその版でエラーにして止まる。入れ直しは `uv pip install --python .venv/bin/python "uharfbuzz>=0.56.3"`。
-- `res/phonics/` と `res/pinyin-data` を変える PR は、master にマージされるたびに `.github/workflows/release.yml` がフォントをリリースする（`*.md` だけの変更は走らない。MaruTama/Mengshen-pinyin-font#91）。読みのデータを変える PR は、マージした時点でリリースされると考えて検証する。
+- PR をマージしてもフォントはリリースされない。release-please が、前のリリース以降の変更を 1 本のリリース PR（`chore(master): release X.Y.Z`）にまとめ、それをマージしたときだけ `.github/workflows/release.yml` がフォントを公開する。読みのデータを変えるコミットは `data(...)` にすると、変更履歴の「Readings and Phrases」に載る。
 - 判断が割れるもの（根拠が分かれる・必要な読みか）は既定値を選ばず `AskUserQuestion` でユーザーに返す。
 
 ## 判定フロー
@@ -184,5 +184,5 @@ python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
 - [ ] integration テスト後に `git status` を見て、書き換わった `tmp/json/alphabet_for_pinyin_han_serif.json` / `tmp/json/template_main_handwritten.json` を `git checkout --` で戻す
 - [ ] 本家採用待ちの一時行（順序・集合の修正）は #81 の upstream 候補表に追記し、PR 本文にも書く
 - [ ] 台湾 国语 の読みは overwrite に入れず MaruTama/pinyin-data#1 に記録
-- [ ] `res/phonics/` を変える PR は、マージのたびにリリースが走る（`*.md` のみの PR は走らない）ので、PR 本文にそのことと検証結果を書く
-- [ ] フォントが変わる PR は 1 本ずつマージし、`Release Fonts` の完了を見てから次をマージする。リリースの対象パスを触るがフォントは変わらない PR は、`[skip ci]` つきでマージするかをユーザーに確認する
+- [ ] 読みのデータを変えるコミットの件名は `data(scope): ...` にする（次のリリースの変更履歴に載る）。PR 本文に検証結果を書く
+- [ ] リリースは、ユーザーの指示でリリース PR をマージしたときだけ出る。ふつうの PR のマージ順や間隔に制約はない

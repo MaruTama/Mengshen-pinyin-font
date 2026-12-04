@@ -1,52 +1,86 @@
 name: Release Fonts
 
+# A release happens when the release pull request is merged, not on every
+# merge. release-please keeps one "chore(master): release X.Y.Z" pull request
+# up to date with the changes merged since the last release (version bump in
+# pyproject.toml and CHANGELOG.md). Merging it tags vX.Y.Z and opens a draft
+# release; the fonts are then built from that tag, checked, attached, and the
+# release is published.
 on:
   push:
     branches: [master]
-    # Only what the font build reads. Tests, tools and docs do not change the
-    # fonts, so they do not release.
-    paths:
-      - 'src/**'
-      - 'pyproject.toml'
-      - 'docker/**'
-      # Readings and phrase tables, and the scripts that make the tables
-      - 'res/phonics/**'
-      # The base fonts and the hand-drawn pinyin glyphs
-      - 'res/fonts/**'
-      # The submodule the readings come from (its pinned commit)
-      - 'res/pinyin-data'
-      - '!**/*.md'
   workflow_dispatch:
-
-# One release at a time, in merge order. A run that starts while another is
-# going waits instead of overlapping, so the newest commit finishes last and
-# keeps the "Latest" release. cancel-in-progress stays false: a release that
-# has begun is never cut short.
-concurrency:
-  group: release-fonts
-  cancel-in-progress: false
+    inputs:
+      tag:
+        description: "Tag of a draft release to build, check and publish (for a release whose build failed), e.g. v2.0.1"
+        required: true
+        type: string
 
 env:
   DOCKER_BUILDKIT: 1
   COMPOSE_DOCKER_CLI_BUILD: 1
 
 jobs:
-  generate-and-release:
-    name: Generate and Release Fonts
+  release-please:
+    name: Update the release pull request
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/master'
+    if: github.event_name == 'push'
+
+    # One at a time, so two merges do not rewrite the release pull request at once
+    concurrency:
+      group: release-please
+      cancel-in-progress: false
+
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+
+    steps:
+      # Reads release-please-config.json and .release-please-manifest.json
+      - uses: googleapis/release-please-action@v5
+        id: release
+
+  publish-fonts:
+    name: Build, check and publish the fonts
+    runs-on: ubuntu-latest
+    needs: release-please
+    # The release pull request was just merged, or a draft release is being
+    # retried by hand (release-please is skipped then, hence always()).
+    if: >-
+      always() &&
+      (needs.release-please.outputs.release_created == 'true' ||
+       github.event_name == 'workflow_dispatch')
+
+    concurrency:
+      group: release-fonts
+      cancel-in-progress: false
 
     permissions:
       contents: write
 
+    env:
+      TAG: ${{ needs.release-please.outputs.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
     steps:
-      - name: Checkout code
+      - name: Checkout the release tag
         uses: actions/checkout@v4
         with:
-          # The commit that triggered this run, not whatever master is by now
-          ref: ${{ github.sha }}
-          fetch-depth: 0
+          ref: ${{ needs.release-please.outputs.tag_name || inputs.tag }}
           submodules: recursive
+
+      - name: The tag must have a draft release
+        run: |
+          state="$(gh release view "$TAG" --json isDraft --jq .isDraft)"
+          if [ "$state" != "true" ]; then
+            echo "::error::$TAG is not a draft release (isDraft=$state); nothing to publish"
+            exit 1
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -59,15 +93,15 @@ jobs:
       - name: Generate fonts (complete pipeline)
         run: |
           cd docker
-          docker compose -f docker-compose.yml up pipeline-all
+          docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
 
       - name: Verify generated fonts
         run: |
           echo "Generated fonts:"
           ls -la outputs/
 
-      # Stops the job before the tag and the release below: a font with a
-      # missing reading or an unparseable GSUB is never published.
+      # Stops the job before the release is published: a font with a missing
+      # reading or an unparseable GSUB stays a draft without fonts.
       - name: Set up Python 3.11 for the built-font check
         uses: actions/setup-python@v6
         with:
@@ -82,145 +116,8 @@ jobs:
       - name: Check the built fonts
         run: scripts/check-built-fonts.sh
 
-      - name: Get release info
-        id: release_info
-        run: |
-          echo "date=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
-          echo "sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-          echo "full_sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+      - name: Attach the fonts
+        run: gh release upload "$TAG" outputs/*.ttf --clobber
 
-          # Get version from pyproject.toml
-          PROJECT_VERSION=$(grep -E '^version\s*=' pyproject.toml | sed -E 's/version\s*=\s*["\x27]([^"\x27]+)["\x27]/\1/')
-          echo "project_version=$PROJECT_VERSION" >> $GITHUB_OUTPUT
-
-          # Get commit message
-          COMMIT_MESSAGE=$(git log -1 --pretty=%B | head -1)
-          DELIMITER_MSG="EOF_$(openssl rand -hex 8)"
-          {
-            echo "message<<$DELIMITER_MSG"
-            echo "$COMMIT_MESSAGE"
-            echo "$DELIMITER_MSG"
-          } >> $GITHUB_OUTPUT
-
-          # Get commit details for release notes
-          COMMIT_DETAILS=$(
-            git log -1 --pretty=format:"**Commit:** %H%n**Author:** %an <%ae>%n**Date:** %ad%n%n**Message:**%n%B%n%n**Changes:**%n" --date=iso
-            git log -1 --name-status --pretty=format:""
-          )
-          DELIMITER_DETAILS="EOF_$(openssl rand -hex 8)"
-          {
-            echo "commit_details<<$DELIMITER_DETAILS"
-            echo "$COMMIT_DETAILS"
-            echo "$DELIMITER_DETAILS"
-          } >> $GITHUB_OUTPUT
-
-          # Get recent commits since last release/tag
-          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
-          if [ -n "$LAST_TAG" ]; then
-            RECENT_CHANGES=$(
-              echo "## Recent Changes (since $LAST_TAG):"
-              echo ""
-              git log ${LAST_TAG}..HEAD --pretty=format:"- %h %s (%an, %ar)" --reverse
-            )
-          else
-            RECENT_CHANGES=$(
-              echo "## Recent Changes:"
-              echo ""
-              git log --pretty=format:"- %h %s (%an, %ar)" --reverse -10
-            )
-          fi
-          DELIMITER_CHANGES="EOF_$(openssl rand -hex 8)"
-          {
-            echo "recent_changes<<$DELIMITER_CHANGES"
-            echo "$RECENT_CHANGES"
-            echo "$DELIMITER_CHANGES"
-          } >> $GITHUB_OUTPUT
-
-      - name: Create release
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: "v${{ steps.release_info.outputs.date }}"
-          name: "Mengshen Pinyin Fonts v${{ steps.release_info.outputs.project_version }} (${{ steps.release_info.outputs.date }})"
-          body: |
-            ## Mengshen Pinyin Fonts Release
-
-            **Release Date:** ${{ steps.release_info.outputs.date }}  
-            **Commit:** ${{ steps.release_info.outputs.sha }}  
-            **Changes:** ${{ steps.release_info.outputs.message }}
-
-            ### 📁 Included Fonts:
-            - **Mengshen-HanSerif.ttf** - Serif style (based on Source Han Serif)
-            - **Mengshen-Handwritten.ttf** - Handwritten style
-
-            ---
-
-            ### 📝 Detailed Commit Information:
-            ${{ steps.release_info.outputs.commit_details }}
-
-            ${{ steps.release_info.outputs.recent_changes }}
-
-            ---
-
-            ### 🔗 Links:
-            - [Commit Details](https://github.com/${{ github.repository }}/commit/${{ steps.release_info.outputs.full_sha }})
-            - [Project Repository](https://github.com/${{ github.repository }})
-            - [Documentation](https://github.com/${{ github.repository }}/blob/master/README.md)
-          files: "outputs/*.ttf"
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Update README badges
-        if: success()
-        run: |
-          # An earlier queued run may have pushed its own README commit since
-          # this run checked out. Start from master's README, not this checkout's.
-          git fetch origin master
-          git show origin/master:README.md > README.md
-
-          # Get current date in format: Month_DD,_YYYY
-          CURRENT_DATE=$(date +'%b_%d,_%Y')
-          RELEASE_TAG="v${{ steps.release_info.outputs.date }}"
-          PROJECT_VERSION="v${{ steps.release_info.outputs.project_version }}"
-
-          # Update version badge with pyproject.toml version
-          sed -i "s|\[\!\[version\](https://img.shields.io/badge/Version-[^-]*-brightgreen.svg)\]([^)]*)|[![version](https://img.shields.io/badge/Version-${PROJECT_VERSION}-brightgreen.svg)](https://github.com/${{ github.repository }}/releases/tag/${RELEASE_TAG})|g" README.md
-
-          # Update date badge
-          sed -i "s|\!\[updated\](https://img.shields.io/badge/Updated-[^-]*-green.svg)|![updated](https://img.shields.io/badge/Updated-${CURRENT_DATE}-green.svg)|g" README.md
-
-          echo "Updated README.md badges:"
-          echo "- Version: ${PROJECT_VERSION} (from pyproject.toml)"
-          echo "- Release Tag: ${RELEASE_TAG} (timestamp-based)"
-          echo "- Date: ${CURRENT_DATE}"
-
-          # Show the updated lines
-          grep -n "version\|updated" README.md | head -2
-
-      - name: Commit updated README
-        if: success()
-        run: |
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-
-          # This run built an older commit than master may now be at, so put the
-          # README commit on top of the current master and retry if it moves.
-          for attempt in 1 2 3; do
-            git fetch origin master
-            git reset --quiet origin/master
-            if git diff --quiet README.md; then
-              echo "No changes to README.md"
-              exit 0
-            fi
-            git add README.md
-            git commit -m "docs: update README badges to ${{ steps.release_info.outputs.date }}"
-            if git push origin HEAD:master; then
-              echo "README.md updated and pushed to master"
-              exit 0
-            fi
-            echo "push rejected (attempt $attempt), retrying"
-            git reset --quiet --soft HEAD~1
-            git restore --staged README.md
-          done
-          exit 1
+      - name: Publish the release
+        run: gh release edit "$TAG" --draft=false --latest

@@ -4,53 +4,38 @@
 from __future__ import annotations
 
 import re
-import sys
 from importlib.metadata import version
 from pathlib import Path
 
 
 def get_project_version() -> str:
-    """Get version from pyproject.toml with fallback mechanisms.
+    """Get the project version.
 
-    Returns:
-        Version string from pyproject.toml or fallback value
+    A source checkout's pyproject.toml wins: a release bumps it, and an
+    editable install keeps the version it was installed with. An installed
+    package without the file falls back to its metadata.
 
     Examples:
         >>> get_project_version()  # doctest: +SKIP
         "2.0.0"
     """
+    # utils -> refactored -> src -> project_root
+    pyproject_path = Path(__file__).parent.parent.parent.parent / "pyproject.toml"
     try:
-        # Try using importlib.metadata first (preferred for installed packages)
-        if sys.version_info >= (3, 8):
-            try:
-                pkg_version = version("mengshen-pinyin-font")
-                if pkg_version:
-                    return pkg_version
-            except (ImportError, ModuleNotFoundError, FileNotFoundError, OSError):
-                # Package not installed or metadata not accessible
-                pass
+        if pyproject_path.exists():
+            content = pyproject_path.read_text(encoding="utf-8")
+            match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
+            if match:
+                return match.group(1)
+    except (OSError, UnicodeDecodeError):
+        pass
 
-        # Fallback: parse pyproject.toml directly
-        # Find pyproject.toml in the project root
-        current_dir = Path(__file__).parent
-        project_root = (
-            current_dir.parent.parent.parent
-        )  # utils -> refactored -> src -> project_root
-        pyproject_path = project_root / "pyproject.toml"
-
-        # Try to read and parse the file
-        try:
-            if pyproject_path.exists():
-                content = pyproject_path.read_text(encoding="utf-8")
-                # More robust regex to handle different quote styles and spacing
-                match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
-                if match:
-                    return match.group(1)
-        except (OSError, UnicodeDecodeError):
-            pass
-
-    except (FileNotFoundError, OSError, UnicodeDecodeError, AttributeError):
-        # File system errors, encoding issues, or path resolution failures
+    try:
+        pkg_version = version("mengshen-pinyin-font")
+        if pkg_version:
+            return pkg_version
+    except (ImportError, OSError):
+        # Package not installed or metadata not accessible
         pass
 
     # Final fallback

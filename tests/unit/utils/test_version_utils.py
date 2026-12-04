@@ -1,5 +1,6 @@
 """Tests for version utility functions."""
 
+import tomllib
 from pathlib import Path
 from unittest.mock import mock_open, patch
 
@@ -8,15 +9,23 @@ import pytest
 from refactored.utils.version_utils import get_project_version, parse_version_to_float
 
 
+def _pyproject_version() -> str:
+    root = Path(__file__).resolve().parents[3]
+    with open(root / "pyproject.toml", "rb") as f:
+        return tomllib.load(f)["project"]["version"]
+
+
 class TestGetProjectVersion:
     """Test get_project_version function."""
 
     def test_get_project_version_from_pyproject_toml(self) -> None:
         """Test that version is loaded from pyproject.toml."""
-        version = get_project_version()
-        assert version == "2.0.0"  # Updated to match current pyproject.toml
-        assert isinstance(version, str)
-        assert len(version) > 0
+        assert get_project_version() == _pyproject_version()
+
+    def test_checkout_version_wins_over_installed_metadata(self) -> None:
+        """A release bumps pyproject.toml; an older editable install must not hide it."""
+        with patch("refactored.utils.version_utils.version", return_value="0.0.1"):
+            assert get_project_version() == _pyproject_version()
 
     def test_get_project_version_with_mock_content(self) -> None:
         """Test version parsing from mock pyproject.toml content."""
@@ -36,7 +45,7 @@ description = "Test project"
         """Test fallback behavior when pyproject.toml is not found."""
         with patch("pathlib.Path.exists", return_value=False):
             with patch(
-                "importlib.metadata.version",
+                "refactored.utils.version_utils.version",
                 side_effect=ModuleNotFoundError("Not installed"),
             ):
                 version = get_project_version()
@@ -53,7 +62,7 @@ name = "test"
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
                 with patch(
-                    "importlib.metadata.version",
+                    "refactored.utils.version_utils.version",
                     side_effect=ModuleNotFoundError("Not installed"),
                 ):
                     version = get_project_version()
