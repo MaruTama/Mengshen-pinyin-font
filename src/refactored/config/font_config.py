@@ -134,7 +134,7 @@ class FontConfig:
             pinyin_canvas=PinyinCanvas(
                 width=800.0,  # ピンイン表示部の幅
                 height=300.0,  # ピンイン表示部の高さ
-                base_line=880.0,  # ベースラインからの高さ (handwritten 用に修正)
+                base_line=895.0,  # ベースラインからの高さ。880 だと g・j・q・y が背の高い字の枠に重なる (#126)
                 tracking=5.0,  # 拼音の標準空白幅： Tracking is about uniform spacing across a text selection.
             ),
             hanzi_canvas=HanziCanvas(
