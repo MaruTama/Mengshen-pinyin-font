@@ -104,8 +104,11 @@ def _box(x0: int, y0: int, x1: int, y1: int) -> Glyph:
     return pen.glyph()
 
 
+Transform = Tuple[float, float, float, float, float, float]
+
+
 def _composite(
-    parts: Sequence[Tuple[str, Tuple[float, ...]]], glyphs: Dict[str, Glyph]
+    parts: Sequence[Tuple[str, Transform]], glyphs: Dict[str, Glyph]
 ) -> Glyph:
     pen = TTGlyphPen(glyphs)
     for name, transform in parts:
@@ -184,7 +187,7 @@ def _annotated(
     ink = step * (len(reading) - 1) + 400 * scale
     x = (ADVANCE - ink) / 2 - 50 * scale + plan.annotation_dx.get((char, index), 0)
     y = plan.annotation_y + plan.baseline_shift.get((char, index), 0)
-    parts: List[Tuple[str, Tuple[float, ...]]] = []
+    parts: List[Tuple[str, Transform]] = []
     for letter in reading:
         parts.append(
             (

@@ -9,10 +9,17 @@ from fontTools.ttLib import TTFont
 from yomilint.font import FontUnderTest
 
 
+def glyph_of(font: FontUnderTest, char: str) -> str:
+    """The glyph the font maps `char` to; the test fonts all have one."""
+    name = font.glyph_for(char)
+    assert name is not None
+    return name
+
+
 def test_reading_a_glyph_does_not_decode_the_outline_of_its_character(tmp_path):
     # Decoding every outline of a big font is most of the running time.
     font = FontUnderTest(Project(tmp_path).font)
-    parts = font.parts(font.glyph_for("手"))
+    parts = font.parts(glyph_of(font, "手"))
     assert parts
     table = font.tt["glyf"]
     assert all(hasattr(table.glyphs[part.glyph], "data") for part in parts)
@@ -22,14 +29,14 @@ def test_looking_for_loops_does_not_decode_simple_outlines(tmp_path):
     font = FontUnderTest(Project(tmp_path).font)
     assert font.circular_glyphs() == []
     table = font.tt["glyf"]
-    simple = [p.glyph for p in font.parts(font.glyph_for("手"))]
+    simple = [p.glyph for p in font.parts(glyph_of(font, "手"))]
     assert all(hasattr(table.glyphs[name], "data") for name in simple)
 
 
 def cut_short(path, data: bytes) -> str:
     """Replaces the bytes of the first simple glyph 手 draws; returns it."""
     reader = FontUnderTest(path)
-    name = reader.parts(reader.glyph_for("手"))[0].glyph
+    name = reader.parts(glyph_of(reader, "手"))[0].glyph
     font = TTFont(str(path), recalcBBoxes=False)
     font["glyf"].glyphs[name].data = data
     font.save(str(path))
@@ -41,14 +48,14 @@ def test_a_glyph_cut_short_is_not_taken_for_an_empty_one(tmp_path):
     cut_short(path, b"\x00\x02\x00\x00")
     font = FontUnderTest(path)
     with pytest.raises(struct.error):
-        font.parts(font.glyph_for("手"))
+        font.parts(glyph_of(font, "手"))
 
 
 def test_an_empty_glyph_draws_nothing(tmp_path):
     path = Project(tmp_path, plan=FontPlan()).font
     name = cut_short(path, b"")
     font = FontUnderTest(path)
-    assert name not in [p.glyph for p in font.parts(font.glyph_for("手"))]
+    assert name not in [p.glyph for p in font.parts(glyph_of(font, "手"))]
 
 
 def test_shaping_gives_each_glyph_its_advance_and_offsets(tmp_path):
@@ -61,7 +68,7 @@ def test_shaping_gives_each_glyph_its_advance_and_offsets(tmp_path):
 
 def test_a_glyph_outline_is_an_svg_path(tmp_path):
     font = FontUnderTest(Project(tmp_path).font)
-    path = font.glyph_path(font.glyph_for("手"))
+    path = font.glyph_path(glyph_of(font, "手"))
     assert path and path.startswith("M") and path.endswith("Z")
 
 
@@ -72,7 +79,7 @@ def test_a_glyph_that_is_not_there_has_no_path(tmp_path):
 
 def test_drawing_one_glyph_does_not_decode_the_others(tmp_path):
     font = FontUnderTest(Project(tmp_path).font)
-    font.glyph_path(font.glyph_for("手"))
+    font.glyph_path(glyph_of(font, "手"))
     table = font.tt["glyf"]
     other = font.glyph_for("一")
     assert hasattr(table.glyphs[other], "data")
