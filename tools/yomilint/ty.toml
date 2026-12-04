@@ -1,0 +1,11 @@
+[src]
+include = ["yomilint", "tests"]
+
+[environment]
+python-version = "3.11"
+
+[analysis]
+# uharfbuzz is a compiled module without type stubs, and ots (opentype-sanitizer)
+# is optional at run time.
+replace-imports-with-any = ["uharfbuzz.**"]
+allowed-unresolved-imports = ["ots"]

@@ -284,7 +284,11 @@ def to_cff(path):
     order = font.getGlyphOrder()
     charstrings = {}
     for name in order:
-        pen = T2CharStringPen(glyphs[name].width, glyphs)
+        # fontTools annotates the glyph set as a dict; a _TTGlyphSet works.
+        pen = T2CharStringPen(
+            glyphs[name].width,
+            glyphs,  # ty: ignore[invalid-argument-type]
+        )
         glyphs[name].draw(pen)
         charstrings[name] = pen.getCharString()
     del font["glyf"], font["loca"]
