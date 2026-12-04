@@ -154,22 +154,24 @@ docker-compose -f docker/docker-compose.yml up pipeline-handwritten
 docker-compose -f docker/docker-compose.yml up pipeline-all
 ```
 
-### 1. Making a polyphone dictionary (optional)
-
-[Details](../res/phonics/duo_yin_zi/README_EN.md)
-
-```bash
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-```
-
-### 2. Make a Unicode table of the target Chinese characters (optional)
+### 1. Make a Unicode table of the target Chinese characters (optional)
 
 [Details](../res/phonics/unicode_mapping_table/README_EN.md)
 
 ```bash
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+```
+
+### 2. Making a polyphone dictionary (optional)
+
+It reads the default readings in `outputs/merged-mapping-table.txt` from step 1, so run it after step 1.
+
+[Details](../res/phonics/duo_yin_zi/README_EN.md)
+
+```bash
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 ```
 
 ### 3. Dump base fonts to JSON
@@ -220,7 +222,7 @@ PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style hand
 
 ### 5. Font Generation
 
-The legacy builder (`src/legacy/main.py`) cannot read the current output tables (it does not support tables whose numbering skips, such as `outputs/duoyinzi_pattern_one.txt`), so it is not documented as a build step.
+The legacy builder (`src/legacy/main.py`) cannot read the current output tables (it does not support tables whose numbering skips, such as `outputs/duoyinzi_single.txt`), so it is not documented as a build step.
 
 #### Refactored Version
 
@@ -272,11 +274,11 @@ python -m pytest tests/unit/ tests/security/  # All should pass
 
 # 5. 🧪 Pipeline: Complete pipeline validation
 # Dictionary generation
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-
 cd res/phonics/unicode_mapping_table/
 python make_unicode_pinyin_map_table.py
+
+cd res/phonics/duo_yin_zi/scripts/
+python make_pattern_table.py
 
 # Dump base fonts to editable state (json)
 # glyf table is large and inconvenient for browsing, so separate from other tables
@@ -526,18 +528,25 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 `rclt` is used for homograph substitution.
 This feature is used for chaining contextual substitution
 
-- `pattern one` is pattern of the pronunciation changes only one Chinese character.
-- `pattern two` is pattern of the pronunciation changes more than two Chinese characters.
-- `exception pattern` is pattern of the duplicates that affect phrases of pattern one or two.
+- Single substitution (`single`) is phrases where the pronunciation changes for 0 or 1 Chinese character.
+- Multi substitution (`multi`) is phrases where the pronunciation changes for 2 or more Chinese characters.
+- Overlapping phrases (`overlap`) is phrases that contain one another with conflicting readings, or where the longer phrase needs a substitution the shorter one does not make.
   [to details](../res/phonics/duo_yin_zi/README_EN.md)
+
+The output files and GSUB lookup names are:
+
+| Name | Output file | rclt lookup | Per-character lookup |
+| --- | --- | --- | --- |
+| Single substitution | `outputs/duoyinzi_single.txt` | `lookup_rclt_0` | `lookup_single_N` |
+| Multi substitution | `outputs/duoyinzi_multi.json` | `lookup_rclt_1` | `lookup_multi_N` |
+| Overlapping phrases | `outputs/duoyinzi_overlap.json` | `lookup_rclt_2` | `lookup_overlap_N` |
 
 ## Specifications (Constraints)
 
 - This font assumes horizontal writing only
 - The glyf table can only store up to 65536
 - The glyf table is large, save it as another json
-- Duplicately defined Chinese characters refer to the same glyph to reduce the number of glyphs.
- (⺎:U+2E8E, 兀:U+5140, 兀:U+FA0C and 嗀:U+55C0, 嗀:U+FA0D )
+- Duplicately defined Chinese characters (⺎:U+2E8E, 兀:U+5140, 兀:U+FA0C and 嗀:U+55C0, 嗀:U+FA0D) share one pinyin glyph when the base font's cmap points them at the same glyph (han_serif). Where the base font has a separate glyph for each (U+FA0C and U+FA0D in handwritten), each one gets its own pinyin.
 - The only font that can be used as a glyf is Fixed-width latin alphabet only
 - The json of the standard python library becomes bloated and slow when converted to dict, so use [orjson](https://github.com/ijl/orjson)
     Refer to [Choosing a faster JSON library for Python](https://pythonspeed.com/articles/faster-json-library/),
@@ -578,11 +587,11 @@ This feature is used for chaining contextual substitution
 
 | lookup table name | reference source |
 | ---: | :--- |
-| lookup_11_N | pattern one (N is the reading number, starting at 2) |
-| lookup_pattern_1N | pattern two |
-| lookup_pattern_2N | exception pattern |
+| lookup_single_N | single substitution (N is the reading number, starting at 2) |
+| lookup_multi_N | multi substitution |
+| lookup_overlap_N | overlapping phrases |
 
-- The order of 1~n in [duoyinzi_pattern_one.txt](../outputs/duoyinzi_pattern_one.txt) follows [marged-mapping-table.txt](../outputs/marged-mapping-table.txt), If order is 1 as the standard reading. Is order sequence match with ss0N.
+- The order of 1~n in [duoyinzi_single.txt](../outputs/duoyinzi_single.txt) follows [marged-mapping-table.txt](../outputs/marged-mapping-table.txt), If order is 1 as the standard reading. Is order sequence match with ss0N.
 
 e.g.:
 
@@ -596,10 +605,10 @@ U+5F3A: qiáng,qiǎng,jiàng  #强
 3, 强, jiàng, [~嘴|倔~]
 ```
 
-- lookup rclt summarizes the reading pattern by. `rclt0` is `pattern one`.  `rclt1` is `pattern two`。 `rclt2` is `exception pattern`.
-- [duoyinzi_pattern_two.json](../outputs/duoyinzi_pattern_two.json) and [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json) a notation similar to [Glyphs](https://glyphsapp.com/) and [OpenType™ Feature File](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5.f)
+- lookup rclt summarizes the reading pattern by. `rclt0` is single substitution.  `rclt1` is multi substitution. `rclt2` is overlapping phrases.
+- [duoyinzi_multi.json](../outputs/duoyinzi_multi.json) and [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json) a notation similar to [Glyphs](https://glyphsapp.com/) and [OpenType™ Feature File](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5.f)
 - ignore tag specifies the phrase to be affected. And attach a single quote to a specific character that is affected.
-    Refer to ignore tag in [duoyinzi_exceptional_pattern.json](../outputs/duoyinzi_exceptional_pattern.json).
+    Refer to ignore tag in [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json).
 
 ## Terminology Used
 

@@ -193,13 +193,13 @@ class TestCompletePipeline:
         alphabet_path = create_test_files["alphabet"]
 
         # Create mock pattern files
-        pattern_one_path = temp_dir / "pattern_one.txt"
-        pattern_two_path = temp_dir / "pattern_two.json"
-        exception_pattern_path = temp_dir / "exception_pattern.json"
+        single_table_path = temp_dir / "single.txt"
+        multi_table_path = temp_dir / "multi.json"
+        overlap_table_path = temp_dir / "overlap.json"
 
-        pattern_one_path.write_text("1, 中, zhōng, [~國]")
-        pattern_two_path.write_text('{"lookup_table": {}, "patterns": {}}')
-        exception_pattern_path.write_text('{"lookup_table": {}, "patterns": {}}')
+        single_table_path.write_text("1, 中, zhōng, [~國]")
+        multi_table_path.write_text('{"lookup_table": {}, "patterns": {}}')
+        overlap_table_path.write_text('{"lookup_table": {}, "patterns": {}}')
 
         # Create data managers
         pinyin_manager = PinyinDataManager()
@@ -214,9 +214,9 @@ class TestCompletePipeline:
             template_main_path=template_main_path,
             template_glyf_path=template_glyf_path,
             alphabet_pinyin_path=alphabet_path,
-            pattern_one_path=pattern_one_path,
-            pattern_two_path=pattern_two_path,
-            exception_pattern_path=exception_pattern_path,
+            single_table_path=single_table_path,
+            multi_table_path=multi_table_path,
+            overlap_table_path=overlap_table_path,
             pinyin_manager=pinyin_manager,
             character_manager=character_manager,
             mapping_manager=mapping_manager,
@@ -244,13 +244,13 @@ class TestCompletePipeline:
         from refactored.tables.gsub_table_generator import GSUBTableGenerator
 
         # Create mock pattern files
-        pattern_one_path = temp_dir / "pattern_one.txt"
-        pattern_two_path = temp_dir / "pattern_two.json"
-        exception_pattern_path = temp_dir / "exception_pattern.json"
+        single_table_path = temp_dir / "single.txt"
+        multi_table_path = temp_dir / "multi.json"
+        overlap_table_path = temp_dir / "overlap.json"
 
-        pattern_one_path.write_text("2, 中, zhòng, [~國]")
-        pattern_two_path.write_text('{"lookup_table": {}, "patterns": {}}')
-        exception_pattern_path.write_text('{"lookup_table": {}, "patterns": {}}')
+        single_table_path.write_text("2, 中, zhòng, [~國]")
+        multi_table_path.write_text('{"lookup_table": {}, "patterns": {}}')
+        overlap_table_path.write_text('{"lookup_table": {}, "patterns": {}}')
 
         # Create data managers
         pinyin_manager = PinyinDataManager()
@@ -267,9 +267,9 @@ class TestCompletePipeline:
 
         # Create GSUB generator
         generator = GSUBTableGenerator(
-            pattern_one_path=pattern_one_path,
-            pattern_two_path=pattern_two_path,
-            exception_pattern_path=exception_pattern_path,
+            single_table_path=single_table_path,
+            multi_table_path=multi_table_path,
+            overlap_table_path=overlap_table_path,
             character_manager=character_manager,
             mapping_manager=mapping_manager,
             cmap_table=cmap_table,
@@ -441,14 +441,14 @@ class TestCompletePipeline:
         )
 
         # Create mock pattern files
-        pattern_one_file = outputs_dir / "duoyinzi_pattern_one.txt"
-        pattern_one_file.write_text("1, 中, zhōng, [~國]\n2, 中, zhòng, [~央]\n")
+        single_file = outputs_dir / "duoyinzi_single.txt"
+        single_file.write_text("1, 中, zhōng, [~國]\n2, 中, zhòng, [~央]\n")
 
-        pattern_two_file = outputs_dir / "duoyinzi_pattern_two.json"
-        pattern_two_file.write_text('{"lookup_table": {}, "patterns": {}}')
+        multi_file = outputs_dir / "duoyinzi_multi.json"
+        multi_file.write_text('{"lookup_table": {}, "patterns": {}}')
 
-        exception_pattern_file = outputs_dir / "duoyinzi_exceptional_pattern.json"
-        exception_pattern_file.write_text('{"lookup_table": {}, "patterns": {}}')
+        overlap_file = outputs_dir / "duoyinzi_overlap.json"
+        overlap_file.write_text('{"lookup_table": {}, "patterns": {}}')
 
 
 class TestPipelineErrorHandling:
@@ -469,9 +469,9 @@ class TestPipelineErrorHandling:
                 template_main_path=non_existent_path,
                 template_glyf_path=non_existent_path,
                 alphabet_pinyin_path=non_existent_path,
-                pattern_one_path=non_existent_path,
-                pattern_two_path=non_existent_path,
-                exception_pattern_path=non_existent_path,
+                single_table_path=non_existent_path,
+                multi_table_path=non_existent_path,
+                overlap_table_path=non_existent_path,
             )
             builder._load_templates()
 
@@ -490,9 +490,9 @@ class TestPipelineErrorHandling:
                 template_main_path=corrupted_file,
                 template_glyf_path=corrupted_file,
                 alphabet_pinyin_path=corrupted_file,
-                pattern_one_path=corrupted_file,
-                pattern_two_path=corrupted_file,
-                exception_pattern_path=corrupted_file,
+                single_table_path=corrupted_file,
+                multi_table_path=corrupted_file,
+                overlap_table_path=corrupted_file,
             )
             builder._load_templates()
 

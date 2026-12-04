@@ -14,11 +14,14 @@ from __future__ import annotations
 
 from typing import List, TypedDict
 
-from ..utils.version_utils import get_project_version, parse_version_to_float
+from ..utils.version_utils import font_revision, font_version, get_project_version
 
 # from .font_config import FontType
 
-VERSION = parse_version_to_float(get_project_version())
+# VERSION is the text the name table shows ("2.001"); FONT_REVISION is the same
+# number for head.fontRevision.
+VERSION = font_version(get_project_version())
+FONT_REVISION = font_revision(get_project_version())
 
 
 class FontNameEntry(TypedDict):

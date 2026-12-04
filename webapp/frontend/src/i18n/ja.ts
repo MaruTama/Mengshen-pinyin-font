@@ -151,14 +151,14 @@ export const ja = {
       supportedCount: '{{count}} 字の多音字に対応',
       colChar: '文字',
       colReading: '読み',
-      colPattern: 'パターン（読みごとのフレーズ）',
-      colPhrases: '熟語・例外',
+      colSingle: '1 字置換（読みごとのフレーズ）',
+      colPhrases: '複数字置換・重なり語句',
       moreCount: ' …他{{count}}件',
     },
     pattern: {
       title: 'パターンの関係',
-      patternTwo: '熟語パターン (rclt_1)',
-      exceptional: '例外パターン (rclt_2)',
+      multi: '複数字置換 (rclt_1)',
+      overlap: '重なり語句 (rclt_2)',
       frameHint: '枠付き = 読みが切り替わる位置',
       ignoreContext: '除外コンテキスト: ',
       ignoreNote: "（' の位置では切り替えない）",
@@ -176,7 +176,7 @@ export const ja = {
       featureLookup: 'Feature / Lookup',
       lookupsCount: '({{count}} lookups)',
       legend:
-        'rclt_0 = パターン1（単語コンテキスト）、rclt_1 = パターン2（熟語）、rclt_2 = 例外パターン。読みの変更はビルド時に再生成されます。',
+        'rclt_0 = 1 字置換（単語コンテキスト）、rclt_1 = 複数字置換、rclt_2 = 重なり語句。読みの変更はビルド時に再生成されます。',
       searchPlaceholder: '文字 or グリフ名でルールを検索',
       rulesCount: '{{count}} ルール ({{type}})',
       mode: {

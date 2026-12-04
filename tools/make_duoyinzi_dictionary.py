@@ -1,12 +1,11 @@
 #!/usr/bin/env python
-"""docs/DUOYINZI_DICTIONARY.md を 3 つの語句表から生成する。
+"""docs/DUOYINZI_DICTIONARY.md を語句表 phrases.txt から生成する。
 
 読むもの（標準ライブラリのみ。リポジトリのルートから実行する）:
 
-- outputs/duoyinzi_pattern_one.txt  make_pattern_table.py の出力。パターン 1 の表
-- res/phonics/duo_yin_zi/phrase_of_pattern_one.txt
-- res/phonics/duo_yin_zi/phrase_of_pattern_two.txt
-- res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt
+- outputs/duoyinzi_single.txt  make_pattern_table.py の出力。1 字置換の表
+- outputs/merged-mapping-table.txt  各字の読みの並び（振り分けに使う）
+- res/phonics/duo_yin_zi/phrases.txt
 
 先に make_pattern_table.py を実行してから、このスクリプトを実行する。
 
@@ -15,25 +14,32 @@
     python tools/make_duoyinzi_dictionary.py           # 文書を書き直す
     python tools/make_duoyinzi_dictionary.py --check   # 古ければ終了コード 1（書かない）
 
-パターン 1 は outputs/duoyinzi_pattern_one.txt の行をそのまま並べる（字と読みは
-出力の順、語句は ~ を字に戻したもの）。出力に無い語句（compress_pattern_one_table が
-外したもの）は、語句表の順に別表で出す。
+1 字置換は outputs/duoyinzi_single.txt の行をそのまま並べる（字と読みは
+出力の順、語句は ~ を字に戻したもの）。出力に無い語句（compress_single_table が
+外したもの）は、別表で出す（長い語句が先、同じ長さは文字コード順）。複数字置換・重なり語句への振り分けは
+make_pattern_table.py と同じ res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。
 """
 
 import argparse
+import importlib.util
 import sys
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 DOC_PATH = Path("docs/DUOYINZI_DICTIONARY.md")
-OUTPUT_ONE_PATH = Path("outputs/duoyinzi_pattern_one.txt")
+OUTPUT_SINGLE_PATH = Path("outputs/duoyinzi_single.txt")
+MAPPING_PATH = Path("outputs/merged-mapping-table.txt")
 PHRASE_DIR = Path("res/phonics/duo_yin_zi")
+SOURCE_PATH = PHRASE_DIR / "phrases.txt"
+PHRASE_SOURCE_MODULE = (
+    Path(__file__).resolve().parent.parent / PHRASE_DIR / "scripts" / "phrase_source.py"
+)
 COMMAND = "python tools/make_duoyinzi_dictionary.py"
 
 Phrase = Tuple[str, str]  # (語句, 読み)
 
 
-def load_output_one(path: Path) -> List[Tuple[str, str, List[str]]]:
+def load_output_single(path: Path) -> List[Tuple[str, str, List[str]]]:
     """`2, 占, zhān, [~卜|~领]` の行を (字, 読み, [語句]) にする。出力の順のまま。
 
     読めない行は、その行を入れた ValueError にする。
@@ -54,32 +60,46 @@ def load_output_one(path: Path) -> List[Tuple[str, str, List[str]]]:
     return rows
 
 
-def load_phrases(path: Path) -> List[Phrase]:
-    """`語句: 読み/読み` の行を、表に書かれた順に返す。"""
-    phrases: List[Phrase] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line:
-            phrase, _, reading = line.partition(": ")
-            phrases.append((phrase, reading))
-    return phrases
+def _phrase_source():
+    spec = importlib.util.spec_from_file_location("phrase_source", PHRASE_SOURCE_MODULE)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def load_exceptional(path: Path) -> List[List[Phrase]]:
-    """1 行に `, ` 区切りで複数の `語句: 読み` がある。行ごとのリストを返す。"""
-    rows: List[List[Phrase]] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        items = [
-            (phrase, reading)
-            for phrase, reading in (
-                item.split(": ", 1) for item in line.split(", ") if ": " in item
-            )
-        ]
-        if items:
-            rows.append(items)
-    return rows
+def load_sections(
+    root: Path,
+) -> Tuple[List[Phrase], List[Phrase], List[List[Phrase]]]:
+    """phrases.txt を (1 字置換, 複数字置換, 重なり語句の行) に分ける。
+
+    重なり語句は族ごとに 1 行。先頭に、ほかの語句の一部になっている語句
+    （影響を受ける語句）、続けてそれを含む語句を、どちらも長い語句が先、同じ長さは
+    文字コード順に並べる（語句表の行の順には依らない）。
+    """
+    ps = _phrase_source()
+    phrases = ps.load_phrases(root / SOURCE_PATH)
+    table = ps.load_reading_table(root / MAPPING_PATH)
+    result = ps.classify(phrases, table)
+    linked, _ = ps.linked_pairs(phrases, table)
+    inner = {a.text for a, _ in linked}
+
+    def pair(p) -> Phrase:
+        return (p.text, "/".join(p.readings))
+
+    rows = []
+    for family in result.overlap:
+        affected = [p for p in family if p.text in inner]
+        affecting = [p for p in family if p.text not in inner]
+        rows.append([pair(p) for p in affected + affecting])
+    return (
+        [pair(p) for p in result.single],
+        [pair(p) for p in result.multi],
+        rows,
+    )
 
 
-def render_pattern_one(rows: Sequence[Tuple[str, str, List[str]]]) -> List[str]:
+def render_single(rows: Sequence[Tuple[str, str, List[str]]]) -> List[str]:
     lines = ["|Number|hanzi|pinyin|phrase|", "|---:|:---|:---|:---|"]
     number = 0
     previous = None
@@ -94,17 +114,17 @@ def render_pattern_one(rows: Sequence[Tuple[str, str, List[str]]]) -> List[str]:
 
 
 def render_without_rule(phrases: Sequence[Phrase]) -> List[str]:
-    return render_pattern_two(phrases)
+    return render_multi(phrases)
 
 
-def render_pattern_two(phrases: Sequence[Phrase]) -> List[str]:
+def render_multi(phrases: Sequence[Phrase]) -> List[str]:
     lines = ["|Number|phrase|pinyin|", "|---:|:---|:---|"]
     for number, (phrase, reading) in enumerate(phrases, start=1):
         lines.append(f"|{number}|{phrase}|{reading}|")
     return lines
 
 
-def render_exceptional(rows: Sequence[Sequence[Phrase]]) -> List[str]:
+def render_overlap(rows: Sequence[Sequence[Phrase]]) -> List[str]:
     lines = ["|Number|be affected phrase|affect phrase|", "|---:|:---|:---|"]
     for number, row in enumerate(rows, start=1):
         affected = f"{row[0][0]}: {row[0][1]}"
@@ -121,48 +141,47 @@ REFERENCES = [
 
 
 def generate(root: Path) -> str:
-    rows = load_output_one(root / OUTPUT_ONE_PATH)
+    rows = load_output_single(root / OUTPUT_SINGLE_PATH)
     in_font = {word for _, _, words in rows for word in words}
-    one = load_phrases(root / PHRASE_DIR / "phrase_of_pattern_one.txt")
-    two = load_phrases(root / PHRASE_DIR / "phrase_of_pattern_two.txt")
-    exceptional = load_exceptional(
-        root / PHRASE_DIR / "phrase_of_exceptional_pattern.txt"
-    )
+    single, multi, overlap = load_sections(root)
 
     out: List[str] = [
         "# DUOYINZI_DICTIONARY",
         "",
         f"This file is generated by `{COMMAND}` from "
-        "`res/phonics/duo_yin_zi/phrase_of_*.txt` and `outputs/duoyinzi_pattern_one.txt`. "
+        "`res/phonics/duo_yin_zi/phrases.txt` and `outputs/duoyinzi_single.txt`. "
         "Run `make_pattern_table.py` first, then this command. "
         "Do not edit it by hand.",
         "",
-        "## pattern 1",
+        "## Single substitution",
         "",
         "There is one hanzi only that can be replaced by variational "
         "pronunciation in a phrase.",
         "",
-        *render_pattern_one(rows),
+        *render_single(rows),
         "",
         "### Phrases without a rule",
         "",
         "These phrases are kept in the phrase table but need no substitution "
-        "rule, so they are not in the pattern 1 table above.",
+        "rule, so they are not in the single substitution table above.",
         "",
-        *render_without_rule([item for item in one if item[0] not in in_font]),
+        *render_without_rule([item for item in single if item[0] not in in_font]),
         "",
-        "## pattern 2",
+        "## Multi substitution",
         "",
         "There is more than one hanzi that can be replaced by variational "
         "pronunciation in a phrase.",
         "",
-        *render_pattern_two(two),
+        *render_multi(multi),
         "",
-        "## Exceptional pattern",
+        "## Overlapping phrases",
         "",
-        "There are duplicates that affect phrases of pattern 1 or 2.",
+        "There are phrases that contain one another and cannot be handled by "
+        "separate rules: the readings conflict, or the longer phrase needs a "
+        "substitution that the shorter one does not make. Their rules are "
+        "ordered, longer phrase first.",
         "",
-        *render_exceptional(exceptional),
+        *render_overlap(overlap),
         "",
         "## References",
         "",

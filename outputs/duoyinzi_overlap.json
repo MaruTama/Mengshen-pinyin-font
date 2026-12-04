@@ -1,0 +1,169 @@
+{
+    "lookup_table": {
+        "lookup_overlap_0": {
+            "强": "强.ss03",
+            "拗": "拗.ss02",
+            "薄": "薄.ss02",
+            "中": "中.ss02",
+            "踉": "踉.ss02",
+            "跄": "跄.ss02",
+            "轴": "轴.ss02",
+            "子": "子.ss02",
+            "着": "着.ss05",
+            "哄": "哄.ss02"
+        }
+    },
+    "patterns": {
+        "强嘴拗舌": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "强": "lookup_overlap_0"
+                },
+                {
+                    "嘴": null
+                },
+                {
+                    "拗": "lookup_overlap_0"
+                },
+                {
+                    "舌": null
+                }
+            ]
+        },
+        "强嘴": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "强": "lookup_overlap_0"
+                },
+                {
+                    "嘴": null
+                }
+            ]
+        },
+        "薄寒中人": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "薄": "lookup_overlap_0"
+                },
+                {
+                    "寒": null
+                },
+                {
+                    "中": "lookup_overlap_0"
+                },
+                {
+                    "人": null
+                }
+            ]
+        },
+        "踉踉跄跄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "踉": "lookup_overlap_0"
+                },
+                {
+                    "踉": "lookup_overlap_0"
+                },
+                {
+                    "跄": "lookup_overlap_0"
+                },
+                {
+                    "跄": "lookup_overlap_0"
+                }
+            ]
+        },
+        "踉跄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "踉": "lookup_overlap_0"
+                },
+                {
+                    "跄": "lookup_overlap_0"
+                }
+            ]
+        },
+        "压轴子": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "压": null
+                },
+                {
+                    "轴": "lookup_overlap_0"
+                },
+                {
+                    "子": "lookup_overlap_0"
+                }
+            ]
+        },
+        "大轴子": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "大": null
+                },
+                {
+                    "轴": "lookup_overlap_0"
+                },
+                {
+                    "子": "lookup_overlap_0"
+                }
+            ]
+        },
+        "背着手": {
+            "ignore": "背 着' 手",
+            "pattern": [
+                {
+                    "背": null
+                },
+                {
+                    "着": null
+                },
+                {
+                    "手": null
+                }
+            ]
+        },
+        "着手": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "着": "lookup_overlap_0"
+                },
+                {
+                    "手": null
+                }
+            ]
+        },
+        "闹哄哄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "闹": null
+                },
+                {
+                    "哄": "lookup_overlap_0"
+                },
+                {
+                    "哄": "lookup_overlap_0"
+                }
+            ]
+        },
+        "闹哄": {
+            "ignore": null,
+            "pattern": [
+                {
+                    "闹": null
+                },
+                {
+                    "哄": "lookup_overlap_0"
+                }
+            ]
+        }
+    }
+}

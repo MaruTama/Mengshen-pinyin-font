@@ -76,10 +76,9 @@ cd webapp/frontend && npm run dev   # http://localhost:5173
 | --- | --- | --- |
 | **一致** | 表示される読みが期待どおり | 対応不要 |
 | **GSUB未設定** | この熟語・文字にはまだ GSUB に置換ルールが無い（ごく一部は「置換しない」例外ルールによる意図的な抑止。例: 背着手 の 着）。標準の読み（readings[0]）のまま表示される。バグではなく未対応（カバレッジ不足） | 任意（パターン表への追加でカバレッジ拡張可） |
-| **誤置換** | ルールは発火したが、期待と異なる読みに置換された | **要修正**。パターン表（`outputs/duoyinzi_pattern_one.txt` 等）の ss 番号が現在の `outputs/merged-mapping-table.txt` の読み順とずれている可能性が高い |
+| **誤置換** | ルールは発火したが、期待と異なる読みに置換された | **要修正**。パターン表（`outputs/duoyinzi_single.txt` 等）の ss 番号が現在の `outputs/merged-mapping-table.txt` の読み順とずれている可能性が高い |
 
-「誤置換」の直し方や診断コマンドは `.claude/commands/font-debug.md` の
-「パターン6: 多音字の拼音が期待と違う」を参照。
+「誤置換」の直し方は `docs/agent-notes/font-facts.md` の「webapp の「誤置換」の直し方」を参照。
 
 ## テスト
 
