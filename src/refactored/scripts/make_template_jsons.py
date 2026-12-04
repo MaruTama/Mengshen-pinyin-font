@@ -7,7 +7,7 @@ import argparse
 import concurrent.futures
 import json
 import os
-from typing import Dict, List, Optional, Union
+from typing import Dict, List, Optional, Union, cast
 
 from ..config.font_config import FontConfig, FontType
 from ..config.paths import DIR_TEMP
@@ -33,7 +33,7 @@ def load_font_json_with_encoding(file_path: str) -> FontData:
             with open(file_path, "r", encoding=encoding) as f:
                 result = json.load(f)
                 if isinstance(result, dict):
-                    return result
+                    return cast(FontData, result)
                 return {}
         except UnicodeDecodeError:
             continue

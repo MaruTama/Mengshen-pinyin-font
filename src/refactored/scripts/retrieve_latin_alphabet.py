@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, cast
 
 from ..config.font_config import FontConfig, FontType
 from ..config.paths import DIR_TEMP
@@ -79,7 +79,7 @@ class LatinAlphabetRetriever:
             result_dict = json.loads(output_str)
             if isinstance(result_dict, dict):
                 # Return the original dict since type conversion is handled elsewhere
-                return result_dict
+                return cast(Dict[str, str], result_dict)
             return {}
         except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
             logger = get_logger("mengshen.scripts.retrieve_alphabet")
@@ -110,7 +110,7 @@ class LatinAlphabetRetriever:
             result_dict = json.loads(output_str)
             if isinstance(result_dict, dict):
                 # Return the original dict since type conversion is handled elsewhere
-                return result_dict
+                return cast(FontTable, result_dict)
             return {}
         except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
             logger = get_logger("mengshen.scripts.retrieve_alphabet")
@@ -138,11 +138,12 @@ class LatinAlphabetRetriever:
     ) -> FontTable:
         """Fill letters the font lacks from its bundled composed glyphs and
         apply the bundle's overrides (e.g. single-story a)."""
-        return bundled_glyphs.merge_bundled_glyphs(
+        merged = bundled_glyphs.merge_bundled_glyphs(
             alphabet_glyphs,
             bundled_glyphs.bundled_glyphs_for_font(source_font_name),
             bundled_glyphs.bundled_overrides_for_font(source_font_name),
         )
+        return cast(FontTable, merged)
 
     def save_alphabet_json(self, alphabet_glyphs: FontTable, output_path: str) -> None:
         """Save filtered alphabet glyphs to JSON file."""
