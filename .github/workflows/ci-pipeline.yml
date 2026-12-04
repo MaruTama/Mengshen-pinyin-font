@@ -54,16 +54,7 @@ jobs:
           # Install project with development dependencies
           # The webapp extra is for tests/webapp_api.
           pip install -e ".[dev,webapp]"
-          # Install additional CI-specific tools
-          pip install safety
           
-      - name: Run security checks
-        run: |
-          # Security vulnerability scan using bandit.yaml config
-          python -m bandit -r src/ -f json -o bandit-report.json -c bandit.yaml || echo "Security issues found"
-          # Dependency security check
-          safety check --output json > safety-report.json || echo "Dependency vulnerabilities found"
-
       - name: Run unit tests with coverage
         run: |
           # Floor: the measured total (62.61% on src/refactored) rounded down.

@@ -38,6 +38,7 @@ dev = [
     "black>=22.0.0",
     "ty==1.1.0",
     "bandit>=1.7.0",
+    "pip-audit>=2.7.0",
     "flake8>=5.0.0",
     "isort>=5.0.0",
     "fonttools>=4.0.0",
