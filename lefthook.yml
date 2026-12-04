@@ -27,7 +27,7 @@
 # Manual execution:
 #   lefthook run pre-commit      # Run commit checks
 #   lefthook run pre-push        # Run push checks
-#   lefthook run pre-push --commands core-tests  # Run specific check
+#   lefthook run pre-push --job core-tests       # Run specific check
 #
 # ============================================================================
 # HOOK OVERVIEW
@@ -124,8 +124,12 @@ pre-commit:
       fail_text: "スペルチェックエラーが見つかりました。辞書への追加または修正が必要です。"
 
     # Markdownリンティングと自動修正（変更されたファイルのみ）
+    # CHANGELOG.md は release-please が生成する。自動修正で書き換えない
+    # （CI の Markdown Lint も --ignore CHANGELOG.md で外している）
     markdown-lint:
       glob: "*.md"
+      exclude:
+        - "CHANGELOG.md"
       run: |
         # Auto-fix markdownlint issues
         markdownlint --fix {staged_files} --config .markdownlint.json
