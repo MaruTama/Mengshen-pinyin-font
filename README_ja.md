@@ -117,6 +117,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 | IVS 手動切替ガイド | - | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
 | Word での設定 | - | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
 | Android へのインストール | - | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
+| ドキュメント一覧 | - | [English](./docs/README.md) |
 
 ----
 

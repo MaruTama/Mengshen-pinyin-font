@@ -132,6 +132,7 @@ See the [IVS Setup Guide](./docs/guide/IVS_SETUP_GUIDE.md) for details.
 | IVS 手动切换指南 / IVS Setup | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
 | Word 设置 / Word Setup | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
 | Android 安装 / Android Install | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
+| 全部文档 / All Documents | [English](./docs/README.md) |
 
 ----
 
