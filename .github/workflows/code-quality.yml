@@ -107,9 +107,8 @@ jobs:
           python -m flake8 src/ tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
           python -m flake8 src/ tests/ --count --exit-zero --max-complexity=10 --max-line-length=88 --statistics
 
-      - name: Type checking with mypy
-        run: |
-          python -m mypy src/refactored/ --ignore-missing-imports --no-strict-optional --disable-error-code union-attr --disable-error-code index --disable-error-code assignment --disable-error-code arg-type --disable-error-code return-value --disable-error-code call-overload --disable-error-code operator --disable-error-code attr-defined --disable-error-code misc --disable-error-code dict-item --disable-error-code import-untyped || echo "Type checking completed with warnings"
+      - name: Type checking with ty
+        run: scripts/check-types.sh
 
       - name: Security analysis with bandit
         run: |

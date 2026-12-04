@@ -105,6 +105,14 @@ pre-commit:
       run: "{py} flake8 {staged_files} --count --select=E9,F63,F7,F82 --show-source --statistics"
       fail_text: "Flake8重要エラーが見つかりました。修正してください。"
 
+    # 型チェック（CI同様）。src/refactored 全体を ty で検査する
+    type-check:
+      glob: "src/refactored/**/*.py"
+      env:
+        PATH: ".venv/bin:$PATH"
+      run: scripts/check-types.sh
+      fail_text: "ty が型の誤りを見つけました。修正してください。"
+
     # Import順序チェック（CI同様） - legacyコード除外
     import-check:
       glob: "*.py"
