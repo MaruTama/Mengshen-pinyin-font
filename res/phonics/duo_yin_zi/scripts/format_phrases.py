@@ -48,7 +48,7 @@ HEADER = """\
 # - 小見出しの中は、語が短い順、同じ長さなら語の文字コード順
 #
 # 1 字置換・複数字置換・重なり語句の振り分けと生成物の順は make_pattern_table.py が
-# outputs/merged-mapping-table.txt の既定の読みから決める（README_JP.md）。この並びは
+# outputs/merged-mapping-table.txt の既定の読みから決める（README.md）。この並びは
 # 生成物に影響しない。
 """
 
