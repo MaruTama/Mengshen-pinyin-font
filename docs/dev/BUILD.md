@@ -98,8 +98,8 @@ lefthook install
 
 The hooks are defined in `lefthook.yml`:
 
-- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `format-python` (isort and black, fixes and restages), `python-syntax`, `python-lint-basic` (flake8 critical errors), `import-check`, `format-check`, `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages), `security-check-staged` (bandit).
-- pre-push: `core-tests` (`pytest tests/unit/ tests/security/`), `quality-basic` (black, isort and flake8 on `src/refactored/` and `tests/`), `security` and `security-scan-light` (bandit).
+- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `lint-python` (Ruff: fixes, formats and restages, then stops on what is left), `type-check` and `type-check-yomilint` (ty), `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages).
+- pre-push: `core-tests` (`pytest tests/unit/ tests/security/`), `lint` (Ruff on the repository) and `security` (bandit).
 
 Run a hook by hand with `lefthook run pre-commit`, or one job with `lefthook run pre-push --job core-tests`.
 
@@ -177,15 +177,14 @@ Changes to `overwrite.txt`, `phrases.txt` and `src/` start with a test that fail
 
 ## Code quality
 
-- black, isort and flake8 are configured in `pyproject.toml` and `.flake8`. `scripts/check-types.sh` type-checks the Python of the repository (`src/refactored/`, `tests/`, `tools/`, `scripts/`, `webapp/backend/`, `res/phonics/`; it needs `pip install -e ".[dev,webapp]"`) with [ty](https://docs.astral.sh/ty/) (configured under `[tool.ty]` in `pyproject.toml`, version pinned in the dev dependencies); the pre-commit hook and CI both call it. `scripts/check-types.sh --project tools/yomilint` checks yomilint with `tools/yomilint/ty.toml`. `scripts/check-security.sh` runs bandit on `src/refactored/` and pip-audit on the installed dependencies (`--no-audit` skips the audit, which needs the network). The other commands CI runs are in `.github/workflows/code-quality.yml`.
+- [Ruff](https://docs.astral.sh/ruff/) lints and formats the Python of the repository (everything but `src/legacy/`, the `res/pinyin-data` submodule and two never-formatted files). It is configured in `pyproject.toml` (`[tool.ruff]`: pycodestyle, pyflakes, mccabe and isort rules) and pinned in the `dev` extra. `scripts/check-lint.sh` runs the lint and the format check; the hooks and CI call the same script. `scripts/check-types.sh` type-checks the Python of the repository (`src/refactored/`, `tests/`, `tools/`, `scripts/`, `webapp/backend/`, `res/phonics/`; it needs `uv sync --all-extras`) with [ty](https://docs.astral.sh/ty/) (configured under `[tool.ty]` in `pyproject.toml`, version pinned in the dev dependencies); the pre-commit hook and CI both call it. `scripts/check-types.sh --project tools/yomilint` checks yomilint with `tools/yomilint/ty.toml`. `scripts/check-security.sh` runs bandit on `src/refactored/` and pip-audit on the installed dependencies (`--no-audit` skips the audit, which needs the network). The other commands CI runs are in `.github/workflows/code-quality.yml`.
 - Spell check: cspell with `cspell.json`. CI checks `src/refactored/**/*.py`, `tests/**/*.py`, `*.md`, `docs/**/*.md`, `.claude/**/*.md` and `.agents/**/*.md`. The pre-commit hook checks staged `*.py` and `*.md` files, skipping the paths in `cspell.json`'s `ignorePaths`. Add new words to `cspell.json`.
 - Markdown: markdownlint with `.markdownlint.json`.
 - VS Code: the recommended extensions are in `.vscode/extensions.json` and the workspace settings in `.vscode/settings.json`.
 
 ```bash
-python -m black src/refactored/ tests/
-python -m isort src/refactored/ tests/
-python -m flake8 src/refactored/ tests/
+scripts/check-lint.sh          # report
+scripts/check-lint.sh --fix    # apply the safe fixes and format
 ```
 
 ## README images

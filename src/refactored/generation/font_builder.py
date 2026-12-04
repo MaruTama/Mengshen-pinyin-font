@@ -113,7 +113,6 @@ class FontBuilder:
         )
         # Create mapping manager with correct template path
         if mapping_manager is None:
-
             cmap_source = JsonCmapDataSource(self.template_main_path)
             mapping_manager = MappingDataManager(
                 cmap_source=cmap_source, paths=self.paths

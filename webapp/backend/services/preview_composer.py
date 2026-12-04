@@ -190,7 +190,7 @@ def get_pronunciations(project: Project, char: str) -> List[str]:
     return merged
 
 
-def compose_preview(
+def compose_preview(  # noqa: C901
     project: Project, text: str, canvas: CanvasModel
 ) -> PreviewResponse:
     if project.base_font is None or project.pinyin_font is None:

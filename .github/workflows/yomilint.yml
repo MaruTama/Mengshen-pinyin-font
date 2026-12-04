@@ -9,6 +9,7 @@ on:
       - 'tools/yomilint/**'
       - '.github/workflows/yomilint.yml'
       - 'scripts/check-types.sh'
+      - 'scripts/check-lint.sh'
       - 'pyproject.toml'
       - 'uv.lock'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'tools/yomilint/**'
       - '.github/workflows/yomilint.yml'
       - 'scripts/check-types.sh'
+      - 'scripts/check-lint.sh'
       - 'pyproject.toml'
       - 'uv.lock'
 
@@ -43,12 +45,8 @@ jobs:
         # The linters, ty and the font libraries, at the versions uv.lock pins
         run: uv sync --locked --no-install-project --extra dev --extra font-check
 
-      - name: Check formatting and lint
-        working-directory: tools/yomilint
-        run: |
-          python -m black --check --diff .
-          python -m isort --profile black --check-only --diff .
-          python -m flake8 --max-line-length 88 --extend-ignore E203,E501,W503,E402 --max-complexity 12 .
+      - name: Lint and format check with Ruff
+        run: scripts/check-lint.sh tools/yomilint
 
       - name: Type checking with ty
         run: scripts/check-types.sh --project tools/yomilint

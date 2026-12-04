@@ -171,7 +171,6 @@ class TestFontBuilder:
             patch("builtins.open", mock_open()) as mock_file,
             patch("orjson.loads", side_effect=[mock_main_data, mock_glyf_data]),
         ):
-
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=template_main,
@@ -204,7 +203,6 @@ class TestFontBuilder:
             ) as mock_cmap_from_path,
             patch("builtins.open", side_effect=FileNotFoundError("File not found")),
         ):
-
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=template_main,
@@ -231,7 +229,6 @@ class TestFontBuilder:
             patch("builtins.open", mock_open()),
             patch("orjson.loads", side_effect=ValueError("Invalid JSON")),
         ):
-
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=template_main,

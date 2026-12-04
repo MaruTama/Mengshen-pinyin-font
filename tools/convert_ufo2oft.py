@@ -2,6 +2,6 @@
 from defcon import Font
 from ufo2ft import compileOTF
 
-ufo = Font('unchi.ufo')
+ufo = Font("unchi.ufo")
 otf = compileOTF(ufo)
-otf.save('MyFont-Regular.otf')
+otf.save("MyFont-Regular.otf")

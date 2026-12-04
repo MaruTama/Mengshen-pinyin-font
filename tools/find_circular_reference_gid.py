@@ -1,19 +1,21 @@
 import json
 
+
 def load_glyphs(file_path):
-    with open(file_path, 'r', encoding='utf-8') as file:
+    with open(file_path, "r", encoding="utf-8") as file:
         data = json.load(file)
-    return data.get('glyf', {})
+    return data.get("glyf", {})
+
 
 def detect_circular_references(glyphs):
     def visit(glyph, path):
         if glyph in path:
-            return path[path.index(glyph):]  # Circular reference detected
-        if glyph not in glyphs or 'references' not in glyphs[glyph]:
+            return path[path.index(glyph) :]  # Circular reference detected
+        if glyph not in glyphs or "references" not in glyphs[glyph]:
             return None
         path.append(glyph)
-        for reference in glyphs[glyph]['references']:
-            result = visit(reference['glyph'], path)
+        for reference in glyphs[glyph]["references"]:
+            result = visit(reference["glyph"], path)
             if result:
                 return result
         path.pop()
@@ -27,8 +29,9 @@ def detect_circular_references(glyphs):
             circular_references.append(result)
     return circular_references
 
+
 # Load glyphs from JSON file
-file_path = '../tmp/json/template.json'  # ファイルパスを適宜変更してください
+file_path = "../tmp/json/template.json"  # ファイルパスを適宜変更してください
 glyphs = load_glyphs(file_path)
 
 # Detect circular references

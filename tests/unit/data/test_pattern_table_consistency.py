@@ -185,9 +185,9 @@ class TestGenerateFromSource:
     def test_committed_output_equals_fresh_generation(self, generated, name):
         """outputs/ のコミット済みのファイルは、今の phrases.txt から作ったものと同じ。"""
         committed = (OUTPUTS_DIR / name).read_text(encoding="utf-8")
-        assert (
-            generated[name] == committed
-        ), f"outputs/{name} is stale: run make_pattern_table.py"
+        assert generated[name] == committed, (
+            f"outputs/{name} is stale: run make_pattern_table.py"
+        )
 
     def _write_source(self, tmp_path, text):
         path = tmp_path / "phrases.txt"

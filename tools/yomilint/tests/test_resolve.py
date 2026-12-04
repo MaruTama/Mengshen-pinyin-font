@@ -1,5 +1,4 @@
 import pytest
-
 from yomilint.font import FontUnderTest
 from yomilint.resolve import make_resolver
 from yomilint.spec import load_spec

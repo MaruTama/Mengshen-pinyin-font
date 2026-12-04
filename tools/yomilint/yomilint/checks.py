@@ -214,8 +214,7 @@ def charset_has_reading(context: Context):
 @check(
     "coverage/default-reading",
     ERROR,
-    "Without context or a selector, a character shows the dictionary's first "
-    "reading.",
+    "Without context or a selector, a character shows the dictionary's first reading.",
 )
 def default_reading(context: Context):
     for char, glyph in context.mapped():
@@ -251,9 +250,12 @@ def phrase(context: Context):
     for item in context.phrases:
         expected = [context.profile.normalize(r) for r in item.readings]
         if len(expected) != len(item.text):
-            yield item.text, (
-                f"has {len(item.text)} characters and {len(expected)} readings "
-                f"(line {item.line})"
+            yield (
+                item.text,
+                (
+                    f"has {len(item.text)} characters and {len(expected)} readings "
+                    f"(line {item.line})"
+                ),
             )
             continue
         absent = [c for c in item.text if context.font.glyph_for(c) is None]
@@ -264,9 +266,12 @@ def phrase(context: Context):
         got = [context.reading(p.glyph) for p in placed]
         if got != expected:
             context.failed_phrases.setdefault(item.text, placed)
-            yield item.text, (
-                f"reads {'/'.join(shown(r) for r in got)}, "
-                f"expected {'/'.join(expected)}"
+            yield (
+                item.text,
+                (
+                    f"reads {'/'.join(shown(r) for r in got)}, "
+                    f"expected {'/'.join(expected)}"
+                ),
             )
 
 
@@ -318,9 +323,12 @@ def phrase_in_sentence(context: Context):
         glyphs = context.font.shape(filler + item.text + filler)
         got = [context.reading(g) for g in glyphs[1:-1]]
         if got != expected:
-            yield item.text, (
-                f"between two {filler} it reads "
-                f"{'/'.join(shown(r) for r in got)}, expected {'/'.join(expected)}"
+            yield (
+                item.text,
+                (
+                    f"between two {filler} it reads "
+                    f"{'/'.join(shown(r) for r in got)}, expected {'/'.join(expected)}"
+                ),
             )
 
 
@@ -337,10 +345,13 @@ def rule_conflict(context: Context):
         tags = ", ".join(sorted(shared))
         # Named by the match and the feature, not by the places, which move
         # when rules are added or removed; the places are in the message.
-        yield f"{tags}: {first.identity()}", (
-            f"{first.text()} ({first.where()}) and {second.text()} "
-            f"({second.where()}) match the same context in {tags} and "
-            f"substitute differently; lookup {first.lookup} runs first"
+        yield (
+            f"{tags}: {first.identity()}",
+            (
+                f"{first.text()} ({first.where()}) and {second.text()} "
+                f"({second.where()}) match the same context in {tags} and "
+                f"substitute differently; lookup {first.lookup} runs first"
+            ),
         )
 
 
@@ -356,11 +367,14 @@ def unreachable_rule(context: Context):
         same = rule.covers(earlier)
         differs = "" if rule.actions == earlier.actions else ", and does something else"
         tags = ", ".join(model.tags_reaching(rule.lookup))
-        yield f"{tags}: {rule.identity()}", (
-            f"{rule.text()} ({rule.where()}) never fires: {earlier.where()} "
-            f"({earlier.text()}) comes first and "
-            f"{'has the same match' if same else 'matches wherever it does'}"
-            f"{differs}"
+        yield (
+            f"{tags}: {rule.identity()}",
+            (
+                f"{rule.text()} ({rule.where()}) never fires: {earlier.where()} "
+                f"({earlier.text()}) comes first and "
+                f"{'has the same match' if same else 'matches wherever it does'}"
+                f"{differs}"
+            ),
         )
 
 
@@ -387,13 +401,17 @@ def feature_always_on(context: Context):
             continue
         if lookup in used:
             tags = model.tags_reaching(lookup)
-            yield f"lookup {lookup}", (
-                f"chooses a reading by context, but only {', '.join(tags)} "
-                "use it, and a shaper does not run them by default"
+            yield (
+                f"lookup {lookup}",
+                (
+                    f"chooses a reading by context, but only {', '.join(tags)} "
+                    "use it, and a shaper does not run them by default"
+                ),
             )
         else:
-            yield f"lookup {lookup}", (
-                "chooses a reading by context, but no feature uses it"
+            yield (
+                f"lookup {lookup}",
+                ("chooses a reading by context, but no feature uses it"),
             )
 
 
@@ -481,7 +499,10 @@ def methods_agree(context: Context):
             first = context.reading(glyph)
             second = context.second_resolver.reading(glyph)
             if first != second:
-                yield char, f"{glyph} is {shown(first)} one way and {shown(second)} the other"
+                yield (
+                    char,
+                    f"{glyph} is {shown(first)} one way and {shown(second)} the other",
+                )
                 break
 
 
@@ -539,9 +560,15 @@ def no_overlap(context: Context):
                 "left": base[0] - box[2],
             }[side]
             if gap < 0:
-                yield char, f"{glyph}: the annotation overlaps the character by {-gap:g}"
+                yield (
+                    char,
+                    f"{glyph}: the annotation overlaps the character by {-gap:g}",
+                )
             elif gap < least:
-                yield char, f"{glyph}: the annotation is {gap:g} away, less than {least:g}"
+                yield (
+                    char,
+                    f"{glyph}: the annotation is {gap:g} away, less than {least:g}",
+                )
 
     yield from once_per_character(found())
 
@@ -557,9 +584,12 @@ def advance_matches_base(context: Context):
         expected = context.font.advance(default)
         for glyph in context.glyphs_of(char):
             if context.font.advance(glyph) != expected:
-                yield char, (
-                    f"{glyph} advances {context.font.advance(glyph)}, "
-                    f"{default} advances {expected}"
+                yield (
+                    char,
+                    (
+                        f"{glyph} advances {context.font.advance(glyph)}, "
+                        f"{default} advances {expected}"
+                    ),
                 )
                 break
 
@@ -577,9 +607,12 @@ def annotation_within_advance(context: Context):
         for char, glyph, _, box in context.annotated():
             advance = context.font.advance(glyph)
             if box[0] < 0 or box[2] > advance:
-                yield char, (
-                    f"{glyph}: the annotation spans {box[0]:g} to {box[2]:g}, "
-                    f"outside 0 to {advance}"
+                yield (
+                    char,
+                    (
+                        f"{glyph}: the annotation spans {box[0]:g} to {box[2]:g}, "
+                        f"outside 0 to {advance}"
+                    ),
                 )
 
     yield from once_per_character(found())
@@ -613,10 +646,13 @@ def centered(context: Context):
             off = (box[0] + box[2]) / 2 - advance / 2
             if abs(off) / em > tolerance:
                 side = "right" if off > 0 else "left"
-                yield char, (
-                    f"{glyph}: the annotation is {abs(off):.1f} units "
-                    f"({abs(off) / em:.4f} em) to the {side} of the middle of "
-                    f"the advance, more than {tolerance:g} em"
+                yield (
+                    char,
+                    (
+                        f"{glyph}: the annotation is {abs(off):.1f} units "
+                        f"({abs(off) / em:.4f} em) to the {side} of the middle of "
+                        f"the advance, more than {tolerance:g} em"
+                    ),
                 )
 
     yield from once_per_character(found())
@@ -647,10 +683,13 @@ def baseline_aligned(context: Context):
             for part in item.letters:
                 off = abs(part.y - usual)
                 if off / em > tolerance:
-                    yield item.char, (
-                        f"{item.glyph}: a letter stands on {part.y:g}, the usual "
-                        f"baseline is {usual}: {off:.1f} units ({off / em:.4f} "
-                        f"em) apart, more than {tolerance:g} em"
+                    yield (
+                        item.char,
+                        (
+                            f"{item.glyph}: a letter stands on {part.y:g}, the usual "
+                            f"baseline is {usual}: {off:.1f} units ({off / em:.4f} "
+                            f"em) apart, more than {tolerance:g} em"
+                        ),
                     )
                     break
 
@@ -680,9 +719,12 @@ def min_scale(context: Context):
         for item in items:
             ratio = sizes[id(item)] / usual
             if ratio < least:
-                yield item.char, (
-                    f"{item.glyph}: the letters are drawn at {ratio:.2f} of the "
-                    f"usual size, less than {least:g}"
+                yield (
+                    item.char,
+                    (
+                        f"{item.glyph}: the letters are drawn at {ratio:.2f} of the "
+                        f"usual size, less than {least:g}"
+                    ),
                 )
 
     yield from once_per_character(found())
@@ -717,10 +759,13 @@ def line_gap(context: Context):
         facing = max(extents, key=lambda name: extents[name][1])
         gap = pitch + reaching.box[1] - extents[facing][1]
     if gap < least:
-        yield reaching.char, (
-            f"lines {pitch} apart leave {gap:g} between the annotation of "
-            f"{reaching.glyph} and the glyph {facing} on the next line, "
-            f"less than {least:g}"
+        yield (
+            reaching.char,
+            (
+                f"lines {pitch} apart leave {gap:g} between the annotation of "
+                f"{reaching.glyph} and the glyph {facing} on the next line, "
+                f"less than {least:g}"
+            ),
         )
 
 
@@ -736,9 +781,12 @@ def glyph_count(context: Context):
     count = len(context.font.glyph_order)
     spare = MAX_GLYPHS - count
     if spare < context.spec.glyph_headroom:
-        yield "font", (
-            f"{count} glyphs leave {spare} to spare, "
-            f"fewer than {context.spec.glyph_headroom}"
+        yield (
+            "font",
+            (
+                f"{count} glyphs leave {spare} to spare, "
+                f"fewer than {context.spec.glyph_headroom}"
+            ),
         )
 
 

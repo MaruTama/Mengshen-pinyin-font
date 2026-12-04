@@ -76,11 +76,11 @@ def expand_pattern_list2str(patterns):
 
 
 def add_single_table(pattern_table, character, pinyin, pattern):
-    if not (pinyin in PINYIN_MAPPING_TABLE[character]):
+    if pinyin not in PINYIN_MAPPING_TABLE[character]:
         message = "{} => {} は 正しいピンインではありません".format(character, pinyin)
         raise Exception(message)
 
-    if not (character in pattern_table):
+    if character not in pattern_table:
         pattern_table.update(
             {
                 character: {
@@ -91,7 +91,7 @@ def add_single_table(pattern_table, character, pinyin, pattern):
         )
         return
 
-    if not (pinyin in pattern_table[character]["patterns"]):
+    if pinyin not in pattern_table[character]["patterns"]:
         new_dict_of_character = pattern_table[character]
         deepupdate(new_dict_of_character, {"patterns": {pinyin: [pattern]}})
         pattern_table.update({character: new_dict_of_character})
@@ -259,9 +259,9 @@ def add_lookup4multi(lookup_table_dict, phrase_instance):
         pinyin = phrase_instance.readings[idx]
         priority = get_pinyin_priority(target_character, pinyin)
         lookup_name = "lookup_multi_{}".format(priority)
-        if not (lookup_name in lookup_table_dict):
+        if lookup_name not in lookup_table_dict:
             lookup_table_dict.update({lookup_name: {}})
-        if not (target_character in lookup_table_dict[lookup_name]):
+        if target_character not in lookup_table_dict[lookup_name]:
             ss = SS_VARIATIONAL_PRONUNCIATION + priority
             lookup_table_dict[lookup_name].update(
                 {target_character: f"{target_character}.ss{ss:02d}"}

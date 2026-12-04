@@ -108,6 +108,6 @@ def test_font_table_update_order():
     # yMax and ascender can be in different conditional blocks
     # Main requirement: usWinAscent should be after ascender if both exist
     if ascender_line != -1 and uswinascent_line != -1:
-        assert (
-            ascender_line < uswinascent_line
-        ), "ascender should be updated before usWinAscent"
+        assert ascender_line < uswinascent_line, (
+            "ascender should be updated before usWinAscent"
+        )

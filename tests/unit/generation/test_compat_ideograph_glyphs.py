@@ -86,8 +86,8 @@ def test_every_mapped_glyph_shows_its_readings(generated, char):
     cid = mapping.convert_hanzi_to_cid(char)
     default, variant = {**COMPAT, **UNIFIED}[char]
 
-    assert _reading(glyphs, cid) == simplification_pronunciation(
-        default
-    ), f"{cid} for U+{ord(char):04X} shows no {default}"
+    assert _reading(glyphs, cid) == simplification_pronunciation(default), (
+        f"{cid} for U+{ord(char):04X} shows no {default}"
+    )
     assert _reading(glyphs, f"{cid}.ss02") == simplification_pronunciation(variant)
     assert f"{cid}.ss00" in glyphs

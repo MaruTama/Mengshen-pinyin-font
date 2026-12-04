@@ -222,7 +222,7 @@ def affected_chars(base: State, head: State) -> set[str]:
     return chars
 
 
-def main(argv=None):
+def main(argv=None):  # noqa: C901
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
