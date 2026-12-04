@@ -299,3 +299,13 @@ class TestRealSource:
                 section = line.split(" ")[2][0]
             elif line.strip() and not line.startswith("#"):
                 assert pivot_of[line.split(": ")[0]] == section, line
+
+
+def test_the_header_names_documents_that_exist(fp):
+    """ヘッダーが案内する文書は、phrases.txt と同じフォルダに実在する。"""
+    import re
+
+    names = set(re.findall(r"[A-Za-z_]+\.md", fp.HEADER))
+    assert names, "ヘッダーは仕組みを説明する文書を 1 つは案内する"
+    missing = sorted(n for n in names if not (SOURCE_FILE.parent / n).is_file())
+    assert not missing, f"ヘッダーが案内する文書が無い: {missing}"
