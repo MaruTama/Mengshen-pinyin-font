@@ -16,6 +16,8 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 - ユーザー への返答、PR 本文、issue のコメントは日本語。コミットの件名は英語の `type(scope): subject`。
 - マージは ユーザー の指示があったときだけ。リリース PR（release-please が作る `chore(master): release X.Y.Z`）も同じ。
   リリースは、リリース PR をマージしたときだけ出る。ふつうの PR はマージしてもリリースされない。
+- PR は `gh pr merge <番号> --squash` でスカッシュマージする。master に載るコミットは PR の題名 1 行になり、それが
+  変更履歴の 1 行になる。PR の題名は `type(scope): subject` で、変更の中身に合う種類にする（テストと修正の PR は `fix`）。
 - コミットの種類が変更履歴と版番号を決める。`feat`（マイナーを上げる）、`data`・`fix`（パッチを上げる）が
   `CHANGELOG.md` に載る。利用者に関係のない変更は `chore`・`ci`・`docs`・`refactor`・`test` にする。
 - データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
@@ -38,6 +40,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
 | ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
+| PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、スカッシュのコミットは「PR の題名、本文なし」になる。マージコミットを選ぶこと自体は禁止していない |
 
 ## コマンド
 
