@@ -54,8 +54,11 @@ class TestProjectRoutes:
         assert result.status_code == 200
         body = result.json()
         assert body["base_font"]["source"] == "builtin:handwritten"
-        # handwritten preset canvas seeded
-        assert body["canvas"]["pinyin"]["base_line"] == 880.0
+        # The canvas is seeded from the handwritten preset of the font config.
+        from src.refactored.config.font_config import FontConfig, FontType
+
+        preset = FontConfig.get_config(FontType.HANDWRITTEN).pinyin_canvas
+        assert body["canvas"]["pinyin"]["base_line"] == preset.base_line
         assert body["license"]["base"]["acknowledged"] is False
         assert len(body["license"]["base"]["entries"]) > 0
 

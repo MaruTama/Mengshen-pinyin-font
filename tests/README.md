@@ -15,7 +15,7 @@ Run everything from the repository root with `PYTHONPATH=src`. Install the test 
 | `tests/performance` | `pytest-benchmark` baselines | CI (`--benchmark-only`) |
 | `tests/integration/test_built_font_gsub.py` | GSUB of the built fonts parses and `aalt` covers every homograph | CI and release, through `scripts/check-built-fonts.sh` |
 | `tests/integration/test_complete_pipeline.py` | Pipeline runs with external tools mocked | Not run by CI |
-| `tests/webapp_api` | Font Studio backend: API routes, project store, glyph catalog, preview parity | Not run by CI |
+| `tests/webapp_api` | Font Studio backend: API routes, project store, glyph catalog, preview parity | CI, in the test job |
 
 "release" is the unit test step in `.github/workflows/release.yml`. `tests/conftest.py` and `tests/fixtures/` hold shared fixtures.
 
