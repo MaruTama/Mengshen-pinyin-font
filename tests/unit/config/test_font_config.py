@@ -54,7 +54,7 @@ class TestFontConfig:
                     "pinyin_canvas": {
                         "width": 800.0,
                         "height": 300.0,
-                        "base_line": 880.0,
+                        "base_line": 895.0,
                         "tracking": 5.0,
                     },
                     "hanzi_canvas": {"width": 1000.0, "height": 1000.0},

@@ -27,7 +27,7 @@
 # Manual execution:
 #   lefthook run pre-commit      # Run commit checks
 #   lefthook run pre-push        # Run push checks
-#   lefthook run pre-push --commands core-tests  # Run specific check
+#   lefthook run pre-push --job core-tests       # Run specific check
 #
 # ============================================================================
 # HOOK OVERVIEW
@@ -50,9 +50,15 @@
 
 # 共通設定
 colors: true
-skip_output:
-  - summary
-  - execution_info
+# 表示するものを並べる（summary と execution_info は出さない）。
+# lefthook 2 は旧 `skip_output` を読まない: 黙って捨てて、validate が失敗する。
+output:
+  - meta
+  - success
+  - failure
+  - execution
+  - execution_out
+  - skips
 
 templates:
   py: python -m
@@ -60,6 +66,12 @@ templates:
 # Gitフック設定
 pre-commit:
   commands:
+    # src/legacy/ は凍結。ステージされた変更が触れていたら止める
+    legacy-frozen:
+      glob: "src/legacy/**"
+      run: scripts/check-legacy-frozen.sh --cached
+      fail_text: "src/legacy/ は凍結されています。src/refactored/ を変更してください。"
+
     # Pythonコードフォーマット（自動修正） - legacyコード除外
     format-python:
       glob: "*.py"
@@ -113,13 +125,17 @@ pre-commit:
 
     # スペルチェック（変更されたファイルのみ）
     spell-check:
-      glob: "**/*.{py,md}"
+      glob: "*.{py,md}"
       run: cspell {staged_files} --config cspell.json --no-must-find-files
       fail_text: "スペルチェックエラーが見つかりました。辞書への追加または修正が必要です。"
 
     # Markdownリンティングと自動修正（変更されたファイルのみ）
+    # CHANGELOG.md は release-please が生成する。自動修正で書き換えない
+    # （CI の Markdown Lint も --ignore CHANGELOG.md で外している）
     markdown-lint:
-      glob: "**/*.md"
+      glob: "*.md"
+      exclude:
+        - "CHANGELOG.md"
       run: |
         # Auto-fix markdownlint issues
         markdownlint --fix {staged_files} --config .markdownlint.json

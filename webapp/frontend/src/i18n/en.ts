@@ -155,14 +155,14 @@ export const en: Resources = {
       supportedCount: '{{count}} homographs supported',
       colChar: 'Char',
       colReading: 'Readings',
-      colPattern: 'Patterns (phrases per reading)',
-      colPhrases: 'Compounds / exceptions',
+      colSingle: 'Single substitution (phrases per reading)',
+      colPhrases: 'Multi substitution / overlapping phrases',
       moreCount: ' …{{count}} more',
     },
     pattern: {
       title: 'Pattern relationships',
-      patternTwo: 'Compound pattern (rclt_1)',
-      exceptional: 'Exceptional pattern (rclt_2)',
+      multi: 'Multi substitution (rclt_1)',
+      overlap: 'Overlapping phrases (rclt_2)',
       frameHint: 'Boxed = position where the reading switches',
       ignoreContext: 'Ignore context: ',
       ignoreNote: "(no switch at the ' position)",
@@ -180,7 +180,7 @@ export const en: Resources = {
       featureLookup: 'Feature / Lookup',
       lookupsCount: '({{count}} lookups)',
       legend:
-        'rclt_0 = pattern 1 (word context), rclt_1 = pattern 2 (compounds), rclt_2 = exceptions. Reading changes are regenerated at build time.',
+        'rclt_0 = single substitution (word context), rclt_1 = multi substitution, rclt_2 = overlapping phrases. Reading changes are regenerated at build time.',
       searchPlaceholder: 'Search rules by character or glyph name',
       rulesCount: '{{count}} rules ({{type}})',
       mode: {

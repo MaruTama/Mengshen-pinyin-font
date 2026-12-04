@@ -7,24 +7,24 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'pyproject.toml'
-      - 'Dockerfile'
+      - 'pytest.ini'
+      - 'lefthook.yml'
       - 'docker/**'
-      - 'res/phonics/unicode_mapping_table/overwrite.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_one.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_two.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt'
+      # Everything release.yml builds the fonts from (keep the two lists equal)
+      - 'res/phonics/**'
+      - 'res/fonts/**'
+      - 'res/pinyin-data'
+      # Generated files the staleness tests compare against
+      - 'outputs/**'
+      - 'docs/DUOYINZI_DICTIONARY.md'
+      # Generators and tools. The built-font gate runs scripts/ and yomilint.
+      - 'tools/**'
+      - 'scripts/**'
+      - '.github/workflows/ci-pipeline.yml'
+  # No path filter: master requires these checks, and a required check that
+  # never starts leaves the pull request waiting forever.
   pull_request:
     branches: [ master ]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'Dockerfile'
-      - 'docker/**'
-      - 'res/phonics/unicode_mapping_table/overwrite.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_one.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_pattern_two.txt'
-      - 'res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt'
 
 env:
   DOCKER_BUILDKIT: 1
@@ -63,7 +63,10 @@ jobs:
 
       - name: Run unit tests with coverage
         run: |
-          PYTHONPATH=src python -m pytest tests/unit/ --cov=src --cov-report=xml --cov-report=html -v
+          # Floor: the measured total (62.61% on src/refactored) rounded down.
+          # Raise it when coverage rises; it is not in pytest.ini so a quick
+          # local run of one test file does not fail on coverage.
+          PYTHONPATH=src python -m pytest tests/unit/ --cov=src/refactored --cov-fail-under=62 --cov-report=xml --cov-report=html -v
 
       - name: Run security tests
         run: |
@@ -134,20 +137,42 @@ jobs:
             bash -c "
               set -e
               echo 'Testing pattern table generation'
-              cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py
-              cd ../../unicode_mapping_table && python make_unicode_pinyin_map_table.py
+              cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py
+              cd ../duo_yin_zi/scripts && python make_pattern_table.py
               ls -la /app/outputs/
             "
             
-      - name: Test dry-run font generation
+      - name: Build ${{ matrix.font-style }} font
         run: |
           cd docker
-          docker compose run --rm -v $(pwd)/../outputs:/app/outputs -v $(pwd)/../tmp:/app/tmp mengshen-font \
-            bash -c "
-              set -e
-              echo 'Testing dry-run font generation for ${{ matrix.font-style }}'
-              PYTHONPATH=src python -m refactored.cli.main -t ${{ matrix.font-style }} --dry-run --verbose
-            "
+          # pipeline-han-serif / pipeline-handwritten: the same service
+          # release.yml's pipeline-all runs for this style. Writes
+          # outputs/Mengshen-<Style>.ttf on the host.
+          docker compose -f docker-compose.yml up --exit-code-from "pipeline-${FONT_STYLE//_/-}" "pipeline-${FONT_STYLE//_/-}"
+        env:
+          FONT_STYLE: ${{ matrix.font-style }}
+
+      - name: Set up Python 3.11 for the built-font check
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install built-font check dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # uharfbuzz below 0.56.3 mis-shapes fonts over 32,768 glyphs
+          pip install fonttools 'uharfbuzz>=0.56.3' pytest
+
+      - name: Check the built font
+        run: scripts/check-built-fonts.sh ${{ matrix.font-style }}
+
+      - name: Upload built font
+        uses: actions/upload-artifact@v6
+        with:
+          name: font-${{ matrix.font-style }}
+          path: outputs/*.ttf
+          retention-days: 3
+          if-no-files-found: error
 
 
   performance-test:

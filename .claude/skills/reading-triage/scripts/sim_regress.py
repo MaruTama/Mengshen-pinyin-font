@@ -1,15 +1,19 @@
 #!/usr/bin/env python
 """Estimate common-word regressions between two states of the reading data.
 
-Approximates the font's lookup (phrase_of_pattern_two.txt -> duoyinzi_pattern_one.txt
+Approximates the font's lookup (multi substitution phrases -> duoyinzi_single.txt
 -> default = first reading of merged-mapping-table.txt) for every word of
 pypinyin's phrases_dict (<= --max-len chars) and compares the result with the
 word's pypinyin reading. A word is "regressed" when base renders it correctly
 and head does not, "improved" for the opposite. Only chars whose default or
 patterns differ between base and head are evaluated (--all-chars: every char).
 
-This is an approximation (no chain-context interaction, no exceptional
-patterns); confirm findings with phrase_check.py (HarfBuzz on built fonts).
+This is an approximation: no chain-context interaction, and the overlapping
+phrases (the third lookup, lookup_rclt_2: duoyinzi_overlap.json)
+are NOT read. A word that
+contains one of them (着手, 背着手, 轴子, 大轴子, 压轴子) is rendered here
+without its overlapping-phrase rule. Confirm findings with phrase_check.py (HarfBuzz
+on built fonts), which does check those phrases.
 
     python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
     python .claude/skills/reading-triage/scripts/sim_regress.py \\
@@ -36,8 +40,16 @@ from collections import Counter
 from pathlib import Path
 
 MERGED = "outputs/merged-mapping-table.txt"
-P1 = "outputs/duoyinzi_pattern_one.txt"
-P2 = "res/phonics/duo_yin_zi/phrase_of_pattern_two.txt"
+P1 = "outputs/duoyinzi_single.txt"
+# Refs from before the output files were renamed have the old names.
+P1_OLD = "outputs/duoyinzi_pattern_one.txt"
+# Multi substitution = the phrases of outputs/duoyinzi_multi.json, with their
+# readings from phrases.txt. A ref from before the single phrase table has
+# res/phonics/duo_yin_zi/phrase_of_pattern_two.txt instead.
+P2_JSON = "outputs/duoyinzi_multi.json"
+P2_JSON_OLD = "outputs/duoyinzi_pattern_two.json"
+SOURCE = "res/phonics/duo_yin_zi/phrases.txt"
+P2_OLD = "res/phonics/duo_yin_zi/phrase_of_pattern_two.txt"
 OVERWRITE = "res/phonics/unicode_mapping_table/overwrite.txt"
 LIST_8105 = "res/pinyin-data/tools/china-8105-06062014.txt"
 LINE = re.compile(r"^U\+([0-9A-Fa-f]+):\s*([^#]*?)\s*#")
@@ -93,12 +105,34 @@ def parse_p2(text: str) -> dict[str, list[str]]:
     return d
 
 
+def has_src(src: str, path: str) -> bool:
+    if os.path.isdir(src):
+        return Path(src, path).exists()
+    out = subprocess.run(  # nosec B603 B607
+        ["git", "cat-file", "-e", f"{src}:{path}"], capture_output=True
+    )
+    return out.returncode == 0
+
+
+def read_renamed(src: str, path: str, old_path: str) -> str:
+    """Read path, or old_path for a ref from before the rename."""
+    return read_src(src, path if has_src(src, path) else old_path)
+
+
+def load_p2(src: str) -> dict[str, list[str]]:
+    if not has_src(src, SOURCE):
+        return parse_p2(read_src(src, P2_OLD))
+    words = json.loads(read_renamed(src, P2_JSON, P2_JSON_OLD))["patterns"]
+    readings = parse_p2(read_src(src, SOURCE))
+    return {w: readings[w] for w in words}
+
+
 class State:
     def __init__(self, src: str):
         self.src = src
         self.table = parse_table(read_src(src, MERGED))
-        self.p1 = parse_p1(read_src(src, P1))
-        self.p2 = parse_p2(read_src(src, P2))
+        self.p1 = parse_p1(read_renamed(src, P1, P1_OLD))
+        self.p2 = load_p2(src)
         self.overwrite = parse_table(read_src(src, OVERWRITE))
 
     def stale(self) -> list[str]:

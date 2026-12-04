@@ -1,0 +1,239 @@
+# Readings that stay in overwrite.txt although no pinyin-data source lists them (or only zdic.txt does).
+# kind	code	reading	char	note
+# counterpart: the simplified counterpart has the reading; phrase-data: phrase-pinyin-data has a word with it;
+# zdic-only-counterpart: only zdic.txt lists it for a non-8105 character, and the simplified counterpart has it;
+# phrase-index: removing it would renumber the stylistic sets of duoyinzi outputs, because a later reading of the character is used by a phrase;
+# test-pinned: a simplified character whose reading test_traditional_keeps_simplified_readings.py or test_restored_readings.py requires;
+# external-source: a reading that an external source lists although no pinyin-data file does (see the note of the row);
+# zdic-only-pinned: the same kind of pair, pinned by KEPT in test_zdic_only_non8105_readings.py (e.g. 诶 ēi, Issue #30).
+phrase-data	U+4E09	sā	三	岁寒三友
+phrase-data	U+4E8E	wū	于	于戏/于熙/于穆
+phrase-data	U+4ED3	chuàng	仓	仓兄
+phrase-data	U+4F57	tā	佗	佗乡/佗人/佗方
+counterpart	U+4FC2	jì	係	系
+counterpart	U+50C5	fù	僅	仅
+counterpart	U+50C5	nú	僅	仅
+counterpart	U+50F1	hù	僱	雇
+counterpart	U+5167	nà	內	内
+phrase-data	U+538C	yā	厌	克厌/厌宜/厌当
+phrase-data	U+5398	xī	厘	安厘王
+phrase-data	U+53CC	huāng	双	双斑绿柳莺
+counterpart	U+5433	tūn	吳	吴
+counterpart	U+5606	yòu	嘆	叹
+counterpart	U+5630	jiào	嘰	叽
+counterpart	U+56A5	yè	嚥	咽
+counterpart	U+56EA	chuāng	囪	囱
+counterpart	U+5712	wán	園	园
+counterpart	U+5718	qiú	團	团
+phrase-data	U+5792	lǜ	垒	郁垒/郁垒神荼/郁垒符
+phrase-data	U+5806	tuī	堆	堆高车
+counterpart	U+580A	shèng	堊	垩
+counterpart	U+58BE	yín	墾	垦
+counterpart	U+5BE7	zhù	寧	宁
+counterpart	U+5E63	yìn	幣	币
+phrase-data	U+5E72	qián	干	旋干转坤/干丝/干乔
+counterpart	U+5EE3	yǎn	廣	广
+counterpart	U+5EE3	ān	廣	广
+phrase-data	U+5F81	zhǐ	征	三征七辟/九征/五征
+phrase-data	U+6052	gèng	恒	日升月恒
+phrase-data	U+6063	cī	恣	狂恣/放恣
+phrase-data	U+60F3	xiǎn	想	臆想狂
+counterpart	U+616E	bì	慮	虑
+counterpart	U+617C	cù	慼	戚
+counterpart	U+6190	líng	憐	怜
+counterpart	U+61B2	xiòng	憲	宪
+counterpart	U+61CD	lǎn	懍	懔
+counterpart	U+61F7	fù	懷	怀
+counterpart	U+61FA	qiān	懺	忏
+counterpart	U+61FA	qiǎn	懺	忏
+phrase-data	U+6458	tì	摘	摘瑕指瑜
+counterpart	U+649A	niē	撚	捻
+counterpart	U+64FE	yòu	擾	扰
+phrase-data	U+6570	cù	数	疏数
+counterpart	U+6575	huá	敵	敌
+counterpart	U+6578	cù	數	数
+counterpart	U+6578	sù	數	数
+counterpart	U+65BC	xū	於	于
+phrase-data	U+65E5	mì	日	马日/马日事变
+counterpart	U+66C7	yù	曇	昙
+phrase-data	U+6761	dí	条	条狼/条狼氏/条畅
+phrase-data	U+6809	jié	栉	栉水母
+counterpart	U+689D	dí	條	条
+counterpart	U+68B2	tuō	梲	棁
+counterpart	U+6A89	jué	檉	柽
+counterpart	U+6A94	dǎng	檔	档
+counterpart	U+6AAF	yí	檯	台
+counterpart	U+6AB8	chǔ	檸	柠
+counterpart	U+6AC3	jǔ	櫃	柜
+counterpart	U+6ADB	jié	櫛	栉
+counterpart	U+6B4E	yòu	歎	叹
+phrase-data	U+6D4E	qí	济	济济漆漆/济济跄跄/济济锵锵
+counterpart	U+6E19	huì	渙	涣
+counterpart	U+6E67	chōng	湧	涌
+counterpart	U+6EF7	xī	滷	卤
+phrase-data	U+6F31	sòu	漱	枕石漱流
+counterpart	U+6F54	jí	潔	洁
+counterpart	U+7051	cuǐ	灑	洒
+phrase-data	U+70B8	dàn	炸	简易爆炸装置
+counterpart	U+71ED	chóng	燭	烛
+phrase-data	U+7206	zhà	爆	简易爆炸装置
+counterpart	U+7375	què	獵	猎
+counterpart	U+773E	yín	眾	众
+phrase-data	U+7740	zhù	着	彰明较着/以微知着/威望素着
+counterpart	U+79A6	yà	禦	御
+counterpart	U+7A40	yù	穀	谷
+counterpart	U+7A4D	zhǐ	積	积
+counterpart	U+7AAA	guī	窪	洼
+counterpart	U+7C72	xū	籲	吁
+counterpart	U+7CF0	qiú	糰	团
+counterpart	U+7D2E	zhá	紮	扎
+counterpart	U+7DA0	lù	綠	绿
+counterpart	U+7E34	xiān	縴	纤
+counterpart	U+7E6D	chóng	繭	茧
+counterpart	U+7E96	qiàn	纖	纤
+phrase-data	U+7F00	chuò	缀	弦诵不缀
+counterpart	U+7FA8	yí	羨	羡
+counterpart	U+8056	kū	聖	圣
+counterpart	U+8072	qìng	聲	声
+counterpart	U+8123	zhēn	脣	唇
+counterpart	U+812B	tuì	脫	脱
+phrase-data	U+817C	tiǎn	腼	腼脸
+counterpart	U+81A0	xiáo	膠	胶
+counterpart	U+81D8	xī	臘	腊
+counterpart	U+81E0	jī	臠	脔
+counterpart	U+81FA	yí	臺	台
+counterpart	U+82CE	níng	苎	苧
+phrase-data	U+83B7	hù	获	朝种暮获
+counterpart	U+842C	mò	萬	万
+counterpart	U+8449	xié	葉	叶
+counterpart	U+8514	bǔ	蔔	卜
+phrase-data	U+85B4	zhù	薴	荠薴
+counterpart	U+8606	hù	蘆	芦
+counterpart	U+860B	pēng	蘋	苹
+counterpart	U+8667	yú	虧	亏
+phrase-data	U+870E	juān	蜎	渊蜎蠖伏
+counterpart	U+87F2	huǐ	蟲	虫
+counterpart	U+8814	cì	蠔	蚝
+phrase-data	U+8819	bīn	蠙	有蠙可乘/珠蠙/蛙蠙衣
+counterpart	U+881F	zhà	蠟	蜡
+counterpart	U+8836	tiǎn	蠶	蚕
+counterpart	U+896A	mò	襪	袜
+counterpart	U+8A70	jí	詰	诘
+counterpart	U+8AF6	shèn	諶	谌
+counterpart	U+8B0E	mèi	謎	谜
+phrase-data	U+8D32	fèn	贲	贲信/贲军/贲海
+counterpart	U+8D95	qián	趕	赶
+counterpart	U+9054	tì	達	达
+counterpart	U+9069	kuò	適	适
+counterpart	U+9127	shān	鄧	邓
+counterpart	U+9134	qiū	鄴	邺
+counterpart	U+9183	ā	醃	腌
+phrase-data	U+951C	yǐ	锜	兰锜/崎锜/汪锜卫国
+counterpart	U+95E2	bì	闢	辟
+phrase-data	U+960F	yù	阏	阏与
+counterpart	U+96B8	dài	隸	隶
+counterpart	U+96D9	huāng	雙	双
+phrase-data	U+9765	yǎn	靥	披毛索靥
+counterpart	U+98B1	yí	颱	台
+counterpart	U+9918	xú	餘	余
+counterpart	U+9A41	áo	驁	骜
+counterpart	U+9A4F	chǎn	驏	骣
+phrase-data	U+9A91	jì	骑	东方千骑/候骑/千骑
+counterpart	U+9AAF	háng	骯	肮
+counterpart	U+9AD4	bèn	體	体
+phrase-data	U+9E27	qiāng	鸧	鸧鸡
+counterpart	U+9E75	xī	鹵	卤
+counterpart	U+9EBD	yāo	麽	么
+counterpart	U+9F57	kěn	齗	龂
+zdic-only-counterpart	U+514C	yuè	兌	兑
+zdic-only-counterpart	U+514C	ruì	兌	兑
+zdic-only-counterpart	U+51C8	chēng	凈	净
+zdic-only-counterpart	U+54BC	wā	咼	呙
+zdic-only-counterpart	U+5B24	mó	嬤	嬷
+zdic-only-counterpart	U+68B2	zhuō	梲	棁
+zdic-only-counterpart	U+6DE8	chēng	淨	净
+zdic-only-counterpart	U+7185	yūn	熅	煴
+zdic-only-counterpart	U+7185	yǔn	熅	煴
+zdic-only-counterpart	U+7A1C	lēng	稜	棱
+zdic-only-counterpart	U+8AAA	shuì	說	说
+zdic-only-counterpart	U+8AAA	yuè	說	说
+zdic-only-counterpart	U+525D	bāo	剝	剥
+zdic-only-counterpart	U+52E3	jì	勣	𪟝
+zdic-only-counterpart	U+5436	nè	吶	呐
+zdic-only-counterpart	U+5653	shī	噓	嘘
+zdic-only-counterpart	U+5967	yù	奧	奥
+zdic-only-counterpart	U+59CD	shàn	姍	姗
+zdic-only-counterpart	U+5E40	zhēn	幀	帧
+zdic-only-counterpart	U+647B	xiān	摻	掺
+zdic-only-counterpart	U+64DA	jū	據	据
+zdic-only-counterpart	U+6A02	lào	樂	乐
+zdic-only-counterpart	U+6A6B	hèng	橫	横
+zdic-only-counterpart	U+6E22	fēng	渢	沨
+zdic-only-counterpart	U+6F70	huì	潰	溃
+zdic-only-counterpart	U+71B0	ǒu	熰	𬉼
+zdic-only-counterpart	U+7787	mí	瞇	眯
+zdic-only-counterpart	U+78A9	shí	碩	硕
+zdic-only-counterpart	U+7E15	yūn	縕	缊
+zdic-only-counterpart	U+7E15	wēn	縕	缊
+zdic-only-counterpart	U+7E3E	jì	績	绩
+zdic-only-counterpart	U+84CB	hé	蓋	盖
+zdic-only-counterpart	U+8766	hā	蝦	虾
+zdic-only-counterpart	U+89B7	qū	覷	觑
+zdic-only-counterpart	U+8A87	kuà	誇	夸
+zdic-only-counterpart	U+8CE7	dǎn	賧	赕
+zdic-only-counterpart	U+8DE1	jì	跡	迹
+zdic-only-counterpart	U+8E5F	jì	蹟	迹
+zdic-only-counterpart	U+8EFB	kě	軻	轲
+zdic-only-counterpart	U+9410	liào	鐐	镣
+zdic-only-counterpart	U+958C	kāng	閌	闶
+zdic-only-counterpart	U+975A	liàng	靚	靓
+zdic-only-counterpart	U+99B4	xùn	馴	驯
+zdic-only-counterpart	U+9C13	xǐ	鰓	鳃
+zdic-only-counterpart	U+9DBA	jī	鶺	鹡
+zdic-only-counterpart	U+9EBC	mó	麼	么
+zdic-only-pinned	U+5481	gān	咁	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+55AC	jiāo	喬	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+5F7F	fù	彿	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+6262	xì	扢	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+6567	qī	敧	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+67CD	yāng	柍	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+6AAE	dǎo	檮	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+7576	dǎng	當	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+75C1	diàn	痁	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+7E88	xiè	纈	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+80D0	kū	胐	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+8396	jìng	莖	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+89A1	xī	覡	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+8A31	xū	許	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+8BF6	ēi	诶	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+959C	kě	閜	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+95C6	pàn	闆	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+9748	lìng	靈	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+9835	jūn	頵	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+9C3E	piào	鰾	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+9D51	jiān	鵑	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+9F4E	jí	齎	KEPT in test_zdic_only_non8105_readings.py
+zdic-only-pinned	U+9F8D	lǒng	龍	KEPT in test_zdic_only_non8105_readings.py
+phrase-index	U+513F	ēr	儿	a later reading is used by phrases.txt
+phrase-index	U+513F	ní	儿	a later reading is used by phrases.txt
+phrase-index	U+5239	shà	刹	a later reading is used by phrases.txt
+phrase-index	U+524A	xuè	削	a later reading is used by phrases.txt
+phrase-index	U+548C	hàn	和	a later reading is used by phrases.txt
+phrase-index	U+6570	sù	数	a later reading is used by phrases.txt
+phrase-index	U+7ED3	jiè	结	a later reading is used by phrases.txt
+test-pinned	U+4E54	jiāo	乔	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+4F5B	fù	佛	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+68BC	dǎo	梼	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+5F53	dǎng	当	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+7F2C	xiè	缬	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+830E	jìng	茎	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+89CB	xī	觋	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+8BB8	xū	许	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+677F	pàn	板	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+7075	lìng	灵	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+9CD4	piào	鳔	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+9E43	jiān	鹃	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+8D4D	jí	赍	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+9F99	lǒng	龙	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+test-pinned	U+54CF	hēn	哏	required by test_traditional_keeps_simplified_readings.py / test_restored_readings.py
+external-source	U+55C0	huò	嗀	en.wiktionary 嗀: hù, huò; ref. 教育部異體字字典 B00394

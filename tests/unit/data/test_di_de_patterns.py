@@ -4,7 +4,7 @@
 地 の既定の読みは dì。副詞的修飾語 + 地（慢慢地・认真地 など）の文脈だけ
 de に置換し、名詞用法（土地・草地・当地・地铁 など）は dì のまま残す。
 
-GSUB の lookup_rclt_0（pattern one）/ lookup_rclt_1（pattern two）が
+GSUB の lookup_rclt_0（single substitution）/ lookup_rclt_1（multi substitution）が
 生成済みテーブル（outputs/）から作られるのと同じ規則で、文字列上の
 地 が de パターンに一致するかをシミュレートして検証する。
 """
@@ -31,10 +31,10 @@ def load_mapping_table() -> Dict[str, List[str]]:
     return table
 
 
-def load_pattern_one() -> Dict[Tuple[str, str], Tuple[int, List[str]]]:
+def load_single() -> Dict[Tuple[str, str], Tuple[int, List[str]]]:
     """{(漢字, 読み): (order, [パターン...])}"""
     table = {}
-    with open(OUTPUTS_DIR / "duoyinzi_pattern_one.txt", encoding="utf-8") as f:
+    with open(OUTPUTS_DIR / "duoyinzi_single.txt", encoding="utf-8") as f:
         for line in f:
             line = line.rstrip("\n")
             if not line:
@@ -44,10 +44,8 @@ def load_pattern_one() -> Dict[Tuple[str, str], Tuple[int, List[str]]]:
     return table
 
 
-def load_pattern_two() -> dict:
-    return json.loads(
-        (OUTPUTS_DIR / "duoyinzi_pattern_two.json").read_text(encoding="utf-8")
-    )
+def load_multi() -> dict:
+    return json.loads((OUTPUTS_DIR / "duoyinzi_multi.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -61,16 +59,16 @@ def de_rules(mapping_table):
     de_ss = mapping_table[DI].index(DE) + 1
     rules: List[Tuple[str, int]] = []
 
-    # pattern one: 2, 地, de, [慢慢~|...]
-    entry = load_pattern_one().get((DI, DE))
+    # single substitution: 2, 地, de, [慢慢~|...]
+    entry = load_single().get((DI, DE))
     if entry is not None:
         order, patterns = entry
         assert order == de_ss
         for pattern in patterns:
             rules.append((pattern.replace("~", DI), pattern.index("~")))
 
-    # pattern two: {"悄悄地": [{"悄": lookup}, {"悄": lookup}, {"地": lookup}]}
-    data = load_pattern_two()
+    # multi substitution: {"悄悄地": [{"悄": lookup}, {"悄": lookup}, {"地": lookup}]}
+    data = load_multi()
     de_lookups = {
         name
         for name, subs in data["lookup_table"].items()
@@ -168,7 +166,7 @@ DE_SENTENCES = [
     "你可以方便地使用",
     "他真正地理解了",
     "他夸张地说",
-    # 標準読みが既定読みと異なる文字を含むもの（pattern two）
+    # 標準読みが既定読みと異なる文字を含むもの（multi substitution）
     "简单地说",
     "她勉强地笑了",
     "他大方地接受了",
@@ -235,10 +233,10 @@ class TestDiDeContextualPatterns:
     def test_noun_di_keeps_di(self, sentence, de_rules):
         assert di_reads_de(sentence, de_rules) == [False]
 
-    def test_di_anchor_keeps_pattern_one_entry(self):
-        """地 に dì のパターンが無いと compress_pattern_one_table が
+    def test_di_anchor_keeps_single_entry(self):
+        """地 に dì のパターンが無いと compress_single_table が
         de パターンを標準読みとして他の漢字へ移してしまうため、dì 側の
         アンカー（土地）が残っていること。"""
-        table = load_pattern_one()
+        table = load_single()
         assert (DI, "dì") in table
         assert "土~" in table[(DI, "dì")][1]

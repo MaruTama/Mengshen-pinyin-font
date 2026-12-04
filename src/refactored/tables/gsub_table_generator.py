@@ -16,10 +16,10 @@ from ..font_types import (
     ChainingRule,
     ChainingRuleApply,
     CmapTable,
-    ExceptionPatternData,
     GSUBTable,
-    PatternOneData,
-    PatternTwoData,
+    MultiData,
+    OverlapData,
+    SingleData,
 )
 from ..utils.logging_config import get_logger
 
@@ -32,17 +32,17 @@ class GSUBTableGenerator:
 
     def __init__(
         self,
-        pattern_one_path: Path,
-        pattern_two_path: Path,
-        exception_pattern_path: Path,
+        single_table_path: Path,
+        multi_table_path: Path,
+        overlap_table_path: Path,
         character_manager: CharacterDataManager,
         mapping_manager: MappingDataManager,
         cmap_table: CmapTable,
     ):
         """Initialize with pattern files and data managers."""
-        self.pattern_one_path = pattern_one_path
-        self.pattern_two_path = pattern_two_path
-        self.exception_pattern_path = exception_pattern_path
+        self.single_table_path = single_table_path
+        self.multi_table_path = multi_table_path
+        self.overlap_table_path = overlap_table_path
         self.character_manager = character_manager
         self.mapping_manager = mapping_manager
         self.cmap_table = cmap_table
@@ -53,11 +53,11 @@ class GSUBTableGenerator:
         self.lookup_order: set[str] = set()
 
         # Pattern data with proper structure
-        self.pattern_one: PatternOneData = [
+        self.single: SingleData = [
             {}
         ]  # [index][hanzi] = {"variational_pronunciation": str, "patterns": str}
-        self.pattern_two: PatternTwoData = {}
-        self.exception_pattern: ExceptionPatternData = {}
+        self.multi: MultiData = {}
+        self.overlap: OverlapData = {}
 
         # レガシーコードコメント:
         # > calt も rclt も feature の数が多いと有効にならない。 feature には上限がある？ので、今は初期化して使う
@@ -101,19 +101,19 @@ class GSUBTableGenerator:
                     "flags": {},
                     "subtables": [{}],
                 },
-                # pattern one
+                # single substitution
                 "lookup_rclt_0": {
                     "type": "gsub_chaining",
                     "flags": {},
                     "subtables": [],
                 },
-                # pattern two
+                # multi substitution
                 "lookup_rclt_1": {
                     "type": "gsub_chaining",
                     "flags": {},
                     "subtables": [],
                 },
-                # exception pattern
+                # overlapping phrases
                 "lookup_rclt_2": {
                     "type": "gsub_chaining",
                     "flags": {},
@@ -136,54 +136,71 @@ class GSUBTableGenerator:
 
         # Generate features
         self._make_aalt_feature()
-        self._make_rclt0_feature()  # Pattern one -> updates lookup_rclt_0
-        self._make_rclt1_feature()  # Pattern two -> updates lookup_rclt_1
-        self._make_rclt2_feature()  # Exception pattern -> updates lookup_rclt_2
+        self._make_rclt0_feature()  # Single substitution -> updates lookup_rclt_0
+        self._make_rclt1_feature()  # Multi substitution -> updates lookup_rclt_1
+        self._make_rclt2_feature()  # Overlapping phrases -> updates lookup_rclt_2
 
         # Set final lookup order
         self._make_lookup_order()
 
         return self.gsub_data
 
+    def _require_table(self, path: Path) -> None:
+        """Fail the build when a generated polyphone table is missing.
+
+        Silently skipping a table would ship a font without the contextual
+        readings of that group, so a missing file is an error.
+        """
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Polyphone table not found: {path}. "
+                "Generate it with: "
+                "python res/phonics/duo_yin_zi/scripts/make_pattern_table.py"
+            )
+
     def _load_pattern_data(self) -> None:
         """Load pattern files."""
-        # Pattern one (single character patterns)
-        self.pattern_one = [{}]
-        if self.pattern_one_path.exists():
-            with open(self.pattern_one_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    parts = line.rstrip("\n").split(", ")
-                    if len(parts) >= 4:
-                        str_order, hanzi, pinyin, patterns = parts
-                        order = int(str_order)
+        for table_path in (
+            self.single_table_path,
+            self.multi_table_path,
+            self.overlap_table_path,
+        ):
+            self._require_table(table_path)
 
-                        # Skip order 1 (standard pronunciation)
-                        # レガシーコードコメント:
-                        # > self.PATTERN_ONE_TXT の order = 1 は標準的なピンインなので無視する
-                        if order == 1:
-                            continue
+        # Single substitution (single character patterns)
+        self.single = [{}]
+        with open(self.single_table_path, "r", encoding="utf-8") as f:
+            for line in f:
+                parts = line.rstrip("\n").split(", ")
+                if len(parts) >= 4:
+                    str_order, hanzi, pinyin, patterns = parts
+                    order = int(str_order)
 
-                        # Order 2+ -> index 0+
-                        # レガシーコードコメント:
-                        # > 2 から異読のピンイン。添字に使うために -2 して 0 にする。
-                        idx = order - 2
-                        while len(self.pattern_one) <= idx:
-                            self.pattern_one.append({})
+                    # Skip order 1 (standard pronunciation)
+                    # レガシーコードコメント:
+                    # > duoyinzi_single.txt の order = 1 は標準的なピンインなので無視する
+                    if order == 1:
+                        continue
 
-                        self.pattern_one[idx][hanzi] = {
-                            "variational_pronunciation": pinyin,
-                            "patterns": patterns,
-                        }
+                    # Order 2+ -> index 0+
+                    # レガシーコードコメント:
+                    # > 2 から異読のピンイン。添字に使うために -2 して 0 にする。
+                    idx = order - 2
+                    while len(self.single) <= idx:
+                        self.single.append({})
 
-        # Pattern two (multiple character patterns)
-        if self.pattern_two_path.exists():
-            with open(self.pattern_two_path, "rb") as f:
-                self.pattern_two = orjson.loads(f.read())
+                    self.single[idx][hanzi] = {
+                        "variational_pronunciation": pinyin,
+                        "patterns": patterns,
+                    }
 
-        # Exception patterns
-        if self.exception_pattern_path.exists():
-            with open(self.exception_pattern_path, "rb") as f:
-                self.exception_pattern = orjson.loads(f.read())
+        # Multi substitution (multiple character patterns)
+        with open(self.multi_table_path, "rb") as f:
+            self.multi = orjson.loads(f.read())
+
+        # Overlapping phrases
+        with open(self.overlap_table_path, "rb") as f:
+            self.overlap = orjson.loads(f.read())
 
     def _make_aalt_feature(self) -> None:
         """Generate aalt feature."""
@@ -260,10 +277,10 @@ class GSUBTableGenerator:
         self.lookup_order.add("lookup_aalt_1")
 
     def _make_rclt0_feature(self) -> None:
-        """Generate pattern one -> creates lookup_11_* tables."""
+        """Generate single substitution -> creates lookup_single_* tables."""
 
         # レガシーコードコメント:
-        # > self.pattern_one の中身
+        # > self.single の中身
         # > e.g.:
         # > [
         # >     {
@@ -297,7 +314,7 @@ class GSUBTableGenerator:
         # >         }
         # >     }
         # > ]
-        max_num_patterns = len(self.pattern_one)
+        max_num_patterns = len(self.single)
         # レガシーコードコメント:
         # > ピンインは10通りまでしか対応していません
         if max_num_patterns > 10:
@@ -305,10 +322,10 @@ class GSUBTableGenerator:
 
         lookups = self.gsub_data["lookups"]
 
-        # Create lookup_11_* tables
-        # pattern_one[0] -> lookup_11_2, pattern_one[1] -> lookup_11_3, etc.
+        # Create lookup_single_* tables
+        # single[0] -> lookup_single_2, single[1] -> lookup_single_3, etc.
         for idx in range(max_num_patterns):
-            lookup_name = f"lookup_11_{idx + 2}"  # Start from lookup_11_2
+            lookup_name = f"lookup_single_{idx + 2}"  # Start from lookup_single_2
             lookups[lookup_name] = {
                 "type": "gsub_single",
                 "flags": {},
@@ -316,18 +333,18 @@ class GSUBTableGenerator:
             }
             self.lookup_order.add(lookup_name)
 
-        # Generate substitution rules for lookup_rclt_0 (pattern one)
+        # Generate substitution rules for lookup_rclt_0 (single substitution)
         rclt_0_subtables = cast(
             List[ChainingRule], lookups["lookup_rclt_0"]["subtables"]
         )
 
         for idx in range(max_num_patterns):
-            lookup_name = f"lookup_11_{idx + 2}"
+            lookup_name = f"lookup_single_{idx + 2}"
             lookup_subtables = cast(
                 Dict[str, str], lookups[lookup_name]["subtables"][0]
             )
 
-            for hanzi, pattern_info in self.pattern_one[idx].items():
+            for hanzi, pattern_info in self.single[idx].items():
                 if not self.mapping_manager.has_glyph_for_character(hanzi):
                     continue
 
@@ -339,7 +356,7 @@ class GSUBTableGenerator:
                 ss_index = FontConstants.SS_VARIATIONAL_PRONUNCIATION + idx
                 lookup_subtables[cid] = f"{cid}.ss{ss_index:02d}"
 
-                # Process context patterns for rclt_0 (pattern one)
+                # Process context patterns for rclt_0 (single substitution)
                 if isinstance(pattern_info, dict) and "patterns" in pattern_info:
                     patterns_str = pattern_info["patterns"]
                     patterns = patterns_str.strip("[]").split("|")
@@ -377,17 +394,15 @@ class GSUBTableGenerator:
                             )
 
     def _make_rclt1_feature(self) -> None:
-        """Generate pattern two -> updates lookup_rclt_1."""
-        if not self.pattern_two:
+        """Generate multi substitution -> updates lookup_rclt_1."""
+        if not self.multi:
             return
 
         lookups = self.gsub_data["lookups"]
 
-        # Create additional lookup tables from pattern_two
-        if "lookup_table" in self.pattern_two:
-            lookup_table = cast(
-                Dict[str, Dict[str, str]], self.pattern_two["lookup_table"]
-            )
+        # Create additional lookup tables from multi
+        if "lookup_table" in self.multi:
+            lookup_table = cast(Dict[str, Dict[str, str]], self.multi["lookup_table"])
             for lookup_name, table in lookup_table.items():
                 lookups[lookup_name] = {
                     "type": "gsub_single",
@@ -408,13 +423,13 @@ class GSUBTableGenerator:
 
                 self.lookup_order.add(lookup_name)
 
-        # Generate contextual rules for lookup_rclt_1 (pattern two)
-        if "patterns" in self.pattern_two:
+        # Generate contextual rules for lookup_rclt_1 (multi substitution)
+        if "patterns" in self.multi:
             rclt_1_subtables = cast(
                 List[ChainingRule], lookups["lookup_rclt_1"]["subtables"]
             )
             patterns_dict = cast(
-                Dict[str, List[Dict[str, str]]], self.pattern_two.get("patterns", {})
+                Dict[str, List[Dict[str, str]]], self.multi.get("patterns", {})
             )
 
             for phrase, pattern_list in patterns_dict.items():
@@ -446,17 +461,15 @@ class GSUBTableGenerator:
                         )
 
     def _make_rclt2_feature(self) -> None:
-        """Generate exception patterns -> updates lookup_rclt_2."""
-        if not self.exception_pattern:
+        """Generate overlapping phrases -> updates lookup_rclt_2."""
+        if not self.overlap:
             return
 
         lookups = self.gsub_data["lookups"]
 
-        # Create additional lookup tables from exception_pattern
-        if "lookup_table" in self.exception_pattern:
-            lookup_table = cast(
-                Dict[str, Dict[str, str]], self.exception_pattern["lookup_table"]
-            )
+        # Create additional lookup tables from overlap
+        if "lookup_table" in self.overlap:
+            lookup_table = cast(Dict[str, Dict[str, str]], self.overlap["lookup_table"])
             for lookup_name, table in lookup_table.items():
                 lookups[lookup_name] = {
                     "type": "gsub_single",
@@ -477,12 +490,12 @@ class GSUBTableGenerator:
 
                 self.lookup_order.add(lookup_name)
 
-        # Generate contextual rules for lookup_rclt_2 (exception pattern)
-        if "patterns" in self.exception_pattern:
+        # Generate contextual rules for lookup_rclt_2 (overlapping phrases)
+        if "patterns" in self.overlap:
             rclt_2_subtables = cast(
                 List[ChainingRule], lookups["lookup_rclt_2"]["subtables"]
             )
-            patterns_dict = self.exception_pattern.get("patterns", {})
+            patterns_dict = self.overlap.get("patterns", {})
 
             for phrase, setting in patterns_dict.items():
                 if not isinstance(setting, dict):
@@ -556,7 +569,7 @@ class GSUBTableGenerator:
         # >     "lookup_rclt_0",
         # >     "lookup_rclt_1",
         # >     "lookup_ccmp_2",
-        # >     "lookup_11_3"
+        # >     "lookup_single_3"
         # > ]
         # Convert set to sorted list
         self.logger.debug("lookup_order contents: %s", self.lookup_order)
@@ -580,9 +593,11 @@ class GSUBTableGenerator:
         if "lookup_aalt_1" in order_list:
             final_order.append("lookup_aalt_1")
 
-        # Add lookup_11_* in order
-        lookup_11_list = [name for name in order_list if name.startswith("lookup_11_")]
-        final_order.extend(lookup_11_list)
+        # Add lookup_single_* in order
+        lookup_single_list = [
+            name for name in order_list if name.startswith("lookup_single_")
+        ]
+        final_order.extend(lookup_single_list)
 
         # Add rclt lookups
         final_order.extend(["lookup_rclt_0", "lookup_rclt_1", "lookup_rclt_2"])

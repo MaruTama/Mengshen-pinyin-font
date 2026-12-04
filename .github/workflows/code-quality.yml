@@ -13,7 +13,11 @@ on:
       - '.flake8'
       - '.markdownlint.json'
       - 'cspell.json'
+      - 'lefthook.yml'
       - '*.md'
+      # Agent instructions: skills, project playbooks
+      - '.claude/**'
+      - '.agents/**'
   pull_request:
     branches: [ master ]
     paths:
@@ -26,9 +30,47 @@ on:
       - '.flake8'
       - '.markdownlint.json'
       - 'cspell.json'
+      - 'lefthook.yml'
       - '*.md'
+      # Agent instructions: skills, project playbooks
+      - '.claude/**'
+      - '.agents/**'
 
 jobs:
+  lefthook-config:
+    name: lefthook.yml is valid
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # lefthook drops a key it does not know without a word, so a mistyped
+      # or retired setting only shows here.
+      - name: Validate lefthook.yml
+        run: npx --yes lefthook@2.1.9 validate
+
+  legacy-frozen:
+    name: src/legacy is frozen
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail if the PR touches src/legacy/
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          scripts/check-legacy-frozen.sh "origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }}"
+
   lint:
     name: Code Quality Checks
     runs-on: ubuntu-latest
@@ -125,7 +167,7 @@ jobs:
         
       - name: Run spell check
         run: |
-          cspell "src/refactored/**/*.py" "tests/**/*.py" "*.md" "docs/*.md" --config cspell.json
+          cspell "src/refactored/**/*.py" "tests/**/*.py" "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config cspell.json
 
   markdown-lint:
     name: Markdown Lint
@@ -147,4 +189,4 @@ jobs:
         
       - name: Lint Markdown files
         run: |
-          markdownlint "*.md" "docs/*.md" --config .markdownlint.json --ignore node_modules
+          markdownlint "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config .markdownlint.json --ignore node_modules --ignore CHANGELOG.md
