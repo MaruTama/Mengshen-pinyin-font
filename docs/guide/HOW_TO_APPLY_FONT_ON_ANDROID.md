@@ -2,7 +2,7 @@
 
 The method using zFont is compatible with Galaxy, LG, HUAWEI, vivo, Honor, OPPO, and Xiaomi devices. However, there are some apps that don't support homographs or are not fully compatible.
 
-If you want to enable homographs or change the font in apps that don't support zFont(e.g. lock screen's clock / chrome), you can use the Magisk module.
+If you want to enable homographs or change the font in apps that don't support zFont(e.g. lock screen's clock / chrome), you can use the Magisk module. Manual reading selection with IVS works only with the Magisk module, and only in Chrome.
 
 ## MIUI
 
@@ -59,7 +59,7 @@ Now, you can read comments with pinyin in apps like Weibo and TikTok!
 It seems that from Android 10(Q), the EXT4 dedup filesystem was introduced, which prevents mounting in RW mode. However, it appears that the system area can still be modified as a Magisk module.
 I confirmed on Redmi Note 9S (MIUI 12).
 
-You can download the Magisk module ZIP file from [here](https://github.com/MaruTama/magisk-module-mengshen-font/releases) and install it using Magisk Manager. ([Source code is here](https://github.com/MaruTama/magisk-module-mengshen-font))
+You can download the Magisk module ZIP file from [here](https://github.com/MaruTama/magisk-module-mengshen-font/releases) and install it using the Magisk app (formerly Magisk Manager). ([Source code is here](https://github.com/MaruTama/magisk-module-mengshen-font))
 
 For installation instructions, refer to [detailed Magisk module installation guide on Android Police](https://www.androidpolice.com/install-magisk-rooted-android/).
 

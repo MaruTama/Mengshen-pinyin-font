@@ -1,8 +1,6 @@
 # Microsoft Word Setup for Homograph Features
 
-## Enable homograph features in Microsoft Word
-
-Please turn on any of the features under Font - Advanced - OpenType Features (suggest to choose Ligatures: Standard Only or tick Use Contextual Alternates, but other options are OK too) to display the correct pinyin in Microsoft Word. By default, Word will not use any OpenType features (including automatically changing the pinyin) if none of the options are used. Microsoft Excel turns on the feature by default, and is not affected.
+The font picks a homograph's reading from context with an OpenType substitution (the `rclt` feature). By default Word applies no OpenType substitutions, so every homograph shows its default reading. Turning on any one of Word's OpenType options makes Word apply the font's substitutions, including `rclt`. The font itself has no ligatures or contextual alternates; the option only switches the processing on.
 
 ![word-setting](../../imgs/word_setting.png)
 
@@ -14,8 +12,6 @@ Please turn on any of the features under Font - Advanced - OpenType Features (su
 4. Under **OpenType Features**, enable one of the following options:
    - **Ligatures**: Choose "Standard Only" (recommended)
    - **Use Contextual Alternates**: Check this option
-   - Any other OpenType feature options will also work
+   - Any other OpenType feature option also works
 
-## Note about Microsoft Excel
-
-Microsoft Excel enables OpenType features by default, so no additional configuration is required for Excel users.
+Microsoft Excel applies the substitutions by default and needs no setting.

@@ -21,10 +21,13 @@ OpenSource Pinyin font and creation tool that supports homographs (多音字).
 - [使用示例 / Use Cases](#使用示例--use-cases)
 - [多音字原理 / How Homographs Work](#多音字原理--how-homographs-work)
 - [平台兼容性 / OS Compatibility](#平台兼容性--os-compatibility)
+- [限制 / Limitations](#限制--limitations)
 - [指南 / Guides](#指南--guides)
 - [支持的多音字列表 / Homograph List](#支持的多音字列表--homograph-list)
 - [构建字体 / Building the Fonts](#构建字体--building-the-fonts)
 - [网页应用 / Web App](#网页应用--web-app)
+- [反馈读音错误 / Reporting a Wrong Reading](#反馈读音错误--reporting-a-wrong-reading)
+- [许可证 / License](#许可证--license)
 - [关于项目 / About](#关于项目--about)
 - [致谢 / Acknowledgments](#致谢--acknowledgments)
 - [打赏 / Donate](#打赏--donate)
@@ -51,7 +54,7 @@ Pinyin is automatically annotated for Simplified and Traditional Chinese charact
 Homographs (多音字) — characters with multiple readings — are automatically switched based on context.
 Intended for learners of Chinese and Japanese.
 
-- 16,026个汉字自动标注拼音 / Automatic pinyin for 16,026 characters
+- 16,029个汉字自动标注拼音 / Automatic pinyin for 16,029 characters
 - 多音字根据上下文自动切换 / Context-aware homograph (多音字) switching
 - 支持通过 IVS 手动切换 / Manual switching via Unicode IVS
 - 支持简体字、繁体字、日语汉字、平假名、片假名 / Simplified, Traditional, Japanese, Hiragana, Katakana
@@ -64,13 +67,19 @@ Intended for learners of Chinese and Japanese.
 | 变体 / Variant | 风格 / Style | 基础字体 / Based on |
 | :-: | :-: | :-: |
 | Mengshen-HanSerif | 宋体 / Serif | Source Han Serif + M+ M Type-1 |
-| Mengshen-Handwritten | 手写体 / Handwritten | Xiaolai Font + SetoFontSP |
+| Mengshen-Handwritten | 手写体 / Handwritten | Xiaolai Mono SC + SetoFontSP |
 
 ----
 
 ## 下载 / Download
 
 **[Download/下载](https://github.com/MaruTama/Mengshen-pinyin-font/releases)**
+
+在发布页面的 Assets 中下载 `Mengshen-HanSerif.ttf`（宋体）或 `Mengshen-Handwritten.ttf`（手写体）。
+字体内显示的版本号与发布版本对应：例如 "Version 2.001" 即发布版 2.0.1。
+
+From a release's Assets, download `Mengshen-HanSerif.ttf` (serif) or `Mengshen-Handwritten.ttf` (handwritten).
+The version shown inside the font matches the release: "Version 2.001" is release 2.0.1.
 
 ----
 
@@ -116,23 +125,30 @@ See the [IVS Setup Guide](./docs/guide/IVS_SETUP_GUIDE.md) for details.
 
 ## 平台兼容性 / OS Compatibility
 
-|Platform|Automatic pinyin switching (Contextual Replacement)|Manual pinyin switching (IVS)|Notes|
+|平台 / Platform|自动切换读音（上下文替换） / Automatic pinyin switching (Contextual Replacement)|手动切换读音（IVS） / Manual pinyin switching (IVS)|备注 / Notes|
 |:-:|:-:|:-:|:-:|
-|Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">Your browser does not support the video tag.</video>|[IME Pad for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
-|Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">Your browser does not support the video tag.</video>|[Character Viewer for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
-|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|-|・[zFont Setup Guide](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk module](https://github.com/MaruTama/magisk-module-mengshen-font) (root required, IVS works in Chrome only)|
+|Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">Your browser does not support the video tag.</video>|[用 IME Pad 输入 IVS / IME Pad for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
+|Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">Your browser does not support the video tag.</video>|[用字符检视器输入 IVS / Character Viewer for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
+|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|仅 Magisk 模块 + Chrome / Magisk module, Chrome only|・[zFont 设置指南 / zFont Setup Guide](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk 模块 / Magisk module](https://github.com/MaruTama/magisk-module-mengshen-font)（需要 root，IVS 仅在 Chrome 中有效 / root required, IVS works in Chrome only）|
+
+----
+
+## 限制 / Limitations
+
+- 仅支持横排。 / Horizontal text only.
+- 不应用 OpenType "rclt" 特性的软件中，多音字始终显示默认读音（Microsoft Word 需要设置，见 [Word 设置](./docs/guide/MICROSOFT_WORD_SETUP.md)）。 / Apps that do not apply the OpenType "rclt" feature always show a homograph's default reading (Microsoft Word needs a setting, see [Word Setup](./docs/guide/MICROSOFT_WORD_SETUP.md)).
 
 ----
 
 ## 指南 / Guides
 
-| 文档 / Document | English |
-| :-: | :-: |
-| 字体构建指南 / Build Guide | [English](./docs/dev/BUILD.md) |
-| IVS 手动切换指南 / IVS Setup | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
-| Word 设置 / Word Setup | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
-| Android 安装 / Android Install | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
-| 全部文档 / All Documents | [English](./docs/README.md) |
+| 文档 / Document | 中文 | English |
+| :-: | :-: | :-: |
+| 字体构建指南 / Build Guide | - | [English](./docs/dev/BUILD.md) |
+| IVS 手动切换指南 / IVS Setup | - | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
+| Word 设置 / Word Setup | - | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
+| Android 安装 / Android Install | - | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
+| 全部文档 / All Documents | - | [English](./docs/README.md) |
 
 ----
 
@@ -146,8 +162,9 @@ See the [IVS Setup Guide](./docs/guide/IVS_SETUP_GUIDE.md) for details.
 
 ```bash
 # Docker 构建（推荐） / Docker generation (recommended)
-docker-compose -f docker/docker-compose.yml up pipeline-han-serif
-docker-compose -f docker/docker-compose.yml up pipeline-handwritten
+docker compose -f docker/docker-compose.yml up pipeline-all          # 两种风格 / both styles
+docker compose -f docker/docker-compose.yml up pipeline-han-serif    # 仅宋体 / serif only
+docker compose -f docker/docker-compose.yml up pipeline-handwritten  # 仅手写体 / handwritten only
 ```
 
 详情请参阅 [Build Guide (English)](./docs/dev/BUILD.md)。
@@ -170,13 +187,29 @@ the browser, no command line required.
 ![webapp_font_studio_duoyinzi](./imgs/webapp_font_studio_duoyinzi.png)
 
 ```bash
-pip install -e ".[webapp]"
+uv venv && uv pip install -e ".[webapp]"
 ./scripts/webapp.sh
 ```
 
 浏览器打开 <http://localhost:8000>。详情请参阅 [webapp/README.md](./webapp/README.md)。
 
 Open <http://localhost:8000> in your browser. See [webapp/README.md](./webapp/README.md) for details.
+
+----
+
+## 反馈读音错误 / Reporting a Wrong Reading
+
+发现读音错误时，请在 [Issues](https://github.com/MaruTama/Mengshen-pinyin-font/issues) 中报告（请附上汉字、所在词语和正确读音）。
+
+If a character shows a wrong reading, please report it in [Issues](https://github.com/MaruTama/Mengshen-pinyin-font/issues) (with the character, the word it appears in, and the correct reading).
+
+----
+
+## 许可证 / License
+
+本项目采用 SIL Open Font License 1.1 授权，全文见 [LICENSE](./LICENSE)。
+
+This project is licensed under the SIL Open Font License, Version 1.1. See [LICENSE](./LICENSE) for the full text.
 
 ----
 
@@ -194,6 +227,8 @@ We are a group dedicated to learning and promoting the Chinese language.
 ----
 
 ## 致谢 / Acknowledgments
+
+感谢以下各位与仓库。
 
 Thank you to the following people and repositories.
 
