@@ -40,6 +40,9 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
 | ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
+| PR の題名は `type(scope): subject` で、型は `release-please-config.json` にあるもの（題名が master のコミットになる。知らない型は変更履歴から黙って落ちる） | `scripts/check_pr_title.py`（型を `release-please-config.json` から読む）。`.github/workflows/pr-title.yml` がすべての PR で実行する。`tests/unit/scripts/test_check_pr_title.py` |
+| リリースする版でユニットテストが通ること（リリース PR には CI が走らない） | `.github/workflows/release.yml` の公開ジョブが、ビルドの前に `tests/unit` を実行する。失敗すればリリースは下書きのまま |
+| `lefthook.yml` は lefthook が読める設定であること（知らないキーは黙って捨てられる） | `.github/workflows/code-quality.yml` の `lefthook-config` ジョブ（`lefthook validate`） |
 | PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、マージコミットは選べない。スカッシュのコミットは「PR の題名、本文なし」になる。リベースでのマージは選べる |
 | master は PR を通して変える（直接の push、強制 push、削除はしない） | master のブランチ保護（PR が必須、承認は 0 件、管理者にも適用）。必須のステータスチェックは設定していない |
 
