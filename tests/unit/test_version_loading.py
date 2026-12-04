@@ -1,5 +1,6 @@
 """Tests for dynamic version loading from pyproject.toml."""
 
+import tomllib
 from pathlib import Path
 from unittest.mock import mock_open, patch
 
@@ -14,9 +15,9 @@ class TestDynamicVersionLoading:
         from refactored import __version__
 
         # The version should be loaded from pyproject.toml
-        assert __version__ == "2.0.0"  # Current version in pyproject.toml
-        assert isinstance(__version__, str)
-        assert len(__version__) > 0
+        root = Path(__file__).resolve().parents[2]
+        with open(root / "pyproject.toml", "rb") as f:
+            assert __version__ == tomllib.load(f)["project"]["version"]
 
     def test_version_fallback_mechanism(self) -> None:
         """Test that version fallback works when pyproject.toml is not accessible."""
