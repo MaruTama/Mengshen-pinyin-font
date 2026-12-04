@@ -43,6 +43,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | PR の題名は `type(scope): subject` で、型は `release-please-config.json` にあるもの（題名が master のコミットになる。知らない型は変更履歴から黙って落ちる） | `scripts/check_pr_title.py`（型を `release-please-config.json` から読む）。`.github/workflows/pr-title.yml` がすべての PR で実行する。`tests/unit/scripts/test_check_pr_title.py` |
 | リリースする版でユニットテストが通ること（リリース PR には CI が走らない） | `.github/workflows/release.yml` の公開ジョブが、ビルドの前に `tests/unit` を実行する。失敗すればリリースは下書きのまま |
 | `lefthook.yml` は lefthook が読める設定であること（知らないキーは黙って捨てられる） | `.github/workflows/code-quality.yml` の `lefthook-config` ジョブ（`lefthook validate`） |
+| master に入る PR は、テストと両書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Docker Build Test (han_serif)`、`Docker Build Test (handwritten)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
 | PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、マージコミットは選べない。スカッシュのコミットは「PR の題名、本文なし」になる。リベースでのマージは選べる |
 | master は PR を通して変える（直接の push、強制 push、削除はしない） | master のブランチ保護（PR が必須、承認は 0 件、管理者にも適用）。必須のステータスチェックは設定していない |
 
