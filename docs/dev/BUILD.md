@@ -189,6 +189,20 @@ python -m isort src/refactored/ tests/
 python -m flake8 src/refactored/ tests/
 ```
 
+## README images
+
+The two introduction images in the README (`imgs/explain_han_serif.png` and `imgs/explain_handwritten.png`) are drawn from the built fonts. Build both fonts, then run:
+
+```bash
+python tools/make_intro_images.py
+```
+
+- The script lays each image out as an HTML page, loads the font from `outputs/` and captures the page with headless Chrome, so the pinyin and the homograph readings in the image are what the font produces.
+- The character-list counts are counted from the font's cmap: characters that have a glyph, with or without pinyin.
+- Chrome or Chromium is required. Set `CHROME` to the binary when it is not found. `--fonts` and `--out` change the input and output folders.
+- CI does not run the script. Run it after a change to a reading or a glyph that the images show, and look at the result before committing: the pixels can differ a little between Chrome versions.
+- To change the text or the look, edit the HTML and CSS in the script.
+
 ## Releases
 
 A release happens only when the release pull request is merged, not on every merge ([release.yml](../../.github/workflows/release.yml)):
