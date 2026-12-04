@@ -103,7 +103,7 @@ python -m yomilint baseline FONT --spec SPEC \
 Mengshen のリリース版は、`baselines/` に次の 3 種の指摘を登録してあります。`geometry/centered`
 （許容の 0.01 em を超える字母の置き方）、`geometry/line-gap`（横書きの本文ではほぼ現れない字との
 間隔。HanSerif は U+3031、Handwritten は U+0326）、`geometry/no-overlap`（Handwritten で拼音の
-下端が背の高い字に触れる 148 字。見た目の問題）です。どれも読みが出ない欠陥ではないので、登録しておき、
+下端を囲む枠が背の高い字の枠に重なる 4 字（謗・谤・轰・𬒈）。線は触れていない）です。どれも読みが出ない欠陥ではないので、登録しておき、
 読みの欠け（`coverage/`）、語句（`context/`）、GSUB が読めないこと（`format/`）、送り幅のずれ
 （`geometry/advance-matches-base`）は残して失敗にします。
 2 つの書体は同じ仕様ファイルを使うので、`[ignore] path` ではなく `--baseline` で渡します。
