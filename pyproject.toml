@@ -37,6 +37,9 @@ dev = [
     "hypothesis>=6.0.0",
     "ty==1.1.0",
     "ruff==0.17.6",
+    # scripts/check-workflows.sh
+    "actionlint-py==1.7.12.25",
+    "zizmor==1.33.1",
     "bandit>=1.7.0",
     "pip-audit>=2.7.0",
     "fonttools>=4.0.0",

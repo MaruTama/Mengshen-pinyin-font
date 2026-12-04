@@ -98,7 +98,7 @@ lefthook install
 
 The hooks are defined in `lefthook.yml`:
 
-- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `lint-python` (Ruff: fixes, formats and restages, then stops on what is left), `type-check` and `type-check-yomilint` (ty), `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages).
+- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `lint-python` (Ruff: fixes, formats and restages, then stops on what is left), `type-check` and `type-check-yomilint` (ty), `workflow-lint` (actionlint and zizmor, when a workflow is staged), `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages).
 - pre-push: `core-tests` (`pytest tests/unit/ tests/security/`), `lint` (Ruff on the repository) and `security` (bandit).
 
 Run a hook by hand with `lefthook run pre-commit`, or one job with `lefthook run pre-push --job core-tests`.
@@ -178,6 +178,7 @@ Changes to `overwrite.txt`, `phrases.txt` and `src/` start with a test that fail
 ## Code quality
 
 - [Ruff](https://docs.astral.sh/ruff/) lints and formats the Python of the repository (everything but `src/legacy/`, the `res/pinyin-data` submodule and two never-formatted files). It is configured in `pyproject.toml` (`[tool.ruff]`: pycodestyle, pyflakes, mccabe and isort rules) and pinned in the `dev` extra. `scripts/check-lint.sh` runs the lint and the format check; the hooks and CI call the same script. `scripts/check-types.sh` type-checks the Python of the repository (`src/refactored/`, `tests/`, `tools/`, `scripts/`, `webapp/backend/`, `res/phonics/`; it needs `uv sync --all-extras`) with [ty](https://docs.astral.sh/ty/) (configured under `[tool.ty]` in `pyproject.toml`, version pinned in the dev dependencies); the pre-commit hook and CI both call it. `scripts/check-types.sh --project tools/yomilint` checks yomilint with `tools/yomilint/ty.toml`. `scripts/check-security.sh` runs bandit on `src/refactored/` and pip-audit on the installed dependencies (`--no-audit` skips the audit, which needs the network). The other commands CI runs are in `.github/workflows/code-quality.yml`.
+- Workflows: `scripts/check-workflows.sh` runs [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh/) on `.github/workflows/`. Every action is pinned to a commit with its version in a comment (`uses: owner/action@<sha> # vX.Y.Z`); to update one, replace both. An exception to a zizmor rule goes on the offending line as `# zizmor: ignore[rule]` with its reason.
 - Spell check: cspell with `cspell.json`. CI checks `src/refactored/**/*.py`, `tests/**/*.py`, `*.md`, `docs/**/*.md`, `.claude/**/*.md` and `.agents/**/*.md`. The pre-commit hook checks staged `*.py` and `*.md` files, skipping the paths in `cspell.json`'s `ignorePaths`. Add new words to `cspell.json`.
 - Markdown: markdownlint with `.markdownlint.json`.
 - VS Code: the recommended extensions are in `.vscode/extensions.json` and the workspace settings in `.vscode/settings.json`.

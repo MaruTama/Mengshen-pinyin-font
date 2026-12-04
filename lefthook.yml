@@ -36,6 +36,7 @@
 #   • Auto-fix and format Python code (Ruff)
 #   • Lint and format check (Ruff; scripts/check-lint.sh, as in CI)
 #   • Type check (ty)
+#   • Workflow check (actionlint, zizmor; scripts/check-workflows.sh)
 #   • Spell checking
 #   • Markdown linting
 #
@@ -95,6 +96,14 @@ pre-commit:
         PATH: ".venv/bin:$PATH"
       run: scripts/check-types.sh --project tools/yomilint
       fail_text: "ty が yomilint の型の誤りを見つけました。修正してください。"
+
+    # ワークフローの検査（CI と同じ scripts/check-workflows.sh。actionlint と zizmor）
+    workflow-lint:
+      glob: ".github/workflows/*.yml"
+      env:
+        PATH: ".venv/bin:$PATH"
+      run: scripts/check-workflows.sh
+      fail_text: "actionlint か zizmor がワークフローの問題を見つけました。修正してください。"
 
     # スペルチェック（変更されたファイルのみ）
     spell-check:
