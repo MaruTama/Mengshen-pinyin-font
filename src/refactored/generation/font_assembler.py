@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Optional, cast
 
 from ..config import (
+    FONT_REVISION,
     VERSION,
     FontConstants,
     FontMetadata,
@@ -67,7 +68,7 @@ class FontAssembler:
         # Set font revision
         head_table = cast(HeadTable, font_data[FontConstants.HEAD_TABLE])
         if isinstance(head_table, dict):
-            head_table["fontRevision"] = VERSION
+            head_table["fontRevision"] = FONT_REVISION
 
         # Set creation and modification dates to current generation time
         font_timestamp = self._get_current_font_timestamp()

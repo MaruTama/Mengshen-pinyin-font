@@ -20,15 +20,7 @@ path = "../../outputs/merged-mapping-table.txt"
 format = "mengshen"
 
 [[phrases]]
-path = "../../res/phonics/duo_yin_zi/phrase_of_pattern_one.txt"
-format = "mengshen"
-
-[[phrases]]
-path = "../../res/phonics/duo_yin_zi/phrase_of_pattern_two.txt"
-format = "mengshen"
-
-[[phrases]]
-path = "../../res/phonics/duo_yin_zi/phrase_of_exceptional_pattern.txt"
+path = "../../res/phonics/duo_yin_zi/phrases.txt"
 format = "mengshen"
 
 [selectors]

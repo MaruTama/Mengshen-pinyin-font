@@ -58,7 +58,7 @@ class TestSecurityConsolidated:
 
         # Safe paths within project
         safe_paths = [
-            "src/main.py",
+            "src/refactored/cli/main.py",
             "tests/test_file.py",
             "outputs/font.ttf",
             "tmp/temp_file.json",

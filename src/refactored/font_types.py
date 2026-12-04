@@ -112,34 +112,34 @@ class FontNameEntry(TypedDict):
 
 
 # Pattern data structures for GSUB generation
-class PatternOneEntry(TypedDict):
-    """Single pattern entry for pattern one data."""
+class SingleEntry(TypedDict):
+    """One entry of the single substitution table."""
 
     variational_pronunciation: str
     patterns: str
 
 
-PatternOneData = List[Dict[str, PatternOneEntry]]
+SingleData = List[Dict[str, SingleEntry]]
 
 
-class PatternTwoLookupTable(TypedDict, total=False):
-    """Lookup table structure for pattern two."""
+class MultiLookupTable(TypedDict, total=False):
+    """Lookup table structure for multi substitution."""
 
     lookup_table: Optional[Dict[str, Dict[str, str]]]
     patterns: Optional[Dict[str, List[Dict[str, str]]]]
 
 
-PatternTwoData = Dict[str, Union[Dict[str, str], List[Dict[str, str]]]]
+MultiData = Dict[str, Union[Dict[str, str], List[Dict[str, str]]]]
 
 
-class ExceptionPatternEntry(TypedDict, total=False):
-    """Exception pattern entry structure."""
+class OverlapEntry(TypedDict, total=False):
+    """Overlapping phrases entry structure."""
 
     ignore: Optional[str]
     pattern: Optional[List[Dict[str, str]]]
 
 
-ExceptionPatternData = Dict[str, Dict[str, ExceptionPatternEntry]]
+OverlapData = Dict[str, Dict[str, OverlapEntry]]
 
 
 # GSUB table structures with better typing

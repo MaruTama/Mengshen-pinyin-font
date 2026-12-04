@@ -63,9 +63,9 @@ class FontBuilder:
         template_main_path: Path,
         template_glyf_path: Path,
         alphabet_pinyin_path: Path,
-        pattern_one_path: Path,
-        pattern_two_path: Path,
-        exception_pattern_path: Path,
+        single_table_path: Path,
+        multi_table_path: Path,
+        overlap_table_path: Path,
         pinyin_manager: Optional[PinyinDataManager] = None,
         character_manager: Optional[CharacterDataManager] = None,
         mapping_manager: Optional[MappingDataManager] = None,
@@ -82,9 +82,9 @@ class FontBuilder:
             template_main_path: Path to main font template JSON file
             template_glyf_path: Path to glyf template JSON file with contour data
             alphabet_pinyin_path: Path to pinyin alphabet glyph JSON file
-            pattern_one_path: Path to pattern one file for multi-character contexts
-            pattern_two_path: Path to pattern two file JSON for contextual rules
-            exception_pattern_path: Path to exception pattern JSON file
+            single_table_path: Path to the single substitution table (duoyinzi_single.txt)
+            multi_table_path: Path to the multi substitution JSON (duoyinzi_multi.json)
+            overlap_table_path: Path to the overlapping phrases JSON (duoyinzi_overlap.json)
             font_config: Optional FontMetadata overriding FontConfig presets
                 (required for FontType.CUSTOM)
             name_table: Optional name table entries overriding the preset
@@ -99,9 +99,9 @@ class FontBuilder:
         self.template_main_path = template_main_path
         self.template_glyf_path = template_glyf_path
         self.alphabet_pinyin_path = alphabet_pinyin_path
-        self.pattern_one_path = pattern_one_path
-        self.pattern_two_path = pattern_two_path
-        self.exception_pattern_path = exception_pattern_path
+        self.single_table_path = single_table_path
+        self.multi_table_path = multi_table_path
+        self.overlap_table_path = overlap_table_path
 
         # Data managers (dependency injection)
         self.pinyin_manager = pinyin_manager or PinyinDataManager()
@@ -373,7 +373,7 @@ class FontBuilder:
         3. 拼音アルファベットグリフ追加 (py_alphabet_*)
         4. 実体グリフ追加 (輪郭データ保持)
         5. テンプレート基本文字保持
-        6. 最終検証 (65536グリフ制限チェック)
+        6. 最終検証 (グリフ数の上限チェック)
 
         glyf table construction process.
         """
@@ -398,14 +398,19 @@ class FontBuilder:
         # Step 6: Update font data and validate
         self._font_data["glyf"] = new_glyf
 
-        # レガシー実装からの重要な知識（元コメントを完全保持）:
-        # > glyf は 65536 個以上格納できません。
-        # OpenType 16-bit glyph indexing limit
-        if len(new_glyf) > 65536:
-            raise Exception("glyf table cannot contain more than 65536 glyphs.")
+        self._check_glyph_limit(len(new_glyf))
 
         # Finalize the glyf table
         self._finalize_glyf_table(new_glyf)
+
+    @staticmethod
+    def _check_glyph_limit(glyph_count: int) -> None:
+        """Raise when the glyf table holds more glyphs than a font can."""
+        if glyph_count > FontConstants.MAX_GLYPHS:
+            raise Exception(
+                "glyf table cannot contain more than "
+                f"{FontConstants.MAX_GLYPHS} glyphs (got {glyph_count})."
+            )
 
     def _prepare_base_glyf_structure(self) -> Dict[str, GlyphData]:
         """
@@ -644,9 +649,9 @@ class FontBuilder:
 
         # Create GSUB table generator with pattern files
         gsub_generator = GSUBTableGenerator(
-            pattern_one_path=self.pattern_one_path,
-            pattern_two_path=self.pattern_two_path,
-            exception_pattern_path=self.exception_pattern_path,
+            single_table_path=self.single_table_path,
+            multi_table_path=self.multi_table_path,
+            overlap_table_path=self.overlap_table_path,
             character_manager=self.character_manager,
             mapping_manager=self.mapping_manager,
             cmap_table=self._cmap_table,

@@ -53,7 +53,7 @@ export function DuoyinziTab() {
             <tr>
               <th className="px-4 py-3">{t('duoyinzi.list.colChar')}</th>
               <th className="px-4 py-3">{t('duoyinzi.list.colReading')}</th>
-              <th className="px-4 py-3">{t('duoyinzi.list.colPattern')}</th>
+              <th className="px-4 py-3">{t('duoyinzi.list.colSingle')}</th>
               <th className="px-4 py-3">{t('duoyinzi.list.colPhrases')}</th>
             </tr>
           </thead>
@@ -80,7 +80,7 @@ export function DuoyinziTab() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="space-y-1.5">
-                    {row.pattern_one.map((p) => (
+                    {row.single.map((p) => (
                       <div key={p.index} className="text-xs">
                         <span className="mr-2 font-medium text-accent-hover">{p.pinyin}</span>
                         <span className="text-slate-400">
@@ -92,13 +92,13 @@ export function DuoyinziTab() {
                         </span>
                       </div>
                     ))}
-                    {row.pattern_one.length === 0 && (
+                    {row.single.length === 0 && (
                       <span className="text-xs text-slate-600">—</span>
                     )}
                   </div>
                 </td>
                 <td className="px-4 py-3 text-xs text-slate-400">
-                  {[...row.pattern_two_phrases, ...row.exceptional_phrases]
+                  {[...row.multi_phrases, ...row.overlap_phrases]
                     .slice(0, 5)
                     .join('、') || '—'}
                 </td>
@@ -175,17 +175,17 @@ function PatternGraphPanel({
         <div className="space-y-6">
           <ReadingTree detail={detail.data} />
 
-          {detail.data.pattern_two_detail.length > 0 && (
+          {detail.data.multi_detail.length > 0 && (
             <PhrasePatternList
-              title={t('duoyinzi.pattern.patternTwo')}
-              patterns={detail.data.pattern_two_detail}
+              title={t('duoyinzi.pattern.multi')}
+              patterns={detail.data.multi_detail}
               focusChar={char}
             />
           )}
-          {detail.data.exceptional_detail.length > 0 && (
+          {detail.data.overlap_detail.length > 0 && (
             <PhrasePatternList
-              title={t('duoyinzi.pattern.exceptional')}
-              patterns={detail.data.exceptional_detail}
+              title={t('duoyinzi.pattern.overlap')}
+              patterns={detail.data.overlap_detail}
               focusChar={char}
             />
           )}
@@ -202,7 +202,7 @@ function PatternGraphPanel({
 function ReadingTree({ detail }: { detail: DuoyinziDetail }) {
   const { t } = useTranslation()
   const phrasesByPinyin = new Map(
-    detail.pattern_one.map((p) => [p.pinyin, p] as const),
+    detail.single.map((p) => [p.pinyin, p] as const),
   )
 
   return (
@@ -298,7 +298,7 @@ function PhraseChip({
   )
 }
 
-/** Sequence diagrams for pattern-two / exceptional phrase rules. */
+/** Sequence diagrams for multi substitution / overlapping phrase rules. */
 function PhrasePatternList({
   title,
   patterns,

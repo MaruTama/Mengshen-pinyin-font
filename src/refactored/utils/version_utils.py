@@ -4,102 +4,81 @@
 from __future__ import annotations
 
 import re
-import sys
 from importlib.metadata import version
 from pathlib import Path
 
 
 def get_project_version() -> str:
-    """Get version from pyproject.toml with fallback mechanisms.
+    """Get the project version.
 
-    Returns:
-        Version string from pyproject.toml or fallback value
+    A source checkout's pyproject.toml wins: a release bumps it, and an
+    editable install keeps the version it was installed with. An installed
+    package without the file falls back to its metadata.
 
     Examples:
         >>> get_project_version()  # doctest: +SKIP
         "2.0.0"
     """
+    # utils -> refactored -> src -> project_root
+    pyproject_path = Path(__file__).parent.parent.parent.parent / "pyproject.toml"
     try:
-        # Try using importlib.metadata first (preferred for installed packages)
-        if sys.version_info >= (3, 8):
-            try:
-                pkg_version = version("mengshen-pinyin-font")
-                if pkg_version:
-                    return pkg_version
-            except (ImportError, ModuleNotFoundError, FileNotFoundError, OSError):
-                # Package not installed or metadata not accessible
-                pass
+        if pyproject_path.exists():
+            content = pyproject_path.read_text(encoding="utf-8")
+            match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
+            if match:
+                return match.group(1)
+    except (OSError, UnicodeDecodeError):
+        pass
 
-        # Fallback: parse pyproject.toml directly
-        # Find pyproject.toml in the project root
-        current_dir = Path(__file__).parent
-        project_root = (
-            current_dir.parent.parent.parent
-        )  # utils -> refactored -> src -> project_root
-        pyproject_path = project_root / "pyproject.toml"
-
-        # Try to read and parse the file
-        try:
-            if pyproject_path.exists():
-                content = pyproject_path.read_text(encoding="utf-8")
-                # More robust regex to handle different quote styles and spacing
-                match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
-                if match:
-                    return match.group(1)
-        except (OSError, UnicodeDecodeError):
-            pass
-
-    except (FileNotFoundError, OSError, UnicodeDecodeError, AttributeError):
-        # File system errors, encoding issues, or path resolution failures
+    try:
+        pkg_version = version("mengshen-pinyin-font")
+        if pkg_version:
+            return pkg_version
+    except (ImportError, OSError):
+        # Package not installed or metadata not accessible
         pass
 
     # Final fallback
     return "2.0.0"
 
 
-def parse_version_to_float(version_str: str | None) -> float:
-    """Convert semantic version string to float for font metadata.
+_PROJECT_VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 
-    Args:
-        version_str: Semantic version string (e.g., "2.0.0", "1.04", "2.0.1") or None
+# The font version is "major.NNN": the minor version is the first decimal and
+# the patch version the next two, so each project version maps to one font
+# version as long as they fit.
+MAX_MINOR = 9
+MAX_PATCH = 99
 
-    Returns:
-        Float representation including patch version (e.g., "2.0.1" -> 2.01)
+
+def font_version(project_version: str) -> str:
+    """The version the font shows (name ID 5) for a project version.
 
     Examples:
-        >>> parse_version_to_float("2.0.0")
-        2.0
-        >>> parse_version_to_float("2.0.1")
-        2.01
-        >>> parse_version_to_float("1.04")
-        1.04
-        >>> parse_version_to_float("3")
-        3.0
-        >>> parse_version_to_float("invalid")
-        1.0
-        >>> parse_version_to_float(None)
-        1.0
-    """
-    # Handle None input
-    if version_str is None:
-        return 1.0
+        >>> font_version("2.0.1")
+        '2.001'
+        >>> font_version("2.1.0")
+        '2.100'
 
-    try:
-        # Split version and include patch version
-        parts = version_str.split(".")
-        if len(parts) >= 3:
-            # Include patch version: "2.0.1" -> 2.01
-            major = int(parts[0])
-            minor = int(parts[1])
-            patch = int(parts[2])
-            # Format as font-appropriate version: 2.01
-            if patch == 0:
-                return float(f"{major}.{minor}")
-            return float(f"{major}.{minor:01d}{patch}")
-        if len(parts) >= 2:
-            return float(f"{parts[0]}.{parts[1]}")
-        if len(parts) == 1:
-            return float(parts[0])
-        return 1.0  # fallback
-    except (ValueError, IndexError, AttributeError):
-        return 1.0  # fallback
+    Raises:
+        ValueError: the version is not major.minor.patch, or its minor or
+            patch does not fit. Two project versions never share a font
+            version; one that would is rejected instead.
+    """
+    match = _PROJECT_VERSION.fullmatch(project_version)
+    if match is None:
+        raise ValueError(
+            f"project version {project_version!r} is not major.minor.patch"
+        )
+    major, minor, patch = (int(part) for part in match.groups())
+    if minor > MAX_MINOR or patch > MAX_PATCH:
+        raise ValueError(
+            f"project version {project_version} does not fit the font version "
+            f"major.NNN (minor up to {MAX_MINOR}, patch up to {MAX_PATCH})"
+        )
+    return f"{major}.{minor * 100 + patch:03d}"
+
+
+def font_revision(project_version: str) -> float:
+    """head.fontRevision: the number that font_version() shows."""
+    return float(font_version(project_version))

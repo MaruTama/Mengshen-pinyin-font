@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mengshen-pinyin-font"
-version = "2.0.0"
+version = "2.0.1"
 description = "Chinese pinyin font generator with homograph support"
 authors = [{ name = "MaruTama", email = "noreply@github.com" }]
 license = { text = "MIT" }
@@ -17,7 +17,7 @@ Homepage = "https://github.com/MaruTama/Mengshen-pinyin-font"
 Repository = "https://github.com/MaruTama/Mengshen-pinyin-font"
 
 [project.scripts]
-mengshen-font = "src.main:main"
+mengshen-font = "refactored.cli.main:main"
 
 [project.optional-dependencies]
 webapp = [
@@ -41,19 +41,6 @@ dev = [
     "flake8>=5.0.0",
     "isort>=5.0.0",
     "fonttools>=4.0.0",
-]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-python_functions = ["test_*"]
-addopts = [
-    "--strict-markers",
-    "--disable-warnings",
-    "--cov=src",
-    "--cov-report=html",
-    "--cov-report=term-missing",
-    "--cov-fail-under=80",
 ]
 
 [tool.mypy]

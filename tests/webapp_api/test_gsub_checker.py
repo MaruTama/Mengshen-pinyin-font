@@ -81,7 +81,7 @@ class TestSimulate:
 
     def test_ignore_rule_suppresses_substitution(self):
         # In "BAC": rclt_0 first substitutes A after B (gA.ss02), so the
-        # rclt_2 rules no longer match — the exceptional sub must not fire.
+        # rclt_2 rules no longer match — the overlap sub must not fire.
         rows = _simulate("BAC")
         assert rows[1]["final_glyph"] == "gA.ss02"
 
@@ -117,12 +117,43 @@ class TestExpectedPhrases:
     def test_parses_all_sources(self):
         cases = gsub_checker.parse_expected_phrases()
         by_phrase = {c["phrase"]: c for c in cases}
-        # The canonical exceptional-pattern pair
+        # The canonical overlapping-phrases pair
         assert by_phrase["着手"]["expected"] == ["zhuó", "shǒu"]
         assert by_phrase["背着手"]["expected"] == ["bèi", "zhe", "shǒu"]
-        assert by_phrase["着手"]["source"] == "exceptional"
-        # Pattern one is the bulk of the data
-        assert sum(1 for c in cases if c["source"] == "pattern_one") > 1000
+        assert by_phrase["着手"]["source"] == "overlap"
+        # Single substitution is the bulk of the data
+        assert sum(1 for c in cases if c["source"] == "single") > 1000
+
+    def test_sources_follow_the_generator_classification(self):
+        """One phrase table (phrases.txt); the source label is derived."""
+        cases = gsub_checker.parse_expected_phrases()
+        by_phrase = {c["phrase"]: c for c in cases}
+        assert by_phrase["参差"]["source"] == "multi"
+        assert by_phrase["阿谀"]["source"] == "single"
+        assert {p for p, c in by_phrase.items() if c["source"] == "overlap"} == {
+            "着手",
+            "背着手",
+            "轴子",
+            "大轴子",
+            "压轴子",
+            "强嘴",
+            "强嘴拗舌",
+            "中人",
+            "薄寒中人",
+            "闹哄",
+            "闹哄哄",
+            "踉跄",
+            "踉踉跄跄",
+        }
+        phrases_txt = (gsub_checker._phrase_dir() / "phrases.txt").read_text(
+            encoding="utf-8"
+        )
+        listed = [
+            ln.split(": ")[0]
+            for ln in phrases_txt.splitlines()
+            if ": " in ln and not ln.startswith("#")
+        ]
+        assert [c["phrase"] for c in cases] == listed
 
 
 class TestVerifyClassification:

@@ -364,13 +364,6 @@ class HanziGlyphGenerator:
         self.pinyin_generator = pinyin_generator
         self.logger = get_logger("mengshen.glyph_manager")
 
-        # Duplicate definition tracking
-        self._duplicate_unicode_groups = [
-            tuple(FontConstants.DUPLICATE_WU4_UNICODES),  # Index 0
-            tuple(FontConstants.DUPLICATE_HU4_UNICODES),  # Index 1
-        ]
-        self._added_duplicate_flags = [False, False]
-
         # External pronunciation glyphs (set externally)
         self._pronunciation_glyphs_for_hanzi: Optional[PinyinGlyphDict] = None
 
@@ -379,19 +372,6 @@ class HanziGlyphGenerator:
     ) -> None:
         """Set pronunciation glyphs for hanzi generation."""
         self._pronunciation_glyphs_for_hanzi = pronunciation_glyphs
-
-    def _is_duplicate_definition_added(self, unicode_value: int) -> bool:
-        """Check if duplicate definition glyph was already added."""
-        for index, group in enumerate(self._duplicate_unicode_groups):
-            if unicode_value in group:
-                return self._added_duplicate_flags[index]
-        return False
-
-    def _mark_duplicate_definition_added(self, unicode_value: int) -> None:
-        """Mark duplicate definition glyph as added."""
-        for index, group in enumerate(self._duplicate_unicode_groups):
-            if unicode_value in group:
-                self._added_duplicate_flags[index] = True
 
     def _get_hanzi_metrics(
         self, sample_cid: str, glyf_data: FontGlyphDict
@@ -491,6 +471,15 @@ class HanziGlyphGenerator:
             "references": [hanzi_ref.to_dict()],
         }
 
+    @staticmethod
+    def _create_hanzi_without_pinyin_glyph(
+        original_glyph: GlyphData, advance_width: float
+    ) -> GlyphData:
+        """Copy the source hanzi glyph (ss00) at the width of its pinyin glyphs."""
+        glyph = copy.deepcopy(original_glyph)
+        glyph["advanceWidth"] = advance_width
+        return glyph
+
     def generate_single_pronunciation_glyphs(
         self, glyf_data: FontGlyphDict, pinyin_metrics: PinyinMetrics
     ) -> FontGlyphDict:
@@ -507,17 +496,9 @@ class HanziGlyphGenerator:
 
         processed_count = 0
         skipped_no_glyph = 0
-        skipped_duplicate = 0
         skipped_no_cid = 0
 
         for char_info in self.character_manager.iter_single_pronunciation_characters():
-            unicode_value = ord(char_info.character)
-
-            # Skip if duplicate definition already processed
-            if self._is_duplicate_definition_added(unicode_value):
-                skipped_duplicate += 1
-                continue
-
             # CRITICAL: Only process characters that exist in the font's cmap table
             if not self.mapping_manager.has_glyph_for_character(char_info.character):
                 skipped_no_glyph += 1
@@ -528,9 +509,9 @@ class HanziGlyphGenerator:
                 skipped_no_cid += 1
                 continue
 
-            # Create ss00 (hanzi without pinyin) - copy original glyph
-            original_glyph = glyf_data[cid]
-            generated_glyphs[f"{cid}.ss00"] = copy.deepcopy(original_glyph)
+            generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(
+                glyf_data[cid], advance_width
+            )
 
             # Create main glyph (hanzi with pinyin)
             pronunciation = char_info.pronunciations[FontConstants.NORMAL_PRONUNCIATION]
@@ -538,8 +519,6 @@ class HanziGlyphGenerator:
                 cid, pronunciation, advance_width, pinyin_metrics
             )
             generated_glyphs[cid] = hanzi_with_pinyin
-
-            self._mark_duplicate_definition_added(unicode_value)
             processed_count += 1
 
         self.logger.debug("Single pronunciation - processed: %d", processed_count)
@@ -560,19 +539,11 @@ class HanziGlyphGenerator:
             advance_width = 1000.0
 
         skipped_no_glyph = 0
-        skipped_duplicate = 0
         skipped_no_cid = 0
 
         for (
             char_info
         ) in self.character_manager.iter_multiple_pronunciation_characters():
-            unicode_value = ord(char_info.character)
-
-            # Skip if duplicate definition already processed
-            if self._is_duplicate_definition_added(unicode_value):
-                skipped_duplicate += 1
-                continue
-
             # CRITICAL: Only process characters that exist in the font's cmap table
             if not self.mapping_manager.has_glyph_for_character(char_info.character):
                 skipped_no_glyph += 1
@@ -583,9 +554,9 @@ class HanziGlyphGenerator:
                 skipped_no_cid += 1
                 continue
 
-            # Create ss00 (hanzi without pinyin) - copy original glyph
-            original_glyph = glyf_data[cid]
-            generated_glyphs[f"{cid}.ss00"] = copy.deepcopy(original_glyph)
+            generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(
+                glyf_data[cid], advance_width
+            )
 
             # Create ss01 (hanzi with normal pinyin)
             normal_pronunciation = char_info.pronunciations[
@@ -610,8 +581,6 @@ class HanziGlyphGenerator:
                 )
                 ss_index = FontConstants.SS_VARIATIONAL_PRONUNCIATION + i - 1
                 generated_glyphs[f"{cid}.ss{ss_index:02d}"] = variant_glyph
-
-            self._mark_duplicate_definition_added(unicode_value)
 
         return generated_glyphs
 

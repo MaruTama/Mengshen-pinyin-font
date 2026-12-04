@@ -76,7 +76,8 @@ class FontConstants:
     IVS_BASE = 0xE01E0  # 917984
 
     # Font limits
-    MAX_GLYPHS = 65536
+    # maxp.numGlyphs is a uint16
+    MAX_GLYPHS = 65535
 
     # External tool timeout for font conversion (in seconds)
     CONVERSION_TIMEOUT_SECONDS = 600
@@ -96,17 +97,6 @@ class FontConstants:
     OS2_TABLE = "OS_2"
     NAME_TABLE = "name"
     GLYPH_ORDER = "glyph_order"
-
-    # Duplicate definition handling
-    # > 定義が重複している文字に関しては、基本的に同一のグリフが使われているはず
-    # > どれかがグリフに発音を追加したら無視する。
-    # > もし、別のグリフが用意されているなら、グリフ数削減のためにも参照を先を統一する。
-    DUPLICATE_WU4_UNICODES = [
-        0x2E8E,
-        0x5140,
-        0xFA0C,
-    ]  # ⺎(U+2E8E) 兀(U+5140) 兀(U+FA0C)
-    DUPLICATE_HU4_UNICODES = [0x55C0, 0xFA0D]  # 嗀(U+55C0) 嗀(U+FA0D)
 
     # Performance settings
     LRU_CACHE_SIZE_SMALL = 128
@@ -144,7 +134,7 @@ class FontConfig:
             pinyin_canvas=PinyinCanvas(
                 width=800.0,  # ピンイン表示部の幅
                 height=300.0,  # ピンイン表示部の高さ
-                base_line=880.0,  # ベースラインからの高さ (handwritten 用に修正)
+                base_line=895.0,  # ベースラインからの高さ。880 だと g・j・q・y が背の高い字の枠に重なる (#126)
                 tracking=5.0,  # 拼音の標準空白幅： Tracking is about uniform spacing across a text selection.
             ),
             hanzi_canvas=HanziCanvas(

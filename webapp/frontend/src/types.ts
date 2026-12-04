@@ -147,9 +147,9 @@ export interface GlyphDetail extends GlyphEntry {
 export interface DuoyinziRow {
   char: string
   readings: string[]
-  pattern_one: { index: number; pinyin: string; phrases: string[] }[]
-  pattern_two_phrases: string[]
-  exceptional_phrases: string[]
+  single: { index: number; pinyin: string; phrases: string[] }[]
+  multi_phrases: string[]
+  overlap_phrases: string[]
 }
 
 export interface PhrasePattern {
@@ -159,8 +159,8 @@ export interface PhrasePattern {
 }
 
 export interface DuoyinziDetail extends DuoyinziRow {
-  pattern_two_detail: PhrasePattern[]
-  exceptional_detail: PhrasePattern[]
+  multi_detail: PhrasePattern[]
+  overlap_detail: PhrasePattern[]
 }
 
 export interface GsubOverview {

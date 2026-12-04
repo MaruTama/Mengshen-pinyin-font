@@ -2,8 +2,8 @@
 
 OSS の多音字に対応した拼音フォント及びその作成ツールです。
 
-[![version](https://img.shields.io/badge/Version-v2.0.0-brightgreen.svg)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/tag/v20261130-154725)
-![updated](https://img.shields.io/badge/Updated-Nov_30,_2026-green.svg)
+[![version](https://img.shields.io/github/v/release/MaruTama/Mengshen-pinyin-font?label=Version&color=brightgreen)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/latest)
+![updated](https://img.shields.io/github/release-date/MaruTama/Mengshen-pinyin-font?label=Updated&color=green)
 
 > 英語・中国語版: [README.md](./README.md)
 

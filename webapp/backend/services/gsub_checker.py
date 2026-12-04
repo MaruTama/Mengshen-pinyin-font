@@ -6,8 +6,8 @@ lookups to a hanzi string (first-match-wins per position, ``apply: []``
 rules acting as *ignore* exceptions), then maps the resulting glyphs back
 to pinyin readings via the ``.ssNN`` convention (ss01 = readings[0]).
 
-The expected readings come from the hand-maintained phrase tables under
-res/phonics/duo_yin_zi/ — the same sources scripts/validate_phrase.py
+The expected readings come from the hand-maintained phrase table
+res/phonics/duo_yin_zi/phrases.txt — the same source scripts/validate_phrase.py
 checks statically. This module goes one step further: it verifies that
 the *generated GSUB table* actually produces those readings, catching
 mismatches such as stale ss indices after the pinyin mapping table
@@ -17,6 +17,7 @@ rule must keep 背着手 from triggering it).
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import threading
 from pathlib import Path
@@ -229,27 +230,33 @@ def parse_expected_phrases() -> List[dict]:
         seen.add(phrase)
         cases.append({"phrase": phrase, "expected": expected, "source": source})
 
-    for source in ("pattern_one", "pattern_two"):
-        path = _phrase_dir() / f"phrase_of_{source}.txt"
-        if not path.exists():
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if ": " not in line:
-                continue
-            phrase, _, pinyin = line.partition(": ")
-            add(phrase, pinyin, source)
-
-    exceptional = _phrase_dir() / "phrase_of_exceptional_pattern.txt"
-    if exceptional.exists():
-        # One line per family: "着手: zhuó/shǒu, 背着手: bèi/zhe/shǒu"
-        for line in exceptional.read_text(encoding="utf-8").splitlines():
-            for entry in line.split(","):
-                if ": " not in entry:
-                    continue
-                phrase, _, pinyin = entry.partition(": ")
-                add(phrase, pinyin, "exceptional")
-
+    source_file = _phrase_dir() / "phrases.txt"
+    if not source_file.exists():
+        return cases
+    # The source label (single / multi / overlap) is derived
+    # the same way make_pattern_table.py derives it.
+    ps = _phrase_source()
+    phrases = ps.load_phrases(source_file)
+    table = ps.load_reading_table(
+        settings.PATHS.outputs_dir / "merged-mapping-table.txt"
+    )
+    result = ps.classify(phrases, table)
+    label = {p.text: "single" for p in result.single}
+    label.update({p.text: "multi" for p in result.multi})
+    label.update({p.text: "overlap" for family in result.overlap for p in family})
+    for phrase in phrases:
+        add(phrase.text, "/".join(phrase.readings), label[phrase.text])
     return cases
+
+
+def _phrase_source():
+    """res/phonics/duo_yin_zi/scripts/phrase_source.py (stdlib only)."""
+    path = _phrase_dir() / "scripts" / "phrase_source.py"
+    spec = importlib.util.spec_from_file_location("phrase_source", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 # ---- verification ----

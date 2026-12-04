@@ -1,132 +1,77 @@
 # CLAUDE.md
 
-このファイルは、Claude Code (claude.ai/code) がこのリポジトリでコードを扱う際のガイダンスを提供します。
-catは使用せず、lessを使用してください。
+萌神（Mengshen）拼音フォントは、中国語の漢字の上に拼音を表示するフォントを作るプロジェクト。
+読みのデータ（`res/phonics/unicode_mapping_table/overwrite.txt` と submodule `res/pinyin-data`）と
+多音字の語句表（`res/phonics/duo_yin_zi/phrases.txt`）から、GSUB の `rclt` で文脈に応じて読みを替え、
+IVS で読みを選べる TTF を 2 書体（`han_serif`、`handwritten`）作る。ビルドの本体は `src/refactored/`。
 
-## プロジェクト概要
+## 作業の進め方
 
-これは萌神（Mengshen）拼音フォントプロジェクトです - 中国語フォントに自動的に拼音（発音記号）注釈を生成するオープンソースツールです。このプロジェクトは中国語文字の上に拼音を表示するフォントを作成し、多音字（文脈によって異なる発音を持つ文字）の特別なサポートを提供します。
+pstack の poteto-mode で進める。ここに書くのは、このリポジトリでの上書きと約束だけ。
 
-**主な機能：**
+- 読みやデータの方針の分かれ目（どれを既定の読みにするか、読みを消すか、語句を足すか）は、
+  `AskUserQuestion` で ユーザー に聞く。元に戻せる実装上の選択は聞かずに決め、報告する。
+- `overwrite.txt`・`phrases.txt` と `src/` のコードは、変更の前に失敗するテストを書く。
+  文書、skill、CI の設定、試作は対象外。
+- ユーザー への返答、PR 本文、issue のコメントは日本語。コミットの件名は英語の `type(scope): subject`。
+- マージは ユーザー の指示があったときだけ。リリース PR（release-please が作る `chore(master): release X.Y.Z`）も同じ。
+  リリースは、リリース PR をマージしたときだけ出る。ふつうの PR はマージしてもリリースされない。
+- PR は `gh pr merge <番号> --squash` でスカッシュマージする。master に載るコミットは PR の題名 1 行になり、それが
+  変更履歴の 1 行になる。PR の題名は `type(scope): subject` で、変更の中身に合う種類にする（テストと修正の PR は `fix`）。
+- コミットの種類が変更履歴と版番号を決める。`feat`（マイナーを上げる）、`data`・`fix`（パッチを上げる）が
+  `CHANGELOG.md` に載る。利用者に関係のない変更は `chore`・`ci`・`docs`・`refactor`・`test` にする。
+- データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
+  `.agents/playbooks/mengshen-data-and-code.md` の変更を重ねる。読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
+- 変更をビルドしたフォントで確かめる（両書体を作り、HarfBuzz で読みを見る）ときは `.claude/skills/verify/SKILL.md` に従う。
+- フォント形式の制約は `docs/HOW_TO_MAKE_JP.md` の「仕様（制約）」と `docs/agent-notes/font-facts.md`。
 
-- 簡体字中国語、繁体字中国語、日本語文字のサポート
-- OpenType GSUB テーブルを使用した文脈的拼音置換
-- Unicode IVS（表意文字異体字セレクタ）サポート
-- 2つのフォントスタイル：han_serif と handwritten
+## ルール → 強制する仕組み
 
-## 開発手法
+| ルール | 強制する仕組み |
+| --- | --- |
+| `overwrite.txt`・`phrases.txt`・`src/` は失敗するテストを先に書く | なし（文章のみ） |
+| 生成物（`outputs/*`、`docs/DUOYINZI_DICTIONARY.md`）は手で直さず、mapping → pattern → dictionary の順に再生成する | `tests/unit/data/test_pattern_table_consistency.py`、`tests/unit/data/test_output_order.py`（`outputs/duoyinzi_*`）、`tests/unit/tools/test_make_duoyinzi_dictionary.py`（文書）、`tests/unit/data/test_merged_mapping_table_fresh.py`（`outputs/merged-mapping-table.txt`）。`.github/workflows/ci-pipeline.yml` は `outputs/**`、`docs/DUOYINZI_DICTIONARY.md`、生成スクリプト、`res/pinyin-data` の変更でも動く |
+| `phrases.txt` は `語句: 読み/読み` の書式で、`format_phrases.py` で整形済み | `tests/unit/data/test_format_phrases.py`、`tests/unit/data/test_phrase_source.py`、`make_pattern_table.py` の検査（誤りで終了コード 1） |
+| 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。lefthook pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
+| `src/legacy/` を変えない | `scripts/check-legacy-frozen.sh`。lefthook pre-commit の `legacy-frozen`（ステージ済みの変更）と、`.github/workflows/code-quality.yml` の `legacy-frozen` ジョブ（PR の差分）が呼ぶ |
+| Python は black・isort・flake8 に従う | lefthook pre-commit（`format-python`、`import-check`、`format-check`、`python-lint-basic`）、`.github/workflows/code-quality.yml`（black、isort、flake8、`src/refactored/` の mypy） |
+| スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
+| カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
+| リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
+| ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
+| マージは ユーザー の指示があったときだけ | なし（文章のみ） |
+| PR の題名は `type(scope): subject` で、型は `release-please-config.json` にあるもの（題名が master のコミットになる。知らない型は変更履歴から黙って落ちる） | `scripts/check_pr_title.py`（型を `release-please-config.json` から読む）。`.github/workflows/pr-title.yml` がすべての PR で実行する。`tests/unit/scripts/test_check_pr_title.py` |
+| リリースする版でユニットテストが通ること（リリース PR には CI が走らない） | `.github/workflows/release.yml` の公開ジョブが、ビルドの前に `tests/unit` を実行する。失敗すればリリースは下書きのまま |
+| `lefthook.yml` は lefthook が読める設定であること（知らないキーは黙って捨てられる） | `.github/workflows/code-quality.yml` の `lefthook-config` ジョブ（`lefthook validate`） |
+| master に入る PR は、テストと両書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Docker Build Test (han_serif)`、`Docker Build Test (handwritten)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
+| PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、マージコミットは選べない。スカッシュのコミットは「PR の題名、本文なし」になる。リベースでのマージは選べる |
+| master は PR を通して変える（直接の push、強制 push、削除はしない） | master のブランチ保護（PR が必須、承認は 0 件、管理者にも適用）。必須のステータスチェックは設定していない |
 
-### テスト駆動開発（TDD）
+## コマンド
 
-このプロジェクトは、すべての開発とリファクタリング作業において厳格なTDD原則に従います。**必ず**Red-Green-Refactorサイクルを適用してください：
-
-1. **🔴 Red**: 最初に失敗するテストを書く
-2. **🟢 Green**: テストを通すための最小限のコードを書く
-3. **🔵 Refactor**: テストを通したままコードを改善する
-
-詳細なコマンドとワークフローは `/font-dev` スキルを参照してください。
-
-## 重要な注意事項
-
-### TDD開発ルール
-
-**必須**：すべてのコード変更はTDD手法に従う必要があります：
-
-1. **失敗するテストなしに本番コードを書かない**
-2. **失敗を実証するのに十分なテストコードのみを書く**
-3. **失敗するテストを通すのに十分な本番コードのみを書く**
-4. **テストを通したままテストコードと本番コードの両方をリファクタリングする**
-
-### 外部依存関係
-
-- **otfcc**: フォント解析と生成（必須）
-- **jq**: JSON処理（必須）
-- **lefthook**: Gitフック管理（開発時）
-
-詳細なセットアップ手順は `/font-dev setup` を参照してください。
-
-## リファクタリングガイドライン
-
-### TDD優先リファクタリング
-
-**すべてのリファクタリングはTDD原則に従う必要があります**：
-
-**TDDリファクタリングプロセス**：
-
-1. **既存動作の特性化テストを作成**
-2. **望ましい新動作のテストを書く**（Red）
-3. **テストを通したまま段階的にリファクタリング**
-4. **フォント出力品質の回帰がないことを確認**
-
-### リファクタリング段階（TDD駆動）
-
-- **段階1**: セキュリティテストを最初に行うセキュリティ修正
-- **段階2**: 近代化テストを伴うPython 3.11+移行
-- **段階3**: 型安全性テストを伴うデータ構造改善
-- **段階4**: 統合テストを伴うアーキテクチャリファクタリング
-- **段階5**: ベンチマークテストを伴うパフォーマンス最適化
-- **段階6**: データ一貫性テストを伴う拼音データ統合
-
-**重要なTDDルール**：以下なしには段階は完了とみなせません：
-
-- [ ] 🔴 すべてのテストが書かれ、最初に失敗
-- [ ] 🟢 実装によりすべてのテストが通る
-- [ ] 🔵 高品質にコードがリファクタリング
-- [ ] 🧪 完全なパイプライン検証（辞書+フォント生成）
-- [ ] 🎯 統合テストが通る
-- [ ] ✅ 出力品質の回帰なし
-- [ ] 80%以上のテストカバレッジ達成
-
-**パイプライン検証コマンド**（各段階で通る必要がある）：
+リポジトリのルートで実行する。
 
 ```bash
-# クイックパイプライン検証
-cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py
-cd ../../unicode_mapping_table && python make_unicode_pinyin_map_table.py
-cd ../../../.. && PYTHONPATH=src python -m refactored.cli.main -t han_serif
+# 再生成（この順。pattern は outputs/merged-mapping-table.txt を、dictionary は outputs/duoyinzi_* を読む）
+(cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py)
+python res/phonics/duo_yin_zi/scripts/make_pattern_table.py
+python tools/make_duoyinzi_dictionary.py            # --check で古さだけ調べる
+python res/phonics/duo_yin_zi/scripts/format_phrases.py   # phrases.txt を整形（--check）
 
-# 完全検証
-python -m pytest tests/integration/test_complete_pipeline.py -v
+# フォントのビルド（新しい clone では先に template を作る）
+PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style han_serif
+PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style han_serif
+PYTHONPATH=src python -m refactored.cli.main -t han_serif    # handwritten も同様
+
+# テスト
+python -m pytest tests/unit -q
 ```
 
-## タスク管理
+`tests/integration` は追跡中の `tmp/json/*.json` を書き換えることがある。実行後に `git status` を見て `git checkout -- tmp/json` で戻す。
 
-### タスクファイルの場所
+## 外部依存
 
-セッションをまたぐ作業はリポジトリ内の `./claudedocs/tasks/` に保存します：
-
-- `claudedocs/tasks/in-progress/` - 進行中タスク
-- `claudedocs/tasks/completed/` - 完了タスク
-
-### タスク操作コマンド
-
-グローバルの `/task` スキルを使用します：
-
-```bash
-# 新規タスク作成（サブタスクに自動分解される）
-/task:create "説明"
-
-# 進捗確認
-/task:status <task-id>
-
-# 前回セッションから再開
-/task:resume <task-id>
-
-# 発見事項・進捗を記録
-/task:update <task-id> "発見事項"
-
-# タスク完了
-/task:complete <task-id>
-```
-
-### セッション開始時のワークフロー
-
-1. `./claudedocs/tasks/in-progress/` をスキャンして未完了タスクを確認する
-2. 該当タスクがあれば `/task:resume <task-id>` で文脈を復元してから作業を開始する
-3. 新規作業の場合は `/task:create` でタスクファイルを生成してから実装に入る
-
-### TDDとの統合
-
-- タスク作成時、Red-Green-Refactor の各フェーズをサブタスクとして含める
-- 各フェーズ完了時に `/task:update` でタスクファイルに記録する
-- リファクタリング段階はタスクの1フェーズとして管理し、完了基準チェックリストをタスクファイルに含める
+- Python 3.11 以上。`uv venv && uv pip install -e ".[dev]"`（webapp は `.[webapp]`）
+- otfcc-rs（固定コミットをビルドする。caryll otfcc 0.10.4 は GSUB を壊す。手順は `docs/HOW_TO_MAKE_JP.md` の「otfcc（otfcc-rs）」）
+- jq（`make_template_jsons` が使う）
+- lefthook、cspell、markdownlint-cli（`lefthook install` でフックを入れる）
