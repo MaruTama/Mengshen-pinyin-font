@@ -97,6 +97,39 @@ happened before; see the commit
 
 # Generation Procedure
 
+```mermaid
+flowchart TD
+    pinyin_data[/"res/pinyin-data/pinyin.txt<br/>overwrite.txt"/]
+    mapping["make_unicode_pinyin_map_table.py<br/>(only when readings changed)"]
+    table[/"outputs/merged-mapping-table.txt<br/>first reading = default"/]
+    phrases[/"phrases.txt<br/>the only hand-written file"/]
+    format["format_phrases.py<br/>rearranges phrases.txt by character"]
+    make["make_pattern_table.py"]
+    check{"Checks pass?"}
+    stop(["Print Error: and exit 1<br/>no output is rewritten"])
+    classify["Classify every phrase"]
+    single[/"outputs/duoyinzi_single.txt<br/>lookup_rclt_0"/]
+    multi[/"outputs/duoyinzi_multi.json<br/>lookup_rclt_1"/]
+    overlap[/"outputs/duoyinzi_overlap.json<br/>lookup_rclt_2"/]
+    dictionary["tools/make_duoyinzi_dictionary.py"]
+    doc[/"docs/DUOYINZI_DICTIONARY.md"/]
+
+    pinyin_data --> mapping --> table
+    phrases --> format --> phrases
+    phrases --> make
+    table --> make
+    make --> check
+    check -- "no" --> stop
+    check -- "yes" --> classify
+    classify --> single
+    classify --> multi
+    classify --> overlap
+    single --> dictionary
+    table --> dictionary
+    phrases --> dictionary
+    dictionary --> doc
+```
+
 It uses the default readings in `merged-mapping-table.txt`, so run `res/phonics/unicode_mapping_table/make_unicode_pinyin_map_table.py` first (only when readings changed).
 
 ```sh
@@ -123,6 +156,30 @@ After changing the phrase table, run `make_pattern_table.py` first (the order ma
 - One phrase contains another with the same readings and adds no substitution (e.g. 阿谀 and 胶阿谀 in single, 着得 and 来着得 in multi; keep the shorter one)
 
 ## Classification
+
+```mermaid
+flowchart TD
+    start(["A phrase that passed the checks"])
+    contained{"Is it part of another phrase,<br/>or does it contain one?"}
+    conflict{"Do the readings differ<br/>at the shared position?"}
+    extra{"Does the shorter phrase substitute,<br/>and the longer one substitute<br/>somewhere the shorter does not?"}
+    count{"How many<br/>non-default characters?"}
+    overlap["Overlapping phrases<br/>duoyinzi_overlap.json"]
+    multi["Multi substitution<br/>duoyinzi_multi.json"]
+    single["Single substitution<br/>duoyinzi_single.txt"]
+
+    start --> contained
+    contained -- "no" --> count
+    contained -- "yes" --> conflict
+    conflict -- "yes" --> overlap
+    conflict -- "no" --> extra
+    extra -- "yes" --> overlap
+    extra -- "no" --> count
+    count -- "2 or more" --> multi
+    count -- "0 or 1" --> single
+```
+
+A phrase linked to an overlapping family through another phrase joins that family too. The chart shows one pair; the list below gives the full rules.
 
 "Non-default characters" are counted per position by comparing the phrase reading with the default reading (a character that appears twice counts twice; a neutral tone counts when it differs from the default).
 
