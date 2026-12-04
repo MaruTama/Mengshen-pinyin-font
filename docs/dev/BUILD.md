@@ -134,7 +134,7 @@ docker-compose -f docker/docker-compose.yml up pipeline-all
 
 ### 1. Make a Unicode table of the target Chinese characters (optional)
 
-[Details](../../res/phonics/unicode_mapping_table/README_EN.md)
+[Details](../../res/phonics/unicode_mapping_table/README.md)
 
 ```bash
 cd res/phonics/unicode_mapping_table/
@@ -145,7 +145,7 @@ python make_unicode_pinyin_map_table.py
 
 It reads the default readings in `outputs/merged-mapping-table.txt` from step 1, so run it after step 1.
 
-[Details](../../res/phonics/duo_yin_zi/README_EN.md)
+[Details](../../res/phonics/duo_yin_zi/README.md)
 
 ```bash
 cd res/phonics/duo_yin_zi/scripts/

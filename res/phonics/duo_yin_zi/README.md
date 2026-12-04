@@ -116,13 +116,15 @@ After changing the phrase table, run `make_pattern_table.py` first (the order ma
 - Format (no `:`, syllable count differs from the character count)
 - The same phrase twice or more
 - A character missing from `merged-mapping-table.txt`, or a reading that is not one of its readings
-- One phrase contains another with the same readings and adds no substitution (e.g. 阿谀 and 胶阿谀 in single; keep the shorter one)
+- One phrase contains another with the same readings and adds no substitution (e.g. 阿谀 and 胶阿谀 in single, 着得 and 来着得 in multi; keep the shorter one)
 
 ## Classification
 
 "Non-default characters" are counted per position by comparing the phrase reading with the default reading (a character that appears twice counts twice; a neutral tone counts when it differs from the default).
 
-1. Overlapping phrases: when phrase A is part of phrase B and B's readings at A's position differ from A's readings, A and B (and phrases linked to them the same way) form one family. E.g. 着手 (zhuó) and 背着手 (zhe); 轴子 and 大轴子, 压轴子
+1. Overlapping phrases: when phrase A is part of phrase B and either of the following holds, A and B (and phrases linked to them the same way) form one family. E.g. 着手 (zhuó) and 背着手 (zhe); 轴子 and 大轴子, 压轴子; 得起 (de) and 禁得起 (jīn/de)
+   - B's readings at A's position differ from A's readings
+   - The readings are the same, A has a non-default character, and B also has a non-default character that A's rule does not substitute (when A occurs more than once, this is counted at every position). If A's rule applied first, B's rule would no longer match, so B applies first. If A has no non-default character, A substitutes nothing and does not form a family. If B adds nothing to A, B is redundant and it is an error
 2. Multi substitution: of the rest, phrases with 2 or more non-default characters (`make_multi_table()`)
 3. Single substitution: of the rest, phrases with 0 or 1 (`make_single_table()`). A phrase with 0 becomes a default-reading pattern of its first polyphonic character. `compress_single_table()` removes a character from the table, and moves its patterns to another character of the phrase, only when the character's patterns hold just one reading and that reading is the default one (a character with only non-default readings, such as 个 gè, stays). If there is no destination, the pattern is dropped (MaruTama/Mengshen-pinyin-font#87)
 
@@ -130,7 +132,7 @@ After changing the phrase table, run `make_pattern_table.py` first (the order ma
 
 Overlapping phrases go to `lookup_rclt_2` of the rclt feature (single substitution is `lookup_rclt_0`, multi substitution is `lookup_rclt_1`). Rules are tried in order, and only the first rule that matches at a position applies.
 
-- Families are ordered by their longest phrase (longer first, equal lengths by code point); inside a family longer phrases come first (equal lengths by code point), so 背着手 precedes 着手
+- Families are ordered by their longest phrase (longer first, equal lengths by code point); inside a family longer phrases come first (equal lengths by code point). The order does not depend on the line order in `phrases.txt`. 背着手 precedes 着手
 - A phrase with non-default characters: a rule that substitutes them. If a phrase it contains substitutes at a position outside this rule's substituted range, the rule cannot block it, and generation stops with an error
 - A phrase with default readings only:
   - if it contains a phrase that has a rule, a do-nothing rule that blocks that substitution (`ignore`, e.g. `背 着' 手`; the character marked `'` is the target; used for 背着手)

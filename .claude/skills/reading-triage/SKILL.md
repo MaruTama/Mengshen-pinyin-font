@@ -115,7 +115,7 @@ cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py && cd -
 1 字置換・複数字置換・重なり語句は、どれも語句表 `res/phonics/duo_yin_zi/phrases.txt` から作られる。フォントの GSUB では `rclt` の 3 つの lookup が順に `lookup_rclt_0`（1 字置換）、`lookup_rclt_1`（複数字置換）、`lookup_rclt_2`（重なり語句）。
 
 - 重なり語句になるのは、語句表の中で、ある語句が別の語句の一部になっていて読みが食い違う語句（今は 着手 zhuó と 背着手 zhe、轴子 と 大轴子・压轴子）。同じ読みの含み合いは、含む語句にだけ必要な置き換えがあれば重なり語句になり、何も足さないなら検査が止める（阿谀 と 胶阿谀 なら短い方を残す）。
-- 規則の順（長い語句が先）、`ignore`（既定の読みだけの長い語句が短い語句の規則を止める何もしない規則）、`.ssNN` の番号（`merged-mapping-table.txt` の読みの添字 + 1）、lookup の名前（`lookup_overlap_K`）は `phrase_source.derive_overlap` が作る。詳しくは `res/phonics/duo_yin_zi/README_JP.md` の「重なり語句の規則」。
+- 規則の順（長い語句が先）、`ignore`（既定の読みだけの長い語句が短い語句の規則を止める何もしない規則）、`.ssNN` の番号（`merged-mapping-table.txt` の読みの添字 + 1）、lookup の名前（`lookup_overlap_K`）は `phrase_source.derive_overlap` が作る。詳しくは `res/phonics/duo_yin_zi/README.md` の「Overlapping-phrase rules (phrase_source.derive_overlap)」。
 - 読みの並びが変わったら、再生成して `duoyinzi_overlap.json` の差分を確かめ、`phrase_check.py` と yomilint `context/phrase` で期待どおり読まれるか確かめる。
 
 ## スクリプト

@@ -7,7 +7,7 @@ description: Mengshen 拼音フォントの多音字の語句表（res/phonics/d
 
 # phrase-pattern
 
-多音字の語句は 1 つの表 `res/phonics/duo_yin_zi/phrases.txt` に書く。1 字置換・複数字置換・重なり語句への振り分け、`.ssNN` の番号、lookup の名前は、`make_pattern_table.py` が `outputs/merged-mapping-table.txt` の読みの並びから決める。書き手が選ぶのは読みだけ。振り分けの規則の詳しい説明は `res/phonics/duo_yin_zi/README_JP.md`（EN も同じ）にある。ここには判定の表と手順だけを書く。
+多音字の語句は 1 つの表 `res/phonics/duo_yin_zi/phrases.txt` に書く。1 字置換・複数字置換・重なり語句への振り分け、`.ssNN` の番号、lookup の名前は、`make_pattern_table.py` が `outputs/merged-mapping-table.txt` の読みの並びから決める。書き手が選ぶのは読みだけ。振り分けの規則の詳しい説明は `res/phonics/duo_yin_zi/README.md`（英語）にある。ここには判定の表と手順だけを書く。
 
 `$ARGUMENTS` に語句があれば、最初に `where.py` を実行して、入る表と含み合う語句を見る。
 
@@ -130,7 +130,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 ## 1 字置換の表の番号（order）
 
-- 各行は `order, 字, 読み, [パターン|…]`。`order` は `merged-mapping-table.txt` のその字の読みの添字 + 1（`ss` の番号）。パターンのある読みだけに連番を振り直さない。詰め直すと GSUB の `ss` の参照がずれて別の読みに替わる（`README_JP.md` の「番号（order）について」）。
+- 各行は `order, 字, 読み, [パターン|…]`。`order` は `merged-mapping-table.txt` のその字の読みの添字 + 1（`ss` の番号）。パターンのある読みだけに連番を振り直さない。詰め直すと GSUB の `ss` の参照がずれて別の読みに替わる（`README.md` の「About the `order` number in duoyinzi_single.txt」）。
 - パターンの無い読みがあれば `order` は歯抜けになる。それは正しい。用例を足して埋めるのは任意。
 - `tests/unit/data/test_pattern_table_consistency.py` が、`outputs/duoyinzi_single.txt` の全行の `order` が読みの添字 + 1 であることと、outputs の 3 ファイルが今の `phrases.txt` から作ったものと同じことを確かめる。
 
@@ -159,7 +159,7 @@ python tools/make_duoyinzi_dictionary.py
 
 ## 参照
 
-- 振り分けと `order` の説明: `res/phonics/duo_yin_zi/README_JP.md`（`README_EN.md`）
+- 振り分けと `order` の説明: `res/phonics/duo_yin_zi/README.md`
 - 振り分けの実装: `res/phonics/duo_yin_zi/scripts/phrase_source.py`（`where.py`、`tools/make_duoyinzi_dictionary.py`、webapp の gsub_checker も同じものを読み込む）
 - フォントへの変換: `src/refactored/tables/gsub_table_generator.py`（`_make_rclt0_feature` / `_make_rclt1_feature` / `_make_rclt2_feature`）
 - テスト: `tests/unit/data/test_phrase_source.py`、`tests/unit/data/test_validate_phrase.py`、`tests/unit/data/test_pattern_table_consistency.py`
