@@ -6,7 +6,11 @@ from unittest.mock import mock_open, patch
 
 import pytest
 
-from refactored.utils.version_utils import get_project_version, parse_version_to_float
+from refactored.utils.version_utils import (
+    font_revision,
+    font_version,
+    get_project_version,
+)
 
 
 def _pyproject_version() -> str:
@@ -69,63 +73,49 @@ name = "test"
                     assert version == "2.0.0"
 
 
-class TestParseVersionToFloat:
-    """Test parse_version_to_float function."""
+class TestFontVersion:
+    """A project version maps to one font version, and no two share one."""
 
-    def test_parse_version_to_float_semantic_version(self) -> None:
-        """Test parsing semantic version strings."""
-        assert parse_version_to_float("2.0.0") == 2.0  # Patch 0 -> no suffix
-        assert parse_version_to_float("2.0.1") == 2.01  # Include patch
-        assert parse_version_to_float("1.4.2") == 1.42  # Include patch
-        assert parse_version_to_float("3.14.15") == 3.1415  # Include patch
+    @pytest.mark.parametrize(
+        ("project", "font"),
+        [
+            ("2.0.0", "2.000"),
+            ("2.0.1", "2.001"),
+            ("2.0.10", "2.010"),
+            ("2.1.0", "2.100"),
+            ("2.9.99", "2.999"),
+            ("10.3.12", "10.312"),
+        ],
+    )
+    def test_minor_and_patch_fill_three_decimals(self, project: str, font: str) -> None:
+        assert font_version(project) == font
 
-    def test_parse_version_to_float_simple_version(self) -> None:
-        """Test parsing simple version strings."""
-        assert parse_version_to_float("1.04") == 1.04
-        assert parse_version_to_float("2.5") == 2.5
+    def test_no_two_project_versions_share_a_font_version(self) -> None:
+        versions = [f"2.{minor}.{patch}" for minor in range(10) for patch in range(100)]
+        assert len({font_version(v) for v in versions}) == len(versions)
+        assert len({font_revision(v) for v in versions}) == len(versions)
 
-    def test_parse_version_to_float_single_number(self) -> None:
-        """Test parsing single number versions."""
-        assert parse_version_to_float("3") == 3.0
-        assert parse_version_to_float("1") == 1.0
+    def test_revision_is_the_number_the_name_table_shows(self) -> None:
+        assert font_revision("2.0.1") == 2.001
+        assert font_revision("2.1.0") == 2.1
 
-    def test_parse_version_to_float_invalid_input(self) -> None:
-        """Test parsing invalid version strings."""
-        assert parse_version_to_float("invalid") == 1.0
-        assert parse_version_to_float("") == 1.0
-        assert parse_version_to_float("abc.def") == 1.0
-
-    def test_parse_version_to_float_edge_cases(self) -> None:
-        """Test parsing edge case version strings."""
-        assert parse_version_to_float("0.0.1") == 0.01  # Include patch for 0.0.x
-        assert parse_version_to_float("0.0.0") == 0.0  # Patch 0 -> no suffix
-        assert parse_version_to_float("10.20.30") == 10.2030  # Include patch
-        assert parse_version_to_float("1.0") == 1.0
+    @pytest.mark.parametrize(
+        "project", ["2.10.0", "2.0.100", "2.0", "3", "", "invalid", "2.0.x", "2.-1.0"]
+    )
+    def test_a_version_that_does_not_fit_is_rejected(self, project: str) -> None:
+        with pytest.raises(ValueError):
+            font_version(project)
 
 
-class TestVersionUtilsIntegration:
-    """Test integration between version utility functions."""
+class TestFontCarriesTheProjectVersion:
+    """Both styles name the version of pyproject.toml."""
 
-    def test_integration_get_and_parse_version(self) -> None:
-        """Test integration between get_project_version and parse_version_to_float."""
-        version_str = get_project_version()
-        version_float = parse_version_to_float(version_str)
+    def test_name_tables_show_the_font_version(self) -> None:
+        from refactored.config.font_name_tables import HAN_SERIF, HANDWRITTEN
 
-        assert isinstance(version_str, str)
-        assert isinstance(version_float, float)
-        assert version_float > 0.0
-
-    def test_integration_consistent_behavior(self) -> None:
-        """Test that both functions handle the same input consistently."""
-        test_version = "2.0.0"
-
-        # Mock get_project_version to return test_version
-        with patch("pathlib.Path.exists", return_value=True):
-            with patch(
-                "pathlib.Path.read_text", return_value=f'version = "{test_version}"'
-            ):
-                version_str = get_project_version()
-                version_float = parse_version_to_float(version_str)
-
-                assert version_str == test_version
-                assert version_float == 2.0
+        expected = font_version(_pyproject_version())
+        for table in (HAN_SERIF, HANDWRITTEN):
+            shown = [e["nameString"] for e in table if e["nameID"] == 5]
+            assert shown and set(shown) == {f"Version {expected}"}
+            unique_ids = [e["nameString"] for e in table if e["nameID"] == 3]
+            assert unique_ids and all(u.startswith(f"{expected};") for u in unique_ids)
