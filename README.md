@@ -107,7 +107,20 @@ docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-a
 ```
 
 See the [Build Guide](./docs/dev/BUILD.md) for details and [docker/DOCKER.md](./docker/DOCKER.md) for the Docker services.
-To build a TTF from the browser with no command line, use **Mengshen Font Studio**, a local web app: see [webapp/README.md](./webapp/README.md).
+
+## Font Studio (web app)
+
+The repository also ships **Mengshen Font Studio**, a web app that runs on your own machine. In the browser you can select the fonts, review the license, adjust the pinyin position with a live preview, browse glyphs, inspect homographs and the GSUB table, edit the reading of each character, and export a TTF. No command line is needed after it starts.
+
+![Font Studio: outline detail](./imgs/webapp_font_studio_outline_detail.png)
+![Font Studio: homographs](./imgs/webapp_font_studio_duoyinzi.png)
+
+```bash
+pip install -e ".[webapp]"
+./scripts/webapp.sh
+```
+
+Then open <http://localhost:8000>. See [webapp/README.md](./webapp/README.md) for details.
 
 ## License
 

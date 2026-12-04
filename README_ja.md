@@ -107,7 +107,20 @@ docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-a
 ```
 
 詳細は [フォント生成ガイド（英語）](./docs/dev/BUILD.md) を、Docker のサービスは [docker/DOCKER.md](./docker/DOCKER.md) を参照してください。
-コマンドラインを使わずにブラウザで TTF を生成するには、ローカルで動く Web アプリ **Mengshen Font Studio** を使います。[webapp/README.md](./webapp/README.md) を参照してください。
+
+## Font Studio（Web アプリ）
+
+このリポジトリには、手元のマシンで動く Web アプリ **Mengshen Font Studio** も入っています。ブラウザで、フォントの選択、ライセンスの確認、拼音の位置の調整（プレビュー付き）、グリフの閲覧、多音字と GSUB テーブルの確認、字ごとの読みの編集、TTF の書き出しができます。起動したあとはコマンドラインを使いません。
+
+![Font Studio: outline detail](./imgs/webapp_font_studio_outline_detail.png)
+![Font Studio: homographs](./imgs/webapp_font_studio_duoyinzi.png)
+
+```bash
+pip install -e ".[webapp]"
+./scripts/webapp.sh
+```
+
+起動したら <http://localhost:8000> を開きます。詳細は [webapp/README.md](./webapp/README.md) を参照してください。
 
 ## ライセンス
 

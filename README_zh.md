@@ -107,7 +107,20 @@ docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-a
 ```
 
 详情请参阅 [字体构建指南（英文）](./docs/dev/BUILD.md)，Docker 服务见 [docker/DOCKER.md](./docker/DOCKER.md)。
-如需不使用命令行、在浏览器中生成 TTF，可使用本地网页应用 **Mengshen Font Studio**，见 [webapp/README.md](./webapp/README.md)。
+
+## Font Studio（网页应用）
+
+除了命令行构建方式，本仓库还提供本地网页应用 **Mengshen Font Studio**：可在浏览器中选择字体、确认许可、调整拼音位置（附实时预览）、浏览字形、查看/验证多音字与 GSUB 表、编辑各字读音，并生成 TTF 文件下载，全程无需使用命令行。
+
+![Font Studio: outline detail](./imgs/webapp_font_studio_outline_detail.png)
+![Font Studio: homographs](./imgs/webapp_font_studio_duoyinzi.png)
+
+```bash
+pip install -e ".[webapp]"
+./scripts/webapp.sh
+```
+
+浏览器打开 <http://localhost:8000>。详情请参阅 [webapp/README.md](./webapp/README.md)。
 
 ## 许可证
 
