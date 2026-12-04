@@ -160,7 +160,7 @@ def _is_neutral(reading: str) -> bool:
 
 
 def _in_8105() -> set[str]:
-    codes = set()
+    codes: set[str] = set()
     for line in LEVEL_FILE.read_text(encoding="utf-8").splitlines():
         m = re.match(r"^(U\+[0-9A-F]+)\t\d+", line)
         if m:

@@ -121,7 +121,8 @@ def _tags(value: Any) -> Tuple[str, ...]:
             f"[context] default_features = {value!r} must be a list of "
             "four-letter feature tags"
         )
-    return tuple(value)
+    tags: Tuple[str, ...] = tuple(value)
+    return tags
 
 
 def load_spec(path: Path) -> Spec:

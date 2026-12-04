@@ -9,6 +9,7 @@ Following TDD principles with comprehensive coverage of all generation phases.
 
 import json
 from pathlib import Path
+from typing import Dict, List, cast
 from unittest.mock import Mock, mock_open, patch
 
 import pytest
@@ -703,7 +704,8 @@ class TestGSUBTableGeneratorRCLT1Feature:
         )
 
         # Set up multi substitution data
-        generator.multi = {
+        # MultiData does not model the nested lookup_table shape.
+        generator.multi = {  # ty: ignore[invalid-assignment]
             "lookup_table": {
                 "lookup_pt2_0": {"中": "中.ss05"},
                 "lookup_pt2_1": {"國": "國.ss06"},
@@ -834,7 +836,8 @@ class TestGSUBTableGeneratorRCLT2Feature:
         )
 
         # Set up overlapping phrases data
-        generator.overlap = {
+        # OverlapData does not model the nested lookup_table shape.
+        generator.overlap = {  # ty: ignore[invalid-assignment]
             "lookup_table": {"lookup_exception_0": {"特": "特.ss10"}},
             "patterns": {
                 "特别": {"ignore": "特' 别", "pattern": [{"特": "lookup_exception_0"}]}
@@ -1033,9 +1036,9 @@ class TestGSUBTableGeneratorLookupOrder:
         )
 
         # Add mixed types to lookup_order
-        generator.lookup_order.add(123)  # Non-string
+        generator.lookup_order.add(123)  # ty: ignore[invalid-argument-type]
         generator.lookup_order.add("lookup_single_2")
-        generator.lookup_order.add(None)  # Non-string
+        generator.lookup_order.add(None)  # ty: ignore[invalid-argument-type]
 
         with patch("builtins.print"):  # Suppress debug output
             generator._make_lookup_order()
@@ -1153,7 +1156,11 @@ class TestGSUBTableGeneratorIntegration:
         lookups = result["lookups"]
 
         # AALT features: multiple pronunciation character -> lookup_aalt_1
-        assert lookups["lookup_aalt_1"]["subtables"][0]["uni4E2D"] == [
+        assert lookups["lookup_aalt_1"]["type"] == "gsub_alternate"
+        aalt_subtable = cast(
+            Dict[str, List[str]], lookups["lookup_aalt_1"]["subtables"][0]
+        )
+        assert aalt_subtable["uni4E2D"] == [
             "uni4E2D.ss00",
             "uni4E2D.ss01",
             "uni4E2D.ss02",

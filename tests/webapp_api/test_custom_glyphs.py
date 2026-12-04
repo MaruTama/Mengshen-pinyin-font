@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import json
+from typing import Any, Sequence
 
 import pytest
 from fastapi.testclient import TestClient
 
 from webapp.backend.schemas import CustomGlyphRecipe, ReadingOverride
 from webapp.backend.services import custom_glyphs, glyph_composer
+from webapp.backend.services.glyph_composer import BBox, Glyph
 from webapp.backend.services.preview_composer import _FontOutlines
 
 E_MACRON_CIRCUMFLEX = "ê̄"  # ê̄
@@ -49,7 +51,28 @@ def _project(client, style: str) -> str:
         f"/api/projects/{project_id}/fonts/pinyin/builtin", json={"style": style}
     )
     assert result.status_code == 200
+    assert isinstance(project_id, str)
     return project_id
+
+
+def _font_glyph(outlines: _FontOutlines, letter: str) -> Glyph:
+    glyph = custom_glyphs.font_glyph(outlines, letter)
+    assert glyph is not None, letter
+    return glyph
+
+
+def _bbox(contours: Sequence[Any]) -> BBox:
+    box = glyph_composer.bbox(contours)
+    assert box is not None
+    return box
+
+
+def _thumbnail_svg(project, entry: dict) -> str:
+    from webapp.backend.services import glyph_catalog
+
+    svg = glyph_catalog.thumbnail_svg(project, entry)
+    assert svg is not None
+    return svg
 
 
 def _letters(client, project_id) -> dict:
@@ -72,7 +95,7 @@ class TestFontGlyph:
         from src.refactored.config.font_config import FontConstants
 
         outlines = _FontOutlines(str(FontConstants.HAN_SERIF_ALPHABET_FONT_PATH), "x")
-        base = custom_glyphs.font_glyph(outlines, E_CIRCUMFLEX)
+        base = _font_glyph(outlines, E_CIRCUMFLEX)
         result = custom_glyphs.compose_letter(
             None,
             outlines,
@@ -80,8 +103,8 @@ class TestFontGlyph:
         )
         mark = result.glyph["contours"][result.base_contour_count :]
         assert len(mark) == len(result.mark_contours) >= 1
-        base_top = glyph_composer.bbox(base["contours"])[3]
-        assert glyph_composer.bbox(mark)[1] > base_top
+        base_top = _bbox(base["contours"])[3]
+        assert _bbox(mark)[1] > base_top
 
 
 class TestDefaults:
@@ -283,7 +306,7 @@ class TestCatalog:
         assert entry["font"] == "custom"
         assert entry["category"] == "pinyin_alphabet"
         assert entry["char"] == M_MACRON
-        assert "<path" in glyph_catalog.thumbnail_svg(project, entry)
+        assert "<path" in _thumbnail_svg(project, entry)
 
     def test_index_key_tracks_custom_glyphs(self, client, store):
         from webapp.backend.services import glyph_catalog
@@ -406,9 +429,7 @@ class TestBundledGlyphs:
 
         entries = {e["name"]: e for e in glyph_catalog.custom_entries(project)}
         assert entries["py_alphabet_m1"]["font"] == "bundled"
-        assert "<path" in glyph_catalog.thumbnail_svg(
-            project, entries["py_alphabet_m1"]
-        )
+        assert "<path" in _thumbnail_svg(project, entries["py_alphabet_m1"])
 
 
 class TestSingleStoryA:
@@ -439,27 +460,27 @@ class TestSingleStoryA:
 
     def test_han_serif_a_family_is_alpha_plus_mark(self):
         outlines = self._outlines("han_serif")
-        alpha = custom_glyphs.font_glyph(outlines, "ɑ")
-        plain = custom_glyphs.font_glyph(outlines, "a")
+        alpha = _font_glyph(outlines, "ɑ")
+        plain = _font_glyph(outlines, "a")
         overrides = self._overrides("han_serif")
         assert overrides["a"]["contours"] == alpha["contours"]
-        alpha_box = glyph_composer.bbox(alpha["contours"])
+        alpha_box = _bbox(alpha["contours"])
         alpha_center = (alpha_box[0] + alpha_box[2]) / 2
-        plain_box = glyph_composer.bbox(plain["contours"])
+        plain_box = _bbox(plain["contours"])
         plain_center = (plain_box[0] + plain_box[2]) / 2
         body_count = len(alpha["contours"])
         for letter in ["ā", "á", "ǎ", "à"]:
             glyph = overrides[letter]
             assert glyph["contours"][:body_count] == alpha["contours"], letter
             mark = glyph["contours"][body_count:]
-            source = custom_glyphs.font_glyph(outlines, letter)
+            source = _font_glyph(outlines, letter)
             source_mark = [
                 source["contours"][i]
                 for i in glyph_composer.detect_mark_contours(source, plain)
             ]
             assert len(mark) == len(source_mark) >= 1, letter
-            mark_box = glyph_composer.bbox(mark)
-            source_box = glyph_composer.bbox(source_mark)
+            mark_box = _bbox(mark)
+            source_box = _bbox(source_mark)
             # same mark at the same height, re-centered over ɑ keeping its
             # designed offset from the body center (acute right, grave left)
             assert mark_box[1] == source_box[1], letter
@@ -474,21 +495,21 @@ class TestSingleStoryA:
         """Seto's only single-story a is ǎ: a = ǎ minus the caron, and
         ā á à = that body + their own tone marks (ǎ stays the font's)."""
         outlines = self._outlines("handwritten")
-        caron = custom_glyphs.font_glyph(outlines, "ǎ")
+        caron = _font_glyph(outlines, "ǎ")
         overrides = self._overrides("handwritten")
         assert "ǎ" not in overrides
         body = overrides["a"]
         assert len(body["contours"]) == len(caron["contours"]) - 1
         assert all(c in caron["contours"] for c in body["contours"])
         assert body["advanceWidth"] == caron["advanceWidth"]
-        body_box = glyph_composer.bbox(body["contours"])
+        body_box = _bbox(body["contours"])
         caron_mark = [c for c in caron["contours"] if c not in body["contours"]]
-        caron_gap = glyph_composer.bbox(caron_mark)[1] - body_box[3]
+        caron_gap = _bbox(caron_mark)[1] - body_box[3]
         for letter in ["ā", "á", "à"]:
             glyph = overrides[letter]
             count = len(body["contours"])
             assert glyph["contours"][:count] == body["contours"], letter
-            mark_box = glyph_composer.bbox(glyph["contours"][count:])
+            mark_box = _bbox(glyph["contours"][count:])
             # every mark sits the same distance above the body as ǎ's caron
             assert abs(mark_box[1] - body_box[3] - caron_gap) <= 1, letter
             assert glyph["advanceWidth"] == caron["advanceWidth"]
@@ -514,6 +535,7 @@ class TestSingleStoryA:
         overrides = self._overrides("han_serif")
         outlines = self._outlines("han_serif")
         looked_up = custom_glyphs.lookup_glyph(project, outlines, "ǎ")
+        assert looked_up is not None
         assert looked_up["contours"] == overrides["ǎ"]["contours"]
 
         project.glyph_overrides.readings["啊"] = ReadingOverride(
@@ -535,4 +557,4 @@ class TestSingleStoryA:
         )
         assert {e["font"] for e in pinyin_a} == {"bundled"}
         entry = next(e for e in pinyin_a if e["char"] == "a")
-        assert "<path" in glyph_catalog.thumbnail_svg(project, entry)
+        assert "<path" in _thumbnail_svg(project, entry)

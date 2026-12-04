@@ -12,7 +12,9 @@ class MockFactory:
     """Factory for creating consistent mock objects across tests."""
 
     @staticmethod
-    def create_mock_shell_executor(command_results: Dict[str, str] = None) -> Mock:
+    def create_mock_shell_executor(
+        command_results: Optional[Dict[str, str]] = None,
+    ) -> Mock:
         """Create a mock ShellExecutor with predefined command results."""
         mock_executor = Mock(spec=ShellExecutor)
 
@@ -45,7 +47,7 @@ class MockFactory:
         return mock_config
 
     @staticmethod
-    def create_mock_data_manager(data: Dict[str, Any] = None) -> Mock:
+    def create_mock_data_manager(data: Optional[Dict[str, Any]] = None) -> Mock:
         """Create a mock data manager with optional data."""
         mock_manager = Mock()
         mock_manager.data = data or {}
@@ -55,7 +57,7 @@ class MockFactory:
         return mock_manager
 
     @staticmethod
-    def create_mock_glyph_manager(glyphs: Dict[str, Any] = None) -> Mock:
+    def create_mock_glyph_manager(glyphs: Optional[Dict[str, Any]] = None) -> Mock:
         """Create a mock glyph manager with optional glyph data."""
         mock_manager = Mock()
         mock_manager.glyphs = glyphs or {}
@@ -85,7 +87,7 @@ class MockFactory:
         return mock_file
 
     @staticmethod
-    def create_mock_json_data(data: Dict[str, Any] = None) -> Dict[str, Any]:
+    def create_mock_json_data(data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Create standard mock JSON data structure."""
         return data or {
             "test_key": "test_value",
@@ -99,7 +101,9 @@ class MockFactory:
         return {str(i): f"cid{i:05d}" for i in range(size)}
 
     @staticmethod
-    def create_mock_pinyin_data(pronunciations: list = None) -> Dict[str, list]:
+    def create_mock_pinyin_data(
+        pronunciations: Optional[list] = None,
+    ) -> Dict[str, list]:
         """Create mock pinyin data with specified pronunciations."""
         if pronunciations is None:
             pronunciations = ["zhōng", "guó", "rén"]

@@ -90,7 +90,8 @@ def font_glyph(outlines: FontOutlines, letter: str) -> Optional[Glyph]:
 
     contours: List[List[Dict[str, Any]]] = []
     if glyph.numberOfContours > 0:
-        coordinates = list(glyph.coordinates)
+        # GlyphCoordinates iterates through __getitem__, which ty does not model.
+        coordinates = list(glyph.coordinates)  # ty: ignore[invalid-argument-type]
         start = 0
         for end in glyph.endPtsOfContours:
             contours.append(

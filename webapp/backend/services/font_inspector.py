@@ -35,6 +35,14 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+def best_cmap(font: TTFont) -> dict[int, str]:
+    """The font's Unicode cmap; FontValidationError("no_cmap") if it has none."""
+    cmap = font.getBestCmap()
+    if cmap is None:
+        raise FontValidationError("no_cmap", "Font has no usable Unicode cmap")
+    return cmap
+
+
 def _best_name(font: TTFont, name_id: int) -> Optional[str]:
     record = font["name"].getDebugName(name_id)
     return record
@@ -84,7 +92,7 @@ def pinyin_coverage(path: Path, alphabet: list[str]) -> list[str]:
     """Return alphabet characters missing from the font's cmap."""
     font = TTFont(str(path), lazy=True)
     try:
-        cmap = font.getBestCmap()
+        cmap = best_cmap(font)
         return [c for c in alphabet if ord(c) not in cmap]
     finally:
         font.close()
@@ -107,7 +115,7 @@ def normalize_pinyin_font(path: Path, alphabet: list[str]) -> Path:
 
         glyf = font["glyf"]
         glyph_set = font.getGlyphSet()
-        cmap = font.getBestCmap()
+        cmap = best_cmap(font)
         changed = False
         for char in alphabet:
             glyph_name = cmap.get(ord(char))
@@ -138,7 +146,7 @@ def name_is_renderable(font: TTFont, text: str) -> bool:
     callers use this to avoid showing a name in a font that would fall
     back mid-word.
     """
-    cmap = font.getBestCmap()
+    cmap = best_cmap(font)
     return all(ord(ch) in cmap for ch in text)
 
 
@@ -146,7 +154,7 @@ def inspect_font(path: Path, source: str, original_filename: str) -> FontRef:
     font = TTFont(str(path), lazy=True)
     try:
         family = _best_name(font, 1) or _best_name(font, 4) or path.stem
-        upem = int(font["head"].unitsPerEm)
+        upem = int(font["head"].unitsPerEm)  # ty: ignore[missing-attribute]
         glyph_count = len(font.getGlyphOrder())
         name_renderable = name_is_renderable(font, family)
     finally:

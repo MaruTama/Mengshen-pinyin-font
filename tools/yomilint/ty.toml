@@ -4,6 +4,10 @@ include = ["yomilint", "tests"]
 [environment]
 python-version = "3.11"
 
+[rules]
+# Off by default: a function must not return Any where it declares a narrower type.
+unsound-return = "error"
+
 [analysis]
 # uharfbuzz is a compiled module without type stubs, and ots (opentype-sanitizer)
 # is optional at run time.

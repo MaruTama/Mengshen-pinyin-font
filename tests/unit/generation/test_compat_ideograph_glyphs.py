@@ -14,7 +14,11 @@ import pytest
 from refactored.config import FontConfig, FontType, ProjectPaths
 from refactored.data import CharacterDataManager, MappingDataManager
 from refactored.data.mapping_data import JsonCmapDataSource
-from refactored.generation.glyph_manager import HanziGlyphGenerator, PinyinMetrics
+from refactored.generation.glyph_manager import (
+    FontGlyphDict,
+    HanziGlyphGenerator,
+    PinyinMetrics,
+)
 from refactored.utils.pinyin_utils import simplification_pronunciation
 
 TEMPLATE_MAIN = {
@@ -42,6 +46,7 @@ def _reading(glyphs: dict, name: str) -> str | None:
     """The pronunciation a glyph shows, following references like a renderer."""
     for ref in glyphs.get(name, {}).get("references", []):
         target = ref["glyph"]
+        assert isinstance(target, str)
         if target.startswith("py:"):
             return target[3:]
         if target in glyphs:
@@ -58,12 +63,16 @@ def generated(request):
         FontConfig.get_config(font_type),
         CharacterDataManager(),
         mapping,
-        pinyin_generator=None,
+        pinyin_generator=None,  # ty: ignore[invalid-argument-type]
     )
     generator.set_pronunciation_glyphs_for_hanzi(_PinyinGlyphs())
 
     chars = {**COMPAT, **UNIFIED}
-    glyf = {mapping.convert_hanzi_to_cid(c): {"advanceWidth": 1000} for c in chars}
+    glyf: FontGlyphDict = {}
+    for c in chars:
+        cid = mapping.convert_hanzi_to_cid(c)
+        assert cid is not None, c
+        glyf[cid] = {"advanceWidth": 1000}
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
     glyphs = generator.generate_multiple_pronunciation_glyphs(glyf, metrics)
     return mapping, glyphs

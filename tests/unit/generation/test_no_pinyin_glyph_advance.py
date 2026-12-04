@@ -37,7 +37,7 @@ def generator_and_mapping():
         FontConfig.get_config(FontType.HANDWRITTEN),
         CharacterDataManager(),
         mapping,
-        pinyin_generator=None,
+        pinyin_generator=None,  # ty: ignore[invalid-argument-type]
     )
     generator.set_pronunciation_glyphs_for_hanzi(_PinyinGlyphs())
     return generator, mapping

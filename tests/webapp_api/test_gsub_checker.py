@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+from typing import Any, Dict
+
 from webapp.backend.services import gsub_checker
 
 # Synthetic table mirroring the generator's structure:
 #   A after B  -> A.ss02 (context rule, rclt_0)
 #   "AC"       -> A.ss03, except when preceded by B (ignore, rclt_2)
-TABLE = {
+TABLE: Dict[str, Any] = {
     "lookupOrder": [
         "lookup_rclt_0",
         "lookup_sub2",

@@ -3,22 +3,28 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pytest
 
 from src.refactored.config.font_config import FontConfig, FontType
-from src.refactored.generation.glyph_manager import PinyinGlyphGenerator
+from src.refactored.generation.glyph_manager import (
+    FontGlyphDict,
+    PinyinGlyphGenerator,
+)
 from src.refactored.utils.pinyin_utils import simplification_pronunciation
 from webapp.backend.schemas import (
     CanvasModel,
     HanziCanvasModel,
     PinyinCanvasModel,
+    Project,
 )
 from webapp.backend.services.preview_composer import _pinyin_references
 
 HANZI_WIDTH = 1000.0
 HANZI_HEIGHT = 1000.0
 
-ALPHABET_GLYPHS = {
+ALPHABET_GLYPHS: FontGlyphDict = {
     name: {"advanceWidth": 500.0, "advanceHeight": 1000.0}
     for name in [
         "py_alphabet_n",
@@ -67,7 +73,9 @@ def reference_from_production(pronunciation: str) -> list:
         all_pronunciations={pronunciation},
     )
     simplified = simplification_pronunciation(pronunciation)
-    return list(generator.get_pronunciation_glyphs()[simplified]["references"])
+    references = generator.get_pronunciation_glyphs()[simplified]["references"]
+    assert isinstance(references, list)
+    return list(references)
 
 
 class _FakeProject:
@@ -90,7 +98,7 @@ def test_preview_references_match_production(pronunciation: str):
         HANZI_WIDTH,
         HANZI_HEIGHT,
         canvas,
-        _FakeProject(canvas),
+        cast(Project, _FakeProject(canvas)),
         ALPHABET_GLYPHS,
     )
     production_refs = reference_from_production(pronunciation)
