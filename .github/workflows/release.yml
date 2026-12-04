@@ -82,6 +82,22 @@ jobs:
             exit 1
           fi
 
+      # The release pull request is opened with GITHUB_TOKEN, so no workflow
+      # runs on it: this is the first run of the tests at the released
+      # version. A failure leaves the release a draft without fonts.
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install the project with development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run unit tests at the released version
+        run: PYTHONPATH=src python -m pytest tests/unit/ -q
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -102,14 +118,8 @@ jobs:
 
       # Stops the job before the release is published: a font with a missing
       # reading or an unparseable GSUB stays a draft without fonts.
-      - name: Set up Python 3.11 for the built-font check
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-
       - name: Install built-font check dependencies
         run: |
-          python -m pip install --upgrade pip
           # uharfbuzz below 0.56.3 mis-shapes fonts over 32,768 glyphs
           pip install fonttools 'uharfbuzz>=0.56.3' pytest
 
