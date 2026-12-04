@@ -1,6 +1,186 @@
 {
   "known": [
     {
+      "check": "geometry/advance-matches-base",
+      "subject": "佧"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "俦"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "偌"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "偻"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "僭"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "刖"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "吨"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "咕"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "啡"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "啤"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "喝"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "圈"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "妯"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "姚"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "婆"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "岢"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "望"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "柒"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "浞"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "涑"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "滟"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "炖"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "烊"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "砧"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "篼"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "纠"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "纯"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "聃"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "肤"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "肫"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "舯"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "蚜"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "蛑"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "蜀"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "蜡"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "诒"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "询"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "踌"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "迓"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "铂"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "饨"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "髡"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "鲌"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "鼙"
+    },
+    {
+      "check": "geometry/advance-matches-base",
+      "subject": "𬣞"
+    },
+    {
       "check": "geometry/centered",
       "subject": "㑇"
     },
@@ -562,10 +742,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "他"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "仗"
     },
     {
@@ -671,10 +847,6 @@
     {
       "check": "geometry/centered",
       "subject": "伓"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "伔"
     },
     {
       "check": "geometry/centered",
@@ -1542,10 +1714,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "僁"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "僄"
     },
     {
@@ -1810,10 +1978,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "克"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "兌"
     },
     {
@@ -1851,14 +2015,6 @@
     {
       "check": "geometry/centered",
       "subject": "兢"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "兣"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "入"
     },
     {
       "check": "geometry/centered",
@@ -1942,14 +2098,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "冊"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "册"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "再"
     },
     {
@@ -2027,10 +2175,6 @@
     {
       "check": "geometry/centered",
       "subject": "冷"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "冹"
     },
     {
       "check": "geometry/centered",
@@ -2159,10 +2303,6 @@
     {
       "check": "geometry/centered",
       "subject": "刈"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "刉"
     },
     {
       "check": "geometry/centered",
@@ -2426,10 +2566,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "务"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "劢"
     },
     {
@@ -2570,10 +2706,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "匊"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "匑"
     },
     {
@@ -2627,10 +2759,6 @@
     {
       "check": "geometry/centered",
       "subject": "匷"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "匹"
     },
     {
       "check": "geometry/centered",
@@ -2723,10 +2851,6 @@
     {
       "check": "geometry/centered",
       "subject": "卷"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "卺"
     },
     {
       "check": "geometry/centered",
@@ -2838,10 +2962,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "叔"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "叕"
     },
     {
@@ -2855,10 +2975,6 @@
     {
       "check": "geometry/centered",
       "subject": "变"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "叚"
     },
     {
       "check": "geometry/centered",
@@ -2971,10 +3087,6 @@
     {
       "check": "geometry/centered",
       "subject": "吤"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "吨"
     },
     {
       "check": "geometry/centered",
@@ -3114,10 +3226,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "呱"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "呲"
     },
     {
@@ -3170,10 +3278,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "咔"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "咙"
     },
     {
@@ -3195,10 +3299,6 @@
     {
       "check": "geometry/centered",
       "subject": "咣"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "咤"
     },
     {
       "check": "geometry/centered",
@@ -3235,10 +3335,6 @@
     {
       "check": "geometry/centered",
       "subject": "咯"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "咰"
     },
     {
       "check": "geometry/centered",
@@ -3427,10 +3523,6 @@
     {
       "check": "geometry/centered",
       "subject": "唑"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "唒"
     },
     {
       "check": "geometry/centered",
@@ -3946,19 +4038,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "噁"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "噅"
     },
     {
       "check": "geometry/centered",
       "subject": "噇"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "噊"
     },
     {
       "check": "geometry/centered",
@@ -4051,10 +4135,6 @@
     {
       "check": "geometry/centered",
       "subject": "嚁"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "嚂"
     },
     {
       "check": "geometry/centered",
@@ -4254,10 +4334,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "圙"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "圚"
     },
     {
@@ -4371,10 +4447,6 @@
     {
       "check": "geometry/centered",
       "subject": "坜"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "坞"
     },
     {
       "check": "geometry/centered",
@@ -4550,10 +4622,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "埚"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "埝"
     },
     {
@@ -4599,10 +4667,6 @@
     {
       "check": "geometry/centered",
       "subject": "埰"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "埱"
     },
     {
       "check": "geometry/centered",
@@ -4678,10 +4742,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "堐"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "堑"
     },
     {
@@ -4747,10 +4807,6 @@
     {
       "check": "geometry/centered",
       "subject": "堹"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "堻"
     },
     {
       "check": "geometry/centered",
@@ -4843,10 +4899,6 @@
     {
       "check": "geometry/centered",
       "subject": "塣"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "塤"
     },
     {
       "check": "geometry/centered",
@@ -5030,10 +5082,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "壎"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "壏"
     },
     {
@@ -5190,15 +5238,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "夺"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "夼"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "奀"
     },
     {
       "check": "geometry/centered",
@@ -5219,10 +5259,6 @@
     {
       "check": "geometry/centered",
       "subject": "奉"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "奋"
     },
     {
       "check": "geometry/centered",
@@ -5271,10 +5307,6 @@
     {
       "check": "geometry/centered",
       "subject": "奭"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "奮"
     },
     {
       "check": "geometry/centered",
@@ -5422,10 +5454,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "妺"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "妻"
     },
     {
@@ -5451,10 +5479,6 @@
     {
       "check": "geometry/centered",
       "subject": "姈"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "始"
     },
     {
       "check": "geometry/centered",
@@ -5523,10 +5547,6 @@
     {
       "check": "geometry/centered",
       "subject": "姪"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "姬"
     },
     {
       "check": "geometry/centered",
@@ -5890,15 +5910,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "媪"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "媯"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "媰"
     },
     {
       "check": "geometry/centered",
@@ -5927,10 +5939,6 @@
     {
       "check": "geometry/centered",
       "subject": "媺"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "媼"
     },
     {
       "check": "geometry/centered",
@@ -6242,10 +6250,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "孚"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "孛"
     },
     {
@@ -6315,10 +6319,6 @@
     {
       "check": "geometry/centered",
       "subject": "宁"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "它"
     },
     {
       "check": "geometry/centered",
@@ -6602,10 +6602,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "尕"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "尖"
     },
     {
@@ -6642,10 +6638,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "尬"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "尰"
     },
     {
@@ -6654,19 +6646,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "尴"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "尷"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "尸"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "尺"
     },
     {
       "check": "geometry/centered",
@@ -6902,10 +6882,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "峎"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "峐"
     },
     {
@@ -7011,10 +6987,6 @@
     {
       "check": "geometry/centered",
       "subject": "崔"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "崖"
     },
     {
       "check": "geometry/centered",
@@ -7150,10 +7122,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "嵨"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "嵩"
     },
     {
@@ -7255,10 +7223,6 @@
     {
       "check": "geometry/centered",
       "subject": "嶰"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "嶱"
     },
     {
       "check": "geometry/centered",
@@ -7391,10 +7355,6 @@
     {
       "check": "geometry/centered",
       "subject": "巷"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "巹"
     },
     {
       "check": "geometry/centered",
@@ -7539,10 +7499,6 @@
     {
       "check": "geometry/centered",
       "subject": "幀"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "幁"
     },
     {
       "check": "geometry/centered",
@@ -7871,10 +7827,6 @@
     {
       "check": "geometry/centered",
       "subject": "廧"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "廨"
     },
     {
       "check": "geometry/centered",
@@ -8530,10 +8482,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "怷"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "总"
     },
     {
@@ -8687,10 +8635,6 @@
     {
       "check": "geometry/centered",
       "subject": "悉"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "悊"
     },
     {
       "check": "geometry/centered",
@@ -9010,10 +8954,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "愬"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "愭"
     },
     {
@@ -9294,10 +9234,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "懒"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "懘"
     },
     {
@@ -9522,10 +9458,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "扆"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "扇"
     },
     {
@@ -9586,10 +9518,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "扩"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "扬"
     },
     {
@@ -9635,10 +9563,6 @@
     {
       "check": "geometry/centered",
       "subject": "抉"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "把"
     },
     {
       "check": "geometry/centered",
@@ -9718,10 +9642,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "抾"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "拂"
     },
     {
@@ -9791,10 +9711,6 @@
     {
       "check": "geometry/centered",
       "subject": "拜"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "拟"
     },
     {
       "check": "geometry/centered",
@@ -9926,10 +9842,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "挠"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "挡"
     },
     {
@@ -10050,10 +9962,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "捙"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "捚"
     },
     {
@@ -10158,10 +10066,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "掖"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "掘"
     },
     {
@@ -10203,10 +10107,6 @@
     {
       "check": "geometry/centered",
       "subject": "掫"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "掬"
     },
     {
       "check": "geometry/centered",
@@ -10306,10 +10206,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "揗"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "揘"
     },
     {
@@ -10334,10 +10230,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "揤"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "揥"
     },
     {
@@ -10355,10 +10247,6 @@
     {
       "check": "geometry/centered",
       "subject": "揮"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "揯"
     },
     {
       "check": "geometry/centered",
@@ -10407,10 +10295,6 @@
     {
       "check": "geometry/centered",
       "subject": "搌"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "搐"
     },
     {
       "check": "geometry/centered",
@@ -10471,14 +10355,6 @@
     {
       "check": "geometry/centered",
       "subject": "搷"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "搹"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "携"
     },
     {
       "check": "geometry/centered",
@@ -10583,10 +10459,6 @@
     {
       "check": "geometry/centered",
       "subject": "摭"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "摮"
     },
     {
       "check": "geometry/centered",
@@ -10722,10 +10594,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "撷"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "撺"
     },
     {
@@ -10782,14 +10650,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "擖"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "擗"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "擘"
     },
     {
@@ -10803,10 +10663,6 @@
     {
       "check": "geometry/centered",
       "subject": "擤"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "擬"
     },
     {
       "check": "geometry/centered",
@@ -10827,10 +10683,6 @@
     {
       "check": "geometry/centered",
       "subject": "擴"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "擷"
     },
     {
       "check": "geometry/centered",
@@ -10903,10 +10755,6 @@
     {
       "check": "geometry/centered",
       "subject": "攛"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "攜"
     },
     {
       "check": "geometry/centered",
@@ -10986,10 +10834,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "敆"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "效"
     },
     {
@@ -11007,10 +10851,6 @@
     {
       "check": "geometry/centered",
       "subject": "救"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "敓"
     },
     {
       "check": "geometry/centered",
@@ -11131,10 +10971,6 @@
     {
       "check": "geometry/centered",
       "subject": "斐"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "斔"
     },
     {
       "check": "geometry/centered",
@@ -11358,10 +11194,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "昙"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "昜"
     },
     {
@@ -11578,10 +11410,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "暂"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "暄"
     },
     {
@@ -11595,10 +11423,6 @@
     {
       "check": "geometry/centered",
       "subject": "暉"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "暊"
     },
     {
       "check": "geometry/centered",
@@ -11654,10 +11478,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "暫"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "暰"
     },
     {
@@ -11699,10 +11519,6 @@
     {
       "check": "geometry/centered",
       "subject": "曆"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "曇"
     },
     {
       "check": "geometry/centered",
@@ -11782,15 +11598,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "曳"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "更"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "曼"
     },
     {
       "check": "geometry/centered",
@@ -11891,10 +11699,6 @@
     {
       "check": "geometry/centered",
       "subject": "未"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "朮"
     },
     {
       "check": "geometry/centered",
@@ -12142,10 +11946,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "枹"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "枻"
     },
     {
@@ -12163,10 +11963,6 @@
     {
       "check": "geometry/centered",
       "subject": "柅"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "柉"
     },
     {
       "check": "geometry/centered",
@@ -12231,10 +12027,6 @@
     {
       "check": "geometry/centered",
       "subject": "柩"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "柫"
     },
     {
       "check": "geometry/centered",
@@ -12379,10 +12171,6 @@
     {
       "check": "geometry/centered",
       "subject": "栴"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "栵"
     },
     {
       "check": "geometry/centered",
@@ -12598,10 +12386,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "梜"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "條"
     },
     {
@@ -12638,15 +12422,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "梮"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "梯"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "械"
     },
     {
       "check": "geometry/centered",
@@ -12755,10 +12531,6 @@
     {
       "check": "geometry/centered",
       "subject": "棣"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "棤"
     },
     {
       "check": "geometry/centered",
@@ -12903,10 +12675,6 @@
     {
       "check": "geometry/centered",
       "subject": "椴"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "椵"
     },
     {
       "check": "geometry/centered",
@@ -13634,10 +13402,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "櫱"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "櫳"
     },
     {
@@ -13790,10 +13554,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "歖"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "歙"
     },
     {
@@ -13894,10 +13654,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "殙"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "殟"
     },
     {
@@ -13955,10 +13711,6 @@
     {
       "check": "geometry/centered",
       "subject": "殿"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "毀"
     },
     {
       "check": "geometry/centered",
@@ -14083,10 +13835,6 @@
     {
       "check": "geometry/centered",
       "subject": "氅"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "氆"
     },
     {
       "check": "geometry/centered",
@@ -14259,10 +14007,6 @@
     {
       "check": "geometry/centered",
       "subject": "汥"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "汦"
     },
     {
       "check": "geometry/centered",
@@ -14454,10 +14198,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "泃"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "泄"
     },
     {
@@ -14626,10 +14366,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "洠"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "洢"
     },
     {
@@ -14714,10 +14450,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "浀"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "浂"
     },
     {
@@ -14799,10 +14531,6 @@
     {
       "check": "geometry/centered",
       "subject": "浪"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "浬"
     },
     {
       "check": "geometry/centered",
@@ -14942,10 +14670,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "液"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "涳"
     },
     {
@@ -15002,10 +14726,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "淑"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "淒"
     },
     {
@@ -15031,10 +14751,6 @@
     {
       "check": "geometry/centered",
       "subject": "淚"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "淛"
     },
     {
       "check": "geometry/centered",
@@ -15546,15 +15262,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "滠"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "滢"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "滥"
     },
     {
       "check": "geometry/centered",
@@ -15563,10 +15271,6 @@
     {
       "check": "geometry/centered",
       "subject": "滧"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "滨"
     },
     {
       "check": "geometry/centered",
@@ -15683,10 +15387,6 @@
     {
       "check": "geometry/centered",
       "subject": "漦"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "漧"
     },
     {
       "check": "geometry/centered",
@@ -16103,10 +15803,6 @@
     {
       "check": "geometry/centered",
       "subject": "濰"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "濱"
     },
     {
       "check": "geometry/centered",
@@ -16610,10 +16306,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "焂"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "焆"
     },
     {
@@ -16635,10 +16327,6 @@
     {
       "check": "geometry/centered",
       "subject": "焙"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "焞"
     },
     {
       "check": "geometry/centered",
@@ -16926,10 +16614,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "燅"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "燆"
     },
     {
@@ -17098,10 +16782,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "爻"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "爽"
     },
     {
@@ -17146,10 +16826,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "牠"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "牡"
     },
     {
@@ -17159,10 +16835,6 @@
     {
       "check": "geometry/centered",
       "subject": "牥"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "牦"
     },
     {
       "check": "geometry/centered",
@@ -17334,14 +17006,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "犮"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "犵"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "状"
     },
     {
@@ -17407,10 +17071,6 @@
     {
       "check": "geometry/centered",
       "subject": "狒"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "狔"
     },
     {
       "check": "geometry/centered",
@@ -17526,10 +17186,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "猎"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "猏"
     },
     {
@@ -17630,10 +17286,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "獌"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "獍"
     },
     {
@@ -17718,19 +17370,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "獲"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "獳"
     },
     {
       "check": "geometry/centered",
       "subject": "獴"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "獵"
     },
     {
       "check": "geometry/centered",
@@ -17850,10 +17494,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "玭"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "玮"
     },
     {
@@ -17894,10 +17534,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "玺"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "玼"
     },
     {
@@ -17915,10 +17551,6 @@
     {
       "check": "geometry/centered",
       "subject": "珇"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "珉"
     },
     {
       "check": "geometry/centered",
@@ -18034,10 +17666,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "珿"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "琁"
     },
     {
@@ -18083,10 +17711,6 @@
     {
       "check": "geometry/centered",
       "subject": "琛"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "琝"
     },
     {
       "check": "geometry/centered",
@@ -18158,10 +17782,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "瑁"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "瑂"
     },
     {
@@ -18191,10 +17811,6 @@
     {
       "check": "geometry/centered",
       "subject": "瑍"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "瑎"
     },
     {
       "check": "geometry/centered",
@@ -18279,10 +17895,6 @@
     {
       "check": "geometry/centered",
       "subject": "瑲"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "瑳"
     },
     {
       "check": "geometry/centered",
@@ -18374,10 +17986,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "璭"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "璯"
     },
     {
@@ -18399,10 +18007,6 @@
     {
       "check": "geometry/centered",
       "subject": "璺"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "璽"
     },
     {
       "check": "geometry/centered",
@@ -18751,10 +18355,6 @@
     {
       "check": "geometry/centered",
       "subject": "畾"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "畿"
     },
     {
       "check": "geometry/centered",
@@ -19182,10 +18782,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "癖"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "癗"
     },
     {
@@ -19514,10 +19110,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "眣"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "眥"
     },
     {
@@ -19582,10 +19174,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "眽"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "眾"
     },
     {
@@ -19611,10 +19199,6 @@
     {
       "check": "geometry/centered",
       "subject": "睊"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "睌"
     },
     {
       "check": "geometry/centered",
@@ -19647,14 +19231,6 @@
     {
       "check": "geometry/centered",
       "subject": "睖"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "睙"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "睚"
     },
     {
       "check": "geometry/centered",
@@ -19719,10 +19295,6 @@
     {
       "check": "geometry/centered",
       "subject": "睿"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "瞃"
     },
     {
       "check": "geometry/centered",
@@ -19894,14 +19466,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "矢"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "矣"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "知"
     },
     {
@@ -19938,15 +19502,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "石"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "矶"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "矺"
     },
     {
       "check": "geometry/centered",
@@ -20070,10 +19626,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "硃"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "硅"
     },
     {
@@ -20179,10 +19731,6 @@
     {
       "check": "geometry/centered",
       "subject": "碇"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "碈"
     },
     {
       "check": "geometry/centered",
@@ -20854,10 +20402,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "秮"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "积"
     },
     {
@@ -21066,10 +20610,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "穫"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "穬"
     },
     {
@@ -21214,10 +20754,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "窳"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "窴"
     },
     {
@@ -21331,10 +20867,6 @@
     {
       "check": "geometry/centered",
       "subject": "笅"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "笉"
     },
     {
       "check": "geometry/centered",
@@ -21570,19 +21102,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "箑"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "箕"
     },
     {
       "check": "geometry/centered",
       "subject": "算"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "箘"
     },
     {
       "check": "geometry/centered",
@@ -21603,14 +21127,6 @@
     {
       "check": "geometry/centered",
       "subject": "箢"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "箤"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "箦"
     },
     {
       "check": "geometry/centered",
@@ -21902,10 +21418,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "籓"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "籗"
     },
     {
@@ -21962,14 +21474,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "籹"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "籺"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "类"
     },
     {
@@ -21987,10 +21491,6 @@
     {
       "check": "geometry/centered",
       "subject": "粊"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "粍"
     },
     {
       "check": "geometry/centered",
@@ -22094,10 +21594,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "糑"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "糒"
     },
     {
@@ -22178,10 +21674,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "紇"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "紈"
     },
     {
@@ -22223,10 +21715,6 @@
     {
       "check": "geometry/centered",
       "subject": "紡"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "索"
     },
     {
       "check": "geometry/centered",
@@ -22570,10 +22058,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "緁"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "緂"
     },
     {
@@ -22654,15 +22138,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "緰"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "緲"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "緳"
     },
     {
       "check": "geometry/centered",
@@ -22675,10 +22151,6 @@
     {
       "check": "geometry/centered",
       "subject": "緹"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "緺"
     },
     {
       "check": "geometry/centered",
@@ -22826,10 +22298,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "繂"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "繃"
     },
     {
@@ -22847,10 +22315,6 @@
     {
       "check": "geometry/centered",
       "subject": "繈"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "繉"
     },
     {
       "check": "geometry/centered",
@@ -22919,10 +22383,6 @@
     {
       "check": "geometry/centered",
       "subject": "繰"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "繲"
     },
     {
       "check": "geometry/centered",
@@ -23022,10 +22482,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "纠"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "红"
     },
     {
@@ -23035,10 +22491,6 @@
     {
       "check": "geometry/centered",
       "subject": "纤"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "纥"
     },
     {
       "check": "geometry/centered",
@@ -23070,10 +22522,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "纱"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "纲"
     },
     {
@@ -23102,10 +22550,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "绁"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "练"
     },
     {
@@ -23127,10 +22571,6 @@
     {
       "check": "geometry/centered",
       "subject": "绉"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "绋"
     },
     {
       "check": "geometry/centered",
@@ -23211,14 +22651,6 @@
     {
       "check": "geometry/centered",
       "subject": "绤"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "绥"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "绦"
     },
     {
       "check": "geometry/centered",
@@ -23358,10 +22790,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "缛"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "缜"
     },
     {
@@ -23494,10 +22922,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "罞"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "罡"
     },
     {
@@ -23599,10 +23023,6 @@
     {
       "check": "geometry/centered",
       "subject": "羌"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "羍"
     },
     {
       "check": "geometry/centered",
@@ -23730,10 +23150,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "翇"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "翊"
     },
     {
@@ -23750,10 +23166,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "翏"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "翐"
     },
     {
@@ -23767,10 +23179,6 @@
     {
       "check": "geometry/centered",
       "subject": "翕"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "翗"
     },
     {
       "check": "geometry/centered",
@@ -23831,10 +23239,6 @@
     {
       "check": "geometry/centered",
       "subject": "翬"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "翮"
     },
     {
       "check": "geometry/centered",
@@ -23994,10 +23398,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "聜"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "聝"
     },
     {
@@ -24114,10 +23514,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "肟"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "肠"
     },
     {
@@ -24150,15 +23546,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "肯"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "肱"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "肴"
     },
     {
       "check": "geometry/centered",
@@ -24198,10 +23586,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "胁"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "胂"
     },
     {
@@ -24211,10 +23595,6 @@
     {
       "check": "geometry/centered",
       "subject": "胄"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "胆"
     },
     {
       "check": "geometry/centered",
@@ -24418,10 +23798,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "脟"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "脡"
     },
     {
@@ -24511,10 +23887,6 @@
     {
       "check": "geometry/centered",
       "subject": "腊"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "腋"
     },
     {
       "check": "geometry/centered",
@@ -24750,10 +24122,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "膹"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "膺"
     },
     {
@@ -24818,10 +24186,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "臜"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "臟"
     },
     {
@@ -24831,10 +24195,6 @@
     {
       "check": "geometry/centered",
       "subject": "臡"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "臢"
     },
     {
       "check": "geometry/centered",
@@ -24979,10 +24339,6 @@
     {
       "check": "geometry/centered",
       "subject": "舲"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "舳"
     },
     {
       "check": "geometry/centered",
@@ -25162,10 +24518,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "芏"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "芒"
     },
     {
@@ -25242,10 +24594,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "芸"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "芾"
     },
     {
@@ -25258,10 +24606,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "苂"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "苄"
     },
     {
@@ -25271,10 +24615,6 @@
     {
       "check": "geometry/centered",
       "subject": "苈"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "苉"
     },
     {
       "check": "geometry/centered",
@@ -25342,10 +24682,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "苨"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "苪"
     },
     {
@@ -25379,10 +24715,6 @@
     {
       "check": "geometry/centered",
       "subject": "茁"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "茇"
     },
     {
       "check": "geometry/centered",
@@ -25630,10 +24962,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "药"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "荴"
     },
     {
@@ -25722,10 +25050,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "莥"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "莦"
     },
     {
@@ -25759,10 +25083,6 @@
     {
       "check": "geometry/centered",
       "subject": "莶"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "获"
     },
     {
       "check": "geometry/centered",
@@ -25894,14 +25214,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "菻"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "菽"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "菾"
     },
     {
@@ -25943,10 +25255,6 @@
     {
       "check": "geometry/centered",
       "subject": "萎"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "萐"
     },
     {
       "check": "geometry/centered",
@@ -26142,10 +25450,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蒆"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蒇"
     },
     {
@@ -26319,10 +25623,6 @@
     {
       "check": "geometry/centered",
       "subject": "蓥"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蓦"
     },
     {
       "check": "geometry/centered",
@@ -26534,10 +25834,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蕓"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蕙"
     },
     {
@@ -26599,10 +25895,6 @@
     {
       "check": "geometry/centered",
       "subject": "蕲"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蕴"
     },
     {
       "check": "geometry/centered",
@@ -26706,19 +25998,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "薢"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "薦"
     },
     {
       "check": "geometry/centered",
       "subject": "薨"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "薮"
     },
     {
       "check": "geometry/centered",
@@ -26806,10 +26090,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "藒"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "藓"
     },
     {
@@ -26854,10 +26134,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "藪"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "藬"
     },
     {
@@ -26882,10 +26158,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "藽"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "藾"
     },
     {
@@ -26902,15 +26174,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蘊"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蘋"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蘖"
     },
     {
       "check": "geometry/centered",
@@ -26943,10 +26207,6 @@
     {
       "check": "geometry/centered",
       "subject": "蘢"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蘤"
     },
     {
       "check": "geometry/centered",
@@ -27063,10 +26323,6 @@
     {
       "check": "geometry/centered",
       "subject": "虩"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "虪"
     },
     {
       "check": "geometry/centered",
@@ -27246,10 +26502,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蛊"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蛎"
     },
     {
@@ -27319,10 +26571,6 @@
     {
       "check": "geometry/centered",
       "subject": "蛭"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蛰"
     },
     {
       "check": "geometry/centered",
@@ -27522,15 +26770,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蝎"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蝏"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蝐"
     },
     {
       "check": "geometry/centered",
@@ -27778,10 +27018,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蟄"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蟆"
     },
     {
@@ -27954,10 +27190,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "蠠"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "蠡"
     },
     {
@@ -27991,10 +27223,6 @@
     {
       "check": "geometry/centered",
       "subject": "蠰"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蠱"
     },
     {
       "check": "geometry/centered",
@@ -28158,10 +27386,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "袉"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "袋"
     },
     {
@@ -28179,10 +27403,6 @@
     {
       "check": "geometry/centered",
       "subject": "袘"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "袚"
     },
     {
       "check": "geometry/centered",
@@ -28362,19 +27582,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "褁"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "褅"
     },
     {
       "check": "geometry/centered",
       "subject": "褆"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "褉"
     },
     {
       "check": "geometry/centered",
@@ -28518,10 +27730,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "襡"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "襢"
     },
     {
@@ -28531,10 +27739,6 @@
     {
       "check": "geometry/centered",
       "subject": "襦"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "襩"
     },
     {
       "check": "geometry/centered",
@@ -28766,14 +27970,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "触"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "觨"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "觬"
     },
     {
@@ -28799,10 +27995,6 @@
     {
       "check": "geometry/centered",
       "subject": "觶"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "觸"
     },
     {
       "check": "geometry/centered",
@@ -28899,10 +28091,6 @@
     {
       "check": "geometry/centered",
       "subject": "詀"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "詄"
     },
     {
       "check": "geometry/centered",
@@ -29206,10 +28394,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "諙"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "諞"
     },
     {
@@ -29314,10 +28498,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "謑"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "謒"
     },
     {
@@ -29390,10 +28570,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "謺"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "謻"
     },
     {
@@ -29447,10 +28623,6 @@
     {
       "check": "geometry/centered",
       "subject": "譝"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "譠"
     },
     {
       "check": "geometry/centered",
@@ -29654,10 +28826,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "诋"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "诌"
     },
     {
@@ -29770,10 +28938,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "诹"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "诼"
     },
     {
@@ -29878,10 +29042,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "谮"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "谯"
     },
     {
@@ -29903,10 +29063,6 @@
     {
       "check": "geometry/centered",
       "subject": "谹"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "谻"
     },
     {
       "check": "geometry/centered",
@@ -30034,10 +29190,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "貏"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "貒"
     },
     {
@@ -30071,10 +29223,6 @@
     {
       "check": "geometry/centered",
       "subject": "貢"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "貣"
     },
     {
       "check": "geometry/centered",
@@ -30494,10 +29642,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "赣"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "赤"
     },
     {
@@ -30798,19 +29942,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "踀"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "踃"
     },
     {
       "check": "geometry/centered",
       "subject": "踅"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "踆"
     },
     {
       "check": "geometry/centered",
@@ -30855,10 +29991,6 @@
     {
       "check": "geometry/centered",
       "subject": "踕"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "踘"
     },
     {
       "check": "geometry/centered",
@@ -30979,10 +30111,6 @@
     {
       "check": "geometry/centered",
       "subject": "蹎"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "蹔"
     },
     {
       "check": "geometry/centered",
@@ -31126,10 +30254,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "躤"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "躥"
     },
     {
@@ -31159,10 +30283,6 @@
     {
       "check": "geometry/centered",
       "subject": "躺"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "軋"
     },
     {
       "check": "geometry/centered",
@@ -31263,10 +30383,6 @@
     {
       "check": "geometry/centered",
       "subject": "輊"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "輋"
     },
     {
       "check": "geometry/centered",
@@ -31378,10 +30494,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "轄"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "轅"
     },
     {
@@ -31442,10 +30554,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "轧"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "轩"
     },
     {
@@ -31479,10 +30587,6 @@
     {
       "check": "geometry/centered",
       "subject": "轹"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "轺"
     },
     {
       "check": "geometry/centered",
@@ -31567,10 +30671,6 @@
     {
       "check": "geometry/centered",
       "subject": "辕"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "辖"
     },
     {
       "check": "geometry/centered",
@@ -31679,10 +30779,6 @@
     {
       "check": "geometry/centered",
       "subject": "迕"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "迖"
     },
     {
       "check": "geometry/centered",
@@ -32118,10 +31214,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "郃"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "郄"
     },
     {
@@ -32286,10 +31378,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鄙"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鄛"
     },
     {
@@ -32370,10 +31458,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "酂"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "酃"
     },
     {
@@ -32387,10 +31471,6 @@
     {
       "check": "geometry/centered",
       "subject": "酆"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "酇"
     },
     {
       "check": "geometry/centered",
@@ -32475,10 +31555,6 @@
     {
       "check": "geometry/centered",
       "subject": "酹"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "酺"
     },
     {
       "check": "geometry/centered",
@@ -32758,10 +31834,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鈗"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鈚"
     },
     {
@@ -32867,10 +31939,6 @@
     {
       "check": "geometry/centered",
       "subject": "鉛"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鉞"
     },
     {
       "check": "geometry/centered",
@@ -32982,10 +32050,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "銢"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "銣"
     },
     {
@@ -33050,10 +32114,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鋎"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鋐"
     },
     {
@@ -33075,10 +32135,6 @@
     {
       "check": "geometry/centered",
       "subject": "鋗"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鋘"
     },
     {
       "check": "geometry/centered",
@@ -33210,10 +32266,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "錤"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "錧"
     },
     {
@@ -33282,19 +32334,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鍙"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鍚"
     },
     {
       "check": "geometry/centered",
       "subject": "鍛"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鍜"
     },
     {
       "check": "geometry/centered",
@@ -33311,10 +32355,6 @@
     {
       "check": "geometry/centered",
       "subject": "鍣"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鍥"
     },
     {
       "check": "geometry/centered",
@@ -33474,10 +32514,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鏀"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鏃"
     },
     {
@@ -33570,10 +32606,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鏻"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鏾"
     },
     {
@@ -33615,10 +32647,6 @@
     {
       "check": "geometry/centered",
       "subject": "鐐"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鐑"
     },
     {
       "check": "geometry/centered",
@@ -33670,15 +32698,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鐵"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鐶"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鐹"
     },
     {
       "check": "geometry/centered",
@@ -33747,10 +32767,6 @@
     {
       "check": "geometry/centered",
       "subject": "鑨"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鑭"
     },
     {
       "check": "geometry/centered",
@@ -33854,10 +32870,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "钚"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "钛"
     },
     {
@@ -33871,10 +32883,6 @@
     {
       "check": "geometry/centered",
       "subject": "钟"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "钠"
     },
     {
       "check": "geometry/centered",
@@ -33906,10 +32914,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "钮"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "钱"
     },
     {
@@ -33926,23 +32930,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "钺"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "钻"
     },
     {
       "check": "geometry/centered",
       "subject": "钿"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "铀"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "铁"
     },
     {
       "check": "geometry/centered",
@@ -33963,10 +32955,6 @@
     {
       "check": "geometry/centered",
       "subject": "铉"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "铊"
     },
     {
       "check": "geometry/centered",
@@ -34023,10 +33011,6 @@
     {
       "check": "geometry/centered",
       "subject": "铫"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "铬"
     },
     {
       "check": "geometry/centered",
@@ -34106,23 +33090,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "锓"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "锔"
     },
     {
       "check": "geometry/centered",
       "subject": "锖"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "锗"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "锘"
     },
     {
       "check": "geometry/centered",
@@ -34179,10 +33151,6 @@
     {
       "check": "geometry/centered",
       "subject": "锱"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "锲"
     },
     {
       "check": "geometry/centered",
@@ -34294,10 +33262,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "镞"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "镡"
     },
     {
@@ -34311,10 +33275,6 @@
     {
       "check": "geometry/centered",
       "subject": "镦"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "镧"
     },
     {
       "check": "geometry/centered",
@@ -34363,10 +33323,6 @@
     {
       "check": "geometry/centered",
       "subject": "長"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "镼"
     },
     {
       "check": "geometry/centered",
@@ -34598,10 +33554,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "阂"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "阆"
     },
     {
@@ -34623,10 +33575,6 @@
     {
       "check": "geometry/centered",
       "subject": "阐"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "阕"
     },
     {
       "check": "geometry/centered",
@@ -34722,10 +33670,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "陓"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "陔"
     },
     {
@@ -34762,10 +33706,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "陨"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "险"
     },
     {
@@ -34779,10 +33719,6 @@
     {
       "check": "geometry/centered",
       "subject": "陭"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "陱"
     },
     {
       "check": "geometry/centered",
@@ -34919,10 +33855,6 @@
     {
       "check": "geometry/centered",
       "subject": "隻"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "隼"
     },
     {
       "check": "geometry/centered",
@@ -35086,10 +34018,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "霒"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "霓"
     },
     {
@@ -35143,10 +34071,6 @@
     {
       "check": "geometry/centered",
       "subject": "霰"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "霵"
     },
     {
       "check": "geometry/centered",
@@ -35298,10 +34222,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鞔"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鞗"
     },
     {
@@ -35326,19 +34246,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鞠"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鞤"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鞥"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鞫"
     },
     {
       "check": "geometry/centered",
@@ -35355,10 +34263,6 @@
     {
       "check": "geometry/centered",
       "subject": "鞯"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鞲"
     },
     {
       "check": "geometry/centered",
@@ -35407,14 +34311,6 @@
     {
       "check": "geometry/centered",
       "subject": "韔"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "韕"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "韗"
     },
     {
       "check": "geometry/centered",
@@ -35538,10 +34434,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "頨"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "頩"
     },
     {
@@ -35622,19 +34514,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "顟"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "顠"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "顤"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "顩"
     },
     {
       "check": "geometry/centered",
@@ -35715,10 +34595,6 @@
     {
       "check": "geometry/centered",
       "subject": "颎"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "颏"
     },
     {
       "check": "geometry/centered",
@@ -35846,10 +34722,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "飒"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "飓"
     },
     {
@@ -35951,10 +34823,6 @@
     {
       "check": "geometry/centered",
       "subject": "餒"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "餚"
     },
     {
       "check": "geometry/centered",
@@ -36066,15 +34934,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "饡"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "饧"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "饨"
     },
     {
       "check": "geometry/centered",
@@ -36162,10 +35022,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "馜"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "馝"
     },
     {
@@ -36178,27 +35034,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "馧"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "馨"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "馫"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "馬"
     },
     {
       "check": "geometry/centered",
       "subject": "馮"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "馯"
     },
     {
       "check": "geometry/centered",
@@ -36570,10 +35410,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "驹"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "驿"
     },
     {
@@ -36690,10 +35526,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "骰"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "骱"
     },
     {
@@ -36703,10 +35535,6 @@
     {
       "check": "geometry/centered",
       "subject": "骴"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "骶"
     },
     {
       "check": "geometry/centered",
@@ -36910,14 +35738,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鬳"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鬵"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鬶"
     },
     {
@@ -36982,10 +35802,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "魕"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "魙"
     },
     {
@@ -37034,15 +35850,7 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鮒"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鮚"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鮛"
     },
     {
       "check": "geometry/centered",
@@ -37086,10 +35894,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鮵"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鮸"
     },
     {
@@ -37099,10 +35903,6 @@
     {
       "check": "geometry/centered",
       "subject": "鯁"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鯆"
     },
     {
       "check": "geometry/centered",
@@ -37262,10 +36062,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鰽"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鰾"
     },
     {
@@ -37283,10 +36079,6 @@
     {
       "check": "geometry/centered",
       "subject": "鱆"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鱊"
     },
     {
       "check": "geometry/centered",
@@ -37363,10 +36155,6 @@
     {
       "check": "geometry/centered",
       "subject": "鲇"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鲋"
     },
     {
       "check": "geometry/centered",
@@ -37586,14 +36374,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鳦"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鳩"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鳭"
     },
     {
@@ -37618,10 +36398,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鳹"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鳺"
     },
     {
@@ -37635,10 +36411,6 @@
     {
       "check": "geometry/centered",
       "subject": "鴃"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鴄"
     },
     {
       "check": "geometry/centered",
@@ -37679,10 +36451,6 @@
     {
       "check": "geometry/centered",
       "subject": "鴦"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鴩"
     },
     {
       "check": "geometry/centered",
@@ -37771,10 +36539,6 @@
     {
       "check": "geometry/centered",
       "subject": "鵰"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鵲"
     },
     {
       "check": "geometry/centered",
@@ -37874,10 +36638,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鶡"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鶢"
     },
     {
@@ -37967,10 +36727,6 @@
     {
       "check": "geometry/centered",
       "subject": "鷐"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鷑"
     },
     {
       "check": "geometry/centered",
@@ -38070,19 +36826,11 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "鸀"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "鸂"
     },
     {
       "check": "geometry/centered",
       "subject": "鸃"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鸄"
     },
     {
       "check": "geometry/centered",
@@ -38135,10 +36883,6 @@
     {
       "check": "geometry/centered",
       "subject": "鸟"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鸠"
     },
     {
       "check": "geometry/centered",
@@ -38227,10 +36971,6 @@
     {
       "check": "geometry/centered",
       "subject": "鹉"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "鹊"
     },
     {
       "check": "geometry/centered",
@@ -38406,14 +37146,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "麮"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "麴"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "麵"
     },
     {
@@ -38515,10 +37247,6 @@
     {
       "check": "geometry/centered",
       "subject": "黨"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "黫"
     },
     {
       "check": "geometry/centered",
@@ -38658,14 +37386,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "齂"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "齃"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "齆"
     },
     {
@@ -38735,10 +37455,6 @@
     {
       "check": "geometry/centered",
       "subject": "齲"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "齴"
     },
     {
       "check": "geometry/centered",
@@ -38815,6 +37531,10 @@
     {
       "check": "geometry/centered",
       "subject": "鿏"
+    },
+    {
+      "check": "geometry/centered",
+      "subject": "兀"
     },
     {
       "check": "geometry/centered",
@@ -39026,14 +37746,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "𫶇"
-    },
-    {
-      "check": "geometry/centered",
-      "subject": "𫷷"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "𬀩"
     },
     {
@@ -39095,6 +37807,10 @@
     {
       "check": "geometry/centered",
       "subject": "𬙋"
+    },
+    {
+      "check": "geometry/centered",
+      "subject": "𬜯"
     },
     {
       "check": "geometry/centered",
@@ -39166,10 +37882,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "𬭸"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "𬭼"
     },
     {
@@ -39226,10 +37938,6 @@
     },
     {
       "check": "geometry/centered",
-      "subject": "𬶮"
-    },
-    {
-      "check": "geometry/centered",
       "subject": "𬸣"
     },
     {
@@ -39239,6 +37947,598 @@
     {
       "check": "geometry/line-gap",
       "subject": "欸"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "㠇"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "䗴"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "享"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "寄"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "嶷"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "巖"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "差"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "廠"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "搞"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "敻"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "欓"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "氫"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "氰"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "瀇"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "瀼"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "焌"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "獷"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "璾"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "痏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "瘚"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "癯"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "磏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "笙"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "篢"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "簼"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "繫"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "罋"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "羕"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "羨"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "義"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "羹"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "翦"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "耩"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "耪"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "苣"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "茖"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "茵"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "荶"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "莖"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "莨"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "菫"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "菵"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "萋"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "葋"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "葌"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蒎"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蓁"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蓳"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蔏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蔨"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蕍"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蕥"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蕫"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "薀"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "薑"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "薔"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "薨"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蘊"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蘢"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蝗"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "螂"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "螳"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "衮"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "衾"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "裔"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "裨"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "裹"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "覬"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "覯"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "覲"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "覺"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "覿"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "觏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "觐"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "誏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "誥"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "諫"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "謇"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "謗"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "謦"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "譬"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "谏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "谤"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "踪"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "蹇"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "躋"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "轰"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "辯"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "遑"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "遧"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "遽"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "邀"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "醵"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "釀"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鎬"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "锩"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "镐"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "閶"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "集"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "雍"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "靓"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "顏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "颳"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "餃"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "饺"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "騁"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "騫"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "骋"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "骞"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "魄"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "魉"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "魍"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "魎"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鱆"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鲚"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鲭"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鳶"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鴣"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鴦"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鴿"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鵑"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鵙"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鵲"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鶺"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鶻"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鶼"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鷁"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鷹"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鸛"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鸢"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鸯"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鸹"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鹰"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鹲"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鹳"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鹴"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鹽"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "麇"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "麌"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "麴"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "黉"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "鼴"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "齊"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "齎"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "齏"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "齑"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "龄"
+    },
+    {
+      "check": "geometry/no-overlap",
+      "subject": "𬒈"
     }
   ]
 }
