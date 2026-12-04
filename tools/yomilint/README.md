@@ -97,15 +97,15 @@ python -m yomilint check FONT --spec SPEC --baseline known.json
 ```bash
 python -m yomilint baseline FONT --spec SPEC \
   --select geometry/centered --select geometry/line-gap \
-  --select geometry/no-overlap --select geometry/advance-matches-base -o known.json
+  --select geometry/no-overlap -o known.json
 ```
 
-Mengshen のリリース版は、`baselines/` に次の 4 種の指摘を登録してあります。`geometry/centered`
+Mengshen のリリース版は、`baselines/` に次の 3 種の指摘を登録してあります。`geometry/centered`
 （許容の 0.01 em を超える字母の置き方）、`geometry/line-gap`（横書きの本文ではほぼ現れない字との
 間隔。HanSerif は U+3031、Handwritten は U+0326）、`geometry/no-overlap`（Handwritten で拼音の
-下端が背の高い字に触れる 148 字。見た目の問題）、`geometry/advance-matches-base`（`.ss00` の送り幅が
-999 と 1000 でずれる 45 字。表示には出ない）です。どれも読みが出ない欠陥ではないので、登録しておき、
-読みの欠け（`coverage/`）、語句（`context/`）、GSUB が読めないこと（`format/`）は残して失敗にします。
+下端が背の高い字に触れる 148 字。見た目の問題）です。どれも読みが出ない欠陥ではないので、登録しておき、
+読みの欠け（`coverage/`）、語句（`context/`）、GSUB が読めないこと（`format/`）、送り幅のずれ
+（`geometry/advance-matches-base`）は残して失敗にします。
 2 つの書体は同じ仕様ファイルを使うので、`[ignore] path` ではなく `--baseline` で渡します。
 
 ```bash

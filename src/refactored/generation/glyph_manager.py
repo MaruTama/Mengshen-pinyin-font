@@ -471,6 +471,15 @@ class HanziGlyphGenerator:
             "references": [hanzi_ref.to_dict()],
         }
 
+    @staticmethod
+    def _create_hanzi_without_pinyin_glyph(
+        original_glyph: GlyphData, advance_width: float
+    ) -> GlyphData:
+        """Copy the source hanzi glyph (ss00) at the width of its pinyin glyphs."""
+        glyph = copy.deepcopy(original_glyph)
+        glyph["advanceWidth"] = advance_width
+        return glyph
+
     def generate_single_pronunciation_glyphs(
         self, glyf_data: FontGlyphDict, pinyin_metrics: PinyinMetrics
     ) -> FontGlyphDict:
@@ -500,9 +509,9 @@ class HanziGlyphGenerator:
                 skipped_no_cid += 1
                 continue
 
-            # Create ss00 (hanzi without pinyin) - copy original glyph
-            original_glyph = glyf_data[cid]
-            generated_glyphs[f"{cid}.ss00"] = copy.deepcopy(original_glyph)
+            generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(
+                glyf_data[cid], advance_width
+            )
 
             # Create main glyph (hanzi with pinyin)
             pronunciation = char_info.pronunciations[FontConstants.NORMAL_PRONUNCIATION]
@@ -545,9 +554,9 @@ class HanziGlyphGenerator:
                 skipped_no_cid += 1
                 continue
 
-            # Create ss00 (hanzi without pinyin) - copy original glyph
-            original_glyph = glyf_data[cid]
-            generated_glyphs[f"{cid}.ss00"] = copy.deepcopy(original_glyph)
+            generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(
+                glyf_data[cid], advance_width
+            )
 
             # Create ss01 (hanzi with normal pinyin)
             normal_pronunciation = char_info.pronunciations[
