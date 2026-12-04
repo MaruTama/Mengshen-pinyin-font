@@ -35,7 +35,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。lefthook pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
 | `src/legacy/` を変えない | `scripts/check-legacy-frozen.sh`。lefthook pre-commit の `legacy-frozen`（ステージ済みの変更）と、`.github/workflows/code-quality.yml` の `legacy-frozen` ジョブ（PR の差分）が呼ぶ |
 | Python は black・isort・flake8 に従う | lefthook pre-commit（`format-python`、`import-check`、`format-check`、`python-lint-basic`）、`.github/workflows/code-quality.yml`（black、isort、flake8） |
-| `src/refactored/` は型の誤りが無い | `scripts/check-types.sh`（ty。設定は `pyproject.toml` の `[tool.ty]`、版は dev 依存で固定）。lefthook pre-commit の `type-check` と、`.github/workflows/code-quality.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する |
+| `src/refactored/` は型の誤りが無い | `scripts/check-types.sh`（ty。設定は `pyproject.toml` の `[tool.ty]`、版は dev 依存で固定。`Any` を狭い型として返すのを禁じる規則 `unsound-return` も有効）。lefthook pre-commit の `type-check` と、`.github/workflows/code-quality.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する |
 | スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
 | カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
 | リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |

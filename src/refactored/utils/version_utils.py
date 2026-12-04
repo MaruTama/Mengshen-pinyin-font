@@ -26,7 +26,8 @@ def get_project_version() -> str:
             content = pyproject_path.read_text(encoding="utf-8")
             match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
             if match:
-                return match.group(1)
+                declared: str = match.group(1)
+                return declared
     except (OSError, UnicodeDecodeError):
         pass
 
