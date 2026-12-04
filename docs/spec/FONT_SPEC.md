@@ -210,6 +210,80 @@ U+5F3A: qiáng,qiǎng,jiàng  #强
 - ignore tag specifies the phrase to be affected. And attach a single quote to a specific character that is affected.
     Refer to ignore tag in [duoyinzi_overlap.json](../../outputs/duoyinzi_overlap.json).
 
+## Design decisions
+
+These are carried over from the early-development notes [NOTE.md](../archive/note2myself/NOTE.md) and [REFERENCE.md](../archive/note2myself/REFERENCE.md).
+
+### Why phrase readings use `rclt`
+
+The notes compared the features that could carry contextual substitution:
+
+- `salt`: does not take effect on Mac.
+- `aalt`: shows alternate characters to the user, so it is for a different purpose.
+- `calt`: takes effect on Mac. It is contextual alternates, so it is close, and it is also close in that its purpose is not ligatures. It uses [GSUB LookupType 6] chaining contextual substitution, which is the only notation that can express these rules. The feature registry says of `calt` "Script/language sensitivity: Not applicable to ideographic scripts", but Wikipedia says "Chinese is often erroneously said to be ideographic", so the notes conclude it should still be usable for Chinese. This is reasoning in the notes, not a test.
+- `ccmp`: takes effect and is supported in many environments, but its purpose is glyph composition and decomposition, so it does not fit.
+- `rclt`: similar to `calt`. It was made for Arabic script but applies to any script, and it cannot be turned off.
+
+![can-apply-calt-for-hanzi](../../imgs/can_apply_calt_for_hanzi.png)
+
+Glyphs can write afdko's [chaining contextual substitution](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5f-gsub-lookuptype-6-chaining-contextual-substitution) syntax. The notes tried this out with Sawarabi Mincho, which has kanji, is small, and uses Unicode-based glyph names. Example:
+
+```text
+lookup lookup_0 {
+ sub uni884C by uni8846;
+ sub C by P;
+} lookup_0;
+lookup lookup_1 {
+ sub A by X;
+} lookup_1;
+lookup lookup_2 {
+ sub A by Y;
+} lookup_2;
+
+lookup rclt0 {
+ sub [uni4E0D uni9280] uni884C' lookup lookup_0 ;
+} rclt0;
+lookup rclt1 {
+ sub A' lookup lookup_1 A' lookup lookup_2 F;
+} rclt1;
+lookup rclt2 {
+ ignore sub uni80CC uni7740' uni624B;
+ sub uni7740' uni624B by d;
+} rclt2;
+```
+
+### What otfcc's `inputBegins` and `inputEnds` mean
+
+The chaining subtables in otfcc's JSON dump carry `inputBegins` and `inputEnds`. No documentation for them was found, so the notes worked them out from dumps. ttx shows `rclt` as Chaining Context Substitution Format 3 (coverage-based glyph contexts). `match` is the backtrack (prefix), input and lookahead (suffix) sequences in one list, and `inputBegins` / `inputEnds` mark where the input sequence starts and ends in it:
+
+- `inputBegins = min(at)`
+- `inputEnds = max(at) + 1`
+- For an `ignore` rule, compute both from the marked (`'`) position first, then drop the `at` (the rule applies no lookup).
+
+Method: write the rules in Glyphs, export the font, dump it with otfcc:
+
+```bash
+otfccdump -o Sawarabi.json --pretty SawarabiMincho-Regular.otf
+cat Sawarabi.json | jq '.GSUB' > Sawarabi_GSUB.json
+```
+
+The dump is [tmp/json/Sawarabi_GSUB.json](../../tmp/json/Sawarabi_GSUB.json). Some of the results:
+
+| Rule | `at` | `inputBegins` | `inputEnds` |
+| --- | --- | --- | --- |
+| `sub [uni4E0D uni9280] uni884C' lookup lookup_0 ;` | 1 | 1 | 2 |
+| `sub uni884C' lookup lookup_0 [uni4F1A uni8A71];` | 0 | 0 | 1 |
+| `sub A' lookup lookup_1 A' lookup lookup_2 F;` | 0, 1 | 0 | 2 |
+| `sub [A B C] D A' lookup lookup_1 A' lookup lookup_2;` | 2, 3 | 2 | 4 |
+| `sub [A B C] A' lookup lookup_1 D' A' lookup lookup_2;` | 1, 3 | 1 | 4 |
+| `ignore sub uni80CC uni7740' uni624B;` | none | 1 | 2 |
+
+The generator follows these rules in [src/refactored/tables/gsub_table_generator.py](../../src/refactored/tables/gsub_table_generator.py): single substitution sets `at_pos` and `at_pos + 1` (lines 391-392), multi substitution and overlapping phrases set `min(ats)` and `max(ats) + 1` (lines 458-459 and 559-560), and an `ignore` rule sets the marked position and position + 1 with an empty `apply` (lines 530-532).
+
+### Font names under the OFL
+
+Source Han Serif is under the SIL Open Font License. The notes quote a rule of that license: a modified font may not include the original font's name in its own name ([源ノ明朝をいろいろなフォントと縦組みで比較してみた](https://silight.hatenablog.jp/entry/2017/04/04/170908)).
+
 ## Terminology Used
 
 ![Typography terminology diagram](../../imgs/terminology.png)

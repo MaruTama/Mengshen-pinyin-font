@@ -2,7 +2,7 @@
 
 旧 `.claude/commands/` にあり、ほかの文書に書かれていない事実だけを残す。各項目の根拠は今のコードの場所。
 グリフ名・IVS・lookup 名・feature の選定・重複コードポイント・グリフ上限は
-`docs/spec/FONT_SPEC.md` の「Specifications (Constraints)」と `docs/archive/note2myself/NOTE.md` にある。
+`docs/spec/FONT_SPEC.md` の「Specifications (Constraints)」と「Design decisions」にある。
 
 ## ビルドが通っても GSUB が正しいとは限らない
 
