@@ -224,7 +224,7 @@ Source Han Serif is under the SIL Open Font License. The notes quote a rule of t
 ## Terminology Used
 
 ```mermaid
-flowchart LR
+flowchart TD
     phrase["<b>phrase</b><br/>学校"]
     hanzi["<b>character</b> (hanzi)<br/>傕"]
     pinyin["<b>pinyin</b><br/>傕 = [jué, què]"]
