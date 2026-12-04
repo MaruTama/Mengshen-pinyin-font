@@ -1,6 +1,6 @@
 # Tests
 
-Run everything from the repository root with `PYTHONPATH=src`. Install the test tools with `uv pip install -e ".[dev]"`; `tests/webapp_api` also needs `".[webapp]"`.
+Run everything from the repository root with `PYTHONPATH=src`. Install the test tools with `uv sync --all-extras` (the versions `uv.lock` pins; `tests/webapp_api` needs the `webapp` extra).
 
 ## Test directories
 

@@ -6,13 +6,13 @@
 #
 # ty reads third-party types from the environment of the `python` on PATH:
 # install the dev and webapp dependencies there first
-# (pip install -e ".[dev,webapp]").
+# (uv sync --all-extras).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 if ! python -m ty --version >/dev/null 2>&1; then
-  echo "ty is not installed for $(command -v python). Run: pip install -e \".[dev,webapp]\"" >&2
+  echo "ty is not installed for $(command -v python). Run: uv sync --all-extras" >&2
   exit 2
 fi
 

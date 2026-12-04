@@ -43,6 +43,21 @@ dev = [
     "isort>=5.0.0",
     "fonttools>=4.0.0",
 ]
+# What scripts/check-built-fonts.sh and tools/yomilint need, and nothing of the
+# build: the built-font jobs install only this extra.
+font-check = [
+    "fonttools>=4.0.0",
+    # uharfbuzz below 0.56.3 mis-shapes fonts over 32,768 glyphs
+    "uharfbuzz>=0.56.3",
+    "opentype-sanitizer>=9.0.0",
+    "pytest>=7.0.0",
+]
+
+# uv.lock pins every dependency; CI installs with `uv sync --locked`, so a
+# local `uv sync --all-extras` gets the versions CI runs. After changing a
+# dependency here, run `uv lock` and commit uv.lock.
+[tool.uv]
+required-version = ">=0.11.14"
 
 # ty type-checks the Python of this repository (scripts/check-types.sh). The
 # version is pinned because a new ty release can report new diagnostics.
