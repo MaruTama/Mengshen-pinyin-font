@@ -81,8 +81,7 @@ def test_chain_rules_of_format_1():
 
 def test_chain_rules_of_format_3_have_the_backtrack_nearest_first():
     model = model_of(
-        "lookup L {sub a by a.alt;} L;"
-        "feature calt { sub d b a' lookup L [c e]; } calt;"
+        "lookup L {sub a by a.alt;} L;feature calt { sub d b a' lookup L [c e]; } calt;"
     )
     (rule,) = model.rules(1)
     assert rule.backtrack == (s("b"), s("d"))
@@ -412,8 +411,7 @@ def test_a_rule_of_format_1_is_where_ttx_lists_it():
 
 def test_a_rule_of_format_3_has_no_set():
     model = model_of(
-        "lookup L {sub a by a.alt;} L;"
-        "feature calt { sub d b a' lookup L [c e]; } calt;"
+        "lookup L {sub a by a.alt;} L;feature calt { sub d b a' lookup L [c e]; } calt;"
     )
     assert model.rules(1)[0].where() == "lookup 1 subtable 0 rule 0"
 

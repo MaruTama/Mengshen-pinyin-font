@@ -33,17 +33,15 @@
 # HOOK OVERVIEW
 # ============================================================================
 # Pre-commit (staged files only, excludes src/legacy/):
-#   • Auto-format Python code (isort + black)
-#   • Syntax validation
-#   • Critical linting errors
-#   • Import order validation
-#   • Format compliance check
+#   • Auto-fix and format Python code (Ruff)
+#   • Lint and format check (Ruff; scripts/check-lint.sh, as in CI)
+#   • Type check (ty)
 #   • Spell checking
 #   • Markdown linting
 #
 # Pre-push (src/refactored/ and tests/ only):
 #   • Core functionality tests
-#   • Basic quality (black, isort, flake8)
+#   • Lint and format check (Ruff; scripts/check-lint.sh)
 #   • Security (bandit; scripts/check-security.sh --no-audit)
 # ============================================================================
 
@@ -71,38 +69,15 @@ pre-commit:
       run: scripts/check-legacy-frozen.sh --cached
       fail_text: "src/legacy/ は凍結されています。src/refactored/ を変更してください。"
 
-    # Pythonコードフォーマット（自動修正） - legacyコード除外
-    format-python:
+    # Ruff で自動修正と整形をし、残った指摘で止める（CI と同じ scripts/check-lint.sh）。
+    # 除外（src/legacy など）は pyproject.toml の [tool.ruff] が決める
+    lint-python:
       glob: "*.py"
-      exclude: "src/legacy/"
       env:
         PATH: ".venv/bin:$PATH"
-      run: |
-        # Import sorting with isort
-        {py} isort {staged_files}
-        # Code formatting with black
-        {py} black {staged_files}
+      run: scripts/check-lint.sh --fix {staged_files}
       stage_fixed: true
-      fail_text: "Pythonコードフォーマットが完了しました。変更を確認してコミットしてください。"
-
-    # Pythonコード品質チェック - legacyコード除外
-    python-syntax:
-      glob: "*.py"
-      exclude: "src/legacy/"
-      env:
-        PATH: ".venv/bin:$PATH"
-      run: "{py} py_compile {staged_files}"
-      stage_fixed: true
-      fail_text: "Python構文エラーが見つかりました。"
-
-    # Pythonリンティング（基本チェック） - legacyコード除外
-    python-lint-basic:
-      glob: "*.py"
-      exclude: "src/legacy/"
-      env:
-        PATH: ".venv/bin:$PATH"
-      run: "{py} flake8 {staged_files} --count --select=E9,F63,F7,F82 --show-source --statistics"
-      fail_text: "Flake8重要エラーが見つかりました。修正してください。"
+      fail_text: "Ruff が自動では直せない指摘を見つけました。修正してください。"
 
     # 型チェック（CI同様）。pyproject.toml の [tool.ty.src] の範囲を ty で検査する
     type-check:
@@ -120,24 +95,6 @@ pre-commit:
         PATH: ".venv/bin:$PATH"
       run: scripts/check-types.sh --project tools/yomilint
       fail_text: "ty が yomilint の型の誤りを見つけました。修正してください。"
-
-    # Import順序チェック（CI同様） - legacyコード除外
-    import-check:
-      glob: "*.py"
-      exclude: "src/legacy/"
-      env:
-        PATH: ".venv/bin:$PATH"
-      run: "{py} isort --check-only --diff {staged_files}"
-      fail_text: "Import順序が正しくありません。`isort {staged_files}` で修正してください。"
-
-    # コードフォーマットチェック（CI同様） - legacyコード除外
-    format-check:
-      glob: "*.py"
-      exclude: "src/legacy/"
-      env:
-        PATH: ".venv/bin:$PATH"
-      run: "{py} black --check --diff {staged_files}"
-      fail_text: "コードフォーマットが正しくありません。`black {staged_files}` で修正してください。"
 
     # スペルチェック（変更されたファイルのみ）
     spell-check:
@@ -169,12 +126,12 @@ pre-push:
       run: "{py} pytest tests/unit/ tests/security/ -x --tb=short"
       fail_text: "コア機能テストが失敗しました。修正してからpushしてください。"
 
-    # 基本品質チェック
-    quality-basic:
+    # lint と整形のチェック（CI と同じ scripts/check-lint.sh、リポジトリ全体）
+    lint:
       env:
         PATH: ".venv/bin:$PATH"
-      run: "{py} black --check src/refactored/ tests/ && {py} isort --check src/refactored/ tests/ && {py} flake8 src/refactored/ tests/ --select=E9,F63,F7,F82"
-      fail_text: "基本品質チェック失敗"
+      run: scripts/check-lint.sh
+      fail_text: "Ruff が指摘を見つけました。`scripts/check-lint.sh --fix` で直せるものは直ります。"
 
     # セキュリティチェック（CI同様の bandit。依存の監査は CI だけ）
     security:

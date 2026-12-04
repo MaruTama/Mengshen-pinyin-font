@@ -116,7 +116,7 @@ def _rule_matches(rule: dict, seq: List[Optional[str]], pos: int) -> bool:
     return True
 
 
-def simulate(
+def simulate(  # noqa: C901
     table: dict,
     text: str,
     char_to_glyph: Dict[str, str],

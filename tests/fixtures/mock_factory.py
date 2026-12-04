@@ -62,8 +62,8 @@ class MockFactory:
         mock_manager = Mock()
         mock_manager.glyphs = glyphs or {}
         mock_manager.get_glyph.side_effect = lambda name: mock_manager.glyphs.get(name)
-        mock_manager.add_glyph.side_effect = (
-            lambda name, glyph: mock_manager.glyphs.update({name: glyph})
+        mock_manager.add_glyph.side_effect = lambda name, glyph: (
+            mock_manager.glyphs.update({name: glyph})
         )
         mock_manager.generate_pinyin_glyphs.return_value = True
         return mock_manager

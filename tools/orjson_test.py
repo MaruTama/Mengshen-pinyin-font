@@ -1,7 +1,8 @@
 import os
+
 import orjson
 
-TAMPLATE_GLYF_JSON     = os.path.join("./tmp/json", "template_glyf.json")
+TAMPLATE_GLYF_JSON = os.path.join("./tmp/json", "template_glyf.json")
 TAMPLATE_GLYF_OUT_JSON = os.path.join("./tmp/json", "template_glyf_out.json")
 
 

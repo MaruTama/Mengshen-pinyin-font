@@ -214,8 +214,8 @@ def _pair(view: PhraseView, drawing: Drawing) -> str:
         )
     return (
         f'<div class="pair">{note}'
-        f'{_row("expected", "expected", view.expected, drawing)}'
-        f'{_row("actual", "actual", view.actual, drawing)}</div>'
+        f"{_row('expected', 'expected', view.expected, drawing)}"
+        f"{_row('actual', 'actual', view.actual, drawing)}</div>"
     )
 
 

@@ -191,7 +191,8 @@ class TestFontGenerationCLI:
 
         with pytest.raises(ValueError, match="Unsupported font type"):
             cli._get_output_path(
-                "invalid_type", None  # ty: ignore[invalid-argument-type]
+                "invalid_type",  # ty: ignore[invalid-argument-type]
+                None,
             )
 
     @pytest.mark.unit

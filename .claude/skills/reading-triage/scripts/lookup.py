@@ -289,7 +289,7 @@ def analyse(ch, tables, merged, serial, unihan, args):
     }
 
 
-def decide(ch, cat, ow, pd, km, freq, extra, lacking, unattested, project):
+def decide(ch, cat, ow, pd, km, freq, extra, lacking, unattested, project):  # noqa: C901
     if project:
         return f"KEEP: project-specific ({project}); never upstream"
     if ch in UPSTREAM_KEPT and cat == "order-only":
@@ -369,7 +369,7 @@ def print_text(r):
     print()
 
 
-def main(argv=None):
+def main(argv=None):  # noqa: C901
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

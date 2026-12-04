@@ -1,7 +1,7 @@
 # [UFO Extractor](https://github.com/robotools/extractor)
 
-import extractor
 import defcon
+import extractor
 
 ufo = defcon.Font()
 extractor.extractUFO("SawarabiMincho-Regular.ttf", ufo)

@@ -278,7 +278,7 @@ def _letter_glyphs(
             glyphs[letter_glyph_name(letter)] = _box(50, 0, 450, 500)
 
 
-def make_font(path: Path, plan: Optional[FontPlan] = None) -> Path:
+def make_font(path: Path, plan: Optional[FontPlan] = None) -> Path:  # noqa: C901
     plan = plan or FontPlan()
     glyphs: Dict[str, Glyph] = {".notdef": _box(100, 0, 900, 700)}
     letters = sorted({ch for rs in plan.readings.values() for r in rs for ch in r})

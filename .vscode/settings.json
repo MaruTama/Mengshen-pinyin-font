@@ -196,31 +196,11 @@
     "editor.rulers": [
       88
     ],
-    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.codeActionsOnSave": {
       "source.organizeImports": "explicit"
     }
   },
-  // Black formatter settings
-  "black-formatter.importStrategy": "fromEnvironment",
-  "black-formatter.path": [
-    "black"
-  ],
-  "black-formatter.args": [
-    "--line-length",
-    "88"
-  ],
-  // isort settings
-  "isort.importStrategy": "fromEnvironment",
-  "isort.path": [
-    "isort"
-  ],
-  "isort.args": [
-    "--profile",
-    "black",
-    "--line-length",
-    "88"
-  ],
   // Auto-save to trigger formatting
   "files.autoSave": "onFocusChange",
   // File associations

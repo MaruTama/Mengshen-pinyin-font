@@ -152,9 +152,7 @@ def run(argv, cwd=None, env=None, log=None):
 
 
 def git(*args, cwd=None) -> str:
-    out = subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True
-    )  # nosec B603 B607
+    out = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)  # nosec B603 B607
     if out.returncode:
         sys.exit(f"git {' '.join(args)} failed: {out.stderr.strip()}")
     return out.stdout.strip()
@@ -224,7 +222,7 @@ def prepare_templates(
         shutil.copy(dst, cache / dst.name)
 
 
-def cmd_build(args) -> Path:
+def cmd_build(args) -> Path:  # noqa: C901
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     styles = args.styles.split(",")
@@ -348,7 +346,7 @@ class Shaper:
         return True, got
 
 
-def cmd_compare(args) -> int:
+def cmd_compare(args) -> int:  # noqa: C901
     base_dir, head_dir = Path(args.base), Path(args.head)
     bt = load_table(base_dir / "data" / "merged-mapping-table.txt")
     ht = load_table(head_dir / "data" / "merged-mapping-table.txt")
