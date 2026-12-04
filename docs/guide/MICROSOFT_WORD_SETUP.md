@@ -4,7 +4,7 @@
 
 Please turn on any of the features under Font - Advanced - OpenType Features (suggest to choose Ligatures: Standard Only or tick Use Contextual Alternates, but other options are OK too) to display the correct pinyin in Microsoft Word. By default, Word will not use any OpenType features (including automatically changing the pinyin) if none of the options are used. Microsoft Excel turns on the feature by default, and is not affected.
 
-![word-setting](../imgs/word_setting.png)
+![word-setting](../../imgs/word_setting.png)
 
 ## Step-by-step instructions
 

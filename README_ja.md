@@ -72,7 +72,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 - [macOS](https://support.apple.com/en-us/HT201749)
 - [Windows](https://support.microsoft.com/en-us/help/314960/how-to-install-or-remove-a-font-in-windows)
 - [Linux/Unix-based systems](https://github.com/adobe-fonts/source-code-pro/issues/17#issuecomment-8967116)
-- [Android](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md)
+- [Android](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md)
 
 ----
 
@@ -84,7 +84,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ![An-example-of-how-to-use](./imgs/An-example-of-how-to-use.png)
 
-- [Microsoft Word での設定](./docs/MICROSOFT_WORD_SETUP.md)
+- [Microsoft Word での設定](./docs/guide/MICROSOFT_WORD_SETUP.md)
 
 ----
 
@@ -92,7 +92,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 多音字をサポートするため、OpenType の文脈置換（GSUB テーブルの "rclt" 機能）を実装しています。
 また、Unicode IVS（表意文字バリアントセレクター）で手動切替も可能です。
-詳細は [IVS セットアップガイド](./docs/IVS_SETUP_GUIDE.md) を参照してください。
+詳細は [IVS セットアップガイド](./docs/guide/IVS_SETUP_GUIDE.md) を参照してください。
 
 ![using_contextual_replacing](./imgs/using_contextual_replacing.gif)
 ![using_ideographic_variant_selector](./imgs/using_ideographic_variant_selector.gif)
@@ -103,9 +103,9 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 |プラットフォーム|自動拼音切替（文脈置換）|手動拼音切替（IVS）|備考|
 |:-:|:-:|:-:|:-:|
-|Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">お使いのブラウザは video タグに対応していません。</video>|[IME パッドで IVS 入力](./docs/IVS_SETUP_GUIDE.md)|
-|Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">お使いのブラウザは video タグに対応していません。</video>|[文字ビューアで IVS 入力](./docs/IVS_SETUP_GUIDE.md)|
-|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|-|・[zFont 設定ガイド](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk モジュール](https://github.com/MaruTama/magisk-module-mengshen-font)（root 必要、IVS は Chrome のみ対応）|
+|Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">お使いのブラウザは video タグに対応していません。</video>|[IME パッドで IVS 入力](./docs/guide/IVS_SETUP_GUIDE.md)|
+|Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">お使いのブラウザは video タグに対応していません。</video>|[文字ビューアで IVS 入力](./docs/guide/IVS_SETUP_GUIDE.md)|
+|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|-|・[zFont 設定ガイド](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk モジュール](https://github.com/MaruTama/magisk-module-mengshen-font)（root 必要、IVS は Chrome のみ対応）|
 
 ----
 
@@ -114,9 +114,9 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 | ドキュメント | 日本語 | English |
 | :-: | :-: | :-: |
 | フォントの生成方法 | [日本語](./docs/HOW_TO_MAKE_JP.md) | [English](./docs/HOW_TO_MAKE_EN.md) |
-| IVS 手動切替ガイド | - | [English](./docs/IVS_SETUP_GUIDE.md) |
-| Word での設定 | - | [English](./docs/MICROSOFT_WORD_SETUP.md) |
-| Android へのインストール | - | [English](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
+| IVS 手動切替ガイド | - | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
+| Word での設定 | - | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
+| Android へのインストール | - | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
 
 ----
 
@@ -184,4 +184,4 @@ pip install -e ".[webapp]"
 
 ## カンパ
 
-[カンパページはこちら](./docs/DONATE.md)
+[カンパページはこちら](./docs/guide/DONATE.md)

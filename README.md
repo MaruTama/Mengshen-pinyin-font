@@ -79,7 +79,7 @@ Intended for learners of Chinese and Japanese.
 - [macOS](https://support.apple.com/en-us/HT201749)
 - [Windows](https://support.microsoft.com/en-us/help/314960/how-to-install-or-remove-a-font-in-windows)
 - [Linux/Unix-based systems](https://github.com/adobe-fonts/source-code-pro/issues/17#issuecomment-8967116)
-- [Android](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md)
+- [Android](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md)
 
 ----
 
@@ -95,7 +95,7 @@ Combined with [Language Learning with Netflix](https://chrome.google.com/webstor
 
 ![An-example-of-how-to-use](./imgs/An-example-of-how-to-use.png)
 
-- [Microsoft Word 设置 / Word Setup](./docs/MICROSOFT_WORD_SETUP.md)
+- [Microsoft Word 设置 / Word Setup](./docs/guide/MICROSOFT_WORD_SETUP.md)
 
 ----
 
@@ -103,11 +103,11 @@ Combined with [Language Learning with Netflix](https://chrome.google.com/webstor
 
 为支持多音字，本字体实现了 OpenType 的上下文替换功能（GSUB 表的 "rclt" 特性）。
 也可通过 Unicode IVS（表意文字变体选择器）手动切换读音。
-详情请参阅 [IVS 设置指南](./docs/IVS_SETUP_GUIDE.md)。
+详情请参阅 [IVS 设置指南](./docs/guide/IVS_SETUP_GUIDE.md)。
 
 To support homographs (多音字), contextual replacement via OpenType GSUB ("rclt" feature) is implemented.
 You can also manually switch readings using Unicode IVS (Ideographic Variant Selector).
-See the [IVS Setup Guide](./docs/IVS_SETUP_GUIDE.md) for details.
+See the [IVS Setup Guide](./docs/guide/IVS_SETUP_GUIDE.md) for details.
 
 ![using_contextual_replacing](./imgs/using_contextual_replacing.gif)
 ![using_ideographic_variant_selector](./imgs/using_ideographic_variant_selector.gif)
@@ -118,9 +118,9 @@ See the [IVS Setup Guide](./docs/IVS_SETUP_GUIDE.md) for details.
 
 |Platform|Automatic pinyin switching (Contextual Replacement)|Manual pinyin switching (IVS)|Notes|
 |:-:|:-:|:-:|:-:|
-|Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">Your browser does not support the video tag.</video>|[IME Pad for IVS](./docs/IVS_SETUP_GUIDE.md)|
-|Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">Your browser does not support the video tag.</video>|[Character Viewer for IVS](./docs/IVS_SETUP_GUIDE.md)|
-|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|-|・[zFont Setup Guide](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk module](https://github.com/MaruTama/magisk-module-mengshen-font) (root required, IVS works in Chrome only)|
+|Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">Your browser does not support the video tag.</video>|[IME Pad for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
+|Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">Your browser does not support the video tag.</video>|[Character Viewer for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
+|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|-|・[zFont Setup Guide](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk module](https://github.com/MaruTama/magisk-module-mengshen-font) (root required, IVS works in Chrome only)|
 
 ----
 
@@ -129,9 +129,9 @@ See the [IVS Setup Guide](./docs/IVS_SETUP_GUIDE.md) for details.
 | 文档 / Document | English |
 | :-: | :-: |
 | 字体构建指南 / Build Guide | [English](./docs/HOW_TO_MAKE_EN.md) |
-| IVS 手动切换指南 / IVS Setup | [English](./docs/IVS_SETUP_GUIDE.md) |
-| Word 设置 / Word Setup | [English](./docs/MICROSOFT_WORD_SETUP.md) |
-| Android 安装 / Android Install | [English](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
+| IVS 手动切换指南 / IVS Setup | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
+| Word 设置 / Word Setup | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
+| Android 安装 / Android Install | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
 
 ----
 
@@ -208,4 +208,4 @@ Thank you to the following people and repositories.
 
 ## 打赏 / Donate
 
-[点击进入打赏页面](./docs/DONATE.md)
+[点击进入打赏页面](./docs/guide/DONATE.md)

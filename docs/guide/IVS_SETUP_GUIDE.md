@@ -36,11 +36,11 @@ Through Microsoft IME, you can access the IME Pad to insert IVS characters. Foll
 
 1. Right-click on the IME language indicator in the taskbar
 
-   ![IME Language Bar](../imgs/windows-ime-language-bar.png)
+   ![IME Language Bar](../../imgs/windows-ime-language-bar.png)
 
 2. Select "IME Pad" from the context menu
 
-   ![IME Context Menu](../imgs/windows-ime-context-menu.png)
+   ![IME Context Menu](../../imgs/windows-ime-context-menu.png)
 
 ### 2. Access IVS Characters
 
@@ -111,7 +111,7 @@ Through Microsoft IME, you can access the IME Pad to insert IVS characters. Foll
 | E01E2 | hanzi_glyf.ss02 | (When Chinese character has the variational pronunciation) After that, Chinese character glyf with the variational pronunciation |
 | E01E3+ | hanzi_glyf.ss03+ | Additional variational pronunciations |
 
-For detailed information about IVS codes and their specifications, see the [Specifications (Constraints)](./HOW_TO_MAKE_EN.md#specifications-constraints) section in the font generation guide.
+For detailed information about IVS codes and their specifications, see the [Specifications (Constraints)](../HOW_TO_MAKE_EN.md#specifications-constraints) section in the font generation guide.
 
 ## Example Usage
 
@@ -161,4 +161,4 @@ This guide is based on information from: [MS-IMEでIVSを利用する方法](htt
 ## See Also
 
 - [Microsoft Word Setup for Homograph Features](./MICROSOFT_WORD_SETUP.md)
-- [Supported Homographs List](./DUOYINZI_DICTIONARY.md)
+- [Supported Homographs List](../DUOYINZI_DICTIONARY.md)

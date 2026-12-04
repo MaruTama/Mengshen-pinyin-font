@@ -3,7 +3,7 @@
 親字に読みの注釈を付けるフォント（拼音、注音、ふりがななど）を検証するツールです。
 完成したフォントファイルと仕様ファイルだけを見て、「正しい読みが付くか」を確かめます。
 
-設計は [docs/ANNOTATION_FONT_LINT_DESIGN.md](../../docs/ANNOTATION_FONT_LINT_DESIGN.md)
+設計は [docs/spec/ANNOTATION_FONT_LINT_DESIGN.md](../../docs/spec/ANNOTATION_FONT_LINT_DESIGN.md)
 にあります。`yomilint` は仮の名前です。
 
 ## 使い方

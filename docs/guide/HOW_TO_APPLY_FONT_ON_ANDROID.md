@@ -10,49 +10,49 @@ I confirmed on Redmi Note 9S (MIUI 12).
 
 1. Install and launch zFont.
 
-   <img src="../imgs/install2android/picture_0.png" width="200" alt="zFont app home screen"/>
+   <img src="../../imgs/install2android/picture_0.png" width="200" alt="zFont app home screen"/>
 
 2. Go to the LOCAL tab and press the button in the bottom right.
 
-   <img src="../imgs/install2android/picture_1.png" width="200" alt="zFont LOCAL tab with bottom right button"/>
+   <img src="../../imgs/install2android/picture_1.png" width="200" alt="zFont LOCAL tab with bottom right button"/>
 
 3. Choose Mengshen-HanSerif.ttf or Mengshen-Handwritten.ttf and check it.
    (Note: In the screenshot, Mengshen-Handwritten.ttf is renamed to mengshen.ttf)
 
-   <img src="../imgs/install2android/picture_2.png" width="200" alt="Font selection screen showing Mengshen font files"/>
+   <img src="../../imgs/install2android/picture_2.png" width="200" alt="Font selection screen showing Mengshen font files"/>
 
 4. After verifying the font, press the SET button.
 
-   <img src="../imgs/install2android/picture_3.png" width="200" alt="Font verification screen with SET button"/>
+   <img src="../../imgs/install2android/picture_3.png" width="200" alt="Font verification screen with SET button"/>
 
 5. Click on Xiaomi(MIUI).
 
-   <img src="../imgs/install2android/picture_4.png" width="200" alt="Device selection screen showing Xiaomi(MIUI) option"/>
+   <img src="../../imgs/install2android/picture_4.png" width="200" alt="Device selection screen showing Xiaomi(MIUI) option"/>
 
 6. Click on Method3.
    (Note: Don't choose Method4. For some reason, it seems the font doesn't change.)
 
-   <img src="../imgs/install2android/picture_5.png" width="200" alt="Method selection screen showing Method3 option"/>
+   <img src="../../imgs/install2android/picture_5.png" width="200" alt="Method selection screen showing Method3 option"/>
 
 7. When the dialog appears, click OK.
 
-   <img src="../imgs/install2android/picture_6.png" width="200" alt="Confirmation dialog with OK button"/>
+   <img src="../../imgs/install2android/picture_6.png" width="200" alt="Confirmation dialog with OK button"/>
 
 8. You will be automatically redirected to the theme app.
 
 9. Select the theme with "(Apply me)" in its name.
 
-   <img src="../imgs/install2android/picture_7.png" width="200" alt="Theme app showing theme with (Apply me) in name"/>
+   <img src="../../imgs/install2android/picture_7.png" width="200" alt="Theme app showing theme with (Apply me) in name"/>
 
 10. Press the apply button.
     Now you should see the pinyin font. If it doesn't change, try restarting.
 
-    <img src="../imgs/install2android/picture_8.png" width="200" alt="Theme apply screen showing pinyin font preview"/>
+    <img src="../../imgs/install2android/picture_8.png" width="200" alt="Theme apply screen showing pinyin font preview"/>
 
 Now, you can read comments with pinyin in apps like Weibo and TikTok!
-<img src="../imgs/install2android/picture_9.png" width="200" alt="Weibo app displaying Chinese text with pinyin annotations"/>
-<img src="../imgs/install2android/picture_10.png" width="200" alt="TikTok app displaying Chinese comments with pinyin"/>
-<img src="../imgs/install2android/picture_11.png" width="200" alt="Additional example of pinyin font in action"/>
+<img src="../../imgs/install2android/picture_9.png" width="200" alt="Weibo app displaying Chinese text with pinyin annotations"/>
+<img src="../../imgs/install2android/picture_10.png" width="200" alt="TikTok app displaying Chinese comments with pinyin"/>
+<img src="../../imgs/install2android/picture_11.png" width="200" alt="Additional example of pinyin font in action"/>
 
 ## Magisk Module (requires root)
 
