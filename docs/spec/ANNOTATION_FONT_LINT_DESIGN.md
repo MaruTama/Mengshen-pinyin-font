@@ -1,364 +1,364 @@
-# 注釈フォント検証ツール 設計書
+# Annotation font lint design
 
 > [!NOTE]
-> **実装の状況（2026-12-04、`tools/yomilint/yomilint/*.py` で確認）**
+> **Implementation status (2026-12-04, checked against `tools/yomilint/yomilint/*.py`)**
 >
-> - **実装済み**: `checks.py` の 26 の検査（5 章の表で「○」と「✓ 実装済み」の付いたもの）、resolver の
->   `components`（字母は cmap の逆引きとグリフ名の規則）と `names`、`mengshen` 形式の読み込み器、
->   プロファイルの `generic` と `pinyin`、`check`・`baseline`・`diff` の 3 コマンド、報告の形式 `text`・`json`・`html`。
-> - **未実装**: 検査の `coverage/valid-reading`、`coverage/annotation-letters`、`select/ivs-after-context`、
->   `format/maxp-composite`、`format/derived-values`、`source/base-outline`、`source/other-glyphs`。
->   resolver の `sidecar`、字母の対応表（`table`）と輪郭の照合（`reference_font`）。読み込み器の `tsv`・`json`・`unihan`。
->   プロファイルの `zhuyin`・`jyutping`・`furigana`。報告の形式 Markdown と GitHub Actions の注釈。
->   仕様ファイルの `[annotation] script`・`none_label`、`[dictionary] charset`、`[selectors] order` は読まない。
+> - **Implemented**: the 26 checks in `checks.py` (those marked "○" and "✓ implemented" in the tables of section 5), the resolvers
+>   `components` (letters by reverse cmap lookup and glyph-name rules) and `names`, the reader of the `mengshen` format,
+>   the profiles `generic` and `pinyin`, the 3 commands `check`, `baseline` and `diff`, and the report formats `text`, `json` and `html`.
+> - **Not implemented**: the checks `coverage/valid-reading`, `coverage/annotation-letters`, `select/ivs-after-context`,
+>   `format/maxp-composite`, `format/derived-values`, `source/base-outline` and `source/other-glyphs`.
+>   The resolver `sidecar`, the letter table (`table`) and outline matching (`reference_font`). The readers `tsv`, `json` and `unihan`.
+>   The profiles `zhuyin`, `jyutping` and `furigana`. The Markdown report format and GitHub Actions annotations.
+>   The spec file's `[annotation] script` and `none_label`, `[dictionary] charset` and `[selectors] order` are not read.
 >
-> 以下は設計で、未実装の部分も含む。使い方は [tools/yomilint/README.md](../../tools/yomilint/README.md) にある。
+> What follows is the design, including the parts not yet implemented. Usage is in [tools/yomilint/README.md](../../tools/yomilint/README.md).
 
-親字に読みの注釈を付けるフォント（拼音、注音、粤拼、ふりがななど）を、
-完成したフォントファイルだけを見て検証するツールの設計です。fontbakery のように
-外部ツールとして公開することを目標に、まずこのリポジトリの中で育てます。
+This is the design of a tool that checks fonts that annotate characters with their readings (pinyin, zhuyin, jyutping,
+furigana and so on) by looking only at the finished font file. The goal is to publish it as an external tool, like
+fontbakery. It grows inside this repository first.
 
-仮の名前は `yomilint` です（「読み」の lint）。名前は公開までに決め直します。
+The provisional name is `yomilint` (a lint for "yomi", readings). The name will be decided again before publishing.
 
-## 1. ねらいと方針
+## 1. Aim and principles
 
-- **ねらい**: 「この文字列を表示したとき、正しい読みが、読める形で付くか」を
-  機械的に確かめる。
-- **方針 1: 構造ではなく振る舞いを検査する。** 文字列を HarfBuzz でシェーピングし、
-  出てきたグリフが表示している読みを期待値と比べる。GSUB を自前で模擬実行しない。
-  フォントが `rclt`、`calt`、合字のどれで実装されていても同じ検査が通る。
-- **方針 2: 入力はフォントのバイナリと仕様ファイルだけ。** ビルド用のテンプレート
-  JSON、グリフの命名規則、生成スクリプトには依存しない。
-- **方針 3: フォントごとに違う部分は差し替え式にする。** 違うのは「グリフが
-  どの読みを表示しているか」の求め方（4 章）と、注釈の種類ごとの規則（7 章）だけ。
+- **Aim**: check mechanically that "when this string is displayed, the correct reading is attached to it, in a readable
+  form".
+- **Principle 1: check behavior, not structure.** Shape the string with HarfBuzz and compare the readings that the
+  resulting glyphs show with the expected ones. Do not simulate GSUB ourselves. The same checks pass whether the font
+  implements this with `rclt`, `calt` or ligatures.
+- **Principle 2: the only inputs are the font binary and the spec file.** Do not depend on the template
+  JSON of the build, the glyph naming rules or the generation scripts.
+- **Principle 3: make the parts that differ between fonts pluggable.** Only two things differ: how to work out "which
+  reading a glyph shows" (section 4), and the rules of each kind of annotation (section 7).
 
-### 今ある検証との関係
+### Relation to the existing checks
 
-| 今あるもの | 対応する検査 |
+| Existing check | Matching check |
 | --- | --- |
-| `tests/integration/test_built_font_gsub.py`（aalt が多音字を網羅するか） | `select/aalt-covers-readings` |
-| `webapp/backend/services/gsub_checker.py`（rclt の模擬実行で語句を検証） | `context/phrase`（HarfBuzz で実行） |
-| `res/phonics/duo_yin_zi/scripts/validate_phrase.py`（語句表の静的な検査） | データ側の検査として残す。フォントは見ないので対象外 |
+| `tests/integration/test_built_font_gsub.py` (whether aalt covers the polyphonic characters) | `select/aalt-covers-readings` |
+| `webapp/backend/services/gsub_checker.py` (checks phrases by simulating rclt) | `context/phrase` (run with HarfBuzz) |
+| `res/phonics/duo_yin_zi/scripts/validate_phrase.py` (static checks of the phrase list) | Kept as a check on the data side. Out of scope, because it does not look at the font |
 | `tools/find_circular_reference_gid.py` | `format/no-circular-reference` |
 
-上の 2 つは置き換えておらず、今も使っている。`test_built_font_gsub.py` は `scripts/check-built-fonts.sh` が
-yomilint と並べて実行し、`gsub_checker.py` は webapp の多音字の画面（`webapp/backend/api/duoyinzi.py`）が使う。
+The first two have not been replaced and are still in use. `scripts/check-built-fonts.sh` runs `test_built_font_gsub.py`
+alongside yomilint, and the polyphonic-character screen of the webapp (`webapp/backend/api/duoyinzi.py`) uses `gsub_checker.py`.
 
-## 2. 全体の構成
+## 2. Overall structure
 
 ```text
 tools/yomilint/
   yomilint/
-    __main__.py     python -m yomilint で起動する（コンソールスクリプトはない）
-    cli.py          check / baseline / diff の引数
-    font.py         フォントの読み込み（fontTools）、シェーピング（uharfbuzz）
-    resolve.py      グリフ → 読み の求め方（4 章）
-    spec.py         仕様ファイルの読み込みと検証（3 章）
-    readers.py      辞書と語句表の読み込み器
-    checks.py       検査。1 検査 = 1 関数。ID、重大度、根拠を持つ（5 章）
-    gsub.py         GSUB の文脈規則の静的解析
-    runner.py       検査の実行と --select
-    profiles.py     注釈の種類ごとの規則（7 章）
-    baseline.py     既知の問題
-    report.py       端末と JSON の報告（6 章）
-    html_report.py  HTML の報告
-    diff.py         リリース間の差分
+    __main__.py     started with python -m yomilint (there is no console script)
+    cli.py          arguments of check / baseline / diff
+    font.py         loading the font (fontTools), shaping (uharfbuzz)
+    resolve.py      how to get glyph → reading (section 4)
+    spec.py         loading and validating the spec file (section 3)
+    readers.py      readers of dictionaries and phrase lists
+    checks.py       the checks. 1 check = 1 function. Each has an ID, a severity and a reason (section 5)
+    gsub.py         static analysis of the GSUB contextual rules
+    runner.py       running the checks, and --select
+    profiles.py     the rules of each kind of annotation (section 7)
+    baseline.py     known findings
+    report.py       terminal and JSON reports (section 6)
+    html_report.py  HTML report
+    diff.py         differences between releases
   tests/
-  mengshen.toml     Mengshen の仕様ファイル
-  baselines/        Mengshen の 2 書体の既知の問題
+  mengshen.toml     the spec file of Mengshen
+  baselines/        known findings of the 2 Mengshen typefaces
 ```
 
-- 言語は Python（3.11 以上）。依存は fontTools、uharfbuzz、任意で opentype-sanitizer。
-  uharfbuzz は 0.56.3 以上（HarfBuzz 14.6）。HarfBuzz 12.3.0〜14.5.0 は、グリフが 32768 個を
-  超えるフォントで、前に何をシェーピングしたかによって結果が変わる（キャッシュがグリフ n と
-  n + 32768 を取り違える）。この範囲の版でそういうフォントを読んだら、エラーにする。
-- このリポジトリでは `tools/yomilint/` に置き、`src/` のビルド用コードからは
-  import しない（逆向きの依存も作らない）。切り出すときにそのまま別リポジトリへ
-  移せるようにする。
-- テストも `tools/yomilint/tests/` に置き、専用の `tools/yomilint/pytest.ini` で動かす。
-  リポジトリのルートの `pytest.ini` と、CI のカバレッジの条件（`--cov=src/refactored --cov-fail-under=62`）
-  とは分ける。
-- fontbakery には、公開の段階で外部プロファイルとして呼べる薄い層を足す。
+- The language is Python (3.11 or later). The dependencies are fontTools, uharfbuzz and, optionally, opentype-sanitizer.
+  uharfbuzz must be 0.56.3 or later (HarfBuzz 14.6). With HarfBuzz 12.3.0 to 14.5.0, in a font with more than 32768
+  glyphs, the result depends on what was shaped before (a cache confuses glyph n with
+  n + 32768). Loading such a font with a version in this range is an error.
+- In this repository the tool lives in `tools/yomilint/`, and it does not import the build code in
+  `src/` (nor does that code import it). This lets it move to a separate repository as it is when it is
+  split out.
+- Its tests also live in `tools/yomilint/tests/` and run with their own `tools/yomilint/pytest.ini`.
+  They are kept apart from the `pytest.ini` at the repository root and from the coverage condition of CI (`--cov=src/refactored --cov-fail-under=62`).
+- At the publishing stage, a thin layer is added so that fontbakery can call it as an external profile.
 
-## 3. 仕様ファイル（`yomilint.toml`）
+## 3. Spec file (`yomilint.toml`)
 
 ```toml
 [font]
 profile = "pinyin"            # generic / pinyin / zhuyin / jyutping / furigana
 
 [annotation]
-position = "top"              # top / bottom / right / left（親字に対する位置）
-script = "Latn"               # 注釈に使う文字の用字系（注音なら Bopo、ふりがななら Hira）
-none_label = "ss00"           # 注釈なしの字形を指す呼び名（任意。レポート用）
+position = "top"              # top / bottom / right / left (position relative to the base character)
+script = "Latn"               # script of the characters used in annotations (Bopo for zhuyin, Hira for furigana)
+none_label = "ss00"           # what to call the form with no annotation (optional; for reports)
 
-[resolver]                    # グリフ → 読み の求め方（4 章）
+[resolver]                    # how to get glyph → reading (section 4)
 kind = "components"           # components / names / sidecar
-# kind = "names" のとき:
-# pattern = '^(?P<base>.+)\.ss(?P<index>\d{2})$'   # index 0 は注釈なし
+# when kind = "names":
+# pattern = '^(?P<base>.+)\.ss(?P<index>\d{2})$'   # index 0 is no annotation
 
-[resolver.letters]            # 注釈の部品 → 字母 の求め方（components のとき）
-# cmap にある部品はそのまま文字に戻す。cmap にない専用のグリフは、名前か対応表で戻す。
+[resolver.letters]            # how to get annotation part → letter (for components)
+# A part in the cmap maps straight back to its character. A dedicated glyph not in the cmap maps back by its name or by a table.
 pattern = '^py_alphabet_(?P<letter>.+)$'
-encoding = "tone-number"      # 名前の中の字母の表し方。プロファイルが解く（a1 → ā、v3 → ǚ）
-# table = "letters.json"      # 名前で決まらないときの対応表（グリフ名 → 字母）
-# reference_font = "x.ttf"    # 名前がないときに、輪郭で照合する相手のフォント
+encoding = "tone-number"      # how the letter is written in the name. The profile decodes it (a1 → ā, v3 → ǚ)
+# table = "letters.json"      # a table for when the name does not decide (glyph name → letter)
+# reference_font = "x.ttf"    # when there are no names, the font whose outlines are matched against
 
-[dictionary]                  # 文字 → 読みの並び（先頭が既定の読み）
+[dictionary]                  # character → list of readings (the first is the default reading)
 path = "outputs/merged-mapping-table.txt"
 format = "mengshen"           # mengshen / tsv / json / unihan
-charset = "dictionary"        # 対象の文字集合。dictionary（辞書の全文字）か、別ファイル
+charset = "dictionary"        # the target character set. dictionary (every character of the dictionary) or a separate file
 
-[[phrases]]                   # 語句 → 期待する読み
+[[phrases]]                   # phrase → expected readings
 path = "res/phonics/duo_yin_zi/phrases.txt"
-format = "mengshen"           # 「語句: 読み/読み/…」
+format = "mengshen"           # "phrase: reading/reading/…"
 
-[selectors]                   # 手動で読みを切り替える異体字セレクタ
-base = 0xE01E0                # base + n が n 番目（0 は注釈なし）
-order = "dictionary"          # n 番目の意味。dictionary = 辞書の読みの並び順
+[selectors]                   # variation selectors that switch the reading manually
+base = 0xE01E0                # base + n is the n-th (0 is no annotation)
+order = "dictionary"          # what n-th means. dictionary = the order of the readings in the dictionary
 
-[geometry]                    # 寸法の許容値。省略時は既定値。単位はキーごとに違う
-min_gap = 0                   # 親字と注釈の間の最小のすき間（フォントの単位）
-center_tolerance = 0.01       # 注釈の中央と送り幅の中央のずれ（em に対する比。0 以上 1 未満）
-baseline_tolerance = 0.001    # 注釈のベースラインの、最頻値からのずれ（em に対する比。0 以上 1 未満）
-min_scale = 0.6               # 長い読みを縮めるときの下限（最頻の大きさに対する比。0 より大きく 1 以下）
+[geometry]                    # tolerances of the geometry. Defaults apply when omitted. The unit differs by key
+min_gap = 0                   # smallest gap between the base character and the annotation (font units)
+center_tolerance = 0.01       # offset of the annotation's center from the center of the advance width (ratio to the em; 0 or more, less than 1)
+baseline_tolerance = 0.001    # offset of the annotation's baseline from the most common value (ratio to the em; 0 or more, less than 1)
+min_scale = 0.6               # lower limit when a long reading is shrunk (ratio to the most common size; more than 0, at most 1)
 
-[context]                     # 規則の静的解析（context/feature-always-on）
-# 既定で有効な GSUB の機能。省略時は ccmp locl rvrn rlig calt clig liga rclt vert vrt2 ltra ltrm rtla rtlm
+[context]                     # static analysis of the rules (context/feature-always-on)
+# GSUB features on by default. When omitted: ccmp locl rvrn rlig calt clig liga rclt vert vrt2 ltra ltrm rtla rtlm
 # default_features = ["rclt", "calt"]
 
 [limits]
-glyph_headroom = 500          # 65,535 に対して残しておくグリフ数
+glyph_headroom = 500          # glyphs to keep in reserve below 65,535
 
-[ignore]                      # 既知の問題。新しく増えたものだけを失敗にする
+[ignore]                      # known findings. Only new ones fail
 path = "yomilint-baseline.json"
 ```
 
-- 辞書と語句は、形式ごとの読み込み器を差し替えられる。`mengshen` 形式は
-  このリポジトリの `merged-mapping-table.txt` と `phrases.txt` をそのまま読む。
-- 読みは「注釈として表示される文字列」で比べる（拼音なら `zhuó`、注音なら `ㄓㄨㄛˊ`、
-  ふりがななら `たく`）。正規化（NFC、声調記号の表し方）はプロファイルが決める。
+- Dictionaries and phrases have a pluggable reader for each format. The `mengshen` format
+  reads this repository's `merged-mapping-table.txt` and `phrases.txt` as they are.
+- Readings are compared as "the string shown as the annotation" (`zhuó` for pinyin, `ㄓㄨㄛˊ` for zhuyin,
+  `たく` for furigana). The profile decides the normalization (NFC, how tone marks are written).
 
-## 4. グリフから読みを求める（resolver）
+## 4. From glyphs to readings (resolver)
 
-シェーピングの結果はグリフの並びなので、各グリフが表示している読みを求める必要が
-ある。3 つの方式を用意し、仕様ファイルで選ぶ。
+Shaping gives a sequence of glyphs, so the reading that each glyph shows has to be worked
+out. There are 3 methods, chosen in the spec file.
 
-| 方式 | 求め方 | 向いているフォント |
+| Method | How it works | Suited to |
 | --- | --- | --- |
-| `components` | 複合グリフを単純なグリフまで再帰的に展開し、注釈の領域にある部品を字母に戻して、位置の順に並べる | 親字と注釈の字母を部品として持つフォント（Mengshen） |
-| `names` | グリフ名を正規表現で分け、番号を辞書の読みの並びに当てる | 命名規則が決まっているフォント |
-| `sidecar` | グリフ名 → 読み の JSON を読む | 部品を持たない（輪郭を焼き込んだ）フォント |
+| `components` | Expands composite glyphs recursively down to simple glyphs, maps the parts in the annotation area back to letters, and orders them by position | Fonts that hold the base character and the annotation letters as parts (Mengshen) |
+| `names` | Splits the glyph name with a regular expression and maps the index onto the dictionary's list of readings | Fonts with a fixed naming rule |
+| `sidecar` | Reads a JSON of glyph name → reading | Fonts without parts (outlines baked in) |
 
-- `components` を既定にする。注釈の領域は `annotation.position` と親字の部品の
-  bbox から決める。
-- 部品を字母に戻す方法は、次の順に試す（`[resolver.letters]`）。
-  1. cmap の逆引き。注釈の字母がフォント自身の文字のグリフならこれで決まる。
-  2. グリフ名の規則か対応表。Mengshen の字母は cmap にない専用のグリフ
-     （`py_alphabet_a1`、`py_alphabet_v3` など）なので、この方法を使う。
-     対応表が要る場合でも、字母の数（拼音なら数十）で済む。
-  3. 輪郭の照合。グリフ名のないフォントで、拡大縮小をそろえた輪郭を、指定した
-     フォントの文字のグリフと比べる。
-- Mengshen の複合グリフは入れ子になっている（既定のグリフ → `.ss01` →
-  字母と `.ss00`）。展開は `maxp` の深さの上限まで再帰し、循環があれば
-  `format/no-circular-reference` の失敗として扱う。
-- 2 と `names` はグリフ名に頼る。グリフ名を落としたフォント（`post` の
-  version 3）では使えないので、その場合は 1、3、`sidecar` のどれかになる。
-- 2 つの方式を両方使える場合（Mengshen）は、結果が一致するかも検査する
-  （`resolve/methods-agree`）。命名や番号のずれを見つけられる。
-- 1 つの語句が 1 つの合字グリフになるフォント（ふりがなで想定）は、HarfBuzz の
-  クラスターごとに読みをまとめて比べる。
+- `components` is the default. The annotation area is decided from `annotation.position` and the bbox of
+  the base character's part.
+- Parts are mapped back to letters by trying these in order (`[resolver.letters]`).
+  1. Reverse cmap lookup. This decides it when the annotation letters are glyphs of the font's own characters.
+  2. A glyph-name rule or a table. Mengshen's letters are dedicated glyphs that are not in the cmap
+     (`py_alphabet_a1`, `py_alphabet_v3` and so on), so this method is used.
+     Even when a table is needed, it only has as many entries as there are letters (a few dozen for pinyin).
+  3. Outline matching. For fonts without glyph names, the outlines, brought to the same scale, are compared with the
+     glyphs of the characters of a given font.
+- Mengshen's composite glyphs are nested (default glyph → `.ss01` →
+  letters and `.ss00`). Expansion recurses up to the depth limit in `maxp`, and a cycle is
+  treated as a failure of `format/no-circular-reference`.
+- Method 2 and `names` rely on glyph names. They cannot be used with fonts that drop glyph names (`post`
+  version 3), so those fonts use 1, 3 or `sidecar`.
+- When both methods can be used (Mengshen), the tool also checks that their results agree
+  (`resolve/methods-agree`). This finds mismatches in naming or numbering.
+- For fonts in which 1 phrase becomes 1 ligature glyph (expected for furigana), readings are grouped by HarfBuzz
+  cluster and compared.
 
-## 5. 検査の一覧
+## 5. Checks
 
-重大度は ERROR（読みが誤る、表示が壊れる）、WARN（品質の問題）、INFO（参考）。
-「最小版」に ○ が付いたものから作る（- は後の段階）。
+The severities are ERROR (wrong reading, broken display), WARN (quality problem) and INFO (for reference).
+The checks marked ○ under "Minimal" are built first (- means a later stage).
 
-### 網羅と辞書（`coverage/`）
+### Coverage and dictionary (`coverage/`)
 
-| ID | 重大度 | 最小版 | 検査すること |
+| ID | Severity | Minimal | What it checks |
 | --- | --- | --- | --- |
-| `coverage/charset-has-glyph` | ERROR | ○ | 対象の文字がすべて cmap にある |
-| `coverage/charset-has-reading` | ERROR | ○ | 対象の文字の既定のグリフに注釈がある |
-| `coverage/default-reading` | ERROR | ○ | 既定の読みが辞書の先頭の読みと一致する |
-| `coverage/all-readings-reachable` | ERROR | ○ | 辞書の読みすべてに、切り替えで届くグリフがある |
-| `coverage/valid-reading` | ERROR | - | 表示される読みが正しい形である（プロファイルが定義） |
-| `coverage/annotation-letters` | ERROR | - | 注釈に要る字母がすべてフォントにある（拼音なら ǚ、ḿ、ê̄ など） |
+| `coverage/charset-has-glyph` | ERROR | ○ | Every target character is in the cmap |
+| `coverage/charset-has-reading` | ERROR | ○ | The default glyph of every target character has an annotation |
+| `coverage/default-reading` | ERROR | ○ | The default reading matches the first reading in the dictionary |
+| `coverage/all-readings-reachable` | ERROR | ○ | Every reading in the dictionary has a glyph that switching can reach |
+| `coverage/valid-reading` | ERROR | - | The shown reading is well formed (defined by the profile) |
+| `coverage/annotation-letters` | ERROR | - | The font has every letter that the annotations need (ǚ, ḿ, ê̄ and so on for pinyin) |
 
-### 文脈による読み分け（`context/`）
+### Reading by context (`context/`)
 
-| ID | 重大度 | 最小版 | 検査すること |
+| ID | Severity | Minimal | What it checks |
 | --- | --- | --- | --- |
-| `context/phrase` | ERROR | ○ | 語句をシェーピングした結果の読みが期待どおりである。重なり語句（「着手」と「背着手」）は、語句表の同じ行から別々の語句として読むので、この検査が両方を見る |
-| `context/phrase-in-sentence` | ERROR | ○ | 語句の前後にほかの文字を置いても結果が変わらない。置く文字には、どの語句テストにも出てこない文字を選ぶ |
-| `context/isolated-default` | ERROR | ○ | 多音字を単独で置くと既定の読みになる |
-| `context/rule-conflict` | WARN | ✓ 実装済み | 同じ文脈に違う結果を出す規則がない（GSUB の静的解析） |
-| `context/unreachable-rule` | WARN | ✓ 実装済み | 前の規則に隠れて決して発動しない規則がない |
-| `context/feature-always-on` | WARN | ✓ 実装済み | 読み分けが、既定で有効な機能（`rclt`、`calt` など）に入っている |
+| `context/phrase` | ERROR | ○ | Shaping a phrase gives the expected readings. Overlapping phrases ("着手" and "背着手") are read from the same line of the phrase list as separate phrases, so this check covers both |
+| `context/phrase-in-sentence` | ERROR | ○ | The result does not change when other characters are placed before and after the phrase. The characters placed are ones that appear in no phrase test |
+| `context/isolated-default` | ERROR | ○ | A polyphonic character on its own gets its default reading |
+| `context/rule-conflict` | WARN | ✓ implemented | No rules give different results for the same context (static analysis of GSUB) |
+| `context/unreachable-rule` | WARN | ✓ implemented | No rule is hidden by an earlier rule so that it never fires |
+| `context/feature-always-on` | WARN | ✓ implemented | Reading selection by context is in a feature that is on by default (`rclt`, `calt` and so on) |
 
-`context/` の 3 つの静的解析は、フォントをシェーピングせず、GSUB の文脈規則
-（lookup type 5 と 6 の format 1、2、3。Extension で包まれたものも）を読んで調べる。
-語句テストでは見えない、規則どうしの関係の問題を見つけるための検査で、定義は
-実装で次のように決めた。誤検出を避けるため、定義は狭くしてある。
+The 3 static analyses of `context/` do not shape the font. They read the GSUB contextual rules
+(lookup types 5 and 6, formats 1, 2 and 3, including those wrapped in Extension).
+They look for problems in how rules relate to each other, which phrase tests cannot see. The implementation
+fixed their definitions as follows. The definitions are kept narrow to avoid false positives.
 
-OpenType の適用の仕方（定義の土台）: lookup は、グリフ列の各位置で、サブテーブルを
-順に、サブテーブルの中の規則を順に試し、最初に文脈が合った規則だけが働く。
-`ignore sub` は、働きのない規則として、合えば同じく先に勝つ。feature の lookup は
-LookupList の順に、前の lookup の出力に対して 1 つずつ走る。
+How OpenType applies rules (the basis of the definitions): at each position of the glyph sequence, a lookup tries its
+subtables in order, and the rules in each subtable in order. Only the first rule whose context matches acts.
+`ignore sub` is a rule with no action, and when it matches it wins first in the same way. The lookups of a feature run
+one at a time in LookupList order, each on the output of the previous lookup.
 
-- 規則の文脈は、後ろ向き（backtrack。入力に近い順）、入力、前向き（lookahead）の
-  グリフ集合の列で表す。クラス 0（クラス定義に載っていない全グリフ）は「リストにある
-  グリフ以外の全部」の集合にし、リストの集合はこれを含まない（フォントのグリフ数を
-  数えない）。
-- `context/unreachable-rule`（隠れた規則）: feature から届く lookup の中で、前にある規則
-  A が、後ろにある規則 B の合うところすべてで合うとき、B は決して働かない。A が B を
-  「覆う」条件は、入力の長さが同じで、各位置の集合が A のほうが B を含み、A の後ろ向きと
-  前向きが B より長くなく、重なる分が同じように含む（A のほうが要求が少ない）こと。
-  A と B が同じ lookup（サブテーブルをまたいでもよい）にあるものだけを比べる。
-  A と B の働きが同じでも違っても指摘する（メッセージに違いを書く）。
-  例: 先に `ignore sub 背 着' 手;`、後ろに同じ文脈の `sub 背 着' lookup X 手;`。
-  Mengshen で 着手 の `ignore` と 背着手 の規則が同じ文脈で並んだ状態がこれである。
-- `context/rule-conflict`（衝突）: 同じ feature の中の別々の lookup にある 2 つの規則が、
-  文脈（後ろ向き、入力、前向きの集合の列）が完全に同じで、働きが違うとき。働きは、
-  両方の規則が lookup を呼ぶ入力の位置ごとに比べる。1 つの位置で呼ぶ lookup が複数ある
-  規則は、それらを順に、前の出力に対して適用した最終の結果で見る（a→a.alt の lookup と
-  a.alt→c.alt の lookup なら a→c.alt）。位置で呼ぶ lookup がすべて単独置換、複数置換、
-  代替置換なら、その位置の入力のグリフごとに最終の結果を比べ（置き換えない側は
-  元のグリフのまま）、どれかが違えば衝突とする。どちらかが、合字や文脈規則など、
-  グリフごとの置き換えで表せない lookup を呼ぶなら、呼ぶ lookup の番号の列で比べる。
-  片方がその位置で何も呼ばない（`ignore`）なら衝突ではない。置き換え先が同じなら
-  衝突ではない。lookup の番号が小さいほうが先に走り、普通は後ろの
-  規則は同じ入力に合わなくなるので、後ろの規則は働かないか、前の結果を上書きする。
-  同じ lookup の中の同じ文脈は、先の規則が勝つので、衝突でなく `unreachable-rule` が指摘する。
-- 指摘の対象（baseline のキー）は、位置でなく、規則の文脈と、その lookup を走らせる機能にする
-  （例: `rclt: 背 着' 手`）。位置は lookup の中の規則が増減するとずれるためである。位置は
-  メッセージに、ttx で探せる番号（`lookup 8 subtable 0 set 3 rule 1`。format 1 と 2 は
-  ChainSubRuleSet / ChainSubClassSet の番号と、その中の規則の番号。format 3 は set がない）で
-  残す。集合が長くて文脈の表示が省略されるときは、全体の短い digest を付けて区別する。
-- `context/feature-always-on`: 文脈で読みを選ぶ lookup は、既定で有効な機能から届かなければ
-  ならない。「読みを選ぶ lookup」は、文脈規則が 1 つの入力の位置で呼ぶ lookup（単独置換・
-  複数置換・代替置換。複数あれば順に適用した最終の結果）が、その位置の入力のグリフを、
-  resolver で読みが違うグリフにするもの。途中で変わっても、最終で同じ読みなら選ばない。既定で有効な
-  機能は `[context] default_features`（省略時は ccmp locl rvrn rlig calt clig liga rclt vert
-  vrt2 ltra ltrm rtla rtlm。HarfBuzz の共通・横書き・縦書きの機能と OpenType の推奨）。
-  届くとは、機能が直接 lookup に持つか、届く lookup の規則が呼ぶことである。機能の
-  lookup には、FeatureVariations の FeatureTableSubstitution が差し替える機能の
-  lookup も含める（条件は見ず、どの条件でも届くとみなす）。
-  `ss01` などの手動の機能にだけ入っている、または機能にまったく使われていない
-  lookup を指摘する。文脈のない単独置換（`aalt`、`salt`、`ssXX` の候補）は、手動の
-  切り替えが目的なので指摘しない。
+- The context of a rule is a sequence of glyph sets: backtrack (nearest to the input first), input and lookahead.
+  Class 0 (all glyphs not listed in the class definition) becomes the set "all glyphs except the listed
+  ones", and a listed set does not contain it (the glyph count of the font is not used).
+- `context/unreachable-rule` (hidden rule): within the lookups that a feature reaches, when an earlier rule
+  A matches everywhere a later rule B matches, B never acts. A "covers" B when
+  the inputs have the same length, A's set contains B's set at each position, A's backtrack and
+  lookahead are no longer than B's, and A's sets contain B's in the same way where they overlap (A asks for less).
+  Only A and B in the same lookup (possibly in different subtables) are compared.
+  It is reported whether A and B act the same or differently (the message states the difference).
+  Example: first `ignore sub 背 着' 手;`, later `sub 背 着' lookup X 手;` with the same context.
+  This is the state of Mengshen when the `ignore` of 着手 and the rule of 背着手 stood side by side with the same context.
+- `context/rule-conflict` (conflict): two rules in different lookups of the same feature whose
+  contexts (the sequences of backtrack, input and lookahead sets) are exactly the same and whose actions differ. Actions
+  are compared at each input position where both rules call a lookup. A rule that calls several lookups at
+  one position is judged by the final result of applying them in order, each on the previous output (a lookup a→a.alt and
+  a lookup a.alt→c.alt give a→c.alt). When all the lookups called at the position are single, multiple or
+  alternate substitutions, the final results are compared for each input glyph at that position (a side that does not
+  substitute keeps the original glyph), and any difference is a conflict. When either side calls a lookup that
+  cannot be expressed as a substitution per glyph, such as a ligature or a contextual rule, the sequences of called lookup indices are compared.
+  When one side calls nothing at the position (`ignore`), it is not a conflict. When the substitutes are the same, it is not
+  a conflict. The lookup with the smaller index runs first, and usually the later
+  rule no longer matches the same input, so the later rule either does not act or overwrites the earlier result.
+  The same context within the same lookup is not a conflict, because the earlier rule wins. `unreachable-rule` reports it instead.
+- The subject of a finding (the baseline key) is not the position but the context of the rule and the feature that runs
+  its lookup (example: `rclt: 背 着' 手`). This is because positions shift when rules are added to or removed from the lookup. The position
+  is kept in the message as indices that can be found in ttx (`lookup 8 subtable 0 set 3 rule 1`. For formats 1 and 2,
+  the index of the ChainSubRuleSet / ChainSubClassSet and the index of the rule in it. Format 3 has no set).
+  When a set is long and the shown context is shortened, a short digest of the whole is added to tell them apart.
+- `context/feature-always-on`: a lookup that selects a reading by context must be reachable from a feature that is
+  on by default. A "lookup that selects a reading" is one that a contextual rule calls at one input position (single
+  substitution, multiple substitution or alternate substitution; if there are several, the final result of applying them in order) and that turns the input glyph at that position
+  into a glyph that the resolver reads as a different reading. If the reading changes on the way but is the same at the end, the lookup does not select. The features on
+  by default are `[context] default_features` (when omitted: ccmp locl rvrn rlig calt clig liga rclt vert
+  vrt2 ltra ltrm rtla rtlm; the common, horizontal and vertical features of HarfBuzz, and the OpenType recommendations).
+  Reachable means that the feature holds the lookup directly, or that a rule of a reachable lookup calls it. The
+  lookups of a feature include the lookups of the features that a FeatureTableSubstitution in FeatureVariations
+  swaps in (conditions are ignored; they count as reachable under any condition).
+  The check reports lookups that are only in manual features such as `ss01`, or that no feature uses at all.
+  Single substitutions without context (the candidates of `aalt`, `salt` and `ssXX`) are for manual
+  switching, so they are not reported.
 
-検出しないもの:
+Not detected:
 
-- 複数の規則の合わせで覆われるもの（A と C の和集合が B を覆うなど）、入力の長さが違う
-  規則による隠れ、lookup flag（マークの無視など）による文脈の変化。
-- 同じ文脈でない、重なっているだけの規則どうしの衝突。別の feature の lookup どうしの衝突。
-  上書きの連鎖（前の lookup が出力したグリフに後ろの lookup が合う設計）かどうかの
-  判定（同じ文脈で働きが違えば指摘する）。
-- 入れ子の lookup が文脈規則のとき（その中身）、連続して適用される複数の lookup の
-  合成結果、type 8（逆向きの連鎖）と type 4（合字）。
-- FeatureVariations の条件（どの軸の値で届くか）。
-- script と言語による feature の選別（どの `LangSys` にも入らない feature レコードも
-  あるものとして数える）。
-- 注釈の位置や 1 文字 1 音節を前提にした判定。読みの違いは resolver で判定し、
-  拼音の知識は持たない。
+- Coverage by a combination of rules (A and C together covering B, and so on), hiding by rules whose inputs have
+  different lengths, and changes of context from lookup flags (ignoring marks and so on).
+- Conflicts between rules that only overlap and do not share the same context. Conflicts between lookups of different features.
+  Deciding whether the design is an overwrite chain (a later lookup matching a glyph that an earlier lookup output)
+  (the same context with different actions is reported).
+- The contents of a nested lookup that is a contextual rule, the combined result of several lookups
+  applied in succession, type 8 (reverse chaining) and type 4 (ligature).
+- The conditions of FeatureVariations (at which axis values a lookup is reached).
+- Selection of features by script and language (feature records that are in no `LangSys` are
+  counted as present too).
+- Judgments that assume the annotation position or 1 syllable per character. Reading differences are judged by the resolver,
+  and the check has no knowledge of pinyin.
 
-### 手動の切り替え（`select/`）
+### Manual selection (`select/`)
 
-| ID | 重大度 | 最小版 | 検査すること |
+| ID | Severity | Minimal | What it checks |
 | --- | --- | --- | --- |
-| `select/ivs-order` | ERROR | ○ | 読みが複数ある文字で、異体字セレクタの n 番目が辞書の n 番目の読みを表示する。辞書の読みの数だけセレクタがある |
-| `select/ivs-none` | WARN | ○ | 対象のすべての文字（読みが 1 つの文字を含む）に、注釈なしを選ぶセレクタがあり、注釈のない字形になる |
-| `select/aalt-covers-readings` | ERROR | ○ | `aalt` の候補が、注釈なしと全部の読みを辞書の順に並べている |
-| `select/ivs-after-context` | WARN | - | セレクタを付けた文字は、文脈による読み分けより優先される |
+| `select/ivs-order` | ERROR | ○ | For a character with several readings, the n-th variation selector shows the n-th reading of the dictionary. There are as many selectors as the dictionary has readings |
+| `select/ivs-none` | WARN | ○ | Every target character (including those with 1 reading) has a selector that chooses no annotation, and it gives a form without an annotation |
+| `select/aalt-covers-readings` | ERROR | ○ | The candidates of `aalt` list no annotation and all readings, in dictionary order |
+| `select/ivs-after-context` | WARN | - | A character with a selector takes priority over reading selection by context |
 
-### 注釈の寸法（`geometry/`）
+### Annotation geometry (`geometry/`)
 
-| ID | 重大度 | 最小版 | 検査すること |
+| ID | Severity | Minimal | What it checks |
 | --- | --- | --- | --- |
-| `geometry/no-clipping` | ERROR | ○ | 注釈が usWinAscent と usWinDescent の範囲に収まる（Windows で切れない）。hhea の ascender は行送りを決める値で、超えても切れないので見ない |
-| `geometry/no-overlap` | ERROR | ○ | 注釈と親字の bbox が重ならず、`min_gap` 以上離れている |
-| `geometry/advance-matches-base` | ERROR | ○ | 注釈付きのグリフの送り幅が、注釈なしと同じ |
-| `geometry/annotation-within-advance` | WARN | ○ | 注釈が送り幅からはみ出さない |
-| `geometry/centered` | WARN | ✓ 実装済み | 注釈の中央が送り幅の中央にある（`center_tolerance` 以内） |
-| `geometry/baseline-aligned` | WARN | ✓ 実装済み | 注釈のベースラインがグリフ間でそろっている |
-| `geometry/min-scale` | WARN | ✓ 実装済み | 長い読みの縮小率が `min_scale` 以上である |
-| `geometry/line-gap` | WARN | ✓ 実装済み | 行間の指定で、隣の行の注釈と親字がぶつからない |
+| `geometry/no-clipping` | ERROR | ○ | Annotations fit within usWinAscent and usWinDescent (not clipped on Windows). The hhea ascender sets the line spacing and exceeding it does not clip, so it is not checked |
+| `geometry/no-overlap` | ERROR | ○ | The bbox of the annotation and the bbox of the base character do not overlap and are at least `min_gap` apart |
+| `geometry/advance-matches-base` | ERROR | ○ | An annotated glyph has the same advance width as the one without an annotation |
+| `geometry/annotation-within-advance` | WARN | ○ | The annotation does not stick out of the advance width |
+| `geometry/centered` | WARN | ✓ implemented | The center of the annotation is at the center of the advance width (within `center_tolerance`) |
+| `geometry/baseline-aligned` | WARN | ✓ implemented | The baselines of the annotations line up across glyphs |
+| `geometry/min-scale` | WARN | ✓ implemented | The shrink ratio of long readings is at least `min_scale` |
+| `geometry/line-gap` | WARN | ✓ implemented | With the specified line spacing, the annotations and base characters of adjacent lines do not collide |
 
-`centered`、`baseline-aligned`、`min-scale`、`line-gap` の定義は、実装で次のように決めた。
-`centered`、`baseline-aligned`、`line-gap` は、注釈が親字の上か下にあるとき（`position` が
-`top` か `bottom`）の検査で、左右にあるときは何も報告しない（`annotation-within-advance` と
-同じ扱い）。`min-scale` は字母の大きさだけを見るので、位置によらず走る。
-`center_tolerance` と `baseline_tolerance` は、仕様ファイルの読み込みのときに、範囲
-（0 以上 1 未満）を外れた値と数でない値を拒否する。古い単位（`20` など）の指定を
-そのまま使わないためである。
+The implementation fixed the definitions of `centered`, `baseline-aligned`, `min-scale` and `line-gap` as follows.
+`centered`, `baseline-aligned` and `line-gap` are checks for annotations above or below the base character (`position` is
+`top` or `bottom`). For annotations at the side they report nothing (the same as
+`annotation-within-advance`). `min-scale` looks only at the size of the letters, so it runs for any position.
+When the spec file is loaded, `center_tolerance` and `baseline_tolerance` reject values out of
+range (0 or more, less than 1) and values that are not numbers. This is so that a value in the old unit (such as `20`)
+is not used as it is.
 
-- `centered`: 注釈の輪郭の bbox の中央と、親字の既定のグリフの送り幅の中央の差。
-  差が `center_tolerance`（em に対する比。UPM で割った値）を超えると指摘する。輪郭の
-  bbox で測ると決めた（字母の左右の余白の違いも「見える中央」として数える）。送り幅が違うグリフは
-  `advance-matches-base` が見るので、基準は既定のグリフの送り幅にそろえ、二重に
-  指摘しない。
-- `baseline-aligned`: 字母（最上位の字母コンポーネント）を置く y（その原点。字母の字形は
-  ベースラインを原点に作る前提）を、注釈の字母すべてで数え、最頻値を「フォントの
-  ベースライン」とする。字母が本体と声調記号などの合成グリフでも、中の部品ではなく
-  字母ごとに 1 つ数える。それと `baseline_tolerance`（em に対する比）を超えて違う字母のあるグリフを
-  指摘する。
-- `min-scale`: 字母を描く倍率（変換の横と縦の倍率の小さいほう）を、グリフごとに
-  最小の字母で表す。全グリフで最も多い倍率（小数 3 桁に丸める）を「いつもの大きさ」
-  として、それに対する比が `min_scale` 未満のグリフを指摘する。1 つだけ大きく描いた
-  読みがあっても、ほかは指摘しない。
-- `line-gap`: 行送りは hhea の `ascender - descender + lineGap`。`top` なら、下の行の
-  注釈のいちばん上（注釈付きの全グリフで最大）と、上の行にあり得る文字のいちばん下
-  （cmap にある全グリフで最小。英字の下に出る部分も含む）のすき間が `[geometry] min_gap` に満たないと指摘する。`bottom` なら上下を逆にする。グリフの上下は `glyf` の bbox で測る。
-  最悪の組み合わせの 1 件だけを報告する。Windows が使う usWin の値や、
-  `USE_TYPO_METRICS` で選ばれる typo の値での行送りは見ない。
+- `centered`: the difference between the center of the bbox of the annotation's outlines and the center of the advance width of the base character's default glyph.
+  It is reported when the difference exceeds `center_tolerance` (a ratio to the em: the value divided by UPM). It was decided to
+  measure with the bbox of the outlines (differences in the left and right side bearings of letters also count toward the "visible center"). Glyphs with a different advance width are
+  checked by `advance-matches-base`, so the reference is the advance width of the default glyph, and the same problem is not
+  reported twice.
+- `baseline-aligned`: the y at which each letter (each top-level letter component) is placed (its origin; letter shapes are
+  assumed to be drawn with the baseline as origin) is counted over all annotation letters, and the most common value is taken as "the
+  baseline of the font". When a letter is a composite of a body and a tone mark or similar, it is still counted once per
+  letter, not once per part inside it. Glyphs with a letter that differs from that value by more than `baseline_tolerance` (a ratio to the em)
+  are reported.
+- `min-scale`: the scale at which a letter is drawn (the smaller of the horizontal and vertical scales of the transform) is represented, for each glyph,
+  by its smallest letter. The most common scale across all glyphs (rounded to 3 decimal places) is taken as "the usual size",
+  and glyphs whose ratio to it is below `min_scale` are reported. When 1 reading is drawn
+  larger, the others are still not reported.
+- `line-gap`: the line spacing is hhea `ascender - descender + lineGap`. For `top`, the check reports when the gap between
+  the top of the annotations on the lower line (the maximum over all annotated glyphs) and the bottom of any character
+  that can be on the upper line (the minimum over all glyphs in the cmap, including the parts of Latin letters that go
+  below the baseline) is less than `[geometry] min_gap`. For `bottom`, up and down are swapped. The top and bottom of
+  glyphs are measured by the `glyf` bbox.
+  Only the single worst combination is reported. Line spacing from the usWin values that Windows uses, or from the
+  typo values chosen by `USE_TYPO_METRICS`, is not checked.
 
-### 読みの求め方（`resolve/`）
+### Resolving readings (`resolve/`)
 
-| ID | 重大度 | 最小版 | 検査すること |
+| ID | Severity | Minimal | What it checks |
 | --- | --- | --- | --- |
-| `resolve/methods-agree` | WARN | ○ | 部品から求めた読みと、グリフ名から求めた読みが一致する（両方の方式が使えるフォントだけ） |
+| `resolve/methods-agree` | WARN | ○ | The reading resolved from the parts matches the reading resolved from the glyph name (only for fonts where both methods can be used) |
 
-### 形式の上限と健全性（`format/`）
+### Format limits and soundness (`format/`)
 
-| ID | 重大度 | 最小版 | 検査すること |
+| ID | Severity | Minimal | What it checks |
 | --- | --- | --- | --- |
-| `format/glyph-count` | WARN | ○ | グリフ数の上限 65,535 に対して、余裕が `glyph_headroom` 以上ある |
-| `format/ots` | ERROR | ○ | OpenType Sanitizer を通る（入っていなければスキップ） |
-| `format/tables-parse` | ERROR | ○ | fontTools で全テーブルを読める（壊れた GSUB を見つける） |
-| `format/no-circular-reference` | ERROR | ○ | 複合グリフに循環参照がない |
-| `format/maxp-composite` | WARN | - | 複合グリフの深さと部品数が `maxp` の値以内である |
-| `format/derived-values` | WARN | - | bbox などの計算値が、輪郭から求めた値と一致する |
+| `format/glyph-count` | WARN | ○ | At least `glyph_headroom` glyphs are left below the limit of 65,535 glyphs |
+| `format/ots` | ERROR | ○ | The font passes OpenType Sanitizer (skipped when it is not installed) |
+| `format/tables-parse` | ERROR | ○ | fontTools can read every table (finds a broken GSUB) |
+| `format/no-circular-reference` | ERROR | ○ | No composite glyph has a circular reference |
+| `format/maxp-composite` | WARN | - | The depth and the number of components of composite glyphs are within the `maxp` values |
+| `format/derived-values` | WARN | - | Computed values such as the bbox match the values derived from the outlines |
 
-### 元のフォントとの差分（`source/`。元のフォントを渡したときだけ）
+### Differences from the source font (`source/`, only when the source font is given)
 
-| ID | 重大度 | 最小版 | 検査すること |
+| ID | Severity | Minimal | What it checks |
 | --- | --- | --- | --- |
-| `source/base-outline` | ERROR | - | 親字の輪郭が元のフォントと同じである |
-| `source/other-glyphs` | WARN | - | 注釈に関係しないグリフ（かな、記号など）が変わっていない |
+| `source/base-outline` | ERROR | - | The outline of the base character is the same as in the source font |
+| `source/other-glyphs` | WARN | - | Glyphs unrelated to annotations (kana, symbols and so on) have not changed |
 
-### リリース間の差分（`yomilint diff OLD NEW`）
+### Differences between releases (`yomilint diff OLD NEW`)
 
-検査ではなく報告。既定の読みが変わった文字、結果が変わった語句、増減したグリフを
-一覧にする。2 つのフォントは同じ仕様ファイルで読む。
+A report, not a check. It lists the characters whose default reading changed, the phrases whose result changed, and the
+glyphs that were added or removed. Both fonts are read with the same spec file.
 
-- **既定の読み**: cmap の文字を 1 文字ずつシェーピングして出る読みの列（resolver で
-  グリフを読みに直したもの）を、両方に cmap がある文字で比べる。片方にしかない文字は
-  「追加」「削除」として分ける。
-- **語句**: 仕様の語句表の各語句を両方でシェーピングし、読みの列が違うものを出す。
-  期待の読みと合っているかで `pass->fail`（退行）、`fail->pass`（修正）、
-  `fail->fail`（失敗のまま読みが変わった）に分ける。語句の文字が片方のフォントに
-  なければ、その側の読みは「なし」で、失敗として扱う。
-- **グリフ**: グリフ数、増えた名前、減った名前、GSUB の lookup 数（GSUB がなければなし）。
-- 終了コードは、差分があっても 0。`--exit-code` を付けると、差分があれば 1
-  （git diff と同じ）。フォントや仕様が読めなければ 2。
-- 端末向けの出力は各一覧の先頭 `--limit` 件（既定 20）で、残りは件数にする。
-  `--format json` は切り詰めない。
+- **Default readings**: each cmap character is shaped on its own, and the resulting sequence of readings (the glyphs turned into
+  readings by the resolver) is compared for the characters that are in the cmap of both fonts. Characters that only one font has are
+  listed separately as "added" or "removed".
+- **Phrases**: each phrase of the spec's phrase list is shaped with both fonts, and the phrases whose sequences of readings differ are listed.
+  By whether they match the expected readings, they are split into `pass->fail` (regression), `fail->pass` (fix) and
+  `fail->fail` (still failing, with a changed reading). When one font lacks a character of the
+  phrase, the reading on that side is "none" and counts as a failure.
+- **Glyphs**: the glyph count, the added names, the removed names, and the number of GSUB lookups (none when there is no GSUB).
+- The exit code is 0 even when there are differences. With `--exit-code`, it is 1 when there are differences
+  (as with git diff). It is 2 when a font or the spec cannot be read.
+- The terminal output shows the first `--limit` items (default 20) of each list, and a count of the rest.
+  `--format json` is not cut short.
 
-`format/derived-values` と `source/` は、フォントの組み立て一般に通じる検査なので、
-実装は otfcc-rs 側（ビルドし直したフォントを元のフォントと比べる仕組み）と考え方を
-そろえ、共通にできる部分は otfcc-rs のリポジトリで育てる。
+`format/derived-values` and `source/` are checks that apply to font assembly in general, so their
+implementation follows the same approach as otfcc-rs (its mechanism that compares a rebuilt font with the source font),
+and the parts that can be shared are grown in the otfcc-rs repository.
 
-## 6. 実行と報告
+## 6. Running and reports
 
 ```bash
 cd tools/yomilint
@@ -366,64 +366,64 @@ python -m yomilint check ../../outputs/Mengshen-HanSerif.ttf --spec mengshen.tom
 python -m yomilint check FONT --spec SPEC --format json > report.json
 python -m yomilint check FONT --spec SPEC --format html > report.html
 python -m yomilint check FONT --spec SPEC --select context/ --fail-on warn
-python -m yomilint baseline FONT --spec SPEC -o known.json   # 今の失敗を既知の問題として保存
+python -m yomilint baseline FONT --spec SPEC -o known.json   # save the current failures as known findings
 python -m yomilint diff OLD.ttf NEW.ttf --spec SPEC
 ```
 
-- `--select` は検査 ID の前方一致（`context/` なら `context/` で始まる検査）。glob ではない。
+- `--select` is a prefix match on check IDs (`context/` selects the checks that start with `context/`). It is not a glob.
 
-- 終了コード: ERROR が 1 件でもあれば 1。`--fail-on warn` で WARN も失敗にする。
-- 結果の 1 件は「検査 ID、重大度、対象（文字、語句、グリフ）、期待値、実際の値」を
-  持つ。同じ原因の失敗が大量に出るときは、検査ごとに件数と先頭の数件にまとめる。
-- HTML の報告は、失敗した語句を実際に描いた画像を付ける（期待と実際を並べる）。
-  実装は `yomilint/html_report.py`: 1 ファイルで完結し、グリフは fontTools の
-  `SVGPathPen` で輪郭を取ってインライン SVG にする（同じグリフは `<defs>` に 1 回）。
-  期待の側は、字の既定のグリフ・IVS・`aalt` のグリフのうち resolver が期待の読みで
-  読むものを選び、なければ「この読みのグリフなし」と出す。描くのは検査が落ちたときに
-  見たシェーピングの結果で、報告の時に撮り直さない（検査が判定したものをそのまま見せる）。
-- 既知の問題（baseline）に載っている失敗は数えず、「解消した」ものは知らせる。
+- Exit code: 1 when there is at least 1 ERROR. `--fail-on warn` makes WARN fail too.
+- Each result holds "check ID, severity, subject (character, phrase, glyph), expected value, actual value".
+  When one cause produces a large number of failures, they are summarized for each check as a count and the first few.
+- The HTML report attaches images of the failed phrases as actually drawn (expected and actual side by side).
+  It is implemented in `yomilint/html_report.py`: a single self-contained file, in which the outlines of glyphs are taken with
+  fontTools' `SVGPathPen` and made into inline SVG (each glyph once in `<defs>`).
+  For the expected side, it picks, among the character's default glyph, its IVS glyphs and its `aalt` glyphs, one that the resolver reads
+  as the expected reading. If there is none, it shows "no glyph for this reading". What it draws is the shaping result that the check
+  saw when it failed. It is not shaped again at report time (the report shows exactly what the check judged).
+- Failures listed in the known findings (baseline) are not counted, and the ones that have been "resolved" are reported.
 
-## 7. プロファイル
+## 7. Profiles
 
-プロファイルは「読みの正規化と妥当性の規則」と「使う検査の組み合わせ」を持つ。
+A profile holds "the rules for normalizing and validating readings" and "the set of checks to use".
 
-| プロファイル | 読みの形 | 固有の規則 | 既定の位置 |
+| Profile | Form of the reading | Specific rules | Default position |
 | --- | --- | --- | --- |
-| `generic` | 任意の文字列 | なし | top |
-| `pinyin` | 声調記号付きの音節（`zhuó`）。軽声は記号なし | 音節表にあること。声調記号の位置。`ü` の扱い | top |
-| `zhuyin` | 注音符号と声調（`ㄓㄨㄛˊ`） | 声母・介音・韻母の並び。声調記号の位置（軽声は前） | right |
-| `jyutping` | 音節と声調の数字（`zoek6`） | 音節表にあること | top |
-| `furigana` | かな（`たく`）。語句単位の読みあり | かなだけであること。送りがなは注釈に含めない | top |
+| `generic` | Any string | None | top |
+| `pinyin` | Syllable with tone marks (`zhuó`). The neutral tone has no mark | Is in the syllable table. Position of the tone mark. Handling of `ü` | top |
+| `zhuyin` | Zhuyin symbols and tone (`ㄓㄨㄛˊ`) | Order of initial, medial and final. Position of the tone mark (the neutral tone goes first) | right |
+| `jyutping` | Syllable and tone digit (`zoek6`) | Is in the syllable table | top |
+| `furigana` | Kana (`たく`). Readings per phrase exist | Kana only. Okurigana are not part of the annotation | top |
 
-最初から 4 種類すべてを作るのではなく、次の点だけ最初から守る。
+Not all 4 kinds are built from the start. Only the following points are kept from the start.
 
-- 注釈の位置（上下左右）を仮定しない。寸法の検査は「親字に対する向き」で書く。
-- 読みの単位を「1 文字 = 1 音節」と仮定しない。ふりがなは語句単位（熟字訓）が
-  あるので、比べる単位は HarfBuzz のクラスターにする。
-- 読みの妥当性はプロファイルに閉じ込め、中核には拼音の知識を入れない。
+- Do not assume the annotation position (above, below, left or right). The geometry checks are written in terms of "the direction relative to the base character".
+- Do not assume that the unit of reading is "1 character = 1 syllable". Furigana has readings per phrase (jukujikun),
+  so the unit of comparison is the HarfBuzz cluster.
+- Keep the validity of readings inside the profile, and put no knowledge of pinyin in the core.
 
-## 8. 進め方
+## 8. Plan
 
-1. **最小版**（このリポジトリの `tools/yomilint/`）
-   - `components`（字母は cmap の逆引きとグリフ名の規則まで）と `names` の
-     resolver、`mengshen` 形式の読み込み器。
-   - 5 章で「最小版 ○」の検査、端末と JSON の報告、baseline。
-   - Mengshen の 2 書体で動かす（`scripts/check-built-fonts.sh`）。`test_built_font_gsub.py` と
-     `gsub_checker.py` の置き換えは予定だったが、していない（1 章）。
-   - 開発は TDD。小さな試験用フォントを fontTools の FontBuilder で作り、検査ごとに
-     「通るフォント」と「落ちるフォント」を用意する。
-2. **拡張**: 規則の静的解析、寸法の残りの検査、HTML の報告、`diff`、
-   `source/` の検査。
-3. **公開**: 別リポジトリへ切り出し、名前の確定、PyPI、ドキュメント、GitHub Action、
-   fontbakery の外部プロファイル、`zhuyin` と `furigana` のプロファイル。
+1. **Minimal version** (`tools/yomilint/` in this repository)
+   - The `components` resolver (letters by reverse cmap lookup and glyph-name rules only) and the `names`
+     resolver, and the reader of the `mengshen` format.
+   - The checks marked "Minimal ○" in section 5, terminal and JSON reports, and the baseline.
+   - Run it on the 2 Mengshen typefaces (`scripts/check-built-fonts.sh`). Replacing `test_built_font_gsub.py` and
+     `gsub_checker.py` was planned but has not been done (section 1).
+   - Development is TDD. Small test fonts are built with fontTools' FontBuilder, and each check gets
+     a "font that passes" and a "font that fails".
+2. **Extension**: static analysis of the rules, the remaining geometry checks, the HTML report, `diff`, and
+   the `source/` checks.
+3. **Publishing**: splitting out into a separate repository, settling the name, PyPI, documentation, a GitHub Action,
+   a fontbakery external profile, and the `zhuyin` and `furigana` profiles.
 
-## 9. 未決定の点
+## 9. Open questions
 
-- 寸法のキーの単位。`center_tolerance` と `baseline_tolerance` は em に対する比にしたが、
-  `min_gap` などの既存のキーはフォントの単位のまま。そろえるなら別の変更で行う。
-- ツールの名前（`yomilint` は仮）。
-- 語句テストの大きな公開データ（CC-CEDICT など）を任意で取り込むか。ライセンスは
-  CC BY-SA なので、同梱せずダウンロードする形になる。
-- 縦書き（`vert`、`vmtx`）での注釈の位置を検査の対象にするか。
-- HarfBuzz 以外のシェーパー（DirectWrite、CoreText）との差をどこまで扱うか。
-  CI では HarfBuzz だけになる。
+- The units of the geometry keys. `center_tolerance` and `baseline_tolerance` became ratios to the em, but
+  existing keys such as `min_gap` are still in font units. Making them consistent would be a separate change.
+- The name of the tool (`yomilint` is provisional).
+- Whether to optionally take in large public data for phrase tests (CC-CEDICT and so on). Its license is
+  CC BY-SA, so it would be downloaded, not bundled.
+- Whether to check the annotation position in vertical writing (`vert`, `vmtx`).
+- How far to handle differences from shapers other than HarfBuzz (DirectWrite, CoreText).
+  CI only has HarfBuzz.

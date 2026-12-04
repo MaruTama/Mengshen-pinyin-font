@@ -17,13 +17,13 @@ Every document in this repository, grouped by who reads it.
 - [Tests](../tests/README.md): how to run the test suites.
 - [Pinyin table](../res/phonics/unicode_mapping_table/README.md): how the reading table is built from pinyin-data and `overwrite.txt`.
 - [Homograph phrases](../res/phonics/duo_yin_zi/README.md): the phrase table `phrases.txt` and how it becomes the GSUB pattern tables.
-- [yomilint](../tools/yomilint/README.md): the tool that checks every reading in a built font (Japanese).
-- [Font Studio](../webapp/README.md): the local web app that runs the build pipeline from a browser (Japanese).
+- [yomilint](../tools/yomilint/README.md): the tool that checks every reading in a built font.
+- [Font Studio](../webapp/README.md): the local web app that runs the build pipeline from a browser.
 
 ## Font format and design
 
 - [Font Specification](spec/FONT_SPEC.md): scope, base fonts, technical notes, format constraints, terminology and references.
-- [Annotation font lint design](spec/ANNOTATION_FONT_LINT_DESIGN.md): the design of yomilint (Japanese).
+- [Annotation font lint design](spec/ANNOTATION_FONT_LINT_DESIGN.md): the design of yomilint.
 
 ## Archive
 
