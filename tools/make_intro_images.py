@@ -14,12 +14,15 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 WIDTH, HEIGHT = 1200, 848
@@ -32,6 +35,18 @@ CHROME_CANDIDATES = (
     "chromium",
     "chromium-browser",
 )
+
+CHARACTER_LISTS = {
+    "tgscc": (ROOT / "res/pinyin-data/kMandarin_8105.txt", r"^U\+([0-9A-F]+):"),
+    "big5": (
+        ROOT / "res/download_unicode_tables/big5_2003-u2b.txt",
+        r"^0x[0-9A-F]+\s+0x([0-9A-F]+)",
+    ),
+    "joyo": (
+        ROOT / "res/phonics/unicode_mapping_table/joyokanjihyo_20101130.txt",
+        r"^([0-9A-F]{5}):",
+    ),
+}
 
 BASE_CSS = """
 @font-face{font-family:M;src:url('%(font)s')}
@@ -60,12 +75,12 @@ line-height:1.72;box-shadow:4px 8px 14px rgba(0,0,0,.18)}
 .n2{background:#c9f0d2;right:70px;top:400px;transform:rotate(-3deg)}
 .note em{color:#e23d6d}
 .note small{display:block;font-size:20px;color:#666;line-height:1.5}
-.sample{position:absolute;left:90px;bottom:118px;font-size:46px;
+.sample{position:absolute;left:90px;bottom:128px;font-size:46px;
 line-height:1.7;border-bottom:3px dashed #2f7fd6;padding:0 6px}
 .sample em{color:#e23d6d}
 .foot{position:absolute;left:90px;bottom:44px}
 .pill{display:inline-block;border:3px solid #2b2b33;border-radius:14px;
-padding:0 16px;font-size:26px;line-height:1.55;margin-right:12px;background:#fff}
+padding:0 14px 2px;font-size:24px;line-height:1.75;margin-right:8px;background:#fff}
 """
 
 NOTEBOOK_BODY = """
@@ -81,8 +96,9 @@ NOTEBOOK_BODY = """
 <div class="note n2"><small>different reading</small>
 <p class=zh>快<em>乐</em></p><p class=zh>音<em>乐</em></p></div>
 <p class="sample zh"><em>长</em>大以后，我想去<em>长</em>江。</p>
-<div class=foot><span class=pill>8105 / 8105</span>
-<span class=pill>Big5 13069 / 13069</span>
+<div class=foot><span class="pill zh">通用规范汉字表 {tgscc}</span>
+<span class="pill zh">Big5 {big5}</span>
+<span class="pill zh">常用漢字表 {joyo}</span>
 <span class=pill>SIL OFL 1.1</span></div>
 """
 
@@ -110,9 +126,9 @@ font-size:66px;line-height:1.72}
 .sample{position:relative;text-align:center;font-size:44px;line-height:1.7;
 margin-top:26px}
 .foot{position:absolute;left:0;right:0;bottom:30px;text-align:center;
-font-size:28px;letter-spacing:.06em}
+font-size:24px;line-height:1.75}
 .foot b{font-weight:400;background:#5a4458;color:#fff;border-radius:99px;
-padding:6px 22px;margin:0 6px}
+padding:16px 20px 8px;margin:0 5px}
 """
 
 PASTEL_BODY = """
@@ -122,7 +138,8 @@ PASTEL_BODY = """
 <div class=bub><div class=zh>银<em>行</em></div><div class=zh>音<em>乐</em></div>
 <div class=zh><em>长</em>大</div></div>
 <p class="sample zh"><em>长</em>大以后，我想去<em>长</em>江。</p>
-<div class=foot><b>8105 / 8105</b><b>Big5 13069 / 13069</b><b>SIL OFL 1.1</b></div>
+<div class="foot zh"><b>通用规范汉字表 {tgscc}</b><b>Big5 {big5}</b>
+<b>常用漢字表 {joyo}</b><b>SIL OFL 1.1</b></div>
 """
 
 
@@ -140,6 +157,30 @@ PAGES = (
     Page("explain_han_serif", "Mengshen-HanSerif.ttf", NOTEBOOK_CSS, NOTEBOOK_BODY),
     Page("explain_handwritten", "Mengshen-Handwritten.ttf", PASTEL_CSS, PASTEL_BODY),
 )
+
+
+def is_hanzi(code_point: int) -> bool:
+    """Tell whether the code point is a CJK ideograph."""
+    return (
+        0x3400 <= code_point <= 0x9FFF
+        or 0xF900 <= code_point <= 0xFAFF
+        or 0x20000 <= code_point <= 0x3FFFF
+    )
+
+
+def coverage(font: Path) -> dict[str, str]:
+    """Count the characters of each list that the font has, as "have / all"."""
+    cmap = set(TTFont(font, lazy=True).getBestCmap())
+    counts = {}
+    for key, (path, pattern) in CHARACTER_LISTS.items():
+        found = (
+            re.match(pattern, line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+        )
+        listed = {int(m.group(1), 16) for m in found if m}
+        listed = {c for c in listed if is_hanzi(c)}
+        counts[key] = f"{len(listed & cmap)} / {len(listed)}"
+    return counts
 
 
 def find_chrome() -> str:
@@ -164,9 +205,10 @@ def render(page: Page, fonts: Path, out: Path, chrome: str, work: Path) -> Path:
         "height": HEIGHT,
     }
     css = base + page.css
+    body = page.body.format(**coverage(font))
     html = work / f"{page.name}.html"
     html.write_text(
-        f"<!doctype html><meta charset=utf-8><style>{css}</style>{page.body}",
+        f"<!doctype html><meta charset=utf-8><style>{css}</style>{body}",
         encoding="utf-8",
     )
     image = out / f"{page.name}.png"
