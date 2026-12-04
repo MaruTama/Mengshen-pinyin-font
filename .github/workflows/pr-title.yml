@@ -1,0 +1,32 @@
+name: PR Title
+
+# Pull requests are squash-merged, so the title becomes the commit on master.
+# release-please files that commit by its type: a title without a known type
+# drops out of the changelog and the version bump without any error.
+on:
+  pull_request:
+    branches: [ master ]
+    types: [ opened, edited, reopened, synchronize ]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: PR title is type(scope) subject
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      # The title goes through the environment, never into the script text
+      - name: Check the title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/check_pr_title.py "$PR_TITLE"
