@@ -34,6 +34,10 @@ on:
 permissions:
   contents: read
 
+# No job writes to the repository
+permissions:
+  contents: read
+
 jobs:
   lefthook-config:
     name: lefthook.yml is valid
