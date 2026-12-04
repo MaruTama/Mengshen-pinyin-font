@@ -256,7 +256,7 @@ pytest-watch --clear
 
 ```bash
 # 1. 🔴 Red: 既存機能の特性化テストを作成
-python -m pytest tests/integration/test_font_output_baseline.py
+python -m pytest tests/integration/test_complete_pipeline.py
 
 # 2. 🔴 Red: 新機能/リファクタリング用テストを書く
 python -m pytest tests/unit/test_new_feature.py  # 失敗するはず（Red）
@@ -407,7 +407,7 @@ $ lefthook version
 設定されているフック：
 
 - **pre-commit**: コードフォーマット（Black + isort）、リンティング（flake8）、セキュリティチェック、markdownlint（自動修正）、スペルチェック
-- **pre-push**: コア機能テスト（unit + security）
+- **pre-push**: コア機能テスト（unit + security）、基本品質チェック（black / isort / flake8）、セキュリティチェック（bandit）
 
 ### 開発時のワークフロー
 
@@ -442,12 +442,29 @@ lefthook run pre-push
 ![Pinyin display area size configuration diagram](../imgs/outline.png)
 
 ```json
+    # han_serif
     METADATA_FOR_PINYIN = {
         "pinyin_canvas":{
             "width"    : 850,   # 拼音表示部の幅
             "height"   : 283.3, # 拼音表示部の高さ
             "base_line": 935,   # ベースラインからの高さ
             "tracking" : 22.145 # 拼音の標準空白幅： Tracking is about uniform spacing across a text selection.
+        },
+        "expected_hanzi_canvas":{
+            "width" : 1000, # 基準にする漢字の表示部の幅
+            "height": 1000, # 基準にする漢字の表示部の高さ
+        }
+    }
+```
+
+```json
+    # handwritten
+    METADATA_FOR_PINYIN = {
+        "pinyin_canvas":{
+            "width"    : 800,   # 拼音表示部の幅
+            "height"   : 300,   # 拼音表示部の高さ
+            "base_line": 895,   # ベースラインからの高さ
+            "tracking" : 5      # 拼音の標準空白幅： Tracking is about uniform spacing across a text selection.
         },
         "expected_hanzi_canvas":{
             "width" : 1000, # 基準にする漢字の表示部の幅
@@ -581,7 +598,7 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 | lookup_multi_N | 複数字置換 |
 | lookup_overlap_N | 重なり語句 |
 
-- [duoyinzi_single.txt](../outputs/duoyinzi_single.txt) の 1~n の並びは、[marged-mapping-table.txt](../outputs/marged-mapping-table.txt) に従う。1 が標準的な読み. ss01 と合わせる
+- [duoyinzi_single.txt](../outputs/duoyinzi_single.txt) の 1~n の並びは、[merged-mapping-table.txt](../outputs/merged-mapping-table.txt) に従う。1 が標準的な読み. ss01 と合わせる
 
     ```csv
     U+5F3A: qiáng,qiǎng,jiàng  #强
@@ -593,8 +610,8 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
     3, 强, jiàng, [~嘴|倔~]
     ```
 
-- lookup rclt は、読みのパターンごとにまとめる。 `rclt0` は 1 字置換。 `rclt1` は 複数字置換。 `rclt2` は 重なり語句。
-- [duoyinzi_multi.json](../outputs/duoyinzi_multi.json) と [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json) は Graphs like な記述
+- lookup rclt は、読みのパターンごとにまとめる。 `lookup_rclt_0` は 1 字置換。 `lookup_rclt_1` は 複数字置換。 `lookup_rclt_2` は 重なり語句。
+- [duoyinzi_multi.json](../outputs/duoyinzi_multi.json) と [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json) は Glyphs like な記述
 - [duoyinzi_overlap.json](../outputs/duoyinzi_overlap.json) の ignore tag では 影響する漢字に ' をつける
 
 ## 利用している用語

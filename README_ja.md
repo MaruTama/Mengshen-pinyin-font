@@ -72,7 +72,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 - [macOS](https://support.apple.com/en-us/HT201749)
 - [Windows](https://support.microsoft.com/en-us/help/314960/how-to-install-or-remove-a-font-in-windows)
 - [Linux/Unix-based systems](https://github.com/adobe-fonts/source-code-pro/issues/17#issuecomment-8967116)
-- [Android](./docs/HOW_TO_APPLY_FONT_ON_ANDROOID.md)
+- [Android](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md)
 
 ----
 
@@ -105,7 +105,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 |:-:|:-:|:-:|:-:|
 |Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">お使いのブラウザは video タグに対応していません。</video>|[IME パッドで IVS 入力](./docs/IVS_SETUP_GUIDE.md)|
 |Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">お使いのブラウザは video タグに対応していません。</video>|[文字ビューアで IVS 入力](./docs/IVS_SETUP_GUIDE.md)|
-|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|-|・[zFont 設定ガイド](./docs/HOW_TO_APPLY_FONT_ON_ANDROOID.md) ・[Magisk モジュール](https://github.com/MaruTama/magisk-module-mengshen-font)（root 必要、IVS は Chrome のみ対応）|
+|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|-|・[zFont 設定ガイド](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk モジュール](https://github.com/MaruTama/magisk-module-mengshen-font)（root 必要、IVS は Chrome のみ対応）|
 
 ----
 
@@ -116,7 +116,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 | フォントの生成方法 | [日本語](./docs/HOW_TO_MAKE_JP.md) | [English](./docs/HOW_TO_MAKE_EN.md) |
 | IVS 手動切替ガイド | - | [English](./docs/IVS_SETUP_GUIDE.md) |
 | Word での設定 | - | [English](./docs/MICROSOFT_WORD_SETUP.md) |
-| Android へのインストール | - | [English](./docs/HOW_TO_APPLY_FONT_ON_ANDROOID.md) |
+| Android へのインストール | - | [English](./docs/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
 
 ----
 
@@ -184,4 +184,4 @@ pip install -e ".[webapp]"
 
 ## カンパ
 
-[点击进入打赏页面](./docs/DONATE.md)
+[カンパページはこちら](./docs/DONATE.md)
