@@ -8,14 +8,13 @@
 - The scope of Japanese Kanji is based on the *[Jōyō_kanji](https://en.wikipedia.org/wiki/J%C5%8Dy%C5%8D_kanji)* ([常用漢字表（平成22年内閣告示第2号）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/))
 - Hiragana (e.g.:あ) and katakana (e.g.:ア) are available
 
-There are 16,026 characters targeted for pinyin display.
+`outputs/merged-mapping-table.txt` lists the 16,029 code points that get pinyin, one line each. In han_serif the base font maps U+FA0C and U+FA0D to the glyphs of U+5140 and U+55C0, so it draws them with 16,027 glyphs; handwritten has a glyph for each of the 16,029.
 
 ### Base Fonts
 
 #### han-serif
 
-The font used here is based on [Source-Han-TrueType](https://github.com/Pal3love/Source-Han-TrueType).
-This is a TTF version of [Source Han Sans](https://github.com/adobe-fonts/source-han-sans)/[Source Han Serif](https://github.com/adobe-fonts/source-han-serif) with reduced file size. All required Chinese characters are included.
+The base is `res/fonts/han-serif/SourceHanSerifCN-Regular.ttf`, Source Han Serif CN 1.001 with TrueType (glyf) outlines, from [Source-Han-TrueType](https://github.com/Pal3love/Source-Han-TrueType). Source Han Sans is not used. All required Chinese characters are included.
 [M+ M Type-1's mplus-1m-medium.ttf](https://mplus-fonts.osdn.jp/about.html) is used for the pinyin part of this font.
 
 #### handwritten
@@ -30,59 +29,35 @@ And remove Hangul characters(a960 #ꥠ ~ d7fb #ퟻ) from this font to reduce gly
 
 ![Pinyin display area size configuration diagram](../../imgs/outline.png)
 
-```json
-    # han_serif
-    METADATA_FOR_PINYIN = {
-        "pinyin_canvas":{
-            "width"    : 850,   # The width of the canvas.
-            "height"   : 283.3, # The height of the canvas.
-            "base_line": 935,   # The height from the bottom of the Chinese character canvas to pinyin canvas.
-            "tracking" : 22.145 # Character spacing in the pinyin display area (Tracking is about uniform spacing across a text selection).
-        },
-        "expected_hanzi_canvas":{
-            "width" : 1000, # Expected Width of the Chinese character canvas.
-            "height": 1000, # Expected height of the Chinese character canvas.
-        }
-    }
-```
+The values are set per style in `FontConfig` in [src/refactored/config/font_config.py](../../src/refactored/config/font_config.py):
 
-```json
-    # handwritten
-    METADATA_FOR_PINYIN = {
-        "pinyin_canvas":{
-            "width"    : 800,   # The width of the canvas.
-            "height"   : 300,   # The height of the canvas.
-            "base_line": 895,   # The height from the bottom of the Chinese character canvas to pinyin canvas.
-            "tracking" : 5      # Character spacing in the pinyin display area (Tracking is about uniform spacing across a text selection).
-        },
-        "expected_hanzi_canvas":{
-            "width" : 1000, # Expected Width of the Chinese character canvas.
-            "height": 1000, # Expected height of the Chinese character canvas.
-        }
-    }
-```
+| Value | han_serif | handwritten | Meaning |
+| --- | ---: | ---: | --- |
+| `pinyin_canvas.width` | 850 | 800 | Width of the pinyin area |
+| `pinyin_canvas.height` | 283.3 | 300 | Height of the pinyin area |
+| `pinyin_canvas.base_line` | 935 | 895 | Height of the pinyin letters' baseline above the font's baseline (y = 0) of the Chinese character |
+| `pinyin_canvas.tracking` | 22.145 | 5 | Spacing between the pinyin letters |
+| `hanzi_canvas.width` | 1000 | 1000 | Expected width of the Chinese character canvas |
+| `hanzi_canvas.height` | 1000 | 1000 | Expected height of the Chinese character canvas |
 
-refer to [pinyin_glyph.py](https://github.com/MaruTama/Mengshen-pinyin-font/blob/e5d6e9e1770d849d6c17016683faf7c04d028473/src/pinyin_glyph.py#L10-L13), [config.py](https://github.com/MaruTama/Mengshen-pinyin-font/blob/e5d6e9e1770d849d6c17016683faf7c04d028473/src/config.py#L11-L41)
+The values are in units of the 1000 × 1000 expected canvas. The builder scales them by the advance width and height of the base font's 一 divided by 1000 (`generate_pronunciation_glyphs` in [src/refactored/generation/glyph_manager.py](../../src/refactored/generation/glyph_manager.py)).
 
 ### Componentization of the glyfs
 
 glyf can be componentized and referenced.
 You can reduce the volume by reusing them, and since they are placed by affine transformation, you can easily set their size and position.
 
-Reference usage examples:
+A Chinese character with pinyin is a composite glyph: one reference per pinyin letter (`py_alphabet_*`, moved to its place on the pinyin canvas and scaled) plus a reference to the character without pinyin (`.ss00`). Its shape in han_serif, for 齑 jī (U+9F51):
 
-```json
+```text
 "cid48219": {
   "advanceWidth": 2048,
   "advanceHeight": 2628.2,
-  "verticalOrigin": 1803,
+  "verticalOrigin": ...,
   "references": [
-    {
-      "glyph": "arranged_ji1", "x": 0, "y": 0, "a": 1, "b": 0, "c": 0, "d": 1
-    },
-    {
-      "glyph": "cid48219.ss00", "x": 0, "y": 0, "a": 1, "b": 0, "c": 0, "d": 1
-    }
+    { "glyph": "py_alphabet_j", "x": ..., "y": ..., "a": ..., "b": 0, "c": 0, "d": ... },
+    { "glyph": "py_alphabet_i1", "x": ..., "y": ..., "a": ..., "b": 0, "c": 0, "d": ... },
+    { "glyph": "cid48219.ss00", "x": 0, "y": 0, "a": 1, "b": 0, "c": 0, "d": 1 }
   ]
 },
 ```
@@ -120,56 +95,45 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 
 ### feature tag
 
-`aalt` is set to display the alternative characters.
+The GSUB table has two features, `aalt` and `rclt` ([src/refactored/tables/gsub_table_generator.py](../../src/refactored/tables/gsub_table_generator.py)).
 
-- `aalt_0` is set to "gsub_single". In use case, a symbol character and when the pronunciation changes only one Chinese character.
-- `aalt_1` is set to `gsub_alternate`. In use case, When the pronunciation changes two or more Chinese characters.
+`aalt` lists the alternate glyphs of a character:
 
-`rclt` is used for homograph substitution.
-This feature is used for chaining contextual substitution
+- `lookup_aalt_0` (`gsub_single`): characters with one reading, to `.ss00` (the character without pinyin).
+- `lookup_aalt_1` (`gsub_alternate`): characters with two or more readings, to `.ss00` through `.ssNN` (one per reading).
 
-- Single substitution (`single`) is phrases where the pronunciation changes for 0 or 1 Chinese character.
-- Multi substitution (`multi`) is phrases where the pronunciation changes for 2 or more Chinese characters.
-- Overlapping phrases (`overlap`) is phrases that contain one another with conflicting readings, or where the longer phrase needs a substitution the shorter one does not make.
-  [to details](../../res/phonics/duo_yin_zi/README.md)
-
-The output files and GSUB lookup names are:
-
-| Name | Output file | rclt lookup | Per-character lookup |
-| --- | --- | --- | --- |
-| Single substitution | `outputs/duoyinzi_single.txt` | `lookup_rclt_0` | `lookup_single_N` |
-| Multi substitution | `outputs/duoyinzi_multi.json` | `lookup_rclt_1` | `lookup_multi_N` |
-| Overlapping phrases | `outputs/duoyinzi_overlap.json` | `lookup_rclt_2` | `lookup_overlap_N` |
+`rclt` switches readings by context (chaining contextual substitution): `lookup_rclt_0` for single substitution, `lookup_rclt_1` for multi substitution and `lookup_rclt_2` for overlapping phrases. The three phrase groups, their output files and the per-character lookups they call are described in [res/phonics/duo_yin_zi/README.md](../../res/phonics/duo_yin_zi/README.md).
 
 ## Specifications (Constraints)
 
 - This font assumes horizontal writing only
-- The glyf table can only store up to 65536
-- The glyf table is large, save it as another json
-- Duplicately defined Chinese characters (⺎:U+2E8E, 兀:U+5140, 兀:U+FA0C and 嗀:U+55C0, 嗀:U+FA0D) share one pinyin glyph when the base font's cmap points them at the same glyph (han_serif). Where the base font has a separate glyph for each (U+FA0C and U+FA0D in handwritten), each one gets its own pinyin.
-- The only font that can be used as a glyf is Fixed-width latin alphabet only
+- A font holds at most 65,535 glyphs (`maxp.numGlyphs` is a uint16). The builder stops with an error when the glyf table has more (`FontConstants.MAX_GLYPHS` in `font_config.py`)
+- The glyf table is large, so the template step writes it to its own JSON file
+- Duplicately defined Chinese characters share one pinyin glyph when the base font's cmap points them at the same glyph. In han_serif, 兀 U+FA0C and 嗀 U+FA0D share the glyphs of U+5140 and U+55C0. In handwritten each has its own glyph and gets its own pinyin. ⺎ U+2E8E is not in the reading table; in han_serif's cmap it points at the same glyph as U+5140
+- The pinyin letters must come from a fixed-width Latin font
 - The json of the standard python library becomes bloated and slow when converted to dict, so use [orjson](https://github.com/ijl/orjson)
     Refer to [Choosing a faster JSON library for Python](https://pythonspeed.com/articles/faster-json-library/),
     [PythonのJSONパーサのメモリ使用量と処理時間を比較してみる](https://postd.cc/memory-use-and-speed-of-json-parsers/)
-- ssNN range from ss00 - 20
-    Refer to [Tag: 'ss01' - 'ss20'](https://docs.microsoft.com/en-us/typography/opentype/spec/features_pt#-tag-ss01---ss20)
-- Chinese Pinyin is simplified in the glyf table (yī -> yi1)
+- `.ssNN` is a glyph-name suffix, not an OpenType `ss01`–`ss20` feature: the font registers only `aalt` and `rclt`. NN runs from 00 to the number of readings. The most readings in `outputs/merged-mapping-table.txt` is 10 (誒 U+8A92), so the highest is `.ss10`. The builder accepts at most 10 variant-reading slots in `outputs/duoyinzi_single.txt` (`_make_rclt0_feature`)
+- A pinyin letter glyph is named by the letter without its tone mark plus the tone number (ī → `py_alphabet_i1`; `simplification_pronunciation` in `src/refactored/utils/pinyin_utils.py`)
 - Pinyin letters without a precomposed Unicode code point (e.g. 呣 m̀, 嘸 m̄, 欸 ê̄) are included in the readings. Letters the pinyin font lacks come from the bundled composed glyphs in [res/fonts/custom_pinyin_glyphs/](/res/fonts/custom_pinyin_glyphs) (regenerate with `python tools/make_bundled_pinyin_glyphs.py`)
 - The pinyin letter a is always the single-story ɑ, as taught in Chinese schools (a ā á ǎ à, both styles). The `overrides` section of the same bundles replaces the fonts' own double-story glyphs: han_serif uses mplus's ɑ plus its tone marks; handwritten uses the body of the Seto font's ǎ plus the other tone marks
 
-- [overwrite.txt](/res/phonics/unicode_mapping_table/overwrite.txt) has been added phrase for various purposes
-    1. Register Pinyin that can not be acquired by pypinyin
+- [overwrite.txt](/res/phonics/unicode_mapping_table/overwrite.txt) overrides the readings from pinyin-data (`res/pinyin-data/pinyin.txt`) for these purposes
+    1. Register readings of characters that pinyin.txt does not have
     2. Adjust the priority of pronunciation
     3. Add the pronunciation of the "儿" as "r"
     4. Add light tone(轻声), Integrate pronounce of the duplicate Chinese characters
 
-- IVS responds as follows:
+- IVS responds as follows (`_add_cmap_uvs` in `src/refactored/generation/font_builder.py`):
 
 | code | Pinyin glyf |
 | ---: | :--- |
-| 0xE01E0 | None. Chinese character only |
-| 0xE01E1 | With the standard pronunciation |
-| 0xE01E2 | With the variational pronunciation |
+| 0xE01E0 | `.ss00`: none, Chinese character only |
+| 0xE01E1 | `.ss01`: the standard pronunciation (characters with two or more readings) |
+| 0xE01E0 + N | `.ssNN`: the N-th reading in `outputs/merged-mapping-table.txt` |
+
+- A character with one reading has only 0xE01E0.
 
 - The correspondence between ssNN and Pinyin is as follows:
 
@@ -178,37 +142,10 @@ The output files and GSUB lookup names are:
 
 | Naming Rules | glyf type |
 | :--- | :--- |
-| hanzi_glyf | Chinese character glyf with the standard pronunciation |
+| hanzi_glyf | Chinese character glyf with the standard pronunciation. For a character with two or more readings it is a reference to hanzi_glyf.ss01 |
 | hanzi_glyf.ss00 | Chinese character glyf without Pinyin. Pinyin can be changed by simply changing the IVS code. |
-| hanzi_glyf.ss01 | (When Chinese character has the variational pronunciation) Chinese character glyf with the standard pronunciation (duplicates with hanzi_glyf, but replaces it by overriding GSUB replacements) |
+| hanzi_glyf.ss01 | (When Chinese character has the variational pronunciation) Chinese character glyf with the standard pronunciation. IVS 0xE01E1 selects it; the rclt rules match hanzi_glyf, not .ss01, so a phrase rule does not change it |
 | hanzi_glyf.ss02 | (When Chinese character has the variational pronunciation) After that, Chinese character glyf with the variational pronunciation |
-
-- The name of the lookup table is free, but it obeys the following rules to reveal the reference source
-
-| lookup table name | reference source |
-| ---: | :--- |
-| lookup_single_N | single substitution (N is the reading number, starting at 2) |
-| lookup_multi_N | multi substitution |
-| lookup_overlap_N | overlapping phrases |
-
-- The order of 1~n in [duoyinzi_single.txt](../../outputs/duoyinzi_single.txt) follows [merged-mapping-table.txt](../../outputs/merged-mapping-table.txt). Number 1 is the standard reading, and the order matches ss0N.
-
-e.g.:
-
-```csv
-U+5F3A: qiáng,qiǎng,jiàng  #强
-```
-
-```csv
-1, 强, qiáng, [~调|~暴|~度|~占|~攻|加~|~奸|~健|~项|~行|~硬|~壮|~盗|~权|~制|~盛|~烈|~化|~大|~劲]
-2, 强, qiǎng, [~求|~人|~迫|~辩|~词夺理|~颜欢笑]
-3, 强, jiàng, [~嘴|倔~]
-```
-
-- lookup rclt summarizes the reading pattern by. `lookup_rclt_0` is single substitution. `lookup_rclt_1` is multi substitution. `lookup_rclt_2` is overlapping phrases.
-- [duoyinzi_multi.json](../../outputs/duoyinzi_multi.json) and [duoyinzi_overlap.json](../../outputs/duoyinzi_overlap.json) a notation similar to [Glyphs](https://glyphsapp.com/) and [OpenType™ Feature File](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5.f)
-- ignore tag specifies the phrase to be affected. And attach a single quote to a specific character that is affected.
-    Refer to ignore tag in [duoyinzi_overlap.json](../../outputs/duoyinzi_overlap.json).
 
 ## Design decisions
 

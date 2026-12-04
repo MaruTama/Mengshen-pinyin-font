@@ -2,6 +2,8 @@
 
 What the font covers, its base fonts and its format constraints are in [FONT_SPEC.md](../spec/FONT_SPEC.md).
 
+Run every command from the repository root unless a step says otherwise.
+
 ## Environment Requirements
 
 ### Python Environment
@@ -13,7 +15,7 @@ uv python install
 uv venv
 ```
 
-Non-Python tool versions (Node.js, the Docker CLI, etc.) are managed by [mise](https://mise.jdx.dev/) (`.mise.toml`).
+Non-Python tool versions (Node.js, the Docker CLI and Compose) are managed by [mise](https://mise.jdx.dev/) (`.mise.toml`).
 
 ```bash
 mise install
@@ -47,7 +49,7 @@ Also add the `export PATH=...` line to your shell profile (e.g. `~/.zshrc`). If 
 
 #### jq
 
-[jq](https://stedolan.github.io/jq/) can mangle the data format that you have into the one that you want with very little effort.
+[jq](https://stedolan.github.io/jq/) is used by `make_template_jsons` to split the dumped font JSON.
 
 ##### macOS
 
@@ -69,352 +71,129 @@ sudo apt -y install jq
 
 ## Setup
 
-### 1. Git Submodule Initialization
+### 1. Readings submodule
 
-This project uses external Git submodules for pinyin data. You need to initialize submodules first:
+The readings come from the `res/pinyin-data` submodule. The build reads `res/pinyin-data/pinyin.txt`, and some tests read other files at the top of that folder. Fetch it after cloning:
 
 ```bash
-# After cloning the project, initialize submodules
-git submodule update --init --recursive
+git submodule update --init res/pinyin-data
 ```
 
-### 2. Dependencies Installation
+pinyin-data has submodules of its own (`tools/phrase-pinyin-data`, `tools/python-pinyin`). Neither the build nor the tests read them, so `--recursive` is not needed. CI checks out with `submodules: recursive`, which fetches them as well.
+
+### 2. Python dependencies
 
 ```bash
-# Install Python dependencies
-pip install -e .
+uv pip install -e ".[dev]"
 ```
 
-### 3. Development Environment Setup (Optional)
+`dev` adds the test, lint and type-check tools. The Font Studio webapp also needs `.[webapp]`.
 
-#### Install Development Dependencies
-
-```bash
-# Install development and testing tools
-pip install -e ".[dev]"
-```
-
-#### Git Hooks (Lefthook)
-
-For development quality management, Lefthook can be used to set up Git hooks:
+### 3. Git hooks (Lefthook)
 
 ```bash
-# Install Lefthook (macOS)
-brew install lefthook
-
-# Install additional tools (markdownlint and cspell required)
-npm install -g markdownlint-cli cspell
-
-# Enable Git hooks
+brew install lefthook                     # macOS
+npm install -g markdownlint-cli cspell    # used by the pre-commit hooks
 lefthook install
-
-# Verify configuration
-lefthook version
 ```
 
-## Basic Build Steps
+The hooks are defined in `lefthook.yml`:
 
-The recommended approach is using Docker.
+- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `format-python` (isort and black, fixes and restages), `python-syntax`, `python-lint-basic` (flake8 critical errors), `import-check`, `format-check`, `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages), `security-check-staged` (bandit).
+- pre-push: `core-tests` (`pytest tests/unit/ tests/security/`), `quality-basic` (black, isort and flake8 on `src/refactored/` and `tests/`), `security` and `security-scan-light` (bandit).
 
-#### Docker Version (Complete Pipeline)
+Run a hook by hand with `lefthook run pre-commit`, or one job with `lefthook run pre-push --job core-tests`.
 
-Execute steps 1-5 below inside a Docker container.
+## Build
+
+### With Docker
+
+The image builds otfcc-rs (jq is not needed there). Each service regenerates the mapping and pattern tables, dumps the base font and builds the font into `outputs/`:
 
 ```bash
-cd <PROJECT ROOT>
-# Generate han_serif font only
-docker-compose -f docker/docker-compose.yml up pipeline-han-serif
-
-# Generate handwritten font only
-docker-compose -f docker/docker-compose.yml up pipeline-handwritten
-
-# Generate both fonts
-docker-compose -f docker/docker-compose.yml up pipeline-all
+cd docker
+docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
 ```
 
-### 1. Make a Unicode table of the target Chinese characters (optional)
+`pipeline-han-serif` and `pipeline-handwritten` build one style. See [docker/DOCKER.md](../../docker/DOCKER.md).
 
-[Details](../../res/phonics/unicode_mapping_table/README.md)
+### Locally
+
+#### 1. Regenerate the tables
+
+`outputs/merged-mapping-table.txt`, the three `outputs/duoyinzi_*` tables and `docs/DUOYINZI_DICTIONARY.md` are generated and committed. Regenerate them after changing `overwrite.txt`, `phrases.txt` or `res/pinyin-data`, in this order (each step reads the output of the one before it):
 
 ```bash
-cd res/phonics/unicode_mapping_table/
-python make_unicode_pinyin_map_table.py
+# Readings: outputs/merged-mapping-table.txt (runs from its own folder)
+(cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py)
+# Phrase tables: outputs/duoyinzi_single.txt, duoyinzi_multi.json, duoyinzi_overlap.json
+python res/phonics/duo_yin_zi/scripts/make_pattern_table.py
+# docs/DUOYINZI_DICTIONARY.md (--check only reports whether it is stale)
+python tools/make_duoyinzi_dictionary.py
 ```
 
-### 2. Making a polyphone dictionary (optional)
+After editing `phrases.txt`, also run `python res/phonics/duo_yin_zi/scripts/format_phrases.py` (`--check` only reports). The unit tests fail when a committed output is stale or `phrases.txt` is not formatted. Details: [unicode_mapping_table](../../res/phonics/unicode_mapping_table/README.md), [duo_yin_zi](../../res/phonics/duo_yin_zi/README.md).
 
-It reads the default readings in `outputs/merged-mapping-table.txt` from step 1, so run it after step 1.
+#### 2. Dump the base fonts to JSON
 
-[Details](../../res/phonics/duo_yin_zi/README.md)
-
-```bash
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-```
-
-### 3. Dump base fonts to JSON
-
-The glyf table is large and inconvenient for browsing, so separate from other tables.
-
-#### Legacy Version
+Needed once in a new clone. The glyf table is written to its own file under `tmp/json/`, apart from the other tables.
 
 ```bash
-cd <PROJECT-ROOT>
-python src/legacy/make_template_jsons.py <BASE-FONT-NAME>
-# Example:
-# python src/legacy/make_template_jsons.py ./res/fonts/han-serif/SourceHanSerifCN-Regular.ttf
-```
-
-#### Refactored Version
-
-```bash
-cd <PROJECT-ROOT>
-# han-serif
 PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style han_serif
-# handwritten
 PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style handwritten
 ```
 
-### 4. Extract characters for pinyin display
+#### 3. Extract the letters for the pinyin
 
-**Note: Fixed-width Latin alphabet fonts only**
-
-#### Legacy Version
+Only a fixed-width Latin font can be used for the pinyin.
 
 ```bash
-cd <PROJECT-ROOT>
-python src/legacy/retrieve_latin_alphabet.py <FONT-NAME-FOR-PINYIN>
-# Example:
-# python src/legacy/retrieve_latin_alphabet.py ./res/fonts/han-serif/mplus-1m-medium.ttf
-```
-
-#### Refactored Version
-
-```bash
-cd <PROJECT-ROOT>
-# han-serif
 PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style han_serif
-# handwritten
 PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style handwritten
 ```
 
-### 5. Font Generation
-
-The legacy builder (`src/legacy/main.py`) cannot read the current output tables (it does not support tables whose numbering skips, such as `outputs/duoyinzi_single.txt`), so it is not documented as a build step.
-
-#### Refactored Version
+#### 4. Build the fonts
 
 ```bash
-time PYTHONPATH=src python -m refactored.cli.main -t han_serif
-# or
-time PYTHONPATH=src python -m refactored.cli.main -t handwritten
+PYTHONPATH=src python -m refactored.cli.main -t han_serif     # outputs/Mengshen-HanSerif.ttf
+PYTHONPATH=src python -m refactored.cli.main -t handwritten   # outputs/Mengshen-Handwritten.ttf
 ```
 
-## Development & Test Commands
+`scripts/check-built-fonts.sh` checks the built fonts (the GSUB parses and every reading shows). CI runs it on each pull request and before a release.
 
-### Test Commands
+## Tests
 
 ```bash
-# Run all tests
-python -m pytest tests/ -v
+# Unit tests
+PYTHONPATH=src python -m pytest tests/unit -q
 
-# Run tests with coverage
-python -m pytest tests/ --cov=src --cov-report=html
-
-# Run security tests
-python -m pytest tests/security/ -v
-
-# Run specific test categories
-python -m pytest tests/unit/ -v
-python -m pytest tests/integration/ -v
-python -m pytest tests/performance/ --benchmark-only
-
-# Watch tests during development
-pytest-watch --clear
+# What CI runs (.github/workflows/ci-pipeline.yml)
+PYTHONPATH=src python -m pytest tests/unit/ --cov=src/refactored --cov-fail-under=62
+PYTHONPATH=src python -m pytest tests/security/ -v
 ```
 
-### Font Development TDD Workflow (Complete Pipeline)
+Changes to `overwrite.txt`, `phrases.txt` and `src/` start with a test that fails.
+
+`tests/integration` can rewrite the tracked `tmp/json/*.json`. After running it (or a bare `pytest`, which includes it), run `git status` and restore them with `git checkout -- tmp/json`.
+
+## Code quality
+
+- black, isort and flake8 are configured in `pyproject.toml` and `.flake8`. The commands CI runs, including mypy on `src/refactored/`, are in `.github/workflows/code-quality.yml`.
+- Spell check: cspell with `cspell.json`. CI checks `src/refactored/**/*.py`, `tests/**/*.py`, `*.md`, `docs/**/*.md`, `.claude/**/*.md` and `.agents/**/*.md`. The pre-commit hook checks staged `*.py` and `*.md` files, skipping the paths in `cspell.json`'s `ignorePaths`. Add new words to `cspell.json`.
+- Markdown: markdownlint with `.markdownlint.json`.
+- VS Code: the recommended extensions are in `.vscode/extensions.json` and the workspace settings in `.vscode/settings.json`.
 
 ```bash
-# 1. 🔴 Red: Create characterization tests for existing functionality
-python -m pytest tests/integration/test_complete_pipeline.py
-
-# 2. 🔴 Red: Write tests for new features/refactoring
-python -m pytest tests/unit/test_new_feature.py  # Should fail (Red)
-
-# 3. 🟢 Green: Implement minimum code to pass tests
-# Edit source files...
-python -m pytest tests/unit/test_new_feature.py  # Should pass (Green)
-
-# 4. 🔵 Refactor: Improve code while keeping tests passing
-# Refactor source files...
-python -m pytest tests/unit/ tests/security/  # All should pass
-
-# 5. 🧪 Pipeline: Complete pipeline validation
-# Dictionary generation
-cd res/phonics/unicode_mapping_table/
-python make_unicode_pinyin_map_table.py
-
-cd res/phonics/duo_yin_zi/scripts/
-python make_pattern_table.py
-
-# Dump base fonts to editable state (json)
-# glyf table is large and inconvenient for browsing, so separate from other tables
-# han-serif
-PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style han_serif
-# handwritten
-PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style handwritten
-
-# Extract characters for pinyin display
-# Only fixed-width English fonts supported
-# han-serif
-PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style han_serif
-# handwritten
-PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style handwritten
-
-# Font generation
-# han-serif
-time PYTHONPATH=src python -m refactored.cli.main -t han_serif
-# handwritten
-time PYTHONPATH=src python -m refactored.cli.main -t handwritten
-
-# 6. 🎯 Integration: Run complete test suite
-python -m pytest tests/ --cov=src
-
-# 7. ✅ Validation: Ensure no regression
-python -m pytest tests/integration/test_complete_pipeline.py
+python -m black src/refactored/ tests/
+python -m isort src/refactored/ tests/
+python -m flake8 src/refactored/ tests/
 ```
 
-### Development Support Tools Used
+## Releases
 
-#### Code Quality & Formatting
+A release happens only when the release pull request is merged, not on every merge ([release.yml](../../.github/workflows/release.yml)):
 
-- **black** (>=22.0.0) - Code formatter
-- **isort** (>=5.0.0) - Import statement organizer
-- **flake8** (>=5.0.0) - Python linter
-- **mypy** (>=1.0.0) - Type checker
-
-#### Security
-
-- **bandit** (>=1.7.0) - Security vulnerability detection
-
-#### Documentation & Markdown
-
-- **markdownlint-cli** - Markdown linting and auto-fixing
-- **cspell** - Spell checking
-
-```bash
-# Install via npm
-npm install -g markdownlint-cli cspell
-
-# Or via yarn
-yarn global add markdownlint-cli cspell
-```
-
-#### Testing
-
-- **pytest** (>=7.0.0) - Testing framework
-- **pytest-cov** (>=4.0.0) - Coverage measurement
-- **pytest-mock** (>=3.0.0) - Mock functionality
-- **pytest-benchmark** (>=4.0.0) - Performance testing
-- **pytest-watch** (>=4.2.0) - File watching test execution
-- **hypothesis** (>=6.0.0) - Property-based testing
-
-#### Git Hook Management
-
-- **lefthook** - Git hook management (auto-execution on pre-commit/pre-push)
-
-### VS Code Configuration
-
-When using VS Code, the following extensions are recommended:
-
-```bash
-# Recommended extensions (defined in .vscode/extensions.json)
-- ms-python.black-formatter  # Black code formatter
-- ms-python.isort           # Import statement organizer
-- ms-python.flake8          # Linter
-- ms-python.mypy-type-checker # Type checker
-- streetsidesoftware.code-spell-checker # Spell checker
-```
-
-The project includes `.vscode/settings.json` with the following automatic configuration:
-
-- Auto-format on save (Black + isort)
-- Python 3.11 compatible type annotation settings
-- Formatters configured to use environment tools
-
-### Code Formatting Configuration
-
-- **Black**: Code formatter (88 character width, auto-format)
-- **isort**: Import statement organizer (Black-compatible profile)
-- **flake8**: Code linter (.flake8 configuration file)
-- **Configuration files**: `pyproject.toml`, `.flake8`
-- **VS Code integration**: Auto-format on save
-
-### Spell Check Configuration
-
-- **VS Code integration**: Real-time spell checking (Code Spell Checker extension)
-- **Configuration files**: `.vscode/settings.json`, `cspell.json`
-- **Scope**: `src/`, `tests/`, `*.md` files
-
-### VS Code Integration
-
-**Automatic Setup**:
-
-1. Install Code Spell Checker extension (included in recommended extensions)
-2. Project settings are automatically applied
-
-**VS Code Configuration Files**:
-
-- `.vscode/settings.json` - Workspace settings and project-specific words
-- `cspell.json` - Code Spell Checker detailed configuration
-- `.vscode/extensions.json` - Recommended extensions
-
-### Git Hooks (Lefthook)
-
-For development quality management, Lefthook can be used to set up Git hooks:
-
-```bash
-# Install Lefthook (macOS)
-$ brew install lefthook
-
-# Install additional tools (markdownlint and cspell required)
-$ npm install -g markdownlint-cli cspell
-
-# Enable Git hooks
-$ lefthook install
-
-# Verify configuration
-$ lefthook version
-```
-
-Configured hooks:
-
-- **pre-commit**: Code formatting (Black + isort), linting (flake8), security checks, markdownlint (auto-fixing), spell checking
-- **pre-push**: Core functionality tests (unit + security), basic quality checks (black / isort / flake8), security checks (bandit)
-
-### Development Workflow
-
-```bash
-# Automatically executed before commit:
-# - Python code formatting (isort + black)
-# - Python syntax checking
-# - Python linting (flake8)
-# - Security checks (shell=True detection, etc.)
-# - Markdown linting and auto-fixing (markdownlint)
-# - Spell checking (cspell)
-
-# Automatically executed before push:
-# - Core functionality tests (unit + security)
-
-# Spell checking is integrated with VS Code for real-time checking
-
-# Manual formatting execution
-python -m black src/ tests/
-python -m isort src/ tests/
-python -m flake8 src/ tests/
-
-# Manual hook testing
-lefthook run pre-commit
-lefthook run pre-push
-```
+- Pull requests are squash-merged, so the PR title becomes the commit on master. The title must be `type(scope): subject`; `.github/workflows/pr-title.yml` checks it with `scripts/check_pr_title.py`. The type decides the changelog section (`release-please-config.json`); a title without a known type is left out of the changelog and the version bump.
+- release-please keeps one `chore(master): release X.Y.Z` pull request up to date with the version in `pyproject.toml` and `CHANGELOG.md`.
+- Merging it tags `vX.Y.Z` and opens a draft release. The workflow then runs the unit tests at that tag, builds both fonts with Docker, runs `scripts/check-built-fonts.sh`, attaches the fonts and publishes the release. If a step fails, the release stays a draft without fonts.
+- The font shows the version as `major.NNN` (name ID 5): release 2.0.1 is font version 2.001 (`font_version` in `src/refactored/utils/version_utils.py`).
