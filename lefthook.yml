@@ -50,9 +50,15 @@
 
 # 共通設定
 colors: true
-skip_output:
-  - summary
-  - execution_info
+# 表示するものを並べる（summary と execution_info は出さない）。
+# lefthook 2 は旧 `skip_output` を読まない: 黙って捨てて、validate が失敗する。
+output:
+  - meta
+  - success
+  - failure
+  - execution
+  - execution_out
+  - skips
 
 templates:
   py: python -m
