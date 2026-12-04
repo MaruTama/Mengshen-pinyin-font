@@ -193,7 +193,7 @@ class FontUnderTest:
         return found
 
     def units_per_em(self) -> int:
-        return int(self.tt["head"].unitsPerEm)
+        return int(self.tt["head"].unitsPerEm)  # ty: ignore[missing-attribute]
 
     def line_pitch(self) -> Optional[int]:
         """The distance between two lines of text set with the font's own
@@ -201,7 +201,8 @@ class FontUnderTest:
         if "hhea" not in self.tt:
             return None
         hhea = self.tt["hhea"]
-        return int(hhea.ascent - hhea.descent + hhea.lineGap)
+        line_gap: int = hhea.lineGap  # ty: ignore[missing-attribute]
+        return int(hhea.ascent - hhea.descent + line_gap)
 
     def window(self) -> Optional[Tuple[int, int]]:
         """The lowest and highest y Windows draws: outside usWinDescent and
@@ -209,7 +210,9 @@ class FontUnderTest:
         if "OS/2" not in self.tt:
             return None
         os2 = self.tt["OS/2"]
-        return -os2.usWinDescent, os2.usWinAscent
+        descent: int = os2.usWinDescent  # ty: ignore[missing-attribute]
+        ascent: int = os2.usWinAscent  # ty: ignore[missing-attribute]
+        return -descent, ascent
 
     # ---- shaping -------------------------------------------------------
 
