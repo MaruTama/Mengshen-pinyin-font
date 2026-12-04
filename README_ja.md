@@ -106,6 +106,13 @@ cd docker
 docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
 ```
 
+1 書体だけ生成するときは、同じディレクトリで次のどちらかを実行します。
+
+```bash
+docker compose -f docker-compose.yml up --exit-code-from pipeline-han-serif pipeline-han-serif
+docker compose -f docker-compose.yml up --exit-code-from pipeline-handwritten pipeline-handwritten
+```
+
 詳細は [フォント生成ガイド（英語）](./docs/dev/BUILD.md) を、Docker のサービスは [docker/DOCKER.md](./docker/DOCKER.md) を参照してください。
 
 ## Font Studio（Web アプリ）

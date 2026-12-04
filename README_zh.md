@@ -106,6 +106,13 @@ cd docker
 docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
 ```
 
+只构建一种风格时，在同一目录下运行以下命令之一：
+
+```bash
+docker compose -f docker-compose.yml up --exit-code-from pipeline-han-serif pipeline-han-serif
+docker compose -f docker-compose.yml up --exit-code-from pipeline-handwritten pipeline-handwritten
+```
+
 详情请参阅 [字体构建指南（英文）](./docs/dev/BUILD.md)，Docker 服务见 [docker/DOCKER.md](./docker/DOCKER.md)。
 
 ## Font Studio（网页应用）

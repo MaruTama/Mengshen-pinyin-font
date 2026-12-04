@@ -106,6 +106,13 @@ cd docker
 docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
 ```
 
+To build one style only, run one of these in the same directory:
+
+```bash
+docker compose -f docker-compose.yml up --exit-code-from pipeline-han-serif pipeline-han-serif
+docker compose -f docker-compose.yml up --exit-code-from pipeline-handwritten pipeline-handwritten
+```
+
 See the [Build Guide](./docs/dev/BUILD.md) for details and [docker/DOCKER.md](./docker/DOCKER.md) for the Docker services.
 
 ## Font Studio (web app)
