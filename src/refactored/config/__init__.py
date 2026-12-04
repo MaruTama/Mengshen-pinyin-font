@@ -12,7 +12,13 @@ from .font_config import (
     HanziCanvas,
     PinyinCanvas,
 )
-from .font_name_tables import HAN_SERIF, HANDWRITTEN, VERSION, FontNameEntry
+from .font_name_tables import (
+    FONT_REVISION,
+    HAN_SERIF,
+    HANDWRITTEN,
+    VERSION,
+    FontNameEntry,
+)
 from .paths import ProjectPaths
 
 __all__ = [
@@ -27,5 +33,6 @@ __all__ = [
     "HAN_SERIF",
     "HANDWRITTEN",
     "VERSION",
+    "FONT_REVISION",
     "font_name_tables",
 ]

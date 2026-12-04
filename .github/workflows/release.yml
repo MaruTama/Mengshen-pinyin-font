@@ -116,8 +116,31 @@ jobs:
       - name: Check the built fonts
         run: scripts/check-built-fonts.sh
 
+      # The fonts show "Version 2.001" for release 2.0.1 (name ID 5). The
+      # release is named after both, so a font can be matched to its release.
+      - name: Read the font version from the built fonts
+        id: font
+        run: |
+          version="$(python - <<'PY'
+          from fontTools.ttLib import TTFont
+
+          shown = {
+              TTFont(f"outputs/Mengshen-{style}.ttf", lazy=True)["name"].getDebugName(5)
+              for style in ("HanSerif", "Handwritten")
+          }
+          if len(shown) != 1:
+              raise SystemExit(f"the two fonts show different versions: {sorted(shown)}")
+          print(shown.pop().removeprefix("Version "))
+          PY
+          )"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Attach the fonts
         run: gh release upload "$TAG" outputs/*.ttf --clobber
 
       - name: Publish the release
-        run: gh release edit "$TAG" --draft=false --latest
+        env:
+          FONT_VERSION: ${{ steps.font.outputs.version }}
+        run: |
+          gh release edit "$TAG" --draft=false --latest \
+            --title "Mengshen Pinyin Fonts ${TAG#v} (font version $FONT_VERSION)"
