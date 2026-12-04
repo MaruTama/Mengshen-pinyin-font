@@ -111,7 +111,7 @@ Through Microsoft IME, you can access the IME Pad to insert IVS characters. Foll
 | E01E2 | hanzi_glyf.ss02 | (When Chinese character has the variational pronunciation) After that, Chinese character glyf with the variational pronunciation |
 | E01E3+ | hanzi_glyf.ss03+ | Additional variational pronunciations |
 
-For detailed information about IVS codes and their specifications, see the [Specifications (Constraints)](../HOW_TO_MAKE_EN.md#specifications-constraints) section in the font generation guide.
+For detailed information about IVS codes and their specifications, see the [Specifications (Constraints)](../spec/FONT_SPEC.md#specifications-constraints) section in the font specification.
 
 ## Example Usage
 

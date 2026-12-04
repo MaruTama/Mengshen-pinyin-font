@@ -23,7 +23,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 - データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
   `.agents/playbooks/mengshen-data-and-code.md` の変更を重ねる。読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
 - 変更をビルドしたフォントで確かめる（両書体を作り、HarfBuzz で読みを見る）ときは `.claude/skills/verify/SKILL.md` に従う。
-- フォント形式の制約は `docs/HOW_TO_MAKE_JP.md` の「仕様（制約）」と `docs/agent-notes/font-facts.md`。
+- フォント形式の制約は `docs/spec/FONT_SPEC.md` の「Specifications (Constraints)」と `docs/agent-notes/font-facts.md`。
 
 ## ルール → 強制する仕組み
 
@@ -72,6 +72,6 @@ python -m pytest tests/unit -q
 ## 外部依存
 
 - Python 3.11 以上。`uv venv && uv pip install -e ".[dev]"`（webapp は `.[webapp]`）
-- otfcc-rs（固定コミットをビルドする。caryll otfcc 0.10.4 は GSUB を壊す。手順は `docs/HOW_TO_MAKE_JP.md` の「otfcc（otfcc-rs）」）
+- otfcc-rs（固定コミットをビルドする。caryll otfcc 0.10.4 は GSUB を壊す。手順は `docs/dev/BUILD.md` の「otfcc (otfcc-rs)」）
 - jq（`make_template_jsons` が使う）
 - lefthook、cspell、markdownlint-cli（`lefthook install` でフックを入れる）

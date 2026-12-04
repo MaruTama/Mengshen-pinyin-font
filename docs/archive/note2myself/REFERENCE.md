@@ -1,3 +1,6 @@
+<!-- markdownlint-disable-file MD041 -->
+> Archived notes from early development (last updated 2025-08). Kept for history; they do not describe the font as it is built now. Current facts: [docs/spec/FONT_SPEC.md](../../spec/FONT_SPEC.md).
+
 # Reference of to make font
 
 UFO関係

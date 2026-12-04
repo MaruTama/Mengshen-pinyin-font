@@ -113,7 +113,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 | ドキュメント | 日本語 | English |
 | :-: | :-: | :-: |
-| フォントの生成方法 | [日本語](./docs/HOW_TO_MAKE_JP.md) | [English](./docs/HOW_TO_MAKE_EN.md) |
+| フォントの生成方法 | - | [English](./docs/dev/BUILD.md) |
 | IVS 手動切替ガイド | - | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
 | Word での設定 | - | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
 | Android へのインストール | - | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
@@ -134,7 +134,7 @@ docker-compose -f docker/docker-compose.yml up pipeline-han-serif
 docker-compose -f docker/docker-compose.yml up pipeline-handwritten
 ```
 
-詳細は [フォント生成ガイド（日本語）](./docs/HOW_TO_MAKE_JP.md) を参照してください。
+詳細は [フォント生成ガイド（英語）](./docs/dev/BUILD.md) を参照してください。
 
 ----
 

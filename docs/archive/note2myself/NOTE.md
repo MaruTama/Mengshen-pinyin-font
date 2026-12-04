@@ -1,3 +1,6 @@
+<!-- markdownlint-disable-file MD041 -->
+> Archived notes from early development (last updated 2025-08). Kept for history; they do not describe the font as it is built now. Current facts: [docs/spec/FONT_SPEC.md](../../spec/FONT_SPEC.md).
+
 # error
 
 このエラーがあったが、[de0090a43d8a6a359d85d45e26e7cfa17b4cf5d8] で解消した

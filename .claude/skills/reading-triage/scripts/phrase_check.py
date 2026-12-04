@@ -170,7 +170,7 @@ def otfcc_dir(arg: str | None) -> Path:
     if not d:
         sys.exit(
             "otfcc-rs not given: pass --otfcc-bin <dir containing otfccbuild> or set OTFCC_BIN "
-            "(see docs/HOW_TO_MAKE_JP.md 'otfcc（otfcc-rs）'; caryll otfcc 0.10.4 breaks aalt)"
+            "(see docs/dev/BUILD.md 'otfcc (otfcc-rs)'; caryll otfcc 0.10.4 breaks aalt)"
         )
     p = Path(d).expanduser().resolve()
     if not (p / "otfccbuild").exists():

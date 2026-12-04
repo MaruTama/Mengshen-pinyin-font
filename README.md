@@ -128,7 +128,7 @@ See the [IVS Setup Guide](./docs/guide/IVS_SETUP_GUIDE.md) for details.
 
 | 文档 / Document | English |
 | :-: | :-: |
-| 字体构建指南 / Build Guide | [English](./docs/HOW_TO_MAKE_EN.md) |
+| 字体构建指南 / Build Guide | [English](./docs/dev/BUILD.md) |
 | IVS 手动切换指南 / IVS Setup | [English](./docs/guide/IVS_SETUP_GUIDE.md) |
 | Word 设置 / Word Setup | [English](./docs/guide/MICROSOFT_WORD_SETUP.md) |
 | Android 安装 / Android Install | [English](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) |
@@ -149,7 +149,7 @@ docker-compose -f docker/docker-compose.yml up pipeline-han-serif
 docker-compose -f docker/docker-compose.yml up pipeline-handwritten
 ```
 
-详情请参阅 [构建指南（日语）](./docs/HOW_TO_MAKE_JP.md) / [Build Guide (English)](./docs/HOW_TO_MAKE_EN.md)。
+详情请参阅 [Build Guide (English)](./docs/dev/BUILD.md)。
 
 ----
 
