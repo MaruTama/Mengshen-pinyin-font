@@ -15,6 +15,7 @@ on:
       - 'pyproject.toml'
       - 'uv.lock'
       - '.github/workflows/**'
+      - '.github/dependabot.yml'
       - 'scripts/check-workflows.sh'
       - 'bandit.yaml'
       - '.markdownlint.json'
@@ -24,29 +25,10 @@ on:
       # Agent instructions: skills, project playbooks
       - '.claude/**'
       - '.agents/**'
+  # No path filter: master requires "Code Quality Checks", and a required check
+  # that never starts leaves the pull request waiting forever.
   pull_request:
     branches: [ master ]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      # The rest of what scripts/check-types.sh checks
-      - 'tools/**'
-      - 'scripts/**'
-      - 'webapp/backend/**'
-      - 'res/phonics/**'
-      - 'docs/**'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - '.github/workflows/**'
-      - 'scripts/check-workflows.sh'
-      - 'bandit.yaml'
-      - '.markdownlint.json'
-      - 'cspell.json'
-      - 'lefthook.yml'
-      - '*.md'
-      # Agent instructions: skills, project playbooks
-      - '.claude/**'
-      - '.agents/**'
 
 # No job writes to the repository
 permissions:
