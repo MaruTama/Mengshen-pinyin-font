@@ -5,12 +5,12 @@
 ## 構成
 
 - `backend/` — FastAPI。既存の `src/refactored` パイプラインを再利用
-- `frontend/` — Vite + React 18 + TypeScript + Tailwind CSS（ダークテーマ）
+- `frontend/` — Vite + React 19 + TypeScript + Tailwind CSS（ダークテーマ）
 
 ## 必要環境
 
 - Python 3.11+（[uv](https://docs.astral.sh/uv/) 推奨: `uv venv && uv pip install -e ".[webapp]"`）
-- Node.js 24+（[mise](https://mise.jdx.dev/) で管理。frontendの `vite ^8.1.1` が `node ^20.19.0 || >=22.12.0` を要求するため、Node 18 ではビルドできない）
+- Node.js 24+（[mise](https://mise.jdx.dev/) で管理。frontendの `vite ^8.3.5` が `node ^20.19.0 || >=22.12.0` を要求するため、Node 18 ではビルドできない）
 - `otfccdump` / `otfccbuild`（フォント変換。[otfcc-rs](https://github.com/MaruTama/otfcc-rs) を固定コミットでビルドして `target/release` を PATH の先頭に置く。手順は [docs/dev/BUILD.md](../docs/dev/BUILD.md) の「otfcc (otfcc-rs)」）
 - `jq`（`brew install jq`）
 
@@ -26,7 +26,7 @@ cd webapp/frontend && npm install && npm run build && cd ../..
 python -m uvicorn webapp.backend.main:app --port 8000
 ```
 
-<http://localhost:8000> を開く。
+<http://localhost:8000> を開く。`./scripts/webapp.sh` のポートは環境変数 `PORT` で変えられる（例: `PORT=8080 ./scripts/webapp.sh`）。
 
 開発時はフロントエンドを Vite で動かす（`/api` は :8000 にプロキシ）:
 
@@ -38,7 +38,7 @@ cd webapp/frontend && npm run dev   # http://localhost:5173
 ## ワークフロー
 
 1. **フォント選択** — 同梱プリセット（Source Han Serif / Xiaolai）または任意の TTF/OTF をアップロード
-2. **ライセンス確認** — name テーブル（nameID 0/7/13/14）を表示し、承認を記録
+2. **ライセンス確認** — name テーブル（nameID 0/1/4/5/7/8/13/14）を表示し、承認を記録
 3. **位置調整** — PinyinCanvas（width/height/base_line/tracking）と重なり回避をスライダーで調整。
    本番の配置計算（`PinyinGlyphGenerator`）をそのまま使った SVG プレビューが即時反映
 4. **グリフ一覧** — 全グリフを検索・カテゴリフィルタ付きで閲覧、詳細から読み編集へ
@@ -63,8 +63,9 @@ cd webapp/frontend && npm run dev   # http://localhost:5173
 
 ビルド画面の「プロジェクトの保存データ」カードでファイル一覧とサイズを確認できます。
 プロジェクト削除でこれらすべて（成果物含む）が削除されます。
-旧レイアウト（`tmp/json/*_proj_<id>.json`）のテンプレートは読み取り時にフォールバックされ、
-次回の prepare 実行時にプロジェクト配下へ移動されます。
+プロジェクト配下にテンプレートがないときは、共有の `tmp/json/` にある書体ごとのファイル
+（`template_main_<style>.json`、`template_glyf_<style>.json`、`alphabet_for_pinyin_<style>.json`）を読みます。
+prepare は生成スクリプトが `tmp/json/` に書いたこれらのファイルを、プロジェクト配下へ移します。
 
 ## GSUB 検証タブのステータス区分
 
@@ -82,7 +83,9 @@ cd webapp/frontend && npm run dev   # http://localhost:5173
 
 ## テスト
 
+テストには `.[dev]` の extra（pytest など）も要る: `uv pip install -e ".[dev,webapp]"`。
+
 ```bash
-python -m pytest tests/webapp_api --no-cov
+python -m pytest tests/webapp_api
 cd webapp/frontend && npx tsc --noEmit && npm run build
 ```

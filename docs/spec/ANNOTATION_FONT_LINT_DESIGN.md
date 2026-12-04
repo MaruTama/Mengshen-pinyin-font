@@ -1,4 +1,18 @@
-# 注釈フォント検証ツール 設計書（案）
+# 注釈フォント検証ツール 設計書
+
+> [!NOTE]
+> **実装の状況（2026-12-04、`tools/yomilint/yomilint/*.py` で確認）**
+>
+> - **実装済み**: `checks.py` の 26 の検査（5 章の表で「○」と「✓ 実装済み」の付いたもの）、resolver の
+>   `components`（字母は cmap の逆引きとグリフ名の規則）と `names`、`mengshen` 形式の読み込み器、
+>   プロファイルの `generic` と `pinyin`、`check`・`baseline`・`diff` の 3 コマンド、報告の形式 `text`・`json`・`html`。
+> - **未実装**: 検査の `coverage/valid-reading`、`coverage/annotation-letters`、`select/ivs-after-context`、
+>   `format/maxp-composite`、`format/derived-values`、`source/base-outline`、`source/other-glyphs`。
+>   resolver の `sidecar`、字母の対応表（`table`）と輪郭の照合（`reference_font`）。読み込み器の `tsv`・`json`・`unihan`。
+>   プロファイルの `zhuyin`・`jyutping`・`furigana`。報告の形式 Markdown と GitHub Actions の注釈。
+>   仕様ファイルの `[annotation] script`・`none_label`、`[dictionary] charset`、`[selectors] order` は読まない。
+>
+> 以下は設計で、未実装の部分も含む。使い方は [tools/yomilint/README.md](../../tools/yomilint/README.md) にある。
 
 親字に読みの注釈を付けるフォント（拼音、注音、粤拼、ふりがななど）を、
 完成したフォントファイルだけを見て検証するツールの設計です。fontbakery のように
@@ -20,24 +34,38 @@
 
 ### 今ある検証との関係
 
-| 今あるもの | 置き換え先 |
+| 今あるもの | 対応する検査 |
 | --- | --- |
 | `tests/integration/test_built_font_gsub.py`（aalt が多音字を網羅するか） | `select/aalt-covers-readings` |
 | `webapp/backend/services/gsub_checker.py`（rclt の模擬実行で語句を検証） | `context/phrase`（HarfBuzz で実行） |
-| `scripts/validate_phrase.py`（語句表の静的な検査） | データ側の検査として残す。フォントは見ないので対象外 |
+| `res/phonics/duo_yin_zi/scripts/validate_phrase.py`（語句表の静的な検査） | データ側の検査として残す。フォントは見ないので対象外 |
 | `tools/find_circular_reference_gid.py` | `format/no-circular-reference` |
+
+上の 2 つは置き換えておらず、今も使っている。`test_built_font_gsub.py` は `scripts/check-built-fonts.sh` が
+yomilint と並べて実行し、`gsub_checker.py` は webapp の多音字の画面（`webapp/backend/api/duoyinzi.py`）が使う。
 
 ## 2. 全体の構成
 
 ```text
-yomilint/
-  core/        フォントの読み込み（fontTools）、シェーピング（uharfbuzz）
-  resolve/     グリフ → 読み の求め方（4 章）
-  spec/        仕様ファイルの読み込みと検証（3 章）
-  checks/      検査。1 検査 = 1 関数。ID、重大度、根拠を持つ（5 章）
-  profiles/    注釈の種類ごとの規則と検査の組み合わせ（7 章）
-  report/      端末、JSON、Markdown、HTML、GitHub Actions の注釈（6 章）
-  cli.py       yomilint check FONT... --spec yomilint.toml
+tools/yomilint/
+  yomilint/
+    __main__.py     python -m yomilint で起動する（コンソールスクリプトはない）
+    cli.py          check / baseline / diff の引数
+    font.py         フォントの読み込み（fontTools）、シェーピング（uharfbuzz）
+    resolve.py      グリフ → 読み の求め方（4 章）
+    spec.py         仕様ファイルの読み込みと検証（3 章）
+    readers.py      辞書と語句表の読み込み器
+    checks.py       検査。1 検査 = 1 関数。ID、重大度、根拠を持つ（5 章）
+    gsub.py         GSUB の文脈規則の静的解析
+    runner.py       検査の実行と --select
+    profiles.py     注釈の種類ごとの規則（7 章）
+    baseline.py     既知の問題
+    report.py       端末と JSON の報告（6 章）
+    html_report.py  HTML の報告
+    diff.py         リリース間の差分
+  tests/
+  mengshen.toml     Mengshen の仕様ファイル
+  baselines/        Mengshen の 2 書体の既知の問題
 ```
 
 - 言語は Python（3.11 以上）。依存は fontTools、uharfbuzz、任意で opentype-sanitizer。
@@ -47,8 +75,9 @@ yomilint/
 - このリポジトリでは `tools/yomilint/` に置き、`src/` のビルド用コードからは
   import しない（逆向きの依存も作らない）。切り出すときにそのまま別リポジトリへ
   移せるようにする。
-- テストも `tools/yomilint/tests/` に置き、専用の pytest 設定で動かす。この
-  リポジトリの `pytest.ini`（`--cov=src`、カバレッジ 80% 以上）とは分ける。
+- テストも `tools/yomilint/tests/` に置き、専用の `tools/yomilint/pytest.ini` で動かす。
+  リポジトリのルートの `pytest.ini` と、CI のカバレッジの条件（`--cov=src/refactored --cov-fail-under=62`）
+  とは分ける。
 - fontbakery には、公開の段階で外部プロファイルとして呼べる薄い層を足す。
 
 ## 3. 仕様ファイル（`yomilint.toml`）
@@ -293,7 +322,7 @@ LookupList の順に、前の lookup の出力に対して 1 つずつ走る。
 
 | ID | 重大度 | 最小版 | 検査すること |
 | --- | --- | --- | --- |
-| `format/glyph-count` | ERROR | ○ | グリフ数が 65,535 以内。余裕が `glyph_headroom` 未満なら WARN |
+| `format/glyph-count` | WARN | ○ | グリフ数の上限 65,535 に対して、余裕が `glyph_headroom` 以上ある |
 | `format/ots` | ERROR | ○ | OpenType Sanitizer を通る（入っていなければスキップ） |
 | `format/tables-parse` | ERROR | ○ | fontTools で全テーブルを読める（壊れた GSUB を見つける） |
 | `format/no-circular-reference` | ERROR | ○ | 複合グリフに循環参照がない |
@@ -332,13 +361,16 @@ LookupList の順に、前の lookup の出力に対して 1 つずつ走る。
 ## 6. 実行と報告
 
 ```bash
-yomilint check outputs/Mengshen-HanSerif.ttf --spec yomilint.toml
-yomilint check FONT --spec SPEC --format json > report.json
-yomilint check FONT --spec SPEC --format html > report.html
-yomilint check FONT --spec SPEC --select 'context/*' --fail-on warn
-yomilint baseline FONT --spec SPEC          # 今の失敗を既知の問題として保存
-yomilint diff OLD.ttf NEW.ttf --spec SPEC
+cd tools/yomilint
+python -m yomilint check ../../outputs/Mengshen-HanSerif.ttf --spec mengshen.toml
+python -m yomilint check FONT --spec SPEC --format json > report.json
+python -m yomilint check FONT --spec SPEC --format html > report.html
+python -m yomilint check FONT --spec SPEC --select context/ --fail-on warn
+python -m yomilint baseline FONT --spec SPEC -o known.json   # 今の失敗を既知の問題として保存
+python -m yomilint diff OLD.ttf NEW.ttf --spec SPEC
 ```
+
+- `--select` は検査 ID の前方一致（`context/` なら `context/` で始まる検査）。glob ではない。
 
 - 終了コード: ERROR が 1 件でもあれば 1。`--fail-on warn` で WARN も失敗にする。
 - 結果の 1 件は「検査 ID、重大度、対象（文字、語句、グリフ）、期待値、実際の値」を
@@ -376,8 +408,8 @@ yomilint diff OLD.ttf NEW.ttf --spec SPEC
    - `components`（字母は cmap の逆引きとグリフ名の規則まで）と `names` の
      resolver、`mengshen` 形式の読み込み器。
    - 5 章で「最小版 ○」の検査、端末と JSON の報告、baseline。
-   - Mengshen の 2 書体で動かし、`test_built_font_gsub.py` と `gsub_checker.py` の
-     検証をこのツールの呼び出しに置き換える。
+   - Mengshen の 2 書体で動かす（`scripts/check-built-fonts.sh`）。`test_built_font_gsub.py` と
+     `gsub_checker.py` の置き換えは予定だったが、していない（1 章）。
    - 開発は TDD。小さな試験用フォントを fontTools の FontBuilder で作り、検査ごとに
      「通るフォント」と「落ちるフォント」を用意する。
 2. **拡張**: 規則の静的解析、寸法の残りの検査、HTML の報告、`diff`、

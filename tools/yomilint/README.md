@@ -173,8 +173,8 @@ ccmp locl rvrn rlig calt clig liga rclt vert vrt2 ltra ltrm rtla rtlm）。
 ほかの検査は続けます。壊れたテーブルが 1 つあっても、残りの結果は得られます。
 
 設計書の最小版の検査、寸法の検査（`geometry/`）、規則の静的解析（`context/` の 3 つ）は、
-これで全部です。リリース間の差分は `diff` コマンドです。拡張（HTML の報告、元の
-フォントとの差分）はまだありません。
+これで全部です。リリース間の差分は `diff` コマンド、HTML の報告は `--format html` です。
+元のフォントとの差分（`source/`）など、まだないものは設計書の冒頭にまとめてあります。
 
 ## 開発
 
@@ -186,5 +186,5 @@ cd tools/yomilint
 python -m pytest
 ```
 
-このリポジトリの `pytest.ini`（`--cov=src`）とは別の設定で動きます。`src/` とは互いに
+リポジトリのルートの `pytest.ini` ではなく、`tools/yomilint/pytest.ini` の設定で動きます。`src/` とは互いに
 import しません。
