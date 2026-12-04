@@ -40,12 +40,11 @@
 #   • Format compliance check
 #   • Spell checking
 #   • Markdown linting
-#   • Security scan (staged files)
 #
 # Pre-push (src/refactored/ and tests/ only):
 #   • Core functionality tests
 #   • Basic quality (black, isort, flake8)
-#   • Security (bandit, safety)
+#   • Security (bandit; scripts/check-security.sh --no-audit)
 # ============================================================================
 
 # 共通設定
@@ -161,24 +160,6 @@ pre-commit:
       stage_fixed: true
       fail_text: "Markdownが自動修正されました。変更を確認してコミットしてください。"
 
-    # セキュリティチェック（変更されたファイルのみ） - legacyコード除外
-    security-check-staged:
-      glob: "*.py"
-      exclude: "src/legacy/"
-      env:
-        PATH: ".venv/bin:$PATH"
-      run: |
-        # Create temporary directory for staged files
-        tmpdir=$(mktemp -d)
-        for file in {staged_files}; do
-          cp "$file" "$tmpdir/"
-        done
-        # Run bandit on staged files
-        {py} bandit -r "$tmpdir" --severity-level medium -c bandit.yaml || echo "セキュリティ警告: banditで問題が検出されました"
-        # Cleanup
-        rm -rf "$tmpdir"
-      fail_text: "セキュリティチェックで問題が見つかりました。修正してください。"
-
 pre-push:
   commands:
     # コア機能テスト実行
@@ -195,19 +176,9 @@ pre-push:
       run: "{py} black --check src/refactored/ tests/ && {py} isort --check src/refactored/ tests/ && {py} flake8 src/refactored/ tests/ --select=E9,F63,F7,F82"
       fail_text: "基本品質チェック失敗"
 
-    # セキュリティチェック（基本）
+    # セキュリティチェック（CI同様の bandit。依存の監査は CI だけ）
     security:
       env:
         PATH: ".venv/bin:$PATH"
-      run: "{py} bandit -r src/refactored/ -c bandit.yaml -f txt --exit-zero"
-      fail_text: "セキュリティチェック失敗"
-
-    # 軽量セキュリティチェック（スキップ可能）
-    security-scan-light:
-      env:
-        PATH: ".venv/bin:$PATH"
-      run: |
-        echo "🔒 軽量セキュリティスキャン..."
-        {py} bandit -r src/refactored/ -f json -o bandit-report.json -c bandit.yaml --exit-zero
-        echo "セキュリティレポートが bandit-report.json に生成されました"
-      fail_text: "セキュリティスキャンでエラーが発生しました。"
+      run: scripts/check-security.sh --no-audit
+      fail_text: "bandit が問題を見つけました。修正してください。"
