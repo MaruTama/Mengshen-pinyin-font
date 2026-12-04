@@ -226,12 +226,12 @@ Source Han Serif is under the SIL Open Font License. The notes quote a rule of t
 ```mermaid
 flowchart TD
     phrase["<b>phrase</b><br/>学校"]
-    hanzi["<b>character</b> (hanzi)<br/>傕"]
-    pinyin["<b>pinyin</b><br/>傕 = [jué, què]"]
-    normal["<b>normal pronunciation</b><br/>jué"]
-    variational["<b>variational pronunciation</b><br/>què"]
-    pron["<b>pronunciation</b><br/>jué"]
-    latin["<b>Latin alphabet</b><br/>é"]
+    hanzi["<b>character</b> (hanzi)<br/>校"]
+    pinyin["<b>pinyin</b><br/>校 = [xiào, jiào, jiǎo, qiāo]"]
+    normal["<b>normal pronunciation</b><br/>xiào"]
+    variational["<b>variational pronunciation</b><br/>jiào, jiǎo, qiāo"]
+    pron["<b>pronunciation</b><br/>xiào"]
+    latin["<b>Latin alphabet</b><br/>à"]
 
     phrase -- "is a run of" --> hanzi
     hanzi -- "has" --> pinyin
@@ -245,12 +245,12 @@ flowchart TD
 | Term | Meaning | Example |
 | --- | --- | --- |
 | phrase | A run of characters | 学校 |
-| character (hanzi) | One Chinese character | 傕 |
-| pinyin | The readings that belong to a character, as a list | 傕 = [jué, què] |
-| normal pronunciation | The first reading in the list; the one shown by default | jué |
-| variational pronunciation | Any other reading in the list | què |
-| pronunciation | One reading | jué |
-| Latin alphabet | One letter of a reading | é |
+| character (hanzi) | One Chinese character | 校 |
+| pinyin | The readings that belong to a character, as a list | 校 = [xiào, jiào, jiǎo, qiāo] |
+| normal pronunciation | The first reading in the list; the one shown by default | xiào (as in 学校) |
+| variational pronunciation | Any other reading in the list | jiào (as in 校对), jiǎo, qiāo |
+| pronunciation | One reading | xiào |
+| Latin alphabet | One letter of a reading | à |
 
 "pinyin" means almost the same as "pronunciation". This document uses "pinyin" for the concept of the readings that correspond to a character.
 
