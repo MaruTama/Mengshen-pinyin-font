@@ -45,7 +45,7 @@ description = "Test project"
         """Test fallback behavior when pyproject.toml is not found."""
         with patch("pathlib.Path.exists", return_value=False):
             with patch(
-                "importlib.metadata.version",
+                "refactored.utils.version_utils.version",
                 side_effect=ModuleNotFoundError("Not installed"),
             ):
                 version = get_project_version()
@@ -62,7 +62,7 @@ name = "test"
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
                 with patch(
-                    "importlib.metadata.version",
+                    "refactored.utils.version_utils.version",
                     side_effect=ModuleNotFoundError("Not installed"),
                 ):
                     version = get_project_version()
