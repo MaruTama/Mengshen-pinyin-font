@@ -37,12 +37,23 @@ dev = [
     "hypothesis>=6.0.0",
     "black>=22.0.0",
     "mypy>=1.0.0",
+    "ty==1.1.0",
     "bandit>=1.7.0",
     "flake8>=5.0.0",
     "isort>=5.0.0",
     "fonttools>=4.0.0",
 ]
 
+# ty type-checks src/refactored (scripts/check-types.sh). The version is pinned
+# because a new ty release can report new diagnostics.
+[tool.ty.src]
+include = ["src/refactored"]
+
+[tool.ty.environment]
+python-version = "3.11"
+extra-paths = ["src"]
+
+# mypy still checks tools/yomilint (.github/workflows/yomilint.yml).
 [tool.mypy]
 python_version = "3.11"
 warn_return_any = true
