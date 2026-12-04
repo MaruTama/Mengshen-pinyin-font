@@ -223,7 +223,36 @@ Source Han Serif is under the SIL Open Font License. The notes quote a rule of t
 
 ## Terminology Used
 
-![Typography terminology diagram](../../imgs/terminology.png)
+```mermaid
+flowchart LR
+    phrase["<b>phrase</b><br/>学校"]
+    hanzi["<b>character</b> (hanzi)<br/>傕"]
+    pinyin["<b>pinyin</b><br/>傕 = [jué, què]"]
+    normal["<b>normal pronunciation</b><br/>jué"]
+    variational["<b>variational pronunciation</b><br/>què"]
+    pron["<b>pronunciation</b><br/>jué"]
+    latin["<b>Latin alphabet</b><br/>é"]
+
+    phrase -- "is a run of" --> hanzi
+    hanzi -- "has" --> pinyin
+    pinyin -- "first entry" --> normal
+    pinyin -- "every other entry" --> variational
+    normal -- "is a" --> pron
+    variational -- "is a" --> pron
+    pron -- "is written with" --> latin
+```
+
+| Term | Meaning | Example |
+| --- | --- | --- |
+| phrase | A run of characters | 学校 |
+| character (hanzi) | One Chinese character | 傕 |
+| pinyin | The readings that belong to a character, as a list | 傕 = [jué, què] |
+| normal pronunciation | The first reading in the list; the one shown by default | jué |
+| variational pronunciation | Any other reading in the list | què |
+| pronunciation | One reading | jué |
+| Latin alphabet | One letter of a reading | é |
+
+"pinyin" means almost the same as "pronunciation". This document uses "pinyin" for the concept of the readings that correspond to a character.
 
 ## References
 
