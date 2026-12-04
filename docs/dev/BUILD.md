@@ -12,7 +12,6 @@ The Python version is managed by [uv](https://docs.astral.sh/uv/), following `.p
 
 ```bash
 uv python install
-uv venv
 ```
 
 Non-Python tool versions (Node.js, the Docker CLI and Compose) are managed by [mise](https://mise.jdx.dev/) (`.mise.toml`).
@@ -84,10 +83,10 @@ pinyin-data has submodules of its own (`tools/phrase-pinyin-data`, `tools/python
 ### 2. Python dependencies
 
 ```bash
-uv pip install -e ".[dev]"
+uv sync --all-extras
 ```
 
-`dev` adds the test, lint and type-check tools. The Font Studio webapp also needs `.[webapp]`.
+This creates `.venv` with the versions `uv.lock` pins, the same ones CI installs (`uv sync --locked`). The extras are `dev` (test, lint and type-check tools), `webapp` (Font Studio) and `font-check` (what `scripts/check-built-fonts.sh` and `tools/yomilint` need). After changing a dependency in `pyproject.toml`, run `uv lock` and commit `uv.lock`; CI fails when the two disagree. release-please bumps the project's own version in `uv.lock` together with `pyproject.toml`.
 
 ### 3. Git hooks (Lefthook)
 

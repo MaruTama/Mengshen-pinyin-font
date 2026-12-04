@@ -39,6 +39,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | `src/refactored/` に bandit の指摘が無く、入れた依存に既知の脆弱性が無い | `scripts/check-security.sh`（bandit と pip-audit）。`.github/workflows/code-quality.yml` の「Security checks」が呼び、指摘があれば失敗する。lefthook pre-push の `security` は `--no-audit` で bandit だけを実行する |
 | スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
 | Font Studio のバックエンドは `tests/webapp_api` が通る | `.github/workflows/ci-pipeline.yml` の test ジョブ（必須チェック「Run Tests」）が `tests/webapp_api/` を実行する |
+| 依存を変えたら `uv lock` を実行し、`uv.lock` をコミットする | 各ワークフローの `uv sync --locked`（`pyproject.toml` と `uv.lock` が食い違うと失敗する）。プロジェクト自身の版は release-please が `release-please-config.json` の `extra-files` で `uv.lock` にも書く |
 | カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
 | リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
 | ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
@@ -74,7 +75,7 @@ python -m pytest tests/unit -q
 
 ## 外部依存
 
-- Python 3.11 以上。`uv venv && uv pip install -e ".[dev]"`（webapp は `.[webapp]`）
+- Python 3.11 以上。`uv sync --all-extras`（`uv.lock` の版を `.venv` に入れる。CI と同じ版）
 - otfcc-rs（固定コミットをビルドする。caryll otfcc 0.10.4 は GSUB を壊す。手順は `docs/dev/BUILD.md` の「otfcc (otfcc-rs)」）
 - jq（`make_template_jsons` が使う）
 - lefthook、cspell、markdownlint-cli（`lefthook install` でフックを入れる）

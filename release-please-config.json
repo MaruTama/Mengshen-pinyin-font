@@ -22,7 +22,14 @@
   ],
   "packages": {
     ".": {
-      "package-name": "mengshen-pinyin-font"
+      "package-name": "mengshen-pinyin-font",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='mengshen-pinyin-font')].version"
+        }
+      ]
     }
   }
 }

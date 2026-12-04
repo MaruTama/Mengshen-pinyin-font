@@ -9,7 +9,7 @@ A local web app that runs the pinyin font build pipeline from a browser.
 
 ## Requirements
 
-- Python 3.11+ ([uv](https://docs.astral.sh/uv/) recommended: `uv venv && uv pip install -e ".[webapp]"`)
+- Python 3.11+ ([uv](https://docs.astral.sh/uv/) recommended: `uv sync --all-extras`)
 - Node.js 24+ (managed with [mise](https://mise.jdx.dev/). The frontend's `vite ^8.3.5` requires `node ^20.19.0 || >=22.12.0`, so it cannot be built with Node 18)
 - `otfccdump` / `otfccbuild` (font conversion. Build [otfcc-rs](https://github.com/MaruTama/otfcc-rs) at the pinned commit and put `target/release` first on PATH. The steps are in "otfcc (otfcc-rs)" in [docs/dev/BUILD.md](../docs/dev/BUILD.md))
 - `jq` (`brew install jq`)
@@ -83,7 +83,7 @@ For how to fix 誤置換, see "webapp の「誤置換」の直し方" in `docs/a
 
 ## Tests
 
-The tests also need the `.[dev]` extra (pytest and others): `uv pip install -e ".[dev,webapp]"`.
+The tests also need the `dev` extra (pytest and others): `uv sync --all-extras` installs both.
 
 ```bash
 python -m pytest tests/webapp_api
