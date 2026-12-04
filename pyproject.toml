@@ -36,7 +36,6 @@ dev = [
     "pytest-watch>=4.2.0",
     "hypothesis>=6.0.0",
     "black>=22.0.0",
-    "mypy>=1.0.0",
     "ty==1.1.0",
     "bandit>=1.7.0",
     "flake8>=5.0.0",
@@ -45,38 +44,14 @@ dev = [
 ]
 
 # ty type-checks src/refactored (scripts/check-types.sh). The version is pinned
-# because a new ty release can report new diagnostics.
+# because a new ty release can report new diagnostics. tools/yomilint has its
+# own ty.toml and is checked with `scripts/check-types.sh --project tools/yomilint`.
 [tool.ty.src]
 include = ["src/refactored"]
 
 [tool.ty.environment]
 python-version = "3.11"
 extra-paths = ["src"]
-
-# mypy still checks tools/yomilint (.github/workflows/yomilint.yml).
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-check_untyped_defs = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-show_error_codes = true
-ignore_missing_imports = true
-
-# Per-module options - stricter for refactored code
-[[tool.mypy.overrides]]
-module = "refactored.*"
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-
-[[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
 
 [tool.black]
 line-length = 88
