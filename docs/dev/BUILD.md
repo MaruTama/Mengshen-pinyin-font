@@ -1,0 +1,213 @@
+# How to make pinyin-font
+
+What the font covers, its base fonts and its format constraints are in [FONT_SPEC.md](../spec/FONT_SPEC.md).
+
+Run every command from the repository root unless a step says otherwise.
+
+## Environment Requirements
+
+### Python Environment
+
+The Python version is managed by [uv](https://docs.astral.sh/uv/), following `.python-version` (and `pyproject.toml`'s `requires-python`).
+
+```bash
+uv python install
+uv venv
+```
+
+Non-Python tool versions (Node.js, the Docker CLI and Compose) are managed by [mise](https://mise.jdx.dev/) (`.mise.toml`).
+
+```bash
+mise install
+```
+
+### External Tool Installation
+
+#### otfcc (otfcc-rs)
+
+The font is dumped to JSON and rebuilt with the otfcc-compatible `otfccdump` / `otfccbuild` CLI.
+[caryll/otfcc](https://github.com/caryll/otfcc) v0.10.4 corrupts large GSUB alternate lookups (aalt) when writing the table ([MaruTama/otfcc-rs#5](https://github.com/MaruTama/otfcc-rs/pull/5)), so build the fixed Rust port [otfcc-rs](https://github.com/MaruTama/otfcc-rs) at a pinned commit. Its CLI is the same as caryll otfcc v0.10.4 (`--version` also prints `version 0.10.4`). The Docker image (`docker/Dockerfile`) builds the same commit.
+
+Install Rust with [rustup](https://rustup.rs/). The toolchain (1.97.1) is pinned by otfcc-rs's `rust-toolchain.toml` and selected automatically. On Linux, `cc` is needed as the linker (on debian/ubuntu: `sudo apt-get install -y build-essential git`). Same steps on macOS and debian/ubuntu:
+
+```shell
+git clone https://github.com/MaruTama/otfcc-rs.git ~/otfcc-rs
+cd ~/otfcc-rs
+git checkout 9f512d836d16d4c155ceb6faf2e20d624c7b204f
+cargo build --release --locked
+
+# Put target/release first on PATH (ahead of brew's otfcc-mac64)
+export PATH="$HOME/otfcc-rs/target/release:$PATH"
+
+# Verify installation (should print the otfcc-rs paths)
+which otfccdump otfccbuild
+otfccdump --version
+otfccbuild --version
+```
+
+Also add the `export PATH=...` line to your shell profile (e.g. `~/.zshrc`). If you installed `otfcc-mac64` with brew, you may `brew uninstall otfcc-mac64`.
+
+#### jq
+
+[jq](https://stedolan.github.io/jq/) is used by `make_template_jsons` to split the dumped font JSON.
+
+##### macOS
+
+```shell
+# Install Xcode by mas-cli
+$ mas install 497799835
+# Note: Xcode initially gets an error because the [Command line Tools:] list box is blank.
+# The following solutions will fix this problem.
+# Refer to [エラー：xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance](https://qiita.com/eytyet/items/59c5bad1c167d5addc68)
+
+$ brew install jq
+```
+
+##### debian/ubuntu
+
+```shell
+sudo apt -y install jq
+```
+
+## Setup
+
+### 1. Readings submodule
+
+The readings come from the `res/pinyin-data` submodule. The build reads `res/pinyin-data/pinyin.txt`, and some tests read other files at the top of that folder. Fetch it after cloning:
+
+```bash
+git submodule update --init res/pinyin-data
+```
+
+pinyin-data has submodules of its own (`tools/phrase-pinyin-data`, `tools/python-pinyin`). Neither the build nor the tests read them, so `--recursive` is not needed. CI checks out with `submodules: recursive`, which fetches them as well.
+
+### 2. Python dependencies
+
+```bash
+uv pip install -e ".[dev]"
+```
+
+`dev` adds the test, lint and type-check tools. The Font Studio webapp also needs `.[webapp]`.
+
+### 3. Git hooks (Lefthook)
+
+```bash
+brew install lefthook                     # macOS
+npm install -g markdownlint-cli cspell    # used by the pre-commit hooks
+lefthook install
+```
+
+The hooks are defined in `lefthook.yml`:
+
+- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `format-python` (isort and black, fixes and restages), `python-syntax`, `python-lint-basic` (flake8 critical errors), `import-check`, `format-check`, `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages), `security-check-staged` (bandit).
+- pre-push: `core-tests` (`pytest tests/unit/ tests/security/`), `quality-basic` (black, isort and flake8 on `src/refactored/` and `tests/`), `security` and `security-scan-light` (bandit).
+
+Run a hook by hand with `lefthook run pre-commit`, or one job with `lefthook run pre-push --job core-tests`.
+
+## Build
+
+### With Docker
+
+The image builds otfcc-rs (jq is not needed there). Each service regenerates the mapping and pattern tables, dumps the base font and builds the font into `outputs/`:
+
+```bash
+cd docker
+docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
+```
+
+`pipeline-han-serif` and `pipeline-handwritten` build one style. See [docker/DOCKER.md](../../docker/DOCKER.md).
+
+### Locally
+
+#### 1. Regenerate the tables
+
+`outputs/merged-mapping-table.txt`, the three `outputs/duoyinzi_*` tables and `docs/DUOYINZI_DICTIONARY.md` are generated and committed. Regenerate them after changing `overwrite.txt`, `phrases.txt` or `res/pinyin-data`, in this order (each step reads the output of the one before it):
+
+```bash
+# Readings: outputs/merged-mapping-table.txt (runs from its own folder)
+(cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py)
+# Phrase tables: outputs/duoyinzi_single.txt, duoyinzi_multi.json, duoyinzi_overlap.json
+python res/phonics/duo_yin_zi/scripts/make_pattern_table.py
+# docs/DUOYINZI_DICTIONARY.md (--check only reports whether it is stale)
+python tools/make_duoyinzi_dictionary.py
+```
+
+After editing `phrases.txt`, also run `python res/phonics/duo_yin_zi/scripts/format_phrases.py` (`--check` only reports). The unit tests fail when a committed output is stale or `phrases.txt` is not formatted. Details: [unicode_mapping_table](../../res/phonics/unicode_mapping_table/README.md), [duo_yin_zi](../../res/phonics/duo_yin_zi/README.md).
+
+#### 2. Dump the base fonts to JSON
+
+Needed once in a new clone. The glyf table is written to its own file under `tmp/json/`, apart from the other tables.
+
+```bash
+PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style han_serif
+PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style handwritten
+```
+
+#### 3. Extract the letters for the pinyin
+
+Only a fixed-width Latin font can be used for the pinyin.
+
+```bash
+PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style han_serif
+PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style handwritten
+```
+
+#### 4. Build the fonts
+
+```bash
+PYTHONPATH=src python -m refactored.cli.main -t han_serif     # outputs/Mengshen-HanSerif.ttf
+PYTHONPATH=src python -m refactored.cli.main -t handwritten   # outputs/Mengshen-Handwritten.ttf
+```
+
+`scripts/check-built-fonts.sh` checks the built fonts (the GSUB parses and every reading shows). CI runs it on each pull request and before a release.
+
+## Tests
+
+```bash
+# Unit tests
+PYTHONPATH=src python -m pytest tests/unit -q
+
+# What CI runs (.github/workflows/ci-pipeline.yml)
+PYTHONPATH=src python -m pytest tests/unit/ --cov=src/refactored --cov-fail-under=62
+PYTHONPATH=src python -m pytest tests/security/ -v
+```
+
+Changes to `overwrite.txt`, `phrases.txt` and `src/` start with a test that fails.
+
+`tests/integration` can rewrite the tracked `tmp/json/*.json`. After running it (or a bare `pytest`, which includes it), run `git status` and restore them with `git checkout -- tmp/json`.
+
+## Code quality
+
+- black, isort and flake8 are configured in `pyproject.toml` and `.flake8`. The commands CI runs, including mypy on `src/refactored/`, are in `.github/workflows/code-quality.yml`.
+- Spell check: cspell with `cspell.json`. CI checks `src/refactored/**/*.py`, `tests/**/*.py`, `*.md`, `docs/**/*.md`, `.claude/**/*.md` and `.agents/**/*.md`. The pre-commit hook checks staged `*.py` and `*.md` files, skipping the paths in `cspell.json`'s `ignorePaths`. Add new words to `cspell.json`.
+- Markdown: markdownlint with `.markdownlint.json`.
+- VS Code: the recommended extensions are in `.vscode/extensions.json` and the workspace settings in `.vscode/settings.json`.
+
+```bash
+python -m black src/refactored/ tests/
+python -m isort src/refactored/ tests/
+python -m flake8 src/refactored/ tests/
+```
+
+## README images
+
+The two introduction images in the README (`imgs/explain_han_serif.png` and `imgs/explain_handwritten.png`) are drawn from the built fonts. Build both fonts, then run:
+
+```bash
+python tools/make_intro_images.py
+```
+
+- The script lays each image out as an HTML page, loads the font from `outputs/` and captures the page with headless Chrome, so the pinyin and the homograph readings in the image are what the font produces.
+- The character-list counts are counted from the font's cmap: characters that have a glyph, with or without pinyin.
+- Chrome or Chromium is required. Set `CHROME` to the binary when it is not found. `--fonts` and `--out` change the input and output folders.
+- CI does not run the script. Run it after a change to a reading or a glyph that the images show, and look at the result before committing: the pixels can differ a little between Chrome versions.
+- To change the text or the look, edit the HTML and CSS in the script.
+
+## Releases
+
+A release happens only when the release pull request is merged, not on every merge ([release.yml](../../.github/workflows/release.yml)):
+
+- Pull requests are squash-merged, so the PR title becomes the commit on master. The title must be `type(scope): subject`; `.github/workflows/pr-title.yml` checks it with `scripts/check_pr_title.py`. The type decides the changelog section (`release-please-config.json`); a title without a known type is left out of the changelog and the version bump.
+- release-please keeps one `chore(master): release X.Y.Z` pull request up to date with the version in `pyproject.toml` and `CHANGELOG.md`.
+- Merging it tags `vX.Y.Z` and opens a draft release. The workflow then runs the unit tests at that tag, builds both fonts with Docker, runs `scripts/check-built-fonts.sh`, attaches the fonts and publishes the release. If a step fails, the release stays a draft without fonts.
+- The font shows the version as `major.NNN` (name ID 5): release 2.0.1 is font version 2.001 (`font_version` in `src/refactored/utils/version_utils.py`).

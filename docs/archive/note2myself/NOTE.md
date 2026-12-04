@@ -1,3 +1,6 @@
+<!-- markdownlint-disable-file MD041 -->
+> Archived notes from early development (last updated 2025-08). Kept for history; they do not describe the font as it is built now. Current facts: [docs/spec/FONT_SPEC.md](../../spec/FONT_SPEC.md).
+
 # error
 
 このエラーがあったが、[de0090a43d8a6a359d85d45e26e7cfa17b4cf5d8] で解消した
@@ -87,7 +90,7 @@ ideographic scripts は 表意文字 の意味
 
 calt に似ている。アラビア文字に使うことが本来の目的であるが、どの文字にも適用可能。この機能を切ることはできない。
 
-![can-apply-calt-for-hanzi](../../imgs/can_apply_calt_for_hanzi.png)
+![can-apply-calt-for-hanzi](../../../imgs/can_apply_calt_for_hanzi.png)
 
 Glyphs は afdko の [chaining-contextual-substitution](http://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html#5f-gsub-lookuptype-6-chaining-contextual-substitution) の書き方ができる。
 
@@ -154,7 +157,7 @@ cat Sawarabi.json | jq '.GSUB' > Sawarabi_GSUB.json
 
 #### log
 
-詳しくは、[Sawarabi_GSUB.json](./tmp/json/Sawarabi_GSUB.json) を参照
+詳しくは、[Sawarabi_GSUB.json](../../../tmp/json/Sawarabi_GSUB.json) を参照
 
 ```js
 lookup lookup_0 {

@@ -1,3 +1,6 @@
+<!-- markdownlint-disable-file MD041 -->
+> Archived notes from early development (last updated 2025-08). Kept for history; they do not describe the font as it is built now. Current facts: [docs/spec/FONT_SPEC.md](../../../../../spec/FONT_SPEC.md).
+
 # 多音字制御ロジック
 
 [このツール](https://github.com/mozillazg/python-pinyin)で使っているデータを使ったら簡単に作成できそうだけどどうしよう。。。

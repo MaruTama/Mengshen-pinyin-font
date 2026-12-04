@@ -1,88 +1,91 @@
 # Mengshen Font Studio (webapp)
 
-拼音フォント生成パイプラインをブラウザから操作するローカル Web アプリ。
+A local web app that runs the pinyin font build pipeline from a browser.
 
-## 構成
+## Layout
 
-- `backend/` — FastAPI。既存の `src/refactored` パイプラインを再利用
-- `frontend/` — Vite + React 18 + TypeScript + Tailwind CSS（ダークテーマ）
+- `backend/` — FastAPI. Reuses the existing `src/refactored` pipeline
+- `frontend/` — Vite + React 19 + TypeScript + Tailwind CSS (dark theme)
 
-## 必要環境
+## Requirements
 
-- Python 3.11+（[uv](https://docs.astral.sh/uv/) 推奨: `uv venv && uv pip install -e ".[webapp]"`）
-- Node.js 24+（[mise](https://mise.jdx.dev/) で管理。frontendの `vite ^8.1.1` が `node ^20.19.0 || >=22.12.0` を要求するため、Node 18 ではビルドできない）
-- `otfccdump` / `otfccbuild`（フォント変換。[otfcc-rs](https://github.com/MaruTama/otfcc-rs) を固定コミットでビルドして `target/release` を PATH の先頭に置く。手順は [docs/HOW_TO_MAKE_JP.md](../docs/HOW_TO_MAKE_JP.md) の「otfcc（otfcc-rs）」）
-- `jq`（`brew install jq`）
+- Python 3.11+ ([uv](https://docs.astral.sh/uv/) recommended: `uv venv && uv pip install -e ".[webapp]"`)
+- Node.js 24+ (managed with [mise](https://mise.jdx.dev/). The frontend's `vite ^8.3.5` requires `node ^20.19.0 || >=22.12.0`, so it cannot be built with Node 18)
+- `otfccdump` / `otfccbuild` (font conversion. Build [otfcc-rs](https://github.com/MaruTama/otfcc-rs) at the pinned commit and put `target/release` first on PATH. The steps are in "otfcc (otfcc-rs)" in [docs/dev/BUILD.md](../docs/dev/BUILD.md))
+- `jq` (`brew install jq`)
 
-## 起動
+## Starting
 
 ```bash
-# 初回のみ: フロントエンドをビルド
+# First time only: build the frontend
 cd webapp/frontend && npm install && npm run build && cd ../..
 
-# サーバー起動（リポジトリルートから）
+# Start the server (from the repository root)
 ./scripts/webapp.sh
-# または
+# or
 python -m uvicorn webapp.backend.main:app --port 8000
 ```
 
-<http://localhost:8000> を開く。
+Open <http://localhost:8000>. The port of `./scripts/webapp.sh` can be changed with the `PORT` environment variable (for example `PORT=8080 ./scripts/webapp.sh`).
 
-開発時はフロントエンドを Vite で動かす（`/api` は :8000 にプロキシ）:
+During development, run the frontend with Vite (`/api` is proxied to :8000):
 
 ```bash
 python -m uvicorn webapp.backend.main:app --port 8000 --reload &
 cd webapp/frontend && npm run dev   # http://localhost:5173
 ```
 
-## ワークフロー
+## Workflow
 
-1. **フォント選択** — 同梱プリセット（Source Han Serif / Xiaolai）または任意の TTF/OTF をアップロード
-2. **ライセンス確認** — name テーブル（nameID 0/7/13/14）を表示し、承認を記録
-3. **位置調整** — PinyinCanvas（width/height/base_line/tracking）と重なり回避をスライダーで調整。
-   本番の配置計算（`PinyinGlyphGenerator`）をそのまま使った SVG プレビューが即時反映
-4. **グリフ一覧** — 全グリフを検索・カテゴリフィルタ付きで閲覧、詳細から読み編集へ
-5. **多音字 / GSUB** — 対応多音字の読み組み合わせと rclt (GSUB) テーブルのルールを表示。
-   GSUB タブは「ルール一覧」と「グラフ」（文字ごとにコンテキスト→lookup→読みを可視化）を切替可能。
-   「検証」タブでは res/phonics/duo_yin_zi のフレーズ表を全件シミュレートし、
-   生成された GSUB が期待どおりの読みを表示するか確認できる（詳細は下記）
-6. **読みの編集** — 文字ごとの拼音を置換/追加（ビルド時に反映）
-7. **ビルド** — テンプレート準備（otfccdump）→ フルビルド（otfccbuild）→ TTF ダウンロード
+1. **Font selection** — pick a bundled preset (Source Han Serif / Xiaolai) or upload any TTF/OTF
+2. **License check** — shows the name table (nameID 0/1/4/5/7/8/13/14) and records the approval
+3. **Position adjustment** — adjust the PinyinCanvas (width/height/base_line/tracking) and the overlap avoidance with sliders.
+   The SVG preview uses the production placement code (`PinyinGlyphGenerator`) as is and updates at once
+4. **Glyph list** — browse every glyph with search and a category filter; go from a glyph's details to reading editing
+5. **Polyphonic characters / GSUB** — shows the reading combinations of the supported polyphonic characters and the rules of the rclt (GSUB) table.
+   The GSUB tab switches between ルール一覧 (Rule list) and グラフ (Graph), which shows context → lookup → reading for each character.
+   The 検証 (Verify) tab simulates every phrase in the phrase table in res/phonics/duo_yin_zi and
+   checks whether the generated GSUB shows the expected readings (details below)
+6. **Reading editing** — replace or add the pinyin of a character (applied at build time)
+7. **Build** — template preparation (otfccdump) → full build (otfccbuild) → TTF download
 
-## プロジェクトごとの保存データ
+## Saved data per project
 
-各プロジェクトは `tmp/projects/<id>/` に自己完結して保存されます（gitignore 済み）:
+Each project is saved, self-contained, under `tmp/projects/<id>/` (ignored by git):
 
-| パス | 内容 |
+| Path | Contents |
 | --- | --- |
-| `tmp/projects/<id>/project.json` | プロジェクト状態（フォント選択・ライセンス合意・canvas・読みの変更・タスク） |
-| `tmp/projects/<id>/fonts/` | アップロード / 正規化されたフォント |
-| `tmp/projects/<id>/json/` | 中間ファイル（テンプレート JSON・ビルド中間の template_output.json） |
-| `tmp/projects/<id>/glyph_index.json` | グリフ一覧のインデックスキャッシュ |
-| `outputs/webapp/<id>/<family>.ttf` | ビルド成果物 |
+| `tmp/projects/<id>/project.json` | Project state (font selection, license agreement, canvas, reading changes, tasks) |
+| `tmp/projects/<id>/fonts/` | Uploaded / normalized fonts |
+| `tmp/projects/<id>/json/` | Intermediate files (template JSON, template_output.json from the build) |
+| `tmp/projects/<id>/glyph_index.json` | Index cache for the glyph list |
+| `outputs/webapp/<id>/<family>.ttf` | Build output |
 
-ビルド画面の「プロジェクトの保存データ」カードでファイル一覧とサイズを確認できます。
-プロジェクト削除でこれらすべて（成果物含む）が削除されます。
-旧レイアウト（`tmp/json/*_proj_<id>.json`）のテンプレートは読み取り時にフォールバックされ、
-次回の prepare 実行時にプロジェクト配下へ移動されます。
+The プロジェクトの保存データ (Project data) card on the build screen lists the files and their sizes.
+Deleting a project deletes all of them (the build output included).
+When the project has no templates of its own, the per-style files in the shared `tmp/json/`
+(`template_main_<style>.json`, `template_glyf_<style>.json`, `alphabet_for_pinyin_<style>.json`) are read.
+prepare moves these files, which the generator scripts wrote to `tmp/json/`, into the project.
 
-## GSUB 検証タブのステータス区分
+## Statuses on the GSUB 検証 (Verify) tab
 
-多音字 / GSUB → 検証 タブは、`res/phonics/duo_yin_zi/` のフレーズ表（期待読み）を
-実際に生成された GSUB（rclt）テーブルに OpenType シェーパーと同じ手順で適用し、
-文字ごとに次の3状態へ分類する（`webapp/backend/services/gsub_checker.py`）:
+The 多音字 / GSUB (Homographs / GSUB) → 検証 tab applies the phrase table (expected readings) in
+`res/phonics/duo_yin_zi/` to the GSUB (rclt) table that was actually generated, the same way an
+OpenType shaper does, and sorts each character into one of three statuses (`webapp/backend/services/gsub_checker.py`):
 
-| ステータス | 意味 | 対応要否 |
+| Status | Meaning | Action needed |
 | --- | --- | --- |
-| **一致** | 表示される読みが期待どおり | 対応不要 |
-| **GSUB未設定** | この熟語・文字にはまだ GSUB に置換ルールが無い（ごく一部は「置換しない」例外ルールによる意図的な抑止。例: 背着手 の 着）。標準の読み（readings[0]）のまま表示される。バグではなく未対応（カバレッジ不足） | 任意（パターン表への追加でカバレッジ拡張可） |
-| **誤置換** | ルールは発火したが、期待と異なる読みに置換された | **要修正**。パターン表（`outputs/duoyinzi_single.txt` 等）の ss 番号が現在の `outputs/merged-mapping-table.txt` の読み順とずれている可能性が高い |
+| **一致** (Match) | The reading shown is the expected one | None |
+| **GSUB未設定** (Not in GSUB) | GSUB has no substitution rule for this phrase or character yet (a very few are held back on purpose by a "do not substitute" exception rule, for example 着 in 背着手). The character is shown with its standard reading (readings[0]). This is missing support (a coverage gap), not a bug | Optional (adding to the pattern tables extends the coverage) |
+| **誤置換** (Wrong substitution) | A rule fired, but it substituted a reading other than the expected one | **Must fix**. The ss numbers in the pattern tables (`outputs/duoyinzi_single.txt` and the others) are most likely out of step with the reading order in the current `outputs/merged-mapping-table.txt` |
 
-「誤置換」の直し方は `docs/agent-notes/font-facts.md` の「webapp の「誤置換」の直し方」を参照。
+For how to fix 誤置換, see "webapp の「誤置換」の直し方" in `docs/agent-notes/font-facts.md`.
 
-## テスト
+## Tests
+
+The tests also need the `.[dev]` extra (pytest and others): `uv pip install -e ".[dev,webapp]"`.
 
 ```bash
-python -m pytest tests/webapp_api --no-cov
+python -m pytest tests/webapp_api
 cd webapp/frontend && npx tsc --noEmit && npm run build
 ```

@@ -1,218 +1,82 @@
-# Docker環境での萌神フォント生成 (Linux x64)
+# Building the fonts with Docker
 
-このドキュメントでは、Docker Composeを使用してリファクタ版でフォント生成を実行する方法を説明します。
+The Docker setup builds both fonts (`han_serif`, `handwritten`) on Linux x64 without installing otfcc-rs, jq or Python on the host.
+CI and the release workflow build the fonts this way.
 
-**重要**: このDocker環境はLinux x64プラットフォーム専用です。otfcc-rs（otfcc 互換 CLI の Rust 移植版。固定コミットをソースからビルド）の安定したビルドを確保するため、`--platform=linux/amd64`を指定しています。
+## Prerequisites
 
-## 前提条件
+- Docker with the Compose plugin (`docker compose`).
+- An x64 host, or x64 emulation: both stages of `docker/Dockerfile` pin `--platform=linux/amd64`.
+- The `res/pinyin-data` submodule checked out. The mapping script only prints a warning when `res/pinyin-data/pinyin.txt` is missing.
 
-- Docker Engine 20.10以上
-- Docker Compose 2.0以上  
-- x64プロセッサ（Intel/AMD）または Docker Desktopでのx64エミュレーション
-- 十分なディスク容量（ビルド時に約3GB）
-- インターネット接続（初回ビルド時に必要）
+The image builds otfcc-rs from source at the commit pinned by `OTFCC_RS_REF` in `docker/Dockerfile`.
+Why otfcc-rs and not caryll otfcc is explained in [otfcc (otfcc-rs)](../docs/dev/BUILD.md#otfcc-otfcc-rs).
 
-## 初回セットアップ
+## Build both fonts
 
-### 1. イメージのビルド
-
-初回実行前に、otfcc-rs（`docker/Dockerfile` の `OTFCC_RS_REF` で固定したコミット）をソースからビルドするためイメージの構築が必要です：
+Run from the `docker/` folder, the same way `.github/workflows/release.yml` does:
 
 ```bash
-# イメージをビルド（5-10分程度かかります）
-docker-compose build
-
-# ビルドキャッシュを使わずに再ビルド
-docker-compose build --no-cache
+cd docker
+docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
 ```
 
-### 2. otfcc（otfcc-rs）インストールの確認
+The first run builds the image. `pipeline-all` then runs, in order:
+
+1. `make_unicode_pinyin_map_table.py` and `make_pattern_table.py` (regenerates `outputs/merged-mapping-table.txt` and `outputs/duoyinzi_*`),
+2. `make_template_jsons` and `retrieve_latin_alphabet` for each style (writes `tmp/json/`),
+3. `refactored.cli.main -t han_serif` and `-t handwritten`.
+
+## Build one style
 
 ```bash
-# otfccdump / otfccbuild が正しくインストールされているか確認
-docker-compose run --rm mengshen-font otfccdump --version
-docker-compose run --rm mengshen-font otfccbuild --version
+cd docker
+docker compose -f docker-compose.yml up --exit-code-from pipeline-han-serif pipeline-han-serif
+docker compose -f docker-compose.yml up --exit-code-from pipeline-handwritten pipeline-handwritten
 ```
 
-## 基本的な使用方法
+These run the same steps as `pipeline-all` for one style. `.github/workflows/ci-pipeline.yml` runs them on every pull request.
 
-### 1. 完全パイプライン実行
+## Services
 
-全ての辞書生成からフォント生成までを一括で実行：
+All services in `docker/docker-compose.yml` use the same image, with `/app` as the working folder and `PYTHONPATH=/app/src`.
+
+| Service | Runs | Mounts (host folder from the repo root) |
+| --- | --- | --- |
+| `pipeline-all` | Full pipeline, both styles | `src` read-only; `res`, `outputs`, `tmp` writable |
+| `pipeline-han-serif`, `pipeline-handwritten` | Full pipeline, one style | as `pipeline-all` |
+| `han-serif`, `handwritten` | Only `refactored.cli.main -t <style>` | as `pipeline-all` |
+| `mengshen-font` | Image default: `refactored.cli.main --help` | as `pipeline-all` |
+| `dev` | Interactive `bash` | `src` and `tests` writable; `res` read-only; `outputs`, `tmp` writable |
+
+`han-serif` and `handwritten` skip the template steps. `tmp/json/template_main_<style>.json` is tracked, but `tmp/json/template_glyf_<style>.json` is in `.gitignore`, so in a fresh clone run a `pipeline-*` service first.
+
+## Where the outputs land
+
+The fonts are written to `outputs/Mengshen-HanSerif.ttf` and `outputs/Mengshen-Handwritten.ttf` on the host through the `outputs` mount.
+The pipeline services also rewrite tracked files (`outputs/merged-mapping-table.txt`, `outputs/duoyinzi_*`, `tmp/json/*.json`). Run `git status` afterwards.
+The image has no `USER`, so on a Linux host the files it writes are owned by root.
+
+## Development container
 
 ```bash
-docker-compose up pipeline
+cd docker
+docker compose -f docker-compose.yml run --rm dev
 ```
 
-### 2. 個別フォント生成
+Inside, run the commands from the root `CLAUDE.md` without the `PYTHONPATH=src` prefix, for example `python -m refactored.cli.main -t handwritten --verbose`.
+The CLI flags are `-t/--style`, `-o/--output`, `-v/--verbose` and `--dry-run` (`src/refactored/cli/main.py`).
+`res` is read-only here, so files in `res/` cannot be changed from the container.
 
-#### han_serifフォントのみ生成
+## CI
 
-```bash
-docker-compose up han-serif
-```
+`.github/workflows/ci-pipeline.yml` builds each style with its `pipeline-*` service on every pull request and then runs `scripts/check-built-fonts.sh` on the font.
+`.github/workflows/release.yml` checks out the release tag, builds both fonts with `pipeline-all` and checks them before it publishes the release.
+On GitHub's runners the Docker build job took about 4 to 5 minutes per style on 2026-12-04.
 
-#### handwrittenフォントのみ生成
+## Troubleshooting
 
-```bash
-docker-compose up handwritten
-```
-
-### 3. 開発環境
-
-インタラクティブな開発環境でコンテナに入る：
-
-```bash
-docker-compose up -d dev
-docker-compose exec dev bash
-```
-
-コンテナ内で個別にコマンド実行：
-
-```bash
-# テスト実行
-python -m pytest tests/ -v
-
-# 個別フォント生成
-python -m refactored.cli.main -t han_serif
-
-# デバッグモードでの実行
-python -m refactored.cli.main -t handwritten --debug
-```
-
-## ファイル構成
-
-### ボリュームマウント
-
-- `./src` → `/app/src` (ソースコード)
-- `./res` → `/app/res` (リソースファイル、読み取り専用)
-- `./outputs` → `/app/outputs` (生成されたフォント出力)
-- `./tmp` → `/app/tmp` (一時ファイル)
-
-### 生成されるファイル
-
-パイプライン実行後、以下のファイルが`./outputs/`に生成されます：
-
-- `Mengshen-HanSerif.ttf` - 明朝体スタイル
-- `Mengshen-Handwritten.ttf` - 手書き体スタイル
-- `merged-mapping-table.txt` - 統合マッピングテーブル
-
-## サービス構成
-
-### mengshen-font (基本サービス)
-
-- ベースとなるサービス定義
-- Python 3.11 + 必要な依存関係
-
-### han-serif
-
-- han_serifフォント生成専用
-- 実行: `python -m refactored.cli.main -t han_serif`
-
-### handwritten
-
-- handwrittenフォント生成専用
-- 実行: `python -m refactored.cli.main -t handwritten`
-
-### pipeline
-
-- 完全パイプライン実行
-- 辞書生成 → フォント生成の全工程
-
-### dev
-
-- 開発・デバッグ用インタラクティブ環境
-- ソースコードの変更がリアルタイムで反映
-
-## トラブルシューティング
-
-### ログの確認
-
-```bash
-docker-compose logs pipeline
-docker-compose logs han-serif
-```
-
-### コンテナの状態確認
-
-```bash
-docker-compose ps
-```
-
-### クリーンアップ
-
-```bash
-# 停止と削除
-docker-compose down
-
-# ボリュームも含めて削除
-docker-compose down -v
-
-# イメージの再ビルド
-docker-compose build --no-cache
-```
-
-### 権限エラーの解決
-
-ホスト側でoutputsディレクトリの権限を確認：
-
-```bash
-# 権限の確認
-ls -la outputs/
-
-# 権限の修正（必要に応じて）
-sudo chown -R $USER:$USER outputs/ tmp/
-```
-
-## パフォーマンス最適化
-
-### リソース制限の設定
-
-必要に応じて`docker-compose.yml`にリソース制限を追加：
-
-```yaml
-services:
-  mengshen-font:
-    # ... 他の設定 ...
-    deploy:
-      resources:
-        limits:
-          memory: 4G
-          cpus: '2'
-        reservations:
-          memory: 2G
-          cpus: '1'
-```
-
-### 並列実行
-
-han_serifとhandwrittenを並列で生成：
-
-```bash
-docker-compose up han-serif handwritten
-```
-
-## 継続的インテグレーション
-
-GitHub ActionsやJenkinsでの自動化例：
-
-```yaml
-# .github/workflows/font-generation.yml
-name: Font Generation
-on:
-  push:
-    branches: [main]
-
-jobs:
-  generate-fonts:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v3
-    - name: Generate fonts
-      run: docker-compose up --abort-on-container-exit pipeline
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v3
-      with:
-        name: generated-fonts
-        path: outputs/*.ttf
-```
+- The image fails at `cargo build`: the otfcc-rs commit or Rust toolchain changed. See `OTFCC_RS_REF` in `docker/Dockerfile` and [otfcc (otfcc-rs)](../docs/dev/BUILD.md#otfcc-otfcc-rs).
+- `han-serif` or `handwritten` stops with `FileNotFoundError` on `template_glyf_<style>.json`: run the matching `pipeline-*` service.
+- Readings are missing from the font: check that `res/pinyin-data/pinyin.txt` exists, that is, the submodule is checked out.
+- After a change to `docker/Dockerfile` or `pyproject.toml`, rebuild with `docker compose -f docker-compose.yml build`.
