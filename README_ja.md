@@ -15,7 +15,6 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ![explain_han_serif](./imgs/explain_han_serif.png)
 ![explain_handwritten](./imgs/explain_handwritten.png)
-![characteristic_point](./imgs/characteristic_point.png)
 
 ## ダウンロードとインストール
 

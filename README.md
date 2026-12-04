@@ -15,7 +15,6 @@ English | [简体中文](./README_zh.md) | [日本語](./README_ja.md)
 
 ![explain_han_serif](./imgs/explain_han_serif.png)
 ![explain_handwritten](./imgs/explain_handwritten.png)
-![characteristic_point](./imgs/characteristic_point.png)
 
 ## Download and install
 
