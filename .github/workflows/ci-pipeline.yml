@@ -21,26 +21,10 @@ on:
       - 'tools/**'
       - 'scripts/**'
       - '.github/workflows/ci-pipeline.yml'
+  # No path filter: master requires these checks, and a required check that
+  # never starts leaves the pull request waiting forever.
   pull_request:
     branches: [ master ]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'pytest.ini'
-      - 'lefthook.yml'
-      - 'docker/**'
-      # Everything release.yml builds the fonts from (keep the two lists equal)
-      - 'res/phonics/**'
-      - 'res/fonts/**'
-      - 'res/pinyin-data'
-      # Generated files the staleness tests compare against
-      - 'outputs/**'
-      - 'docs/DUOYINZI_DICTIONARY.md'
-      # Generators and tools. The built-font gate runs scripts/ and yomilint.
-      - 'tools/**'
-      - 'scripts/**'
-      - '.github/workflows/ci-pipeline.yml'
 
 env:
   DOCKER_BUILDKIT: 1

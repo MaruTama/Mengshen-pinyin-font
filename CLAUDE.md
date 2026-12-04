@@ -40,6 +40,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
 | ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
+| master に入る PR は、テストと両書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Docker Build Test (han_serif)`、`Docker Build Test (handwritten)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
 | PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、マージコミットは選べない。スカッシュのコミットは「PR の題名、本文なし」になる。リベースでのマージは選べる |
 | master は PR を通して変える（直接の push、強制 push、削除はしない） | master のブランチ保護（PR が必須、承認は 0 件、管理者にも適用）。必須のステータスチェックは設定していない |
 
