@@ -63,7 +63,7 @@ class Context:
     failed_phrases: Dict[str, List[Placed]] = field(default_factory=dict)
     _sequences: Optional[Dict] = field(default=None, repr=False)
     _selected: Optional[Dict[str, List[str]]] = field(default=None, repr=False)
-    _alternates: Optional[Dict] = field(default=None, repr=False)
+    _alternates: Optional[Dict[str, List[str]]] = field(default=None, repr=False)
     _annotations: Optional[List[Annotated]] = field(default=None, repr=False)
     _gsub: Optional[GsubModel] = field(default=None, repr=False)
 

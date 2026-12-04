@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 
 from webapp.backend.services import glyph_composer as gc
+from webapp.backend.services.glyph_composer import Glyph
 
 
 def _rect(x0, y0, x1, y1):
@@ -19,19 +20,19 @@ def _rect(x0, y0, x1, y1):
 
 
 # plain "e": body box 50..450 x 0..500
-PLAIN_E = {"advanceWidth": 500, "contours": [_rect(50, 0, 450, 500)]}
+PLAIN_E: Glyph = {"advanceWidth": 500, "contours": [_rect(50, 0, 450, 500)]}
 # "ē": same body + macron bar 100..400 x 600..650
-E_MACRON = {
+E_MACRON: Glyph = {
     "advanceWidth": 500,
     "contours": [_rect(50, 0, 450, 500), _rect(100, 600, 400, 650)],
 }
 # "ê": taller base (circumflex already merged), top at 700
-E_CIRCUMFLEX = {
+E_CIRCUMFLEX: Glyph = {
     "advanceWidth": 500,
     "contours": [_rect(50, 0, 450, 500), _rect(150, 550, 350, 700)],
 }
 # "m": wider body 0..600, same height as e
-PLAIN_M = {"advanceWidth": 600, "contours": [_rect(0, 0, 600, 500)]}
+PLAIN_M: Glyph = {"advanceWidth": 600, "contours": [_rect(0, 0, 600, 500)]}
 
 
 class TestBBox:

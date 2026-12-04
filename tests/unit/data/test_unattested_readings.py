@@ -112,7 +112,7 @@ def _is_neutral(reading: str) -> bool:
 
 
 def _in_8105() -> set[str]:
-    codes = set()
+    codes: set[str] = set()
     for line in LEVEL_FILE.read_text(encoding="utf-8").splitlines():
         m = re.match(r"^(U\+[0-9A-F]+)\t\d+", line)
         if m:
@@ -121,7 +121,7 @@ def _in_8105() -> set[str]:
 
 
 def _phrase_readings() -> set[tuple[str, str]]:
-    used = set()
+    used: set[tuple[str, str]] = set()
     for line in PHRASES.read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or ":" not in line:
             continue
@@ -145,7 +145,8 @@ def _kept() -> dict[str, set[tuple[str, str]]]:
 
 
 def _all_kept() -> set[tuple[str, str]]:
-    return set().union(*_kept().values())
+    kept: set[tuple[str, str]] = set()
+    return kept.union(*_kept().values())
 
 
 def _source_files() -> dict[str, dict[str, list[str]]]:

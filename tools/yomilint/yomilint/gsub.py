@@ -175,7 +175,10 @@ class _Classes:
 
 
 def _actions(records: Iterable[Any]) -> Tuple[Tuple[int, int], ...]:
-    return tuple((r.SequenceIndex, r.LookupListIndex) for r in records)
+    actions: Tuple[Tuple[int, int], ...] = tuple(
+        (r.SequenceIndex, r.LookupListIndex) for r in records
+    )
+    return actions
 
 
 # What a reader gives for each rule of a subtable: the number of its rule

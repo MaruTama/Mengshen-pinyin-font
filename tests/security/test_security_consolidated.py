@@ -94,7 +94,7 @@ class TestSecurityConsolidated:
 
         # None input
         with pytest.raises(SecurityError):
-            safe_command_execution(None)
+            safe_command_execution(None)  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.security
     def test_path_validation_edge_cases(self):

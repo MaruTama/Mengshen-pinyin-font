@@ -37,6 +37,7 @@ class TestOverlayPinyinDataSource:
         )
         source = OverlayPinyinDataSource(project)
         readings = source.get_pinyin("中")
+        assert readings is not None
         assert readings[0] == "zhōng"
         assert readings.count("zhōng") == 1
         assert "zong1" in readings

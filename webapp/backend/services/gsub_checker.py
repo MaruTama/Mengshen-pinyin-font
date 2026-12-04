@@ -21,7 +21,7 @@ import importlib.util
 import re
 import threading
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple, cast
 
 from .. import settings
 from ..schemas import Project
@@ -85,7 +85,8 @@ def _rclt_lookups(table: dict) -> List[str]:
 def _single_sub(table: dict, lookup_name: str) -> Dict[str, str]:
     lookup = table.get("lookups", {}).get(lookup_name, {})
     subtables = lookup.get("subtables") or [{}]
-    return subtables[0] if isinstance(subtables[0], dict) else {}
+    first = subtables[0]
+    return cast(Dict[str, str], first) if isinstance(first, dict) else {}
 
 
 def _rules_by_first_input(rules: List[dict]) -> Dict[str, List[tuple[int, dict]]]:

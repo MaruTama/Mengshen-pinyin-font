@@ -5,13 +5,14 @@
 # so a commit and a pull request are checked by the same command.
 #
 # ty reads third-party types from the environment of the `python` on PATH:
-# install the dev dependencies there first (pip install -e ".[dev]").
+# install the dev and webapp dependencies there first
+# (pip install -e ".[dev,webapp]").
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 if ! python -m ty --version >/dev/null 2>&1; then
-  echo "ty is not installed for $(command -v python). Run: pip install -e \".[dev]\"" >&2
+  echo "ty is not installed for $(command -v python). Run: pip install -e \".[dev,webapp]\"" >&2
   exit 2
 fi
 
