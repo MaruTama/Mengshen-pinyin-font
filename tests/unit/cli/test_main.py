@@ -290,7 +290,7 @@ class TestCLIRunMethod:
     @pytest.mark.unit
     def test_run_keyboard_interrupt_cli_behavior(self):
         """Test keyboard interrupt handling at CLI level."""
-        cli = FontGenerationCLI()
+        FontGenerationCLI()
 
         # Test that CLI handles KeyboardInterrupt correctly
         # This is a unit test for the exception handling logic
@@ -305,7 +305,7 @@ class TestCLIRunMethod:
     @pytest.mark.unit
     def test_run_general_exception_cli_behavior(self):
         """Test general exception handling at CLI level."""
-        cli = FontGenerationCLI()
+        FontGenerationCLI()
 
         # Test that CLI handles general exceptions correctly
         # This is a unit test for the exception handling logic

@@ -1,7 +1,5 @@
 """Simple integration test for FontBuilder font metrics updates."""
 
-import pytest
-
 
 def test_font_metrics_update_implementation_exists():
     """Test that the font metrics update implementation matches legacy behavior."""

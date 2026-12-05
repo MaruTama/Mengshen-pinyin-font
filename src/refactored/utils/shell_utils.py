@@ -19,7 +19,7 @@ class SecurityError(Exception):
     """
 
 
-def safe_command_execution(cmd: list[str] | str) -> subprocess.CompletedProcess:
+def safe_command_execution(cmd: list[str] | str) -> subprocess.CompletedProcess:  # noqa: C901
     """
     Execute a command safely without shell injection vulnerabilities.
 
@@ -209,7 +209,7 @@ class ShellExecutor:
         except Exception as e:
             raise SecurityError(f"Command execution failed: {e}") from e
 
-    def _validate_command_security(self, cmd: list[str]) -> None:
+    def _validate_command_security(self, cmd: list[str]) -> None:  # noqa: C901
         """Validate command security without executing it."""
         # Reject string commands - they must be lists
         if isinstance(cmd, str):

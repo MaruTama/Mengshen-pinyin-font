@@ -299,7 +299,7 @@ class FontBuilder:
 
         self.logger.debug("cmap_uvs entries: %d", len(cmap_uvs))
 
-    def _add_glyph_order(self) -> None:
+    def _add_glyph_order(self) -> None:  # noqa: C901
         """Add glyph order definition for proper font rendering.
 
         Glyph order includes:

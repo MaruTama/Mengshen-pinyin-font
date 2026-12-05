@@ -1,6 +1,6 @@
 """Shared mock factory for test consistency and reduction."""
 
-from typing import Any, Optional
+from typing import Any
 from unittest.mock import MagicMock, Mock
 
 from refactored.config import FontType

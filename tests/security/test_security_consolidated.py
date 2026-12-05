@@ -16,7 +16,7 @@ class TestSecurityConsolidated:
     @pytest.mark.security
     def test_command_injection_prevention(self, sample_malicious_commands):
         """Test that command injection attacks are prevented."""
-        executor = ShellExecutor()
+        ShellExecutor()
 
         for malicious_cmd in sample_malicious_commands:
             with pytest.raises(SecurityError):
@@ -53,7 +53,7 @@ class TestSecurityConsolidated:
     @pytest.mark.security
     def test_safe_path_validation(self):
         """Test that safe paths within project are allowed."""
-        project_paths = ProjectPaths()
+        ProjectPaths()
 
         # Safe paths within project
         safe_paths = [

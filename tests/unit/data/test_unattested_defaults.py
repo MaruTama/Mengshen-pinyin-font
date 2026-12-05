@@ -15,7 +15,7 @@ aligned_defaults.tsv lists the 1,034 characters with their old and new default.
 from __future__ import annotations
 
 import unicodedata
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
 
 import pytest

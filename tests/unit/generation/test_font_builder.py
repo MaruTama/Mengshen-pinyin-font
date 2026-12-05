@@ -113,20 +113,16 @@ class TestFontBuilder:
         with (
             patch(
                 "refactored.tables.cmap_manager.CmapTableManager.from_path",
-            ) as mock_cmap_from_path,
+            ),
             patch(
                 "refactored.generation.font_builder.PinyinDataManager"
             ) as mock_pinyin_cls,
             patch(
                 "refactored.generation.font_builder.CharacterDataManager"
             ) as mock_char_cls,
-            patch(
-                "refactored.generation.font_builder.MappingDataManager"
-            ) as mock_mapping_cls,
-            patch("refactored.generation.font_builder.GlyphManager") as mock_glyph_cls,
-            patch(
-                "refactored.generation.font_builder.FontAssembler"
-            ) as mock_assembler_cls,
+            patch("refactored.generation.font_builder.MappingDataManager"),
+            patch("refactored.generation.font_builder.GlyphManager"),
+            patch("refactored.generation.font_builder.FontAssembler"),
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
@@ -161,7 +157,7 @@ class TestFontBuilder:
         with (
             patch(
                 "refactored.tables.cmap_manager.CmapTableManager.from_path",
-            ) as mock_cmap_from_path,
+            ),
             patch("builtins.open", mock_open()) as mock_file,
             patch("orjson.loads", side_effect=[mock_main_data, mock_glyf_data]),
         ):
@@ -194,7 +190,7 @@ class TestFontBuilder:
         with (
             patch(
                 "refactored.tables.cmap_manager.CmapTableManager.from_path",
-            ) as mock_cmap_from_path,
+            ),
             patch("builtins.open", side_effect=FileNotFoundError("File not found")),
         ):
             builder = FontBuilder(
@@ -219,7 +215,7 @@ class TestFontBuilder:
         with (
             patch(
                 "refactored.tables.cmap_manager.CmapTableManager.from_path",
-            ) as mock_cmap_from_path,
+            ),
             patch("builtins.open", mock_open()),
             patch("orjson.loads", side_effect=ValueError("Invalid JSON")),
         ):
@@ -465,7 +461,7 @@ class TestFontBuilder:
         with (
             patch(
                 "refactored.tables.cmap_manager.CmapTableManager.from_path",
-            ) as mock_cmap_from_path,
+            ),
             patch(
                 "refactored.generation.font_builder.GlyphManager",
                 return_value=mock_glyph_manager,
