@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Homograph (多音字) pattern index and GSUB (rclt) table viewer data.
 
 The phrase pattern files under outputs/ are character-level data shared by
@@ -12,7 +11,6 @@ from __future__ import annotations
 import json
 import re
 import threading
-from typing import Dict, List, Optional
 
 import orjson
 
@@ -32,14 +30,14 @@ from .pipeline import template_paths_for
 _SINGLE_LINE = re.compile(r"^\s*(\d+),\s*(\S+),\s*(\S+),\s*\[(.*)\]\s*$")
 
 _lock = threading.Lock()
-_duoyinzi_cache: Optional[List[dict]] = None
-_gsub_cache: Dict[str, tuple[float, dict]] = {}
+_duoyinzi_cache: list[dict] | None = None
+_gsub_cache: dict[str, tuple[float, dict]] = {}
 
 
-def _parse_single() -> Dict[str, List[dict]]:
+def _parse_single() -> dict[str, list[dict]]:
     """char -> [{index, pinyin, phrases}] from duoyinzi_single.txt."""
     path = settings.PATHS.outputs_dir / "duoyinzi_single.txt"
-    result: Dict[str, List[dict]] = {}
+    result: dict[str, list[dict]] = {}
     if not path.exists():
         return result
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -57,7 +55,7 @@ def _parse_single() -> Dict[str, List[dict]]:
     return result
 
 
-def _load_phrase_patterns(filename: str) -> Dict[str, dict]:
+def _load_phrase_patterns(filename: str) -> dict[str, dict]:
     path = settings.PATHS.outputs_dir / filename
     if not path.exists():
         return {}
@@ -66,7 +64,7 @@ def _load_phrase_patterns(filename: str) -> Dict[str, dict]:
     return patterns if isinstance(patterns, dict) else {}
 
 
-def build_duoyinzi_index() -> List[dict]:
+def build_duoyinzi_index() -> list[dict]:
     """One row per homograph character with readings and phrase contexts."""
     global _duoyinzi_cache
     with _lock:
@@ -121,20 +119,20 @@ def search_duoyinzi(query: str = "", page: int = 1, size: int = 50) -> dict:
     }
 
 
-def find_duoyinzi(char: str) -> Optional[dict]:
+def find_duoyinzi(char: str) -> dict | None:
     for row in build_duoyinzi_index():
         if row["char"] == char:
             return row
     return None
 
 
-def duoyinzi_detail(char: str) -> Optional[dict]:
+def duoyinzi_detail(char: str) -> dict | None:
     """Index row plus expanded phrase-pattern structure for visualization."""
     row = find_duoyinzi(char)
     if row is None:
         return None
 
-    def expand(patterns: Dict[str, dict]) -> List[dict]:
+    def expand(patterns: dict[str, dict]) -> list[dict]:
         expanded = []
         for phrase, spec in patterns.items():
             if char not in phrase or not isinstance(spec, dict):

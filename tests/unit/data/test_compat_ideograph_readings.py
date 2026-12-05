@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """CJK compatibility ideographs read like their unified forms.
 
 U+FA0C and U+FA0D are the compatibility forms of U+5140 and U+55C0. pinyin.txt
@@ -34,7 +33,7 @@ def _table(path: Path) -> dict[str, list[str]]:
     return table
 
 
-@pytest.mark.parametrize("compat,unified", PAIRS)
+@pytest.mark.parametrize(("compat", "unified"), PAIRS)
 def test_compatibility_ideograph_has_the_readings_of_its_unified_form(compat, unified):
     table = _table(MERGED)
     assert table[f"U+{compat:04X}"] == table[f"U+{unified:04X}"], (

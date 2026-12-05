@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Character mapping table management for font processing.
 
 Contains centralized character mapping table operations with clean OOP design.
@@ -8,7 +7,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
 
 import orjson
 
@@ -18,7 +16,7 @@ from ..font_types import CmapTable
 class CmapTableManager:
     """Manages character mapping table operations with centralized design."""
 
-    def __init__(self, cmap_table: Optional[CmapTable] = None):
+    def __init__(self, cmap_table: CmapTable | None = None):
         """Initialize with optional cmap table.
 
         Args:
@@ -44,7 +42,7 @@ class CmapTableManager:
         """
         return self.cmap_table
 
-    @lru_cache(maxsize=1024)
+    @lru_cache(maxsize=1024)  # noqa: B019 (the object lives for the whole build)
     def convert_hanzi_to_cid(self, hanzi: str) -> str:
         """Convert hanzi character to CID using cmap table.
 
@@ -60,7 +58,7 @@ class CmapTableManager:
         unicode_val = str(ord(hanzi))
         return self.cmap_table.get(unicode_val, "")
 
-    def convert_hanzi_to_cid_safe(self, hanzi: str) -> Optional[str]:
+    def convert_hanzi_to_cid_safe(self, hanzi: str) -> str | None:
         """Safely convert hanzi character to CID with error handling.
 
         Args:
@@ -87,7 +85,7 @@ class CmapTableManager:
         return [self.convert_hanzi_to_cid(hanzi) for hanzi in hanzi_list]
 
     @classmethod
-    def from_path(cls, template_path: str) -> "CmapTableManager":
+    def from_path(cls, template_path: str) -> CmapTableManager:
         """Load cmap table from specific template JSON file and create manager.
 
         Args:

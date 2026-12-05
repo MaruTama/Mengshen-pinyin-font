@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Tests for shell_utils security module.
 

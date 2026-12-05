@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """API route tests with an isolated project store (pipeline not executed)."""
 
 from __future__ import annotations

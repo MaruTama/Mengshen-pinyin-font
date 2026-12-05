@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Tests for pinyin simplification (tone marks -> ASCII glyph-name parts)."""
 
 from __future__ import annotations
@@ -57,7 +56,7 @@ def _legacy_syllables() -> set[str]:
 
 
 class TestCharacterization:
-    @pytest.mark.parametrize("letter,expected", LEGACY_SINGLE_CODEPOINT.items())
+    @pytest.mark.parametrize(("letter", "expected"), LEGACY_SINGLE_CODEPOINT.items())
     def test_existing_letters_unchanged(self, letter, expected):
         assert PINYIN_TONE_TO_NUMERIC[letter] == expected
         assert simplification_pronunciation(letter) == expected
@@ -84,7 +83,7 @@ class TestCharacterization:
 
 class TestEhFamily:
     @pytest.mark.parametrize(
-        "letter,expected",
+        ("letter", "expected"),
         [
             ("ê", "eh"),
             ("ê̄", "eh1"),

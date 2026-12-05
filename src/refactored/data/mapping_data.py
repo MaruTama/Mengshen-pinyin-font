@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 """Unicode and character mapping data management."""
 
 from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, Optional, Protocol
+from typing import Protocol
 
 import orjson
 
@@ -27,7 +26,7 @@ class JsonCmapDataSource:
     def __init__(self, template_path: Path):
         """Initialize with template JSON path."""
         self.template_path = template_path
-        self._cmap_table: Optional[CmapTable] = None
+        self._cmap_table: CmapTable | None = None
 
     def _load_cmap_table(self) -> None:
         """Load cmap table from JSON template."""
@@ -55,13 +54,13 @@ class MappingDataManager:
 
     def __init__(
         self,
-        cmap_source: Optional[CmapDataSource] = None,
-        paths: Optional[ProjectPaths] = None,
+        cmap_source: CmapDataSource | None = None,
+        paths: ProjectPaths | None = None,
     ):
         """Initialize with optional cmap data source and paths."""
         self.paths = paths or ProjectPaths()
         self._cmap_source = cmap_source
-        self._cmap_table: Optional[CmapTable] = None
+        self._cmap_table: CmapTable | None = None
 
     def _get_cmap_source(self) -> CmapDataSource:
         """Get or create cmap data source."""
@@ -76,8 +75,8 @@ class MappingDataManager:
             self._cmap_table = self._get_cmap_source().get_cmap_table()
         return self._cmap_table
 
-    @lru_cache(maxsize=FontConstants.LRU_CACHE_SIZE_XLARGE)
-    def convert_hanzi_to_cid(self, hanzi: str) -> Optional[str]:
+    @lru_cache(maxsize=FontConstants.LRU_CACHE_SIZE_XLARGE)  # noqa: B019 (the object lives for the whole build)
+    def convert_hanzi_to_cid(self, hanzi: str) -> str | None:
         """Convert hanzi character to CID (Character ID)."""
         cmap_table = self.get_cmap_table()
         unicode_key = str(ord(hanzi))
@@ -91,7 +90,7 @@ class MappingDataManager:
         """Get characters that have glyphs in the font."""
         return [char for char in characters if self.has_glyph_for_character(char)]
 
-    def get_unicode_from_cid(self, cid: str) -> Optional[str]:
+    def get_unicode_from_cid(self, cid: str) -> str | None:
         """Reverse lookup: get unicode from CID."""
         cmap_table = self.get_cmap_table()
         for unicode_key, mapped_cid in cmap_table.items():
@@ -99,7 +98,7 @@ class MappingDataManager:
                 return unicode_key
         return None
 
-    def get_character_from_cid(self, cid: str) -> Optional[str]:
+    def get_character_from_cid(self, cid: str) -> str | None:
         """Get character from CID."""
         unicode_key = self.get_unicode_from_cid(cid)
         if unicode_key is None:
@@ -109,6 +108,6 @@ class MappingDataManager:
         except (ValueError, OverflowError):
             return None
 
-    def get_unicode_mappings(self) -> Dict[str, str]:
+    def get_unicode_mappings(self) -> dict[str, str]:
         """Get Unicode to CID mappings (alias for compatibility)."""
         return self.get_cmap_table()

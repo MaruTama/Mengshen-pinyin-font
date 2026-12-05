@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 """Main font builder with clean architecture and dependency injection."""
 
 from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from typing import Dict, List, Optional, Protocol, cast
+from typing import Protocol, cast
 
 import orjson
 
@@ -66,14 +65,14 @@ class FontBuilder:
         single_table_path: Path,
         multi_table_path: Path,
         overlap_table_path: Path,
-        pinyin_manager: Optional[PinyinDataManager] = None,
-        character_manager: Optional[CharacterDataManager] = None,
-        mapping_manager: Optional[MappingDataManager] = None,
-        external_tool: Optional[ExternalToolInterface] = None,
-        paths: Optional[ProjectPaths] = None,
+        pinyin_manager: PinyinDataManager | None = None,
+        character_manager: CharacterDataManager | None = None,
+        mapping_manager: MappingDataManager | None = None,
+        external_tool: ExternalToolInterface | None = None,
+        paths: ProjectPaths | None = None,
         *,
-        font_config: Optional[FontMetadata] = None,
-        name_table: Optional[NameTable] = None,
+        font_config: FontMetadata | None = None,
+        name_table: NameTable | None = None,
     ):
         """Initialize FontBuilder with dependencies and file paths.
 
@@ -139,8 +138,8 @@ class FontBuilder:
         self.external_tool = external_tool
 
         # Font data with FontData typing
-        self._font_data: Optional[FontData] = None
-        self._glyf_data: Optional[Dict[str, GlyphData]] = None
+        self._font_data: FontData | None = None
+        self._glyf_data: dict[str, GlyphData] | None = None
 
     def build(self, output_path: Path) -> None:
         """Build the complete font.
@@ -229,7 +228,7 @@ class FontBuilder:
             raise ValueError("Font data not loaded")
 
         # Cast to proper types for the glyph manager
-        font_glyf_table = cast(Dict[str, GlyphData], self._font_data.get("glyf", {}))
+        font_glyf_table = cast(dict[str, GlyphData], self._font_data.get("glyf", {}))
         glyf_data_dict = self._glyf_data or {}
 
         self.glyph_manager.initialize(
@@ -322,7 +321,7 @@ class FontBuilder:
         # Start with existing glyph order
         glyph_order_raw = self._font_data.get("glyph_order", [])
         if isinstance(glyph_order_raw, list):
-            existing_order = set(cast(List[str], glyph_order_raw))
+            existing_order = set(cast(list[str], glyph_order_raw))
         else:
             existing_order = set()
 
@@ -411,7 +410,7 @@ class FontBuilder:
                 f"{FontConstants.MAX_GLYPHS} glyphs (got {glyph_count})."
             )
 
-    def _prepare_base_glyf_structure(self) -> Dict[str, GlyphData]:
+    def _prepare_base_glyf_structure(self) -> dict[str, GlyphData]:
         """
         Prepare base glyf structure with template data.
         """
@@ -424,7 +423,7 @@ class FontBuilder:
             raise ValueError("Font data not loaded")
         base_glyf_raw = self._font_data.get("glyf", {})
         base_glyf = (
-            cast(Dict[str, GlyphData], base_glyf_raw)
+            cast(dict[str, GlyphData], base_glyf_raw)
             if isinstance(base_glyf_raw, dict)
             else {}
         )
@@ -442,7 +441,7 @@ class FontBuilder:
 
         return new_glyf
 
-    def _generate_pinyin_glyphs(self) -> Dict[str, GlyphData]:
+    def _generate_pinyin_glyphs(self) -> dict[str, GlyphData]:
         """Generate all pinyin-annotated glyphs."""
         # glyph_managerを使用してすべての拼音付きグリフを生成
         self.glyph_manager.generate_pinyin_glyphs()  # 拼音アルファベットグリフを生成
@@ -452,7 +451,7 @@ class FontBuilder:
         return self.glyph_manager.get_all_glyphs()
 
     def _add_pinyin_alphabet_glyphs(
-        self, new_glyf: Dict[str, GlyphData], generated_glyphs: Dict[str, GlyphData]
+        self, new_glyf: dict[str, GlyphData], generated_glyphs: dict[str, GlyphData]
     ) -> None:
         """Add pinyin alphabet glyphs to the glyf table."""
         # 2. 拼音アルファベットグリフを追加（レガシーpy_alphabetから）
@@ -480,7 +479,7 @@ class FontBuilder:
         )
 
     def _add_substance_glyphs_with_contour_preservation(
-        self, new_glyf: Dict[str, GlyphData], generated_glyphs: Dict[str, GlyphData]
+        self, new_glyf: dict[str, GlyphData], generated_glyphs: dict[str, GlyphData]
     ) -> None:
         """
         Add substance glyphs with template contour preservation.
@@ -501,7 +500,7 @@ class FontBuilder:
             self._process_single_substance_glyph(new_glyf, glyph_name, glyph_data)
 
     def _process_single_substance_glyph(
-        self, new_glyf: Dict[str, GlyphData], glyph_name: str, glyph_data: GlyphData
+        self, new_glyf: dict[str, GlyphData], glyph_name: str, glyph_data: GlyphData
     ) -> None:
         """
         Process a single substance glyph with contour preservation logic.
@@ -547,7 +546,7 @@ class FontBuilder:
 
     def _analyze_glyph_content(
         self, glyph_data: GlyphData, template_glyph: GlyphData
-    ) -> Dict[str, bool]:
+    ) -> dict[str, bool]:
         """
         Analyze glyph content to determine merge strategy.
 
@@ -582,7 +581,7 @@ class FontBuilder:
         }
 
     def _preserve_template_basic_characters(
-        self, new_glyf: Dict[str, GlyphData]
+        self, new_glyf: dict[str, GlyphData]
     ) -> None:
         """
         Preserve basic character glyphs from template.
@@ -629,7 +628,7 @@ class FontBuilder:
                 contour_count,
             )
 
-    def _finalize_glyf_table(self, new_glyf: Dict[str, GlyphData]) -> None:
+    def _finalize_glyf_table(self, new_glyf: dict[str, GlyphData]) -> None:
         """
         Finalize the glyf table.
 

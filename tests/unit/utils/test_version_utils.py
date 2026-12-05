@@ -49,13 +49,15 @@ description = "Test project"
 
     def test_get_project_version_fallback_when_file_not_found(self) -> None:
         """Test fallback behavior when pyproject.toml is not found."""
-        with patch("pathlib.Path.exists", return_value=False):
-            with patch(
+        with (
+            patch("pathlib.Path.exists", return_value=False),
+            patch(
                 "refactored.utils.version_utils.version",
                 side_effect=ModuleNotFoundError("Not installed"),
-            ):
-                version = get_project_version()
-                assert version == "2.0.0"
+            ),
+        ):
+            version = get_project_version()
+            assert version == "2.0.0"
 
     def test_get_project_version_fallback_when_parsing_fails(self) -> None:
         """Test fallback behavior when version parsing fails."""
@@ -118,6 +120,8 @@ class TestFontCarriesTheProjectVersion:
         expected = font_version(_pyproject_version())
         for table in (HAN_SERIF, HANDWRITTEN):
             shown = [e["nameString"] for e in table if e["nameID"] == 5]
-            assert shown and set(shown) == {f"Version {expected}"}
+            assert shown
+            assert set(shown) == {f"Version {expected}"}
             unique_ids = [e["nameString"] for e in table if e["nameID"] == 3]
-            assert unique_ids and all(u.startswith(f"{expected};") for u in unique_ids)
+            assert unique_ids
+            assert all(u.startswith(f"{expected};") for u in unique_ids)

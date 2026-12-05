@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Structured, translatable API errors.
 
 Error responses carry a machine-readable ``code`` plus an English

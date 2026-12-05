@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Complete pipeline integration tests.
 
@@ -35,23 +34,25 @@ class TestCompletePipeline:
         self._create_mock_data_files(temp_dir)
 
         # Mock the working directory to use our temp directory
-        with patch("os.getcwd", return_value=str(temp_dir)):
-            with patch(
+        with (
+            patch("os.getcwd", return_value=str(temp_dir)),
+            patch(
                 "refactored.config.paths.PROJECT_ROOT",
                 temp_dir,
-            ):
-                # Create CLI instance inside the patch context
-                cli = FontGenerationCLI()
+            ),
+        ):
+            # Create CLI instance inside the patch context
+            cli = FontGenerationCLI()
 
-                # Test font generation
-                result = cli.generate_font(FontType.HAN_SERIF)
+            # Test font generation
+            result = cli.generate_font(FontType.HAN_SERIF)
 
-                # Verify successful generation
-                assert result is not None
+            # Verify successful generation
+            assert result is not None
 
-                # Verify output file would be created
-                expected_output = temp_dir / "outputs" / "Mengshen-HanSerif.ttf"
-                # Note: In real test, this would exist. In mock test, we just verify the process completed.
+            # Verify output file would be created
+            expected_output = temp_dir / "outputs" / "Mengshen-HanSerif.ttf"
+            # Note: In real test, this would exist. In mock test, we just verify the process completed.
 
     @pytest.mark.integration
     @pytest.mark.slow
@@ -68,23 +69,25 @@ class TestCompletePipeline:
         self._create_mock_data_files(temp_dir)
 
         # Mock the working directory to use our temp directory
-        with patch("os.getcwd", return_value=str(temp_dir)):
-            with patch(
+        with (
+            patch("os.getcwd", return_value=str(temp_dir)),
+            patch(
                 "refactored.config.paths.PROJECT_ROOT",
                 temp_dir,
-            ):
-                # Create CLI instance inside the patch context
-                cli = FontGenerationCLI()
+            ),
+        ):
+            # Create CLI instance inside the patch context
+            cli = FontGenerationCLI()
 
-                # Test font generation
-                result = cli.generate_font(FontType.HANDWRITTEN)
+            # Test font generation
+            result = cli.generate_font(FontType.HANDWRITTEN)
 
-                # Verify successful generation
-                assert result is not None
+            # Verify successful generation
+            assert result is not None
 
-                # Verify output file would be created
-                expected_output = temp_dir / "outputs" / "Mengshen-Handwritten.ttf"
-                # Note: In real test, this would exist. In mock test, we just verify the process completed.
+            # Verify output file would be created
+            expected_output = temp_dir / "outputs" / "Mengshen-Handwritten.ttf"
+            # Note: In real test, this would exist. In mock test, we just verify the process completed.
 
     @pytest.mark.integration
     def test_template_json_creation(self, temp_dir, mock_external_tools):

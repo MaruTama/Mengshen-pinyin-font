@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """outputs/merged-mapping-table.txt is what the generator makes from the sources.
 
 The table is generated from overwrite.txt, the two download tables and the

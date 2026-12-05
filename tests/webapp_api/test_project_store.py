@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """ProjectStore persistence tests."""
 
 from __future__ import annotations

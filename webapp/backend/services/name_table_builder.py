@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Name table construction for custom (uploaded) font builds.
 
 Mirrors the entry shape of src/refactored/config/font_name_tables.py:
@@ -8,8 +7,6 @@ the generated font carries its upstream attribution.
 """
 
 from __future__ import annotations
-
-from typing import List, Tuple
 
 from src.refactored.config.font_name_tables import VERSION, FontNameEntry
 
@@ -22,7 +19,7 @@ GENERATOR_CREDIT = (
 )
 
 # (platformID, encodingID, languageID)
-_PLATFORMS: List[Tuple[int, int, int]] = [(1, 0, 0), (3, 1, 1033)]
+_PLATFORMS: list[tuple[int, int, int]] = [(1, 0, 0), (3, 1, 1033)]
 
 
 def _entry_value(info: LicenseInfo, name_id: int) -> str:
@@ -34,7 +31,7 @@ def _entry_value(info: LicenseInfo, name_id: int) -> str:
 
 def _compose_multi(project: Project, name_id: int, fallback: str = "") -> str:
     """Join a name entry from both source fonts, dropping duplicates."""
-    parts: List[str] = []
+    parts: list[str] = []
     for role in ("base", "pinyin"):
         info = project.license.get(role)
         if info:
@@ -46,7 +43,7 @@ def _compose_multi(project: Project, name_id: int, fallback: str = "") -> str:
     return "\n".join(parts)
 
 
-def build_name_table(project: Project) -> List[FontNameEntry]:
+def build_name_table(project: Project) -> list[FontNameEntry]:
     family = sanitize_family_name(project.output.family_name)
     style = project.output.style_name or "Regular"
     full_name = f"{family}-{style}" if style != "Regular" else family
@@ -62,7 +59,7 @@ def build_name_table(project: Project) -> List[FontNameEntry]:
     )
     license_url = _compose_multi(project, 14)
 
-    name_values: List[tuple[int, str]] = [
+    name_values: list[tuple[int, str]] = [
         (0, copyright_text),
         (1, family),
         (2, style),
@@ -75,7 +72,7 @@ def build_name_table(project: Project) -> List[FontNameEntry]:
     if license_url:
         name_values.append((14, license_url))
 
-    entries: List[FontNameEntry] = []
+    entries: list[FontNameEntry] = []
     for platform_id, encoding_id, language_id in _PLATFORMS:
         for name_id, value in name_values:
             entries.append(

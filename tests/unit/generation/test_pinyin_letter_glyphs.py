@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Pinyin letter glyph naming and grapheme-aware layout."""
 
 from __future__ import annotations
@@ -15,10 +14,63 @@ from src.refactored.scripts.retrieve_latin_alphabet import (
     REQUIRED_ALPHABET,
 )
 
-LEGACY_ALPHABET = (
-    "a ā á ǎ à b c d e ē é ě è f g h i ī í ǐ ì j k l m ḿ n ń ň ǹ "
-    "o ō ó ǒ ò p q r s t u ū ú ǔ ù ü ǖ ǘ ǚ ǜ v w x y z"
-).split()
+LEGACY_ALPHABET = [
+    "a",
+    "ā",
+    "á",
+    "ǎ",
+    "à",
+    "b",
+    "c",
+    "d",
+    "e",
+    "ē",
+    "é",
+    "ě",
+    "è",
+    "f",
+    "g",
+    "h",
+    "i",
+    "ī",
+    "í",
+    "ǐ",
+    "ì",
+    "j",
+    "k",
+    "l",
+    "m",
+    "ḿ",
+    "n",
+    "ń",
+    "ň",
+    "ǹ",
+    "o",
+    "ō",
+    "ó",
+    "ǒ",
+    "ò",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "ū",
+    "ú",
+    "ǔ",
+    "ù",
+    "ü",
+    "ǖ",
+    "ǘ",
+    "ǚ",
+    "ǜ",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z",
+]
 
 
 def _glyph(width: float = 500.0) -> dict:
@@ -63,7 +115,7 @@ class TestLoadAlphabetGlyphs:
     def test_names_from_table(self, tmp_path):
         data = {
             letter: _glyph()
-            for letter in LEGACY_ALPHABET + ["ê", "ê̄", "ế", "ê̌", "ề"] + ["m̄", "m̀"]
+            for letter in [*LEGACY_ALPHABET, "ê", "ê̄", "ế", "ê̌", "ề", "m̄", "m̀"]
         }
         path = tmp_path / "alphabet.json"
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")

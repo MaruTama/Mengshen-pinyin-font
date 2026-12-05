@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 """Pydantic models for the webapp project state (persisted as tmp/ JSON)."""
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -54,15 +53,15 @@ class LicenseEntry(BaseModel):
 
 
 class LicenseInfo(BaseModel):
-    entries: List[LicenseEntry] = Field(default_factory=list)
+    entries: list[LicenseEntry] = Field(default_factory=list)
     acknowledged: bool = False
-    acknowledged_at: Optional[str] = None
-    font_sha256: Optional[str] = None
+    acknowledged_at: str | None = None
+    font_sha256: str | None = None
 
 
 class ReadingOverride(BaseModel):
     mode: Literal["replace", "append"] = "replace"
-    pronunciations: List[str]
+    pronunciations: list[str]
 
 
 class CustomGlyphRecipe(BaseModel):
@@ -71,7 +70,7 @@ class CustomGlyphRecipe(BaseModel):
     base: str  # base letter, e.g. "ê" or "m" (font glyph or custom glyph)
     mark_source: str  # accented letter whose tone mark is reused, e.g. "ē"
     # Contour indices of mark_source forming the mark; None = auto-detect
-    mark_contours: Optional[List[int]] = None
+    mark_contours: list[int] | None = None
     dx: float = 0.0
     dy: float = 0.0
     scale: float = Field(1.0, gt=0.0, le=4.0)
@@ -85,14 +84,14 @@ class CustomGlyph(BaseModel):
     # the glyph stale (not used for build/preview)
     font_sha256: str
     # otfcc-format glyph: {"advanceWidth": n, "contours": [[{x, y, on}]]}
-    glyph: Dict[str, Any]
+    glyph: dict[str, Any]
 
 
 class GlyphOverrides(BaseModel):
-    readings: Dict[str, ReadingOverride] = Field(default_factory=dict)
-    excluded_characters: List[str] = Field(default_factory=list)
+    readings: dict[str, ReadingOverride] = Field(default_factory=dict)
+    excluded_characters: list[str] = Field(default_factory=list)
     # Keyed by the letter's ASCII simplified name (e.g. "eh1" for ê̄)
-    custom_glyphs: Dict[str, CustomGlyph] = Field(default_factory=dict)
+    custom_glyphs: dict[str, CustomGlyph] = Field(default_factory=dict)
 
 
 class OutputSettings(BaseModel):
@@ -103,11 +102,11 @@ class OutputSettings(BaseModel):
 
 class TaskState(BaseModel):
     status: TaskStatus = "idle"
-    stage: Optional[str] = None
+    stage: str | None = None
     progress: float = 0.0
-    error: Optional[str] = None
-    started_at: Optional[str] = None
-    finished_at: Optional[str] = None
+    error: str | None = None
+    started_at: str | None = None
+    finished_at: str | None = None
 
 
 class Project(BaseModel):
@@ -117,16 +116,16 @@ class Project(BaseModel):
     created_at: str
     updated_at: str
     step: Step = "fonts"
-    base_font: Optional[FontRef] = None
-    pinyin_font: Optional[FontRef] = None
-    license: Dict[str, LicenseInfo] = Field(
+    base_font: FontRef | None = None
+    pinyin_font: FontRef | None = None
+    license: dict[str, LicenseInfo] = Field(
         default_factory=lambda: {"base": LicenseInfo(), "pinyin": LicenseInfo()}
     )
     canvas: CanvasModel
     glyph_overrides: GlyphOverrides = Field(default_factory=GlyphOverrides)
     output: OutputSettings = Field(default_factory=OutputSettings)
-    artifacts: Dict[str, str] = Field(default_factory=dict)
-    tasks: Dict[str, TaskState] = Field(
+    artifacts: dict[str, str] = Field(default_factory=dict)
+    tasks: dict[str, TaskState] = Field(
         default_factory=lambda: {"prepare": TaskState(), "build": TaskState()}
     )
 
@@ -139,10 +138,10 @@ class ProjectCreateRequest(BaseModel):
 
 
 class ProjectPatchRequest(BaseModel):
-    name: Optional[str] = None
-    step: Optional[Step] = None
-    canvas: Optional[CanvasModel] = None
-    output: Optional[OutputSettings] = None
+    name: str | None = None
+    step: Step | None = None
+    canvas: CanvasModel | None = None
+    output: OutputSettings | None = None
 
 
 class BuiltinSelectRequest(BaseModel):
@@ -156,7 +155,7 @@ class LicenseAcknowledgeRequest(BaseModel):
 
 class PreviewRequest(BaseModel):
     text: str = "你好中国装"
-    canvas: Optional[CanvasModel] = None
+    canvas: CanvasModel | None = None
 
 
 class PreviewItem(BaseModel):
@@ -166,13 +165,13 @@ class PreviewItem(BaseModel):
 
 
 class PreviewResponse(BaseModel):
-    items: List[PreviewItem]
-    warnings: List[str] = Field(default_factory=list)
+    items: list[PreviewItem]
+    warnings: list[str] = Field(default_factory=list)
 
 
 class PreviewDetailRequest(BaseModel):
     char: str
-    canvas: Optional[CanvasModel] = None
+    canvas: CanvasModel | None = None
 
 
 class OutlineGlyph(BaseModel):
@@ -185,14 +184,14 @@ class OutlineGlyph(BaseModel):
     d: float = 1.0
     x: float = 0.0
     y: float = 0.0
-    label: Optional[str] = None
+    label: str | None = None
 
 
 class PreviewDetail(BaseModel):
     char: str
     pinyin: str
     hanzi: OutlineGlyph
-    pinyin_glyphs: List[OutlineGlyph]
+    pinyin_glyphs: list[OutlineGlyph]
     upem: int
     hanzi_width: float
     hanzi_height: float

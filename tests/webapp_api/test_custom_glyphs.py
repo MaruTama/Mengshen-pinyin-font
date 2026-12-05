@@ -1,10 +1,10 @@
-# -*- coding: utf-8 -*-
 """Custom (composed) pinyin letter glyphs: service, API, readings, build."""
 
 from __future__ import annotations
 
 import json
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient

@@ -1,12 +1,12 @@
-# -*- coding: utf-8 -*-
 """Glyph generation and management with clean architecture."""
 
 from __future__ import annotations
 
 import copy
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Set, Union, cast
+from typing import cast
 
 import orjson
 
@@ -20,8 +20,8 @@ from ..utils.logging_config import get_logger
 from ..utils.pinyin_utils import simplification_pronunciation, split_pinyin_letters
 
 # Font data types using font_types.py definitions
-FontGlyphDict = Dict[str, GlyphData]
-PinyinGlyphDict = Dict[str, GlyphData]
+FontGlyphDict = dict[str, GlyphData]
+PinyinGlyphDict = dict[str, GlyphData]
 
 
 # レガシーコードコメント:
@@ -53,7 +53,7 @@ class GlyphReference:
     c: float = 0.0
     d: float = 1.0
 
-    def to_dict(self) -> Dict[str, Union[str, int, float]]:
+    def to_dict(self) -> dict[str, str | int | float]:
         """Convert to dictionary for JSON serialization."""
         return {
             "glyph": self.glyph,
@@ -73,10 +73,10 @@ class PinyinGlyphGenerator:
         """Initialize with font configuration."""
         self.font_type = font_type
         self.font_config = font_config
-        self._pinyin_alphabets: Optional[FontGlyphDict] = None
+        self._pinyin_alphabets: FontGlyphDict | None = None
         self.logger = get_logger("mengshen.glyph_manager")
-        self._pronunciation_glyphs: Optional[PinyinGlyphDict] = None
-        self._warned_missing_letters: Set[str] = set()
+        self._pronunciation_glyphs: PinyinGlyphDict | None = None
+        self._warned_missing_letters: set[str] = set()
 
     def set_alphabet_glyphs(self, alphabet_glyphs: FontGlyphDict) -> None:
         """Inject alphabet glyphs directly (keys are py_alphabet_* names).
@@ -112,7 +112,7 @@ class PinyinGlyphGenerator:
         pinyin_canvas_width: float,
         pinyin_canvas_height: float,
         pinyin_canvas_base_line: float,
-        all_pronunciations: Set[str],
+        all_pronunciations: set[str],
     ) -> None:
         """Generate pronunciation glyphs from alphabet glyphs."""
         # Font scaling calculations (using config values for compatibility)
@@ -249,7 +249,7 @@ class PinyinGlyphGenerator:
                 "advanceWidth": hanzi_advance_width,
                 "advanceHeight": target_advance_height,
                 "verticalOrigin": target_vertical_origin,
-                "references": cast(List[Dict[str, Union[str, int, float]]], references),
+                "references": cast(list[dict[str, str | int | float]], references),
             }
 
             if self._pronunciation_glyphs is not None:
@@ -316,7 +316,7 @@ class PinyinGlyphGenerator:
             return {}
         return self._pronunciation_glyphs
 
-    def get_glyph_names(self) -> Set[str]:
+    def get_glyph_names(self) -> set[str]:
         """Get all pinyin glyph names."""
         names: set[str] = set()
         if self._pinyin_alphabets:
@@ -365,7 +365,7 @@ class HanziGlyphGenerator:
         self.logger = get_logger("mengshen.glyph_manager")
 
         # External pronunciation glyphs (set externally)
-        self._pronunciation_glyphs_for_hanzi: Optional[PinyinGlyphDict] = None
+        self._pronunciation_glyphs_for_hanzi: PinyinGlyphDict | None = None
 
     def set_pronunciation_glyphs_for_hanzi(
         self, pronunciation_glyphs: PinyinGlyphDict
@@ -435,12 +435,12 @@ class HanziGlyphGenerator:
         # Get pinyin glyph data and copy references
         pinyin_glyph_data = pronunciation_glyphs[simplified_pronunciation]
         refs_raw = pinyin_glyph_data.get("references", [])
-        references: List[GlyphInstruction] = (
+        references: list[GlyphInstruction] = (
             copy.deepcopy(refs_raw) if isinstance(refs_raw, list) else []
         )
 
         # Add hanzi reference (ss00 = hanzi without pinyin)
-        hanzi_ref: Dict[str, Union[str, int, float]] = {
+        hanzi_ref: dict[str, str | int | float] = {
             "glyph": f"{cid}.ss00",
             "x": 0,
             "y": 0,
@@ -610,8 +610,8 @@ class GlyphManager:
         self._all_glyphs: FontGlyphDict = {}
         self._pronunciation_glyphs: PinyinGlyphDict = {}
         self._alphabet_glyphs: FontGlyphDict = {}
-        self._font_data: Optional[FontGlyphDict] = None
-        self._glyf_data: Optional[FontGlyphDict] = None
+        self._font_data: FontGlyphDict | None = None
+        self._glyf_data: FontGlyphDict | None = None
 
     def initialize(
         self,
@@ -743,7 +743,7 @@ class GlyphManager:
         """Get all generated glyphs."""
         return self._all_glyphs.copy()
 
-    def get_pinyin_glyph_names(self) -> Set[str]:
+    def get_pinyin_glyph_names(self) -> set[str]:
         """Get names of pinyin glyphs."""
         return self.pinyin_generator.get_glyph_names()
 

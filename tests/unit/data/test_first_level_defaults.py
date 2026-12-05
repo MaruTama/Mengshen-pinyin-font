@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Default readings of 123 一级 characters (119 follow pinyin-data's pinyin.txt).
 
 For these characters the first reading in overwrite.txt used to differ from

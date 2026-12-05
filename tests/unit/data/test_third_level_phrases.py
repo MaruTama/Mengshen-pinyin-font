@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Phrases that keep the old reading after the third-level default changes.
 
 test_third_level_defaults.py pins the new default (first) readings. A word that

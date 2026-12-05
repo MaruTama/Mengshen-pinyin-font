@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """OverlayPinyinDataSource merge semantics."""
 
 from __future__ import annotations

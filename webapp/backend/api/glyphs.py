@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Glyph browser endpoints: paged listing, detail, thumbnail SVG."""
 
 from __future__ import annotations

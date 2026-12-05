@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Simplified logging configuration for the Mengshen Font project."""
 
 from __future__ import annotations
@@ -6,12 +5,11 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Optional
 
 
 def setup_logging(
     level: str = "INFO",
-    log_file: Optional[Path] = None,
+    log_file: Path | None = None,
     verbose: bool = False,
     quiet: bool = False,
 ) -> None:

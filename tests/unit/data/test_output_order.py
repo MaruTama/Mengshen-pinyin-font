@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """生成物（duoyinzi_single / multi / overlap）の順が phrases.txt の行の順に
 依らないことのテスト。
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from .profiles import PROFILES
 
@@ -46,14 +46,14 @@ class Spec:
     position: str = "top"
     resolver_kind: str = "components"
     # `names`: glyph name -> (?P<base>) and (?P<index>), index 0 being bare.
-    name_pattern: Optional[str] = None
+    name_pattern: str | None = None
     # `components`: glyph name of a part -> (?P<letter>).
-    letter_pattern: Optional[str] = None
-    letter_encoding: Optional[str] = None
-    dictionary: Optional[Source] = None
-    phrases: List[Source] = field(default_factory=list)
+    letter_pattern: str | None = None
+    letter_encoding: str | None = None
+    dictionary: Source | None = None
+    phrases: list[Source] = field(default_factory=list)
     # The variation selector of the bare glyph; reading n is at base + n.
-    selector_base: Optional[int] = None
+    selector_base: int | None = None
     # The least distance between the character and its annotation.
     min_gap: float = 0
     # How far the middle of the annotation may be from the middle of the
@@ -66,16 +66,16 @@ class Spec:
     min_scale: float = 0.6
     glyph_headroom: int = 500
     # The features that are on without the user choosing them.
-    default_features: Tuple[str, ...] = DEFAULT_FEATURES
+    default_features: tuple[str, ...] = DEFAULT_FEATURES
     # A file of known findings, which do not fail a run.
-    baseline: Optional[Path] = None
+    baseline: Path | None = None
 
 
 class SpecError(ValueError):
     """The spec file cannot be used; the message says why."""
 
 
-def _source(table: Dict[str, Any], directory: Path, what: str) -> Source:
+def _source(table: dict[str, Any], directory: Path, what: str) -> Source:
     if "path" not in table:
         raise SpecError(f"[{what}] needs a path")
     return Source(directory / table["path"], table.get("format", "mengshen"))
@@ -107,7 +107,7 @@ def _in_range(
         )
 
 
-def _tags(value: Any) -> Tuple[str, ...]:
+def _tags(value: Any) -> tuple[str, ...]:
     """The feature tags of `[context] default_features`: four printable ASCII
     characters each."""
     ok = isinstance(value, list) and all(
@@ -121,7 +121,7 @@ def _tags(value: Any) -> Tuple[str, ...]:
             f"[context] default_features = {value!r} must be a list of "
             "four-letter feature tags"
         )
-    tags: Tuple[str, ...] = tuple(value)
+    tags: tuple[str, ...] = tuple(value)
     return tags
 
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """phrases.txt から多音字の 3 つの表を作る。
 
@@ -27,8 +26,8 @@ import copy
 import json
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict, Optional, Sequence
 
 import phrase_source
 
@@ -77,7 +76,7 @@ def expand_pattern_list2str(patterns):
 
 def add_single_table(pattern_table, character, pinyin, pattern):
     if pinyin not in PINYIN_MAPPING_TABLE[character]:
-        message = "{} => {} は 正しいピンインではありません".format(character, pinyin)
+        message = f"{character} => {pinyin} は 正しいピンインではありません"
         raise Exception(message)
 
     if character not in pattern_table:
@@ -155,9 +154,8 @@ def search_4_replacement_destination(phrase, source_character, pattern_table):
         if (
             destination_character != source_character
             and destination_character in pattern_table
-        ):
-            if len(pattern_table[destination_character]["patterns"]) > 1:
-                return index
+        ) and len(pattern_table[destination_character]["patterns"]) > 1:
+            return index
     return None
 
 
@@ -172,11 +170,7 @@ def render_single_table(pattern_table):
                 str_patterns = expand_pattern_list2str(
                     pattern_table[character]["patterns"][pinyin]
                 )
-                lines.append(
-                    "{0}, {1}, {2}, [{3}]\n".format(
-                        order, character, pinyin, str_patterns
-                    )
-                )
+                lines.append(f"{order}, {character}, {pinyin}, [{str_patterns}]\n")
     return "".join(lines)
 
 
@@ -213,17 +207,17 @@ def make_single_table(phrases):
         # 単語はすべて標準的なピンイン
         # ピンインを複数持つ(かつ今回は標準的なピンインで読む）漢字を見つけ次第入れる。先勝ち。
         # 単一の読みしか持たない漢字で構成される単語は除外する
-        if 0 == count_variational_pronunciation:
+        if count_variational_pronunciation == 0:
             for i in range(len(phrase)):
                 character = phrase[i]
-                if 1 < len(PINYIN_MAPPING_TABLE[character]):
+                if len(PINYIN_MAPPING_TABLE[character]) > 1:
                     pinyin = phrase_instance.readings[i]
                     # replace で置き換えると　累累: lěi/lèi　のpatternが ~~ になるので、手動で置換する
                     pattern = replace_chr(phrase, i, "~")
                     add_single_table(pattern_table, character, pinyin, pattern)
                     break
         # 対象の多音字の漢字のパターンに入れる
-        elif 1 == count_variational_pronunciation:
+        elif count_variational_pronunciation == 1:
             idx, target_hanzi = target_hanzes[0]
             variational_pronunciation = phrase_instance.readings[idx]
             pattern = replace_chr(phrase, idx, "~")
@@ -231,7 +225,7 @@ def make_single_table(phrases):
                 pattern_table, target_hanzi, variational_pronunciation, pattern
             )
         else:
-            message = "{} は 2文字以上 多音字を含んでいます。".format(phrase)
+            message = f"{phrase} は 2文字以上 多音字を含んでいます。"
             raise Exception(message)
 
     pattern_table = compress_single_table(pattern_table)
@@ -258,7 +252,7 @@ def add_lookup4multi(lookup_table_dict, phrase_instance):
     for idx, target_character in has_variational_pronunciation_hanzes:
         pinyin = phrase_instance.readings[idx]
         priority = get_pinyin_priority(target_character, pinyin)
-        lookup_name = "lookup_multi_{}".format(priority)
+        lookup_name = f"lookup_multi_{priority}"
         if lookup_name not in lookup_table_dict:
             lookup_table_dict.update({lookup_name: {}})
         if target_character not in lookup_table_dict[lookup_name]:
@@ -276,7 +270,7 @@ def get_pattern4multi(phrase_instance):
     for idx, target_character in has_variational_pronunciation_hanzes:
         pinyin = phrase_instance.readings[idx]
         priority = get_pinyin_priority(target_character, pinyin)
-        phrase_value[idx] = {target_character: "lookup_multi_{}".format(priority)}
+        phrase_value[idx] = {target_character: f"lookup_multi_{priority}"}
     return phrase_value
 
 
@@ -310,7 +304,7 @@ def make_overlap_table(families):
     return json.dumps(data, indent=4, ensure_ascii=False)
 
 
-def build_outputs(phrases) -> Dict[str, str]:
+def build_outputs(phrases) -> dict[str, str]:
     """3 つの出力の中身（ファイル名 -> 文字列）。phrases は検査済みであること。"""
     result = phrase_source.classify(phrases, PINYIN_MAPPING_TABLE)
     return {
@@ -320,7 +314,7 @@ def build_outputs(phrases) -> Dict[str, str]:
     }
 
 
-def _write_all(outputs: Dict[str, str], out_dir: Path) -> None:
+def _write_all(outputs: dict[str, str], out_dir: Path) -> None:
     """一時ファイルに全部書いてから置き換える（途中で止まっても混ざらない）。"""
     temporary = {}
     try:
@@ -347,7 +341,7 @@ def _print_summary(phrases) -> None:
         print("overlapping phrases: " + ", ".join(p.text for p in family))
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     global PINYIN_MAPPING_TABLE
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", type=Path, default=phrase_source.SOURCE_FILE)
@@ -366,7 +360,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except phrase_source.PhraseSourceError as error:
         errors = [str(error)]
     if errors:
-        print("Error: {} (outputs are not written)".format(args.source))
+        print(f"Error: {args.source} (outputs are not written)")
         for error in errors:
             print("  " + error)
         return 1

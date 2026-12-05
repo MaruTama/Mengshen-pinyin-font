@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Scripts for font processing and template generation."""
 
 from .make_template_jsons import make_template_main

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """duoyinzi pattern テーブルと merged-mapping-table.txt の読み順整合性テスト。
 
 規約: ssNN = merged-mapping-table.txt の読みリストの readings[NN-1]
@@ -85,7 +84,7 @@ class TestExportSingleTable:
         lines = out_file.read_text(encoding="utf-8").splitlines()
         orders = {}
         for line in lines:
-            order, hanzi, pinyin, _ = line.split(", ", 3)
+            order, _hanzi, pinyin, _ = line.split(", ", 3)
             orders[pinyin] = int(order)
 
         assert orders == {"zháo": 1, "zhāo": 3, "zhuó": 4, "zhe": 5}
@@ -288,7 +287,7 @@ class TestOverlapSubstitutions:
         """背着手 の規則が先に効くので 着手 に ignore は要らない。"""
         assert overlap["patterns"]["着手"]["ignore"] is None
 
-    @pytest.mark.parametrize("phrase,first", [("大轴子", "大"), ("压轴子", "压")])
+    @pytest.mark.parametrize(("phrase", "first"), [("大轴子", "大"), ("压轴子", "压")])
     def test_zhouzi_substitutes_zhou_and_zi(
         self, overlap, mapping_table, phrase, first
     ):

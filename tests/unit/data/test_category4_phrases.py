@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Taiwan place names where 崁 reads kǎn and 舺 reads jiǎ (both default elsewhere).
 
 崁 now defaults to kàn and 舺 to xiá (pinyin.txt's first readings), so these

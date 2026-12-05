@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # !/usr/bin/env python
 # pylint: disable=line-too-long
 
@@ -12,7 +11,7 @@ Migrated to work independently in the refactored architecture.
 
 from __future__ import annotations
 
-from typing import List, TypedDict
+from typing import TypedDict
 
 from ..utils.version_utils import font_revision, font_version, get_project_version
 
@@ -64,7 +63,7 @@ class FontNameEntry(TypedDict):
 #   13: ライセンス説明
 #   14: ライセンス情報の URL
 
-HAN_SERIF: List[FontNameEntry] = [
+HAN_SERIF: list[FontNameEntry] = [
     # Macintosh
     {
         "platformID": 1,
@@ -298,7 +297,7 @@ HAN_SERIF: List[FontNameEntry] = [
     },
 ]
 
-HANDWRITTEN: List[FontNameEntry] = [
+HANDWRITTEN: list[FontNameEntry] = [
     # Macintosh
     {
         "platformID": 1,

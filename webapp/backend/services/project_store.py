@@ -1,14 +1,13 @@
-# -*- coding: utf-8 -*-
 """Atomic JSON persistence for webapp projects under tmp/projects/<id>/."""
 
 from __future__ import annotations
 
+import builtins
 import os
 import shutil
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import List, Optional
 
 from src.refactored.config.font_config import FontConfig, FontType
 
@@ -24,7 +23,7 @@ PROJECT_FILENAME = "project.json"
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def default_canvas(style: str = "han_serif") -> CanvasModel:
@@ -52,7 +51,7 @@ def default_canvas(style: str = "han_serif") -> CanvasModel:
 class ProjectStore:
     """CRUD for project.json files with atomic writes."""
 
-    def __init__(self, projects_dir: Optional[Path] = None):
+    def __init__(self, projects_dir: Path | None = None):
         self.projects_dir = projects_dir or settings.PROJECTS_DIR
         self.projects_dir.mkdir(parents=True, exist_ok=True)
 
@@ -83,13 +82,13 @@ class ProjectStore:
         self.save(project)
         return project
 
-    def get(self, project_id: str) -> Optional[Project]:
+    def get(self, project_id: str) -> Project | None:
         path = self._project_path(project_id)
         if not path.exists():
             return None
         return Project.model_validate_json(path.read_text(encoding="utf-8"))
 
-    def list(self) -> List[Project]:
+    def list(self) -> builtins.list[Project]:
         projects = []
         for entry in sorted(self.projects_dir.iterdir()):
             if (entry / PROJECT_FILENAME).exists():

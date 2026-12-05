@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 """Shared mock factory for test consistency and reduction."""
 
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 from unittest.mock import MagicMock, Mock
 
 from refactored.config import FontType
@@ -13,7 +12,7 @@ class MockFactory:
 
     @staticmethod
     def create_mock_shell_executor(
-        command_results: Optional[Dict[str, str]] = None,
+        command_results: dict[str, str] | None = None,
     ) -> Mock:
         """Create a mock ShellExecutor with predefined command results."""
         mock_executor = Mock(spec=ShellExecutor)
@@ -21,10 +20,7 @@ class MockFactory:
         if command_results:
 
             def side_effect(cmd):
-                if isinstance(cmd, list):
-                    cmd_str = " ".join(cmd)
-                else:
-                    cmd_str = cmd
+                cmd_str = " ".join(cmd) if isinstance(cmd, list) else cmd
                 return command_results.get(cmd_str, "mocked_output")
 
             mock_executor.execute.side_effect = side_effect
@@ -47,7 +43,7 @@ class MockFactory:
         return mock_config
 
     @staticmethod
-    def create_mock_data_manager(data: Optional[Dict[str, Any]] = None) -> Mock:
+    def create_mock_data_manager(data: dict[str, Any] | None = None) -> Mock:
         """Create a mock data manager with optional data."""
         mock_manager = Mock()
         mock_manager.data = data or {}
@@ -57,7 +53,7 @@ class MockFactory:
         return mock_manager
 
     @staticmethod
-    def create_mock_glyph_manager(glyphs: Optional[Dict[str, Any]] = None) -> Mock:
+    def create_mock_glyph_manager(glyphs: dict[str, Any] | None = None) -> Mock:
         """Create a mock glyph manager with optional glyph data."""
         mock_manager = Mock()
         mock_manager.glyphs = glyphs or {}
@@ -87,7 +83,7 @@ class MockFactory:
         return mock_file
 
     @staticmethod
-    def create_mock_json_data(data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def create_mock_json_data(data: dict[str, Any] | None = None) -> dict[str, Any]:
         """Create standard mock JSON data structure."""
         return data or {
             "test_key": "test_value",
@@ -96,14 +92,14 @@ class MockFactory:
         }
 
     @staticmethod
-    def create_mock_cmap_table(size: int = 100) -> Dict[str, str]:
+    def create_mock_cmap_table(size: int = 100) -> dict[str, str]:
         """Create a mock cmap table with specified size."""
         return {str(i): f"cid{i:05d}" for i in range(size)}
 
     @staticmethod
     def create_mock_pinyin_data(
-        pronunciations: Optional[list] = None,
-    ) -> Dict[str, list]:
+        pronunciations: list | None = None,
+    ) -> dict[str, list]:
         """Create mock pinyin data with specified pronunciations."""
         if pronunciations is None:
             pronunciations = ["zhōng", "guó", "rén"]
@@ -118,7 +114,7 @@ class MockFactory:
         }
 
     @staticmethod
-    def create_mock_error_conditions() -> Dict[str, Exception]:
+    def create_mock_error_conditions() -> dict[str, Exception]:
         """Create standard error conditions for testing."""
         return {
             "file_not_found": FileNotFoundError("Test file not found"),

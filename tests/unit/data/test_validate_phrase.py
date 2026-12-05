@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """validate_phrase.py（コマンド）のテスト。
 
 終了コード、表示する要約、誤りの出力、--source / --mapping を確かめる。
@@ -56,7 +55,8 @@ class TestRealSource:
     def test_real_source_passes(self, vp, capsys):
         assert vp.main(["--source", str(SOURCE_FILE)]) == 0
         out = capsys.readouterr().out
-        assert "success!" in out and "Error" not in out
+        assert "success!" in out
+        assert "Error" not in out
         assert "single substitution: " in out
         assert "multi substitution: " in out
         assert "overlapping phrases: 背着手, 着手" in out
@@ -98,7 +98,7 @@ class TestErrors:
 
         assert vp.main(["--source", str(source), "--mapping", str(mapping)]) == 1
         out = capsys.readouterr().out
-        assert out.splitlines()[0] == "Error: {}".format(source)
+        assert out.splitlines()[0] == f"Error: {source}"
         assert "duplicate phrase 奇数" in out
         assert "success!" not in out
 
@@ -109,11 +109,13 @@ class TestErrors:
 
         assert vp.main(["--source", str(source), "--mapping", str(mapping)]) == 1
         out = capsys.readouterr().out
-        assert "Error" in out and "累累" in out
+        assert "Error" in out
+        assert "累累" in out
 
     def test_every_error_is_listed(self, vp, tmp_path, mapping, capsys):
         source = write_source(tmp_path, "奇数: qí/shù", "奇数: jī/shù", "你手: nǐ/shǒu")
 
         assert vp.main(["--source", str(source), "--mapping", str(mapping)]) == 1
         out = capsys.readouterr().out
-        assert "duplicate phrase 奇数" in out and "你" in out
+        assert "duplicate phrase 奇数" in out
+        assert "你" in out

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Regenerate res/fonts/custom_pinyin_glyphs/<style>.json.
 
 Composes the pinyin letters each builtin pinyin (latin) font lacks from
@@ -19,29 +18,30 @@ import argparse
 import json
 import sys
 import unicodedata
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.refactored.config.font_config import FontConfig, FontType  # noqa: E402
-from src.refactored.utils.bundled_glyphs import (  # noqa: E402
+from src.refactored.config.font_config import FontConfig, FontType
+from src.refactored.utils.bundled_glyphs import (
     BUNDLED_GLYPHS_DIR,
     file_sha256,
 )
-from src.refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC  # noqa: E402
-from webapp.backend.services import glyph_composer  # noqa: E402
-from webapp.backend.services.custom_glyphs import (  # noqa: E402
+from src.refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
+from webapp.backend.services import glyph_composer
+from webapp.backend.services.custom_glyphs import (
     DEFAULT_RECIPES,
     font_glyph,
 )
-from webapp.backend.services.preview_composer import _FontOutlines  # noqa: E402
+from webapp.backend.services.preview_composer import _FontOutlines
 
 # Per-style letters to bundle, in composition order (ê before ê̄ etc.),
 # with recipe tweaks over the webapp defaults (custom_glyphs.DEFAULT_RECIPES).
 # Offsets are in font units of the respective pinyin font.
-STYLE_RECIPES: Dict[str, List[Dict[str, Any]]] = {
+STYLE_RECIPES: dict[str, list[dict[str, Any]]] = {
     # mplus-1m-medium (upem 1000): has ê ế ề ḿ ń ň ǹ. Its own ǚ/ế top out
     # at 895/875; ê̄/ê̌ stack a reduced mark just above the circumflex.
     "han_serif": [
@@ -76,7 +76,7 @@ STYLE_RECIPES: Dict[str, List[Dict[str, Any]]] = {
 #                                         (optional "mark_contours")
 # Mark sources and the plain letters used for mark detection are always
 # the font's own glyphs.
-STYLE_OVERRIDES: Dict[str, List[Dict[str, Any]]] = {
+STYLE_OVERRIDES: dict[str, list[dict[str, Any]]] = {
     # mplus: a/ā/á/ǎ/à are double-story; its own ɑ (U+0251) gets the
     # unchanged tone marks of ā/á/ǎ/à, re-centered over it (keeping each
     # mark's designed offset from the body center and its height).
@@ -101,7 +101,7 @@ STYLE_OVERRIDES: Dict[str, List[Dict[str, Any]]] = {
 }
 
 
-def recipe_for(entry: Dict[str, Any]) -> Dict[str, Any]:
+def recipe_for(entry: dict[str, Any]) -> dict[str, Any]:
     base, mark_source, flip_y = DEFAULT_RECIPES.get(
         entry["letter"], (entry.get("base"), entry.get("mark_source"), False)
     )
@@ -116,15 +116,15 @@ def recipe_for(entry: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-Lookup = Callable[[str], Optional[Dict[str, Any]]]
+Lookup = Callable[[str], dict[str, Any] | None]
 
 
 def _compose_entry(
     style: str,
-    entry: Dict[str, Any],
+    entry: dict[str, Any],
     lookup: Lookup,
-    base_lookup: Optional[Lookup] = None,
-) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    base_lookup: Lookup | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """(recipe, glyph) of base + tone mark per a recipe entry.
 
     The base comes from ``base_lookup`` (default ``lookup``); the mark
@@ -138,7 +138,7 @@ def _compose_entry(
         raise SystemExit(f"{style}: missing base/mark glyph for {letter}")
     plain_letter = unicodedata.normalize("NFD", recipe["mark_source"])[:1]
 
-    def compose(recipe: Dict[str, Any]) -> glyph_composer.Composition:
+    def compose(recipe: dict[str, Any]) -> glyph_composer.Composition:
         return glyph_composer.compose(
             base,
             source,
@@ -169,8 +169,8 @@ def _compose_entry(
 
 
 def _override_entry(
-    style: str, entry: Dict[str, Any], font_lookup: Lookup, base_lookup: Lookup
-) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    style: str, entry: dict[str, Any], font_lookup: Lookup, base_lookup: Lookup
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """(recipe, glyph) for a STYLE_OVERRIDES entry.
 
     Bases resolve via ``base_lookup`` (earlier overrides first); mark
@@ -196,18 +196,18 @@ def _override_entry(
     return {"base": entry["base"]}, base
 
 
-def build_bundle(style: str) -> Dict[str, Any]:
+def build_bundle(style: str) -> dict[str, Any]:
     font_path = FontConfig.get_alphabet_font_path(FontType(style))
     outlines = _FontOutlines(str(font_path), "bundle")
-    composed: Dict[str, Dict[str, Any]] = {}
+    composed: dict[str, dict[str, Any]] = {}
 
-    def font_lookup(letter: str) -> Optional[Dict[str, Any]]:
+    def font_lookup(letter: str) -> dict[str, Any] | None:
         return font_glyph(outlines, letter)
 
-    def lookup(letter: str) -> Optional[Dict[str, Any]]:
+    def lookup(letter: str) -> dict[str, Any] | None:
         return font_lookup(letter) or composed.get(letter)
 
-    glyphs: Dict[str, Any] = {}
+    glyphs: dict[str, Any] = {}
     for entry in STYLE_RECIPES[style]:
         letter = entry["letter"]
         if font_lookup(letter) is not None:
@@ -222,14 +222,14 @@ def build_bundle(style: str) -> Dict[str, Any]:
 
     # Mark detection compares against the font's own plain letters, so
     # only bases may resolve to earlier overrides (e.g. the ɑ body of a).
-    overrides: Dict[str, Any] = {}
+    overrides: dict[str, Any] = {}
 
-    def base_lookup(letter: str) -> Optional[Dict[str, Any]]:
+    def base_lookup(letter: str) -> dict[str, Any] | None:
         if letter in overrides_by_letter:
             return overrides_by_letter[letter]
         return font_lookup(letter)
 
-    overrides_by_letter: Dict[str, Dict[str, Any]] = {}
+    overrides_by_letter: dict[str, dict[str, Any]] = {}
     for entry in STYLE_OVERRIDES.get(style, []):
         letter = entry["letter"]
         if font_lookup(letter) is None:
@@ -242,7 +242,7 @@ def build_bundle(style: str) -> Dict[str, Any]:
             "glyph": glyph,
         }
 
-    bundle: Dict[str, Any] = {
+    bundle: dict[str, Any] = {
         "font": font_path.name,
         "font_sha256": file_sha256(font_path),
         "glyphs": glyphs,
@@ -252,7 +252,7 @@ def build_bundle(style: str) -> Dict[str, Any]:
     return bundle
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--style", choices=sorted(STYLE_RECIPES))
     args = parser.parse_args(argv)

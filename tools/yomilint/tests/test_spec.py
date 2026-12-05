@@ -62,7 +62,8 @@ def test_the_default_features_have_a_default(tmp_path):
     path.write_text('[font]\nprofile = "pinyin"\n', encoding="utf-8")
     spec = load_spec(path)
     assert {"rclt", "calt", "ccmp", "liga"} <= set(spec.default_features)
-    assert "aalt" not in spec.default_features and "ss01" not in spec.default_features
+    assert "aalt" not in spec.default_features
+    assert "ss01" not in spec.default_features
 
 
 def test_the_default_features_are_read(tmp_path):

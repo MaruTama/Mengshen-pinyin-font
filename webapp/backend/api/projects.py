@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 """Project CRUD, builtin font selection, and license acknowledgment."""
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, UploadFile
@@ -93,7 +92,7 @@ def project_storage(project_id: str) -> dict:
         "state": entries([project_dir / "project.json"]),
         "fonts": entries(list(store.fonts_dir(project_id).glob("*"))),
         "intermediate": entries(
-            list(store.json_dir(project_id).glob("*.json"))
+            list(store.json_dir(project_id).glob("*.json"))  # noqa: RUF005 (the comment sits between the parts)
             + [project_dir / "glyph_index.json"]
             # Templates from before per-project consolidation
             + list(settings.JSON_TEMP_DIR.glob(f"*_proj_{project_id}.json"))
@@ -181,7 +180,7 @@ async def upload_font(project_id: str, role: FontRole, file: UploadFile) -> Proj
             target = font_inspector.normalize_pinyin_font(target, ALPHABET)
     except FontValidationError as e:
         target.unlink(missing_ok=True)
-        raise problem(422, e.code, e.message, **e.params)
+        raise problem(422, e.code, e.message, **e.params) from e
 
     project = _set_font(project, role, target, "upload")
     font_ref = project.base_font if role == "base" else project.pinyin_font
@@ -222,9 +221,7 @@ def acknowledge_license(project_id: str, body: LicenseAcknowledgeRequest) -> Pro
     info = project.license[body.role]
     info.acknowledged = body.acknowledged
     info.acknowledged_at = (
-        datetime.now(timezone.utc).isoformat(timespec="seconds")
-        if body.acknowledged
-        else None
+        datetime.now(UTC).isoformat(timespec="seconds") if body.acknowledged else None
     )
     info.font_sha256 = font_ref.sha256
     return store.save(project)

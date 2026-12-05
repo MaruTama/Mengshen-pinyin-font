@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Defaults that no pinyin-data source attests are aligned to pinyin-data.
 
 overwrite.txt gave 1,095 characters a default (first reading) that pinyin.txt
@@ -16,7 +15,7 @@ aligned_defaults.tsv lists the 1,034 characters with their old and new default.
 from __future__ import annotations
 
 import unicodedata
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 import pytest
@@ -30,7 +29,7 @@ ALIGNED = DATA / "aligned_defaults.tsv"
 KEPT_ADDED = DATA / "kept_added_defaults.tsv"
 
 
-@lru_cache(maxsize=None)
+@cache
 def _table(path: Path) -> dict[str, list[str]]:
     table = {}
     for line in path.read_text(encoding="utf-8").splitlines():

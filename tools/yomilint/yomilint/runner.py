@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Optional, Set
 
 from .checks import CHECKS, ERROR, Context, Finding
 from .font import FontUnderTest
@@ -18,7 +17,7 @@ def build_context(font_path: Path, spec: Spec) -> Context:
     dictionary = {}
     if spec.dictionary is not None:
         dictionary = read_dictionary(spec.dictionary.path, spec.dictionary.format)
-    phrases: List[Phrase] = []
+    phrases: list[Phrase] = []
     for source in spec.phrases:
         phrases += read_phrases(source.path, source.format)
     resolver = make_resolver(spec, font, dictionary)
@@ -39,15 +38,15 @@ def build_context(font_path: Path, spec: Spec) -> Context:
     )
 
 
-def selected(select: Optional[str]) -> Set[str]:
+def selected(select: str | None) -> set[str]:
     """The ids of the checks a run with `select` runs."""
     return {c.id for c in CHECKS if not select or c.id.startswith(select)}
 
 
-def run_checks(context: Context, select: Optional[str] = None) -> List[Finding]:
+def run_checks(context: Context, select: str | None = None) -> list[Finding]:
     """Every finding of the checks whose id starts with `select` (all of
     them without it), in the order the checks are registered."""
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     for check in CHECKS:
         if select and not check.id.startswith(select):
             continue
@@ -65,9 +64,7 @@ def run_checks(context: Context, select: Optional[str] = None) -> List[Finding]:
     return findings
 
 
-def run(
-    font_path: Path, spec_path: Path, select: Optional[str] = None
-) -> List[Finding]:
+def run(font_path: Path, spec_path: Path, select: str | None = None) -> list[Finding]:
     """The findings of the font at `font_path` under the spec at `spec_path`."""
     context = build_context(Path(font_path), load_spec(Path(spec_path)))
     return run_checks(context, select)

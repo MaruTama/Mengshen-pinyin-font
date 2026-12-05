@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Version utility functions for font metadata and project version management."""
 
 from __future__ import annotations

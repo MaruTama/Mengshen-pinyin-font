@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterator, List, Tuple
 
-Dictionary = Dict[str, List[str]]
+Dictionary = dict[str, list[str]]
 
 
 @dataclass(frozen=True)
@@ -14,7 +14,7 @@ class Phrase:
     """A text and the reading each of its characters should show."""
 
     text: str
-    readings: List[str]
+    readings: list[str]
     line: int
 
     def __hash__(self) -> int:
@@ -25,7 +25,7 @@ class DataError(ValueError):
     """A data file has a line that cannot be read."""
 
 
-def _lines(path: Path) -> Iterator[Tuple[int, str]]:
+def _lines(path: Path) -> Iterator[tuple[int, str]]:
     with open(path, encoding="utf-8") as lines:
         for number, line in enumerate(lines, 1):
             line = line.strip()
@@ -47,9 +47,9 @@ def _mengshen_dictionary(path: Path) -> Dictionary:
     return dictionary
 
 
-def _mengshen_phrases(path: Path) -> List[Phrase]:
+def _mengshen_phrases(path: Path) -> list[Phrase]:
     # `着手: zhuó/shǒu, 背着手: bèi/zhe/shǒu`
-    phrases: List[Phrase] = []
+    phrases: list[Phrase] = []
     for number, line in _lines(path):
         for part in line.split(","):
             text, separator, readings = part.partition(":")
@@ -67,7 +67,7 @@ def read_dictionary(path: Path, format: str) -> Dictionary:
     return _mengshen_dictionary(Path(path))
 
 
-def read_phrases(path: Path, format: str) -> List[Phrase]:
+def read_phrases(path: Path, format: str) -> list[Phrase]:
     if format != "mengshen":
         raise DataError(f"unknown phrase format {format!r}")
     return _mengshen_phrases(Path(path))

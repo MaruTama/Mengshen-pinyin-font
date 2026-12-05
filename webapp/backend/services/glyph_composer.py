@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Compose a pinyin letter from a base glyph plus a tone mark.
 
 Pure geometry on otfcc-format glyphs (``{"advanceWidth", "contours":
@@ -18,13 +17,14 @@ Mark placement = automatic alignment + user adjustment:
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
-Point = Dict[str, Any]
-Contour = List[Point]
-Glyph = Dict[str, Any]
-BBox = Tuple[float, float, float, float]
+Point = dict[str, Any]
+Contour = list[Point]
+Glyph = dict[str, Any]
+BBox = tuple[float, float, float, float]
 
 # Point-wise tolerance (font units) when matching source contours to the
 # plain letter's contours
@@ -51,19 +51,19 @@ class Recipe:
     flip_y: bool = False
     # Indices of the source glyph's contours forming the mark; None means
     # detect automatically
-    mark_contours: Optional[Sequence[int]] = None
+    mark_contours: Sequence[int] | None = None
 
 
 @dataclass
 class Composition:
     glyph: Glyph
-    mark_contours: List[int]
+    mark_contours: list[int]
     auto_dx: float
     auto_dy: float
     base_contour_count: int = field(default=0)
 
 
-def bbox(contours: Sequence[Contour]) -> Optional[BBox]:
+def bbox(contours: Sequence[Contour]) -> BBox | None:
     xs = [float(p["x"]) for contour in contours for p in contour]
     ys = [float(p["y"]) for contour in contours for p in contour]
     if not xs:
@@ -91,7 +91,7 @@ def _same_contour(a: Contour, b: Contour) -> bool:
     )
 
 
-def detect_mark_contours(source: Glyph, plain: Optional[Glyph]) -> List[int]:
+def detect_mark_contours(source: Glyph, plain: Glyph | None) -> list[int]:
     """Indices of the source glyph's contours that form its diacritic(s).
 
     Primary rule: contours not found (point-for-point) in the plain
@@ -99,7 +99,7 @@ def detect_mark_contours(source: Glyph, plain: Optional[Glyph]) -> List[int]:
     above the plain letter's top (or, without a plain letter, above the
     lowest contour).
     """
-    contours: List[Contour] = list(source.get("contours", []))
+    contours: list[Contour] = list(source.get("contours", []))
     if not contours:
         return []
 
@@ -134,19 +134,19 @@ def _start_on_curve(contour: Contour) -> Contour:
 
 def _transform_mark(
     mark: Sequence[Contour], recipe: Recipe, offset_x: float, offset_y: float
-) -> List[Contour]:
+) -> list[Contour]:
     box = bbox(mark) or (0.0, 0.0, 0.0, 0.0)
     cx = (box[0] + box[2]) / 2.0
     cy = (box[1] + box[3]) / 2.0
     sx = recipe.scale
     sy = -recipe.scale if recipe.flip_y else recipe.scale
 
-    result: List[Contour] = []
+    result: list[Contour] = []
     for contour in mark:
         points = [
             {
-                "x": int(round(cx + (float(p["x"]) - cx) * sx + offset_x)),
-                "y": int(round(cy + (float(p["y"]) - cy) * sy + offset_y)),
+                "x": round(cx + (float(p["x"]) - cx) * sx + offset_x),
+                "y": round(cy + (float(p["y"]) - cy) * sy + offset_y),
                 "on": bool(p["on"]),
             }
             for p in contour
@@ -159,12 +159,12 @@ def _transform_mark(
 
 
 def _mark_indices(
-    source: Glyph, plain: Optional[Glyph], mark_contours: Optional[Sequence[int]]
-) -> List[int]:
+    source: Glyph, plain: Glyph | None, mark_contours: Sequence[int] | None
+) -> list[int]:
     """Validated explicit mark contour indices, else the detected ones."""
     count = len(source.get("contours", []))
     if mark_contours is not None:
-        indices = sorted(set(int(i) for i in mark_contours))
+        indices = sorted({int(i) for i in mark_contours})
         if not indices or any(i < 0 or i >= count for i in indices):
             raise CompositionError(
                 "invalid_mark_contours",
@@ -182,20 +182,20 @@ def _mark_indices(
 def compose(
     base: Glyph,
     mark_source: Glyph,
-    plain_of_source: Optional[Glyph],
-    recipe: Optional[Recipe] = None,
+    plain_of_source: Glyph | None,
+    recipe: Recipe | None = None,
 ) -> Composition:
     """Merge the base glyph with the (transformed) mark of mark_source."""
     recipe = recipe or Recipe()
     if recipe.scale <= 0:
         raise CompositionError("invalid_scale", "Scale must be positive")
 
-    source_contours: List[Contour] = list(mark_source.get("contours", []))
+    source_contours: list[Contour] = list(mark_source.get("contours", []))
     indices = _mark_indices(mark_source, plain_of_source, recipe.mark_contours)
 
     mark = [source_contours[i] for i in indices]
     body = [c for i, c in enumerate(source_contours) if i not in indices]
-    base_contours: List[Contour] = [
+    base_contours: list[Contour] = [
         [dict(p) for p in contour] for contour in base.get("contours", [])
     ]
 
@@ -225,8 +225,8 @@ def compose(
 
 def strip_mark(
     source: Glyph,
-    plain: Optional[Glyph],
-    mark_contours: Optional[Sequence[int]] = None,
+    plain: Glyph | None,
+    mark_contours: Sequence[int] | None = None,
 ) -> Glyph:
     """The source glyph without its tone mark (e.g. ``à`` -> its ``a`` body).
 
@@ -235,7 +235,7 @@ def strip_mark(
     should match them. The mark is detected like in compose() unless
     ``mark_contours`` gives its contour indices.
     """
-    contours: List[Contour] = list(source.get("contours", []))
+    contours: list[Contour] = list(source.get("contours", []))
     indices = _mark_indices(source, plain, mark_contours)
     return {
         "advanceWidth": source.get("advanceWidth", 0),
@@ -258,7 +258,7 @@ def _contour_path(contour: Contour) -> str:
     if not any(on for _, _, on in points):
         # All off-curve: start from the implied point between last and first
         (x0, y0, _), (x1, y1, _) = points[-1], points[0]
-        points = [((x0 + x1) / 2.0, (y0 + y1) / 2.0, True)] + points
+        points = [((x0 + x1) / 2.0, (y0 + y1) / 2.0, True), *points]
     else:
         first_on = next(i for i, (_, _, on) in enumerate(points) if on)
         points = points[first_on:] + points[:first_on]

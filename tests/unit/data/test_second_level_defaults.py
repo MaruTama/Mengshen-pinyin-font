@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Default readings of 47 二级 characters (29 follow pinyin-data's pinyin.txt).
 
 For these characters of the second level (二级, 序号 3501-6500 of the 通用规范

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """scripts/check_pr_title.py のテスト。
 
 PR はスカッシュでマージするので、PR の題名が master のコミットになる。
@@ -70,4 +69,5 @@ def test_every_type_in_the_release_config_is_accepted():
 
 def test_the_error_lists_the_types_from_the_release_config():
     result = check("bugfix: something")
-    assert "data" in result.stderr and "yomilint" in result.stderr
+    assert "data" in result.stderr
+    assert "yomilint" in result.stderr

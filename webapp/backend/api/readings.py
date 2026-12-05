@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Reading (pinyin) override endpoints."""
 
 from __future__ import annotations

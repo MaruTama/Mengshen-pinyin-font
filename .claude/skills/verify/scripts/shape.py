@@ -33,7 +33,7 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "reading-triage" / "scripts")
 )
-from phrase_check import Shaper  # noqa: E402
+from phrase_check import Shaper
 
 ESCAPE = re.compile(r"\{U\+([0-9A-Fa-f]{4,6})\}")
 
@@ -57,7 +57,7 @@ def shape_rows(shaper: Shaper, text: str) -> list[dict]:
     infos = buf.glyph_infos
     starts = sorted({i.cluster for i in infos})
     # clusters are UTF-32 offsets for add_str; a cluster ends where the next begins
-    bounds = dict(zip(starts, starts[1:] + [len(text)]))
+    bounds = dict(zip(starts, [*starts[1:], len(text)]))
     rows: dict[int, dict] = {}
     for info in infos:
         name = shaper.order[info.codepoint]

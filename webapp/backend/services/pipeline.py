@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Wrappers around the existing font pipeline for webapp projects."""
 
 from __future__ import annotations
@@ -7,8 +6,8 @@ import json
 import logging
 import re
 import shutil
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Optional
 
 from src.refactored.config.font_config import (
     FontConstants,
@@ -237,7 +236,7 @@ def run_prepare(project: Project, on_progress: ProgressCallback) -> dict[str, st
 def run_build(
     project: Project,
     on_progress: ProgressCallback,
-    pinyin_manager: Optional[PinyinDataManager] = None,
+    pinyin_manager: PinyinDataManager | None = None,
 ) -> Path:
     """Run the full font build for the project. Returns the output TTF path."""
     font_type = font_type_for(project)

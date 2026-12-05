@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from typing import Dict, List, Optional, Sequence, Tuple
+from collections.abc import Sequence
 
 from .checks import CHECKS, ERROR, WARN, Finding, shown
 from .diff import FontDiff, Readings
@@ -13,21 +13,21 @@ from .diff import FontDiff, Readings
 SHOWN_PER_CHECK = 10
 
 
-def summary(findings: List[Finding]) -> Dict[str, int]:
+def summary(findings: list[Finding]) -> dict[str, int]:
     counts = Counter(finding.severity for finding in findings)
     return {"errors": counts[ERROR], "warnings": counts[WARN]}
 
 
 def as_text(
     font: str,
-    findings: List[Finding],
+    findings: list[Finding],
     known: int = 0,
-    gone: Sequence[Tuple[str, str]] = (),
-    limit: Optional[int] = None,
+    gone: Sequence[tuple[str, str]] = (),
+    limit: int | None = None,
 ) -> str:
     limit = SHOWN_PER_CHECK if limit is None else limit
     lines = [font]
-    by_check: Dict[str, List[Finding]] = {}
+    by_check: dict[str, list[Finding]] = {}
     for finding in findings:
         by_check.setdefault(finding.check, []).append(finding)
     rationale = {check.id: check.rationale for check in CHECKS}
@@ -50,9 +50,9 @@ def as_text(
 
 def as_json(
     font: str,
-    findings: List[Finding],
+    findings: list[Finding],
     known: int = 0,
-    gone: Sequence[Tuple[str, str]] = (),
+    gone: Sequence[tuple[str, str]] = (),
 ) -> str:
     return json.dumps(
         {
@@ -79,13 +79,13 @@ def as_json(
 # ---- the difference of two fonts ---------------------------------------------
 
 
-def _shown_readings(readings: Optional[Readings]) -> str:
+def _shown_readings(readings: Readings | None) -> str:
     if readings is None:
         return "(not in the font)"
     return "/".join(shown(r) for r in readings) or "(nothing)"
 
 
-def _head(items: Sequence[str], limit: int, indent: str) -> List[str]:
+def _head(items: Sequence[str], limit: int, indent: str) -> list[str]:
     lines = [f"{indent}{item}" for item in items[:limit]]
     if len(items) > limit:
         lines.append(f"{indent}... and {len(items) - limit} more")
@@ -96,7 +96,7 @@ def _code(char: str) -> str:
     return f"U+{ord(char):04X} {char}"
 
 
-def _count(count: Optional[int]) -> str:
+def _count(count: int | None) -> str:
     return "-" if count is None else str(count)
 
 

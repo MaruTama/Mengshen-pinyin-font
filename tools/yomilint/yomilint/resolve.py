@@ -8,7 +8,7 @@ the glyph is made of, or from its name.
 from __future__ import annotations
 
 import re
-from typing import List, Optional, Pattern, Tuple
+from re import Pattern
 
 from .font import FontUnderTest, Part
 from .profiles import Profile, get_profile
@@ -17,7 +17,7 @@ from .spec import Spec
 
 
 class Resolver:
-    def reading(self, glyph: str) -> Optional[str]:
+    def reading(self, glyph: str) -> str | None:
         """The reading `glyph` shows, or None when it shows none."""
         raise NotImplementedError
 
@@ -31,18 +31,18 @@ class ComponentsResolver(Resolver):
         font: FontUnderTest,
         profile: Profile,
         position: str,
-        letter_pattern: Optional[str],
-        letter_encoding: Optional[str],
+        letter_pattern: str | None,
+        letter_encoding: str | None,
     ) -> None:
         self.font = font
         self.profile = profile
         self.vertical = position in ("left", "right")
-        self.letter_pattern: Optional[Pattern[str]] = (
+        self.letter_pattern: Pattern[str] | None = (
             re.compile(letter_pattern) if letter_pattern else None
         )
         self.letter_encoding = letter_encoding
 
-    def letter(self, glyph: str) -> Optional[str]:
+    def letter(self, glyph: str) -> str | None:
         """The letter the part `glyph` is: by the cmap, then by its name."""
         chars = self.font.chars_of.get(glyph)
         if chars is not None:
@@ -59,11 +59,11 @@ class ComponentsResolver(Resolver):
     def is_letter(self, glyph: str) -> bool:
         return self.letter(glyph) is not None
 
-    def split(self, glyph: str) -> Tuple[List[Part], List[Tuple[Part, str]]]:
+    def split(self, glyph: str) -> tuple[list[Part], list[tuple[Part, str]]]:
         """The parts of `glyph` that draw the character, and those that
         draw the annotation, each with its letter."""
-        base: List[Part] = []
-        annotation: List[Tuple[Part, str]] = []
+        base: list[Part] = []
+        annotation: list[tuple[Part, str]] = []
         # A letter is one part, even when it is drawn from several glyphs.
         for part in self.font.parts(glyph, self.is_letter):
             letter = self.letter(part.glyph)
@@ -73,7 +73,7 @@ class ComponentsResolver(Resolver):
                 annotation.append((part, letter))
         return base, annotation
 
-    def reading(self, glyph: str) -> Optional[str]:
+    def reading(self, glyph: str) -> str | None:
         _, annotation = self.split(glyph)
         if not annotation:
             return None
@@ -98,14 +98,14 @@ class NamesResolver(Resolver):
         self.pattern = re.compile(pattern)
         self.dictionary = dictionary
 
-    def reading(self, glyph: str) -> Optional[str]:
+    def reading(self, glyph: str) -> str | None:
         match = self.pattern.match(glyph)
         # A name without the suffix is the default glyph: the first reading.
         base, index = (
             (match.group("base"), int(match.group("index"))) if match else (glyph, 1)
         )
         # Of the characters mapped to the glyph, the one the dictionary has.
-        readings: List[str] = []
+        readings: list[str] = []
         for char in self.font.chars_of.get(base, []):
             if char in self.dictionary:
                 readings = self.dictionary[char]
@@ -118,8 +118,8 @@ class NamesResolver(Resolver):
 def make_resolver(
     spec: Spec,
     font: FontUnderTest,
-    dictionary: Optional[Dictionary] = None,
-    kind: Optional[str] = None,
+    dictionary: Dictionary | None = None,
+    kind: str | None = None,
 ) -> Resolver:
     """The resolver the spec asks for, or the one of `kind`."""
     profile = get_profile(spec.profile)

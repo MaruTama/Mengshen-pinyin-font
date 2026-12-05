@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Mengshen Font Utilities Module
 
@@ -8,13 +7,14 @@ pinyin processing, and font operations.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Union
+from collections.abc import Callable
+from typing import Any
 
 from .pinyin_utils import PINYIN_TONE_TO_NUMERIC, simplification_pronunciation
 from .shell_utils import SecurityError, ShellExecutor, safe_command_execution
 
 # Dynamic import return type
-ModuleAttribute = Union[type, object, Callable]
+ModuleAttribute = type | object | Callable
 
 
 # Use lazy imports to avoid circular dependencies
@@ -31,8 +31,8 @@ def __getattr__(name: str) -> Any:
 
 __all__ = [
     "PINYIN_TONE_TO_NUMERIC",
-    "simplification_pronunciation",
+    "SecurityError",
     "ShellExecutor",
     "safe_command_execution",
-    "SecurityError",
+    "simplification_pronunciation",
 ]

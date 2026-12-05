@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """res/phonics/duo_yin_zi/scripts/phrase_source.py のテスト。
 
 phrases.txt（手で書く唯一の語句表）を読み、語句を 1 字置換・複数字置換・
@@ -133,7 +132,8 @@ class TestConsistentContainment:
         """得起 を足すと 禁得起 の 禁 が置き換わらなくなる、という形。"""
         items = phrases(ps, "得起: de/qǐ", "禁得起: jīn/de/qǐ")
         result = ps.classify(items, TABLE)
-        assert result.single == [] and result.multi == []
+        assert result.single == []
+        assert result.multi == []
         assert [texts(f) for f in result.overlap] == [["禁得起", "得起"]]
         assert ps.check(items, TABLE) == []
 
@@ -167,7 +167,8 @@ class TestConsistentContainment:
     def test_multi_in_multi_extra_before(self, ps):
         items = phrases(ps, "着得: zhe/de", "禁着得: jīn/zhe/de")
         result = ps.classify(items, TABLE)
-        assert result.multi == [] and result.single == []
+        assert result.multi == []
+        assert result.single == []
         assert [texts(f) for f in result.overlap] == [["禁着得", "着得"]]
         data = ps.derive_overlap(result.overlap, TABLE)
         assert list(data["patterns"]) == ["禁着得", "着得"]

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """A traditional character offers the readings its simplified counterpart offers.
 
 Commit 1380af9 dropped readings that only zdic.txt attests from characters

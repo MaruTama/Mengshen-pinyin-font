@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """地 の構造助詞 de（状語マーカー）の文脈パターンのテスト（issue #18）。
 
 地 の既定の読みは dì。副詞的修飾語 + 地（慢慢地・认真地 など）の文脈だけ
@@ -11,7 +10,6 @@ GSUB の lookup_rclt_0（single substitution）/ lookup_rclt_1（multi substitut
 
 import json
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 import pytest
 
@@ -22,7 +20,7 @@ DI = "地"
 DE = "de"
 
 
-def load_mapping_table() -> Dict[str, List[str]]:
+def load_mapping_table() -> dict[str, list[str]]:
     table = {}
     with open(OUTPUTS_DIR / "merged-mapping-table.txt", encoding="utf-8") as f:
         for line in f:
@@ -31,7 +29,7 @@ def load_mapping_table() -> Dict[str, List[str]]:
     return table
 
 
-def load_single() -> Dict[Tuple[str, str], Tuple[int, List[str]]]:
+def load_single() -> dict[tuple[str, str], tuple[int, list[str]]]:
     """{(漢字, 読み): (order, [パターン...])}"""
     table = {}
     with open(OUTPUTS_DIR / "duoyinzi_single.txt", encoding="utf-8") as f:
@@ -57,7 +55,7 @@ def mapping_table():
 def de_rules(mapping_table):
     """地 を de グリフに置換する文脈（地 を含むフレーズ, 地 の位置）の一覧。"""
     de_ss = mapping_table[DI].index(DE) + 1
-    rules: List[Tuple[str, int]] = []
+    rules: list[tuple[str, int]] = []
 
     # single substitution: 2, 地, de, [慢慢~|...]
     entry = load_single().get((DI, DE))
@@ -81,7 +79,7 @@ def de_rules(mapping_table):
     return rules
 
 
-def di_reads_de(sentence: str, rules: List[Tuple[str, int]]) -> List[bool]:
+def di_reads_de(sentence: str, rules: list[tuple[str, int]]) -> list[bool]:
     """文中の各 地 が de パターンに一致するか（出現順）。"""
     results = []
     for pos, char in enumerate(sentence):

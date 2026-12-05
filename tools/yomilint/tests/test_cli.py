@@ -14,7 +14,8 @@ def test_an_error_exits_one_and_is_named(project, capsys):
     built = project(plan=FontPlan(with_rclt=False))
     assert main(["check", str(built.font), "--spec", str(built.spec)]) == 1
     out = capsys.readouterr().out
-    assert "context/phrase" in out and "着手" in out
+    assert "context/phrase" in out
+    assert "着手" in out
 
 
 def test_json_output_lists_the_findings(project, capsys):
@@ -34,7 +35,8 @@ def test_select_runs_only_the_named_checks(project, capsys):
         ["check", str(built.font), "--spec", str(built.spec), "--select", "select/"]
     )
     out = capsys.readouterr().out
-    assert code == 1 and "context/phrase" not in out
+    assert code == 1
+    assert "context/phrase" not in out
 
 
 def test_a_spec_that_cannot_be_used_exits_two(project, capsys):
@@ -62,7 +64,8 @@ def test_known_findings_do_not_fail_the_run(project, tmp_path, capsys):
     capsys.readouterr()
     assert _check(built, "--baseline", str(known)) == 0
     out = capsys.readouterr().out
-    assert "1 known" in out and "0 errors" in out
+    assert "1 known" in out
+    assert "0 errors" in out
 
 
 def test_a_new_finding_fails_beside_the_known_ones(project, tmp_path, capsys):
@@ -74,7 +77,8 @@ def test_a_new_finding_fails_beside_the_known_ones(project, tmp_path, capsys):
     capsys.readouterr()
     assert _check(built, "--baseline", str(known)) == 1
     out = capsys.readouterr().out
-    assert "select/aalt-covers-readings" in out and "1 known" in out
+    assert "select/aalt-covers-readings" in out
+    assert "1 known" in out
 
 
 def test_a_known_finding_that_is_gone_is_pointed_out(project, tmp_path, capsys):
@@ -92,7 +96,7 @@ def test_a_baseline_can_be_limited_to_some_checks(project, tmp_path, capsys):
     built = project(plan=FontPlan(with_rclt=False, with_aalt=False))
     known = tmp_path / "known.json"
     args = ["baseline", str(built.font), "--spec", str(built.spec), "-o", str(known)]
-    assert main(args + ["--select", "select/"]) == 0
+    assert main([*args, "--select", "select/"]) == 0
     saved = json.loads(known.read_text(encoding="utf-8"))["known"]
     assert {item["check"] for item in saved} == {"select/aalt-covers-readings"}
 

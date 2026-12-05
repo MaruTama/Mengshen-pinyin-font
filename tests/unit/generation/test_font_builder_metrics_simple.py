@@ -13,9 +13,12 @@ def test_font_metrics_update_implementation_exists():
     source = inspect.getsource(FontBuilder._set_about_size)
 
     # Verify all required metric updates are present
-    assert "head" in source and "yMax" in source
-    assert "hhea" in source and "ascender" in source
-    assert "OS_2" in source and "usWinAscent" in source
+    assert "head" in source
+    assert "yMax" in source
+    assert "hhea" in source
+    assert "ascender" in source
+    assert "OS_2" in source
+    assert "usWinAscent" in source
 
     # Verify the conditional logic matches legacy
     assert "advance_added_pinyin_height" in source
@@ -35,7 +38,7 @@ def test_metrics_calculation_methods_exist():
     # Verify it returns the correct type
     from refactored.generation.glyph_manager import PinyinMetrics
 
-    method = getattr(GlyphManager, "get_pinyin_metrics")
+    method = GlyphManager.get_pinyin_metrics
 
     # Check return annotation (string or class both acceptable)
     import inspect

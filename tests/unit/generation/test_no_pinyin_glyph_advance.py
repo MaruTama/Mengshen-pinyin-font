@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """The glyph without pinyin is as wide as the glyph with pinyin (issue #127).
 
 Selecting "no pinyin" with U+E01E0 swaps a character's glyph for its `.ss00`

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Readings that no pinyin-data source attests are dropped from overwrite.txt.
 
 overwrite.txt carried (character, reading) pairs that none of the files in

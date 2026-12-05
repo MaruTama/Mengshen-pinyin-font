@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # !/usr/bin/env python
 
 from __future__ import annotations
@@ -7,7 +6,7 @@ import argparse
 import concurrent.futures
 import json
 import os
-from typing import Dict, List, Optional, Union, cast
+from typing import cast
 
 from ..config.font_config import FontConfig, FontType
 from ..config.paths import DIR_TEMP
@@ -30,7 +29,7 @@ def load_font_json_with_encoding(file_path: str) -> FontData:
     """Load JSON file with multiple encoding attempts."""
     for encoding in SUPPORTED_ENCODINGS:
         try:
-            with open(file_path, "r", encoding=encoding) as f:
+            with open(file_path, encoding=encoding) as f:
                 result = json.load(f)
                 if isinstance(result, dict):
                     return cast(FontData, result)
@@ -41,7 +40,7 @@ def load_font_json_with_encoding(file_path: str) -> FontData:
 
 
 def save_json_compact(
-    data: Union[FontData, FontTableValue, Dict[str, Union[str, int, float]]],
+    data: FontData | FontTableValue | dict[str, str | int | float],
     file_path: str,
 ) -> None:
     """Save JSON data in compact format."""
@@ -52,7 +51,7 @@ def save_json_compact(
 class TemplateJsonMaker:
     """Converts OpenType fonts to JSON templates."""
 
-    def __init__(self, shell_executor: Optional[ShellExecutor] = None):
+    def __init__(self, shell_executor: ShellExecutor | None = None):
         self.shell = shell_executor or ShellExecutor()
 
     def convert_otf2json(self, source_font_name: str) -> None:
@@ -178,7 +177,7 @@ class TemplateJsonMaker:
             main_future.result()
 
 
-def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
+def parse_args(args: list[str] | None = None) -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
         description="Convert OpenType font (.otf/.ttf) to .json"
@@ -192,7 +191,7 @@ def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def make_template_main(args: Optional[List[str]] = None) -> None:
+def make_template_main(args: list[str] | None = None) -> None:
     """Main function for template creation."""
     # Setup logging
     setup_logging(level="INFO", verbose=False, quiet=False)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Shared singletons for API routers."""
 
 from __future__ import annotations

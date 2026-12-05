@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Readings restored to overwrite.txt and pinyin letter glyph coverage."""
 
 from __future__ import annotations

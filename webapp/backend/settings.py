@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Webapp settings anchored on the existing project path conventions."""
 
 from __future__ import annotations

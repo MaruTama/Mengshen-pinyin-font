@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import List, Optional, Set
 
 from fontTools.ttLib import TTLibError
 
@@ -97,7 +96,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _check(args: argparse.Namespace) -> int:
-    known: Set[Key] = set()
+    known: set[Key] = set()
     path = args.baseline or load_spec(Path(args.spec)).baseline
     if path:
         known = read_baseline(Path(path))
@@ -147,7 +146,7 @@ def _diff(args: argparse.Namespace) -> int:
     return 1 if args.exit_code and result.has_changes() else 0
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         if args.command == "diff":

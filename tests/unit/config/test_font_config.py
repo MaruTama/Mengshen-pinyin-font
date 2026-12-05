@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Tests for font configuration management.
 
@@ -32,7 +31,7 @@ class TestFontConfig:
 
     @pytest.mark.unit
     @pytest.mark.parametrize(
-        "font_type,expected_values",
+        ("font_type", "expected_values"),
         [
             (
                 FontType.HAN_SERIF,

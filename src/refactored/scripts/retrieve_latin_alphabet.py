@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # !/usr/bin/env python
 
 from __future__ import annotations
@@ -6,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from typing import Dict, List, Optional, cast
+from typing import cast
 
 from ..config.font_config import FontConfig, FontType
 from ..config.paths import DIR_TEMP
@@ -17,7 +16,7 @@ from ..utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
 from ..utils.shell_utils import ShellExecutor
 
 # Font glyph data types - using font_types.py definitions
-FontTable = Dict[str, GlyphData]
+FontTable = dict[str, GlyphData]
 
 
 # Single-code-point pinyin letters, derived from the pinyin letter table
@@ -42,7 +41,7 @@ OUTPUT_JSON = "output_for_pinyin.json"
 class LatinAlphabetRetriever:
     """Retrieves Latin alphabet glyphs for pinyin display from fonts."""
 
-    def __init__(self, shell_executor: Optional[ShellExecutor] = None):
+    def __init__(self, shell_executor: ShellExecutor | None = None):
         self.shell = shell_executor or ShellExecutor()
 
     def convert_otf2json(self, source_font_name: str, output_json: str) -> None:
@@ -55,7 +54,7 @@ class LatinAlphabetRetriever:
             logger.error("Error converting font to JSON: %s", e)
             raise
 
-    def get_cmap_table(self, source_font_json: str) -> Dict[str, str]:
+    def get_cmap_table(self, source_font_json: str) -> dict[str, str]:
         """Extract cmap table from font JSON."""
         # Use jq to extract cmap table
         cmd = ["jq", ".cmap", source_font_json]
@@ -79,7 +78,7 @@ class LatinAlphabetRetriever:
             result_dict = json.loads(output_str)
             if isinstance(result_dict, dict):
                 # Return the original dict since type conversion is handled elsewhere
-                return cast(Dict[str, str], result_dict)
+                return cast(dict[str, str], result_dict)
             return {}
         except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
             logger = get_logger("mengshen.scripts.retrieve_alphabet")
@@ -118,7 +117,7 @@ class LatinAlphabetRetriever:
             return {}
 
     def filter_alphabet_glyphs(
-        self, cmap_table: Dict[str, str], glyf_table: FontTable
+        self, cmap_table: dict[str, str], glyf_table: FontTable
     ) -> FontTable:
         """Filter alphabet glyphs for pinyin display."""
         result = {}
@@ -189,7 +188,7 @@ class LatinAlphabetRetriever:
                 os.remove(temp_font_json)
 
 
-def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
+def parse_args(args: list[str] | None = None) -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
         description="Extract Latin alphabet glyphs for pinyin display"
@@ -203,7 +202,7 @@ def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def retrieve_alphabet_main(args: Optional[List[str]] = None) -> None:
+def retrieve_alphabet_main(args: list[str] | None = None) -> None:
     """Main function for alphabet retrieval."""
     # Setup logging
     setup_logging(level="INFO", verbose=False, quiet=False)

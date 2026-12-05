@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """res/phonics/duo_yin_zi/scripts/format_phrases.py のテスト。
 
 phrases.txt を「字ごと」に並べ直す整形ツール。語はどこに足してもよく、
@@ -171,7 +170,7 @@ class TestFormat:
         keys = []
         for head in heads:
             char = head.split(" ")[2][0]
-            keys.append(fp.pinyin_key(TABLE[char][0]) + (ord(char),))
+            keys.append((*fp.pinyin_key(TABLE[char][0]), ord(char)))
         assert keys == sorted(keys)
 
     def test_every_phrase_appears_once_with_its_readings(self, ps, fp):
@@ -197,7 +196,8 @@ class TestFormat:
 
     def test_ends_with_a_single_newline(self, ps, fp):
         text = self.render(ps, fp)
-        assert text.endswith("\n") and not text.endswith("\n\n")
+        assert text.endswith("\n")
+        assert not text.endswith("\n\n")
 
     def test_duplicate_char_headings_are_not_repeated(self, ps, fp):
         text = self.render(ps, fp)

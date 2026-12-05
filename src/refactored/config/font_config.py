@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Font configuration management with type safety."""
 
 from __future__ import annotations
@@ -6,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Dict
 
 from .paths import HAN_SERIF_FONT_DIR, HANDWRITTEN_FONT_DIR
 
@@ -114,7 +112,7 @@ class FontConfig:
     """Centralized font configuration management."""
 
     # Font style configurations
-    _CONFIGS: Dict[FontType, FontMetadata] = {
+    _CONFIGS: dict[FontType, FontMetadata] = {
         FontType.HAN_SERIF: FontMetadata(
             pinyin_canvas=PinyinCanvas(
                 width=850.0,  # ピンイン表示部の幅

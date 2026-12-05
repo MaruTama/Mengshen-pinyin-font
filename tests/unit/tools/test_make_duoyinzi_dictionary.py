@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """tools/make_duoyinzi_dictionary.py のテスト。
 
 docs/DUOYINZI_DICTIONARY.md は 3 つの語句表から生成する。コミット済みの文書が
@@ -56,7 +55,8 @@ MAPPING = "".join(f"U+{ord(c):04X}: {r}  #{c}\n" for c, r in READINGS.items())
 
 def _load_module():
     spec = importlib.util.spec_from_file_location("make_duoyinzi_dictionary", SCRIPT)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -168,7 +168,8 @@ class TestRender:
 
     def test_ends_with_single_newline(self, gen, fixture_root):
         text = gen.generate(fixture_root)
-        assert text.endswith("\n") and not text.endswith("\n\n")
+        assert text.endswith("\n")
+        assert not text.endswith("\n\n")
 
 
 class TestDeterminism:

@@ -17,18 +17,10 @@ LookupList order, each on the output of the one before.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import (
     Any,
-    Callable,
-    Dict,
-    FrozenSet,
-    Iterable,
-    Iterator,
-    List,
-    Optional,
-    Set,
-    Tuple,
 )
 
 # GSUB lookup types.
@@ -45,13 +37,13 @@ class GlyphSet:
     font is taken to have more glyphs than any list names, so a list never
     holds the rest of the font."""
 
-    glyphs: FrozenSet[str]
+    glyphs: frozenset[str]
     negated: bool = False
 
     def has(self, glyph: str) -> bool:
         return (glyph in self.glyphs) != self.negated
 
-    def holds(self, other: "GlyphSet") -> bool:
+    def holds(self, other: GlyphSet) -> bool:
         """Whether every glyph of `other` is in this set."""
         if not self.negated:
             return not other.negated and other.glyphs <= self.glyphs
@@ -83,12 +75,12 @@ class Rule:
     subtable: int
     # The rule set (format 1 and 2) the rule is in, as ttx numbers it; None
     # for the formats that have one rule per subtable.
-    group: Optional[int]
+    group: int | None
     number: int
-    backtrack: Tuple[GlyphSet, ...]
-    input: Tuple[GlyphSet, ...]
-    lookahead: Tuple[GlyphSet, ...]
-    actions: Tuple[Tuple[int, int], ...]
+    backtrack: tuple[GlyphSet, ...]
+    input: tuple[GlyphSet, ...]
+    lookahead: tuple[GlyphSet, ...]
+    actions: tuple[tuple[int, int], ...]
 
     def where(self) -> str:
         """Where the rule is, in the numbers ttx shows (ChainSubRuleSet or
@@ -98,7 +90,7 @@ class Rule:
             f"lookup {self.lookup} subtable {self.subtable}{group} rule {self.number}"
         )
 
-    def context(self) -> Tuple[Tuple[GlyphSet, ...], ...]:
+    def context(self) -> tuple[tuple[GlyphSet, ...], ...]:
         return self.backtrack, self.input, self.lookahead
 
     def text(self) -> str:
@@ -124,7 +116,7 @@ class Rule:
         ).hexdigest()[:8]
         return f"{self.text()} #{digest}"
 
-    def covers(self, other: "Rule") -> bool:
+    def covers(self, other: Rule) -> bool:
         """Whether this rule matches at every position where `other` does.
         It does when the inputs are as long, each of its sets holds the
         other's, and it asks no more of the surroundings: its backtrack and
@@ -154,7 +146,7 @@ class _Classes:
     """A class definition, or its absence (every glyph is class 0)."""
 
     def __init__(self, classdef: Any) -> None:
-        members: Dict[int, Set[str]] = {}
+        members: dict[int, set[str]] = {}
         for glyph, number in (getattr(classdef, "classDefs", None) or {}).items():
             if number:
                 members.setdefault(number, set()).add(glyph)
@@ -174,8 +166,8 @@ class _Classes:
         return _set(g for g in glyphs if g in self.members.get(number, ()))
 
 
-def _actions(records: Iterable[Any]) -> Tuple[Tuple[int, int], ...]:
-    actions: Tuple[Tuple[int, int], ...] = tuple(
+def _actions(records: Iterable[Any]) -> tuple[tuple[int, int], ...]:
+    actions: tuple[tuple[int, int], ...] = tuple(
         (r.SequenceIndex, r.LookupListIndex) for r in records
     )
     return actions
@@ -184,12 +176,12 @@ def _actions(records: Iterable[Any]) -> Tuple[Tuple[int, int], ...]:
 # What a reader gives for each rule of a subtable: the number of its rule
 # set (None without one), its number in the set, backtrack, input, lookahead
 # and the lookup records.
-Raw = Tuple[
-    Optional[int],
+Raw = tuple[
+    int | None,
     int,
-    List[GlyphSet],
-    List[GlyphSet],
-    List[GlyphSet],
+    list[GlyphSet],
+    list[GlyphSet],
+    list[GlyphSet],
     Iterable[Any],
 ]
 
@@ -198,13 +190,13 @@ def unwrap(subtable: Any) -> Any:
     return subtable.ExtSubTable if subtable.LookupType == EXTENSION else subtable
 
 
-def subtable_rules(table: Any, lookup: int, subtable: int) -> List[Rule]:
+def subtable_rules(table: Any, lookup: int, subtable: int) -> list[Rule]:
     """The rules of one subtable of a lookup of type 5 or 6, in the order the
     font tries them; [] for any other kind of subtable. A rule with an empty
     set can match nothing and is left out, but the others keep their numbers,
     which are the font's own (the rule set's and the rule's index)."""
     table = unwrap(table)
-    reader: Optional[Callable[[Any], Iterator[Raw]]] = {
+    reader: Callable[[Any], Iterator[Raw]] | None = {
         (CONTEXT, 1): _context1,
         (CONTEXT, 2): _context2,
         (CONTEXT, 3): _context3,
@@ -214,7 +206,7 @@ def subtable_rules(table: Any, lookup: int, subtable: int) -> List[Rule]:
     }.get((table.LookupType, getattr(table, "Format", 0)))
     if reader is None:
         return []
-    found: List[Rule] = []
+    found: list[Rule] = []
     for group, number, backtrack, input, lookahead, records in reader(table):
         if any(item.empty() for item in (*backtrack, *input, *lookahead)):
             continue
@@ -301,29 +293,29 @@ def _chain3(table: Any) -> Iterator[Raw]:
 
 # ---- the model -----------------------------------------------------------
 
-Substitutions = Dict[str, Tuple[str, ...]]
+Substitutions = dict[str, tuple[str, ...]]
 
 
 class GsubModel:
     def __init__(self, font: Any) -> None:
-        self._rules: List[List[Rule]] = []
-        self._substitutions: List[Optional[Substitutions]] = []
+        self._rules: list[list[Rule]] = []
+        self._substitutions: list[Substitutions | None] = []
         # Feature tag -> the lookups its records list (any script), sorted.
-        self.features: Dict[str, List[int]] = {}
+        self.features: dict[str, list[int]] = {}
         if "GSUB" not in font:
             return
         gsub = font["GSUB"].table
         for number, lookup in enumerate(
             gsub.LookupList.Lookup if gsub.LookupList else []
         ):
-            rules: List[Rule] = []
-            maps: Optional[Substitutions] = {}
+            rules: list[Rule] = []
+            maps: Substitutions | None = {}
             for index, subtable in enumerate(lookup.SubTable):
                 rules += subtable_rules(subtable, number, index)
                 maps = _merge(maps, unwrap(subtable))
             self._rules.append(rules)
             self._substitutions.append(maps)
-        found: Dict[str, Set[int]] = {}
+        found: dict[str, set[int]] = {}
         records = gsub.FeatureList.FeatureRecord if gsub.FeatureList else []
         for record in records:
             found.setdefault(record.FeatureTag, set()).update(
@@ -342,12 +334,12 @@ class GsubModel:
                     )
         self.features = {tag: sorted(found[tag]) for tag in sorted(found)}
 
-    def rules(self, lookup: int) -> List[Rule]:
+    def rules(self, lookup: int) -> list[Rule]:
         """The rules of a lookup in the order they are tried; [] for a lookup
         that is not contextual."""
         return self._rules[lookup] if 0 <= lookup < len(self._rules) else []
 
-    def substitutions(self, lookup: int) -> Optional[Substitutions]:
+    def substitutions(self, lookup: int) -> Substitutions | None:
         """What a single, multiple or alternate substitution lookup replaces
         each glyph by (the first subtable that has the glyph wins); None for
         any other kind."""
@@ -358,11 +350,11 @@ class GsubModel:
     def lookup_count(self) -> int:
         return len(self._rules)
 
-    def reachable(self, tags: Iterable[str]) -> Set[int]:
+    def reachable(self, tags: Iterable[str]) -> set[int]:
         """The lookups the features `tags` run, and those their rules call
         (and so on)."""
         todo = [i for tag in tags for i in self.features.get(tag, [])]
-        seen: Set[int] = set()
+        seen: set[int] = set()
         while todo:
             lookup = todo.pop()
             if lookup in seen:
@@ -374,35 +366,35 @@ class GsubModel:
                 ]
         return seen
 
-    def tags_reaching(self, lookup: int) -> List[str]:
+    def tags_reaching(self, lookup: int) -> list[str]:
         """The features that run `lookup`, itself or through a call."""
         return [tag for tag in self.features if lookup in self.reachable([tag])]
 
-    def tags_of(self, lookup: int) -> List[str]:
+    def tags_of(self, lookup: int) -> list[str]:
         """The features that list `lookup` themselves."""
         return [tag for tag, lookups in self.features.items() if lookup in lookups]
 
     # ---- hidden rules ----------------------------------------------------
 
-    def hidden_rules(self) -> List[Tuple[Rule, Rule]]:
+    def hidden_rules(self) -> list[tuple[Rule, Rule]]:
         """(rule, earlier rule) for every rule of a lookup some feature
         reaches that an earlier rule of the same lookup covers: wherever the
         rule would fire the earlier one fires first, so it never does."""
-        found: List[Tuple[Rule, Rule]] = []
+        found: list[tuple[Rule, Rule]] = []
         for lookup in sorted(self.reachable(self.features)):
             found += _hidden_in(self.rules(lookup))
         return found
 
     # ---- rules that claim one context -----------------------------------
 
-    def conflicting_rules(self) -> List[Tuple[Rule, Rule]]:
+    def conflicting_rules(self) -> list[tuple[Rule, Rule]]:
         """(first, second) for rules of two lookups of one feature that match
         exactly the same context and substitute differently. The lookup with
         the lower index runs first."""
-        found: List[Tuple[Rule, Rule]] = []
-        seen: Set[Tuple[str, str]] = set()
+        found: list[tuple[Rule, Rule]] = []
+        seen: set[tuple[str, str]] = set()
         for lookups in self.features.values():
-            by_context: Dict[Any, List[Rule]] = {}
+            by_context: dict[Any, list[Rule]] = {}
             for lookup in lookups:
                 for rule in self.rules(lookup):
                     by_context.setdefault(rule.context(), []).append(rule)
@@ -419,12 +411,12 @@ class GsubModel:
                             found.append((first, second))
         return found
 
-    def _outcome(self, rule: Rule, index: int, glyph: str) -> Optional[Tuple[str, ...]]:
+    def _outcome(self, rule: Rule, index: int, glyph: str) -> tuple[str, ...] | None:
         """What becomes of `glyph` at input position `index` of `rule`: the
         lookups the rule calls there run one after another, each on what the
         one before left (a glyph one lookup replaces by several is left as
         it is). None when a lookup called there is not a plain substitution."""
-        current: Tuple[str, ...] = (glyph,)
+        current: tuple[str, ...] = (glyph,)
         for at, called in rule.actions:
             if at != index:
                 continue
@@ -435,13 +427,13 @@ class GsubModel:
                 current = replaced[current[0]]
         return current
 
-    def _called(self, rule: Rule, index: int) -> Tuple[int, ...]:
+    def _called(self, rule: Rule, index: int) -> tuple[int, ...]:
         return tuple(called for at, called in rule.actions if at == index)
 
-    def _glyphs_replaced(self, rule: Rule, index: int) -> Set[str]:
+    def _glyphs_replaced(self, rule: Rule, index: int) -> set[str]:
         """The glyphs of input position `index` that a lookup called there
         replaces by something."""
-        found: Set[str] = set()
+        found: set[str] = set()
         for called in self._called(rule, index):
             found.update(self.substitutions(called) or ())
         return {glyph for glyph in found if rule.input[index].has(glyph)}
@@ -476,7 +468,7 @@ class GsubModel:
 
     # ---- lookups that choose ---------------------------------------------
 
-    def choosing(self, differs: Callable[[str, str], bool]) -> List[int]:
+    def choosing(self, differs: Callable[[str, str], bool]) -> list[int]:
         """The contextual lookups with a rule that, by the lookups it calls
         at a position, makes a glyph its input has into one that `differs`
         from it in the end."""
@@ -495,7 +487,7 @@ class GsubModel:
         return False
 
 
-def _merge(maps: Optional[Substitutions], table: Any) -> Optional[Substitutions]:
+def _merge(maps: Substitutions | None, table: Any) -> Substitutions | None:
     """Adds the substitutions of one subtable; None once a subtable is of a
     kind that is not a plain substitution."""
     if maps is None:
@@ -513,13 +505,13 @@ def _merge(maps: Optional[Substitutions], table: Any) -> Optional[Substitutions]
     return maps
 
 
-def _hidden_in(rules: List[Rule]) -> List[Tuple[Rule, Rule]]:
+def _hidden_in(rules: list[Rule]) -> list[tuple[Rule, Rule]]:
     """The rules of one lookup, in order, that an earlier one covers. Earlier
     rules are found by a glyph of the rule's first input set: a rule that
     covers it must hold that glyph too."""
-    found: List[Tuple[Rule, Rule]] = []
-    by_glyph: Dict[str, List[int]] = {}
-    wide: List[int] = []  # earlier rules whose first set is "all but ..."
+    found: list[tuple[Rule, Rule]] = []
+    by_glyph: dict[str, list[int]] = {}
+    wide: list[int] = []  # earlier rules whose first set is "all but ..."
     for number, rule in enumerate(rules):
         first = rule.input[0]
         if first.negated:
