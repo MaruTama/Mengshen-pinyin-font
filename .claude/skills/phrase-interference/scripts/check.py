@@ -41,8 +41,8 @@ ROOT = SKILL.parents[2]
 sys.path.insert(0, str(ROOT / "res" / "phonics" / "duo_yin_zi" / "scripts"))
 sys.path.insert(0, str(SKILL.parent / "reading-triage" / "scripts"))
 
-import phrase_source  # noqa: E402
-from phrase_check import Shaper  # noqa: E402
+import phrase_source
+from phrase_check import Shaper
 
 STYLES = ("han_serif", "handwritten")
 KNOWN = SKILL / "known-findings.tsv"
