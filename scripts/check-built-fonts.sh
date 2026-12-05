@@ -59,9 +59,8 @@ for style in "${styles[@]}"; do
     failed=1
   fi
 
-  (cd "$root/tools/yomilint" && "$python_bin" -m yomilint check "$font" --spec mengshen.toml \
-    --baseline "baselines/$name.json")
-  if [ $? -ne 0 ]; then
+  if ! (cd "$root/tools/yomilint" && "$python_bin" -m yomilint check "$font" --spec mengshen.toml \
+    --baseline "baselines/$name.json"); then
     echo "FAIL [$style] check 2/2 yomilint (readings, phrases, geometry)"
     failed=1
   fi

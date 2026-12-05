@@ -75,12 +75,15 @@ jobs:
         with:
           activate-environment: true
 
-      - name: Install actionlint and zizmor
+      - name: Install actionlint, zizmor and shellcheck
         # The versions uv.lock pins
         run: uv sync --locked --no-install-project --extra dev
 
       - name: Lint the workflows (actionlint, zizmor)
         run: scripts/check-workflows.sh
+
+      - name: Lint the shell scripts (shellcheck)
+        run: scripts/check-shell.sh
 
   legacy-frozen:
     name: src/legacy is frozen

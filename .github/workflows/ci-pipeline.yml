@@ -118,7 +118,7 @@ jobs:
       - name: Test template JSON generation
         run: |
           cd docker
-          docker compose run --rm -v $(pwd)/../outputs:/app/outputs -v $(pwd)/../tmp:/app/tmp mengshen-font \
+          docker compose run --rm -v "$(pwd)/../outputs:/app/outputs" -v "$(pwd)/../tmp:/app/tmp" mengshen-font \
             bash -c "
               set -e
               echo 'Testing template JSON generation for ${{ matrix.font-style }}'
@@ -129,7 +129,7 @@ jobs:
       - name: Test Latin alphabet extraction
         run: |
           cd docker
-          docker compose run --rm -v $(pwd)/../outputs:/app/outputs -v $(pwd)/../tmp:/app/tmp mengshen-font \
+          docker compose run --rm -v "$(pwd)/../outputs:/app/outputs" -v "$(pwd)/../tmp:/app/tmp" mengshen-font \
             bash -c "
               set -e
               echo 'Testing Latin alphabet extraction for ${{ matrix.font-style }}'
@@ -140,7 +140,7 @@ jobs:
       - name: Test pattern table generation
         run: |
           cd docker
-          docker compose run --rm -v $(pwd)/../outputs:/app/outputs -v $(pwd)/../res:/app/res mengshen-font \
+          docker compose run --rm -v "$(pwd)/../outputs:/app/outputs" -v "$(pwd)/../res:/app/res" mengshen-font \
             bash -c "
               set -e
               echo 'Testing pattern table generation'
