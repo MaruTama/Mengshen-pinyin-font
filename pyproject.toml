@@ -40,6 +40,8 @@ dev = [
     # scripts/check-workflows.sh
     "actionlint-py==1.7.12.25",
     "zizmor==1.33.1",
+    # scripts/check-shell.sh, and actionlint runs it on each `run:` script
+    "shellcheck-py==0.11.0.1",
     "bandit>=1.7.0",
     "pip-audit>=2.7.0",
     "fonttools>=4.0.0",

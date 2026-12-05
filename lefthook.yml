@@ -37,6 +37,7 @@
 #   • Lint and format check (Ruff; scripts/check-lint.sh, as in CI)
 #   • Type check (ty)
 #   • Workflow check (actionlint, zizmor; scripts/check-workflows.sh)
+#   • Shell script check (shellcheck; scripts/check-shell.sh)
 #   • Spell checking
 #   • Markdown linting
 #
@@ -103,7 +104,15 @@ pre-commit:
       env:
         PATH: ".venv/bin:$PATH"
       run: scripts/check-workflows.sh
-      fail_text: "actionlint か zizmor がワークフローの問題を見つけました。修正してください。"
+      fail_text: "actionlint（shellcheck を含む）か zizmor がワークフローの問題を見つけました。修正してください。"
+
+    # シェルスクリプトの検査（CI と同じ scripts/check-shell.sh。shellcheck）
+    shell-lint:
+      glob: "*.sh"
+      env:
+        PATH: ".venv/bin:$PATH"
+      run: scripts/check-shell.sh
+      fail_text: "shellcheck がシェルスクリプトの問題を見つけました。修正してください。"
 
     # スペルチェック（変更されたファイルのみ）
     spell-check:
