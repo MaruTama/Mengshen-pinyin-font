@@ -475,8 +475,12 @@ class HanziGlyphGenerator:
     def _create_hanzi_without_pinyin_glyph(
         original_glyph: GlyphData, advance_width: float
     ) -> GlyphData:
-        """Copy the source hanzi glyph (ss00) at the width of its pinyin glyphs."""
-        glyph = copy.deepcopy(original_glyph)
+        """Copy the source hanzi glyph (ss00) at the width of its pinyin glyphs.
+
+        Only the width differs, so the contours are shared with the source
+        glyph, not copied: nothing writes to them before the font is saved.
+        """
+        glyph = dict(original_glyph)
         glyph["advanceWidth"] = advance_width
         return glyph
 

@@ -81,3 +81,25 @@ def test_source_glyph_is_left_unchanged(generator_and_mapping):
     generator.generate_single_pronunciation_glyphs(glyf, metrics)
 
     assert source["advanceWidth"] == SOURCE_WIDTH
+
+
+def test_no_pinyin_glyph_keeps_everything_but_the_width(generator_and_mapping):
+    generator, mapping = generator_and_mapping
+    cid = mapping.convert_hanzi_to_cid("佧")
+    contours = [[{"x": 10, "y": 20, "on": True}, {"x": 30, "y": 40, "on": False}]]
+    source = {
+        "advanceWidth": SOURCE_WIDTH,
+        "advanceHeight": 1000,
+        "verticalOrigin": 880,
+        "contours": contours,
+    }
+    glyf = {
+        mapping.convert_hanzi_to_cid("一"): {"advanceWidth": FONT_WIDTH},
+        cid: source,
+    }
+    metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
+
+    glyphs = generator.generate_single_pronunciation_glyphs(glyf, metrics)
+
+    assert glyphs[f"{cid}.ss00"] == {**source, "advanceWidth": FONT_WIDTH}
+    assert source["advanceWidth"] == SOURCE_WIDTH
