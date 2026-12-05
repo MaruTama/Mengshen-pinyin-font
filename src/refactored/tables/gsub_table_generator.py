@@ -275,7 +275,7 @@ class GSUBTableGenerator:
 
         self.lookup_order.add("lookup_aalt_1")
 
-    def _make_rclt0_feature(self) -> None:
+    def _make_rclt0_feature(self) -> None:  # noqa: C901
         """Generate single substitution -> creates lookup_single_* tables."""
 
         # レガシーコードコメント:
@@ -392,7 +392,7 @@ class GSUBTableGenerator:
                                 }
                             )
 
-    def _make_rclt1_feature(self) -> None:
+    def _make_rclt1_feature(self) -> None:  # noqa: C901
         """Generate multi substitution -> updates lookup_rclt_1."""
         if not self.multi:
             return
@@ -459,7 +459,7 @@ class GSUBTableGenerator:
                             }
                         )
 
-    def _make_rclt2_feature(self) -> None:
+    def _make_rclt2_feature(self) -> None:  # noqa: C901
         """Generate overlapping phrases -> updates lookup_rclt_2."""
         if not self.overlap:
             return

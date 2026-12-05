@@ -4,8 +4,6 @@ Basic performance tests for the Mengshen font generation pipeline.
 These tests provide baseline performance benchmarks for CI/CD pipeline.
 """
 
-import time
-
 import pytest
 
 

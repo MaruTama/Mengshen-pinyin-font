@@ -114,7 +114,7 @@ Examples:
 
         return missing_files
 
-    def run(self, args: list[str] | None = None) -> int:
+    def run(self, args: list[str] | None = None) -> int:  # noqa: C901
         """Run the CLI application."""
         parser = self._create_argument_parser()
         parsed_args = parser.parse_args(args)

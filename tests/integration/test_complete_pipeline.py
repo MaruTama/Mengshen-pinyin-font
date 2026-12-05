@@ -5,10 +5,7 @@ These tests verify that the entire font generation pipeline works correctly,
 from input data processing to final font output.
 """
 
-import shutil
-import tempfile
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -51,7 +48,6 @@ class TestCompletePipeline:
             assert result is not None
 
             # Verify output file would be created
-            expected_output = temp_dir / "outputs" / "Mengshen-HanSerif.ttf"
             # Note: In real test, this would exist. In mock test, we just verify the process completed.
 
     @pytest.mark.integration
@@ -86,7 +82,6 @@ class TestCompletePipeline:
             assert result is not None
 
             # Verify output file would be created
-            expected_output = temp_dir / "outputs" / "Mengshen-Handwritten.ttf"
             # Note: In real test, this would exist. In mock test, we just verify the process completed.
 
     @pytest.mark.integration
@@ -153,7 +148,6 @@ class TestCompletePipeline:
         """Test that data loading pipeline works correctly."""
         from refactored.data import (
             CharacterDataManager,
-            MappingDataManager,
             PinyinDataManager,
         )
 
@@ -460,7 +454,6 @@ class TestPipelineErrorHandling:
     @pytest.mark.integration
     def test_missing_template_files(self, temp_dir):
         """Test behavior when template files are missing."""
-        from refactored.config import ProjectPaths
         from refactored.generation.font_builder import FontBuilder
 
         # Create FontBuilder with non-existent files
@@ -504,8 +497,6 @@ class TestPipelineErrorHandling:
         """Test behavior with insufficient disk space."""
         # This is difficult to test without actually filling up disk
         # For now, just verify that the pipeline handles large files gracefully
-
-        from refactored.generation.font_builder import FontBuilder
 
         # Create very large mock data (simulate large font)
         large_glyf_data = {

@@ -144,11 +144,9 @@ max-complexity = 10
 [tool.ruff.lint.per-file-ignores]
 # Tests import fixtures and helpers for their side effects
 "tests/**" = [
-    "F401", "F811", "F841",
     # Nested `with` blocks and broad pytest.raises in the existing tests
     "SIM117", "PT011", "PT012",
 ]
-"src/refactored/**" = ["C901"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["refactored", "mengshen_font"]
