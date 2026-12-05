@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Mengshen Pinyin Font - Package for generating Chinese fonts with pinyin annotations.
 
@@ -21,4 +20,4 @@ from .cli import main
 from .config import FontConfig, FontType
 from .generation import FontBuilder
 
-__all__ = ["FontType", "FontConfig", "FontBuilder", "main"]
+__all__ = ["FontBuilder", "FontConfig", "FontType", "main"]

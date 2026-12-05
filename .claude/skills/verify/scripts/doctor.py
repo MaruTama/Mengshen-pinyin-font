@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "reading-triage" / "scripts"))
 sys.path.insert(0, str(HERE))
-import phrase_check  # noqa: E402
+import phrase_check
 
 MAX_NUM_GLYPHS = 65535  # maxp.numGlyphs is a uint16
 STYLE_FILES = {

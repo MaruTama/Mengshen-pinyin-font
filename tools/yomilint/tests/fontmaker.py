@@ -10,9 +10,9 @@ so a test can show that a check notices it.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
@@ -56,7 +56,7 @@ TONE_NUMBER = {
 }
 
 # The readings of the test font, the first one the default.
-READINGS: Dict[str, List[str]] = {
+READINGS: dict[str, list[str]] = {
     "一": ["yī"],
     "手": ["shǒu"],
     "着": ["zhe", "zhuó"],
@@ -104,11 +104,11 @@ def _box(x0: int, y0: int, x1: int, y1: int) -> Glyph:
     return pen.glyph()
 
 
-Transform = Tuple[float, float, float, float, float, float]
+Transform = tuple[float, float, float, float, float, float]
 
 
 def _composite(
-    parts: Sequence[Tuple[str, Transform]], glyphs: Dict[str, Glyph]
+    parts: Sequence[tuple[str, Transform]], glyphs: dict[str, Glyph]
 ) -> Glyph:
     pen = TTGlyphPen(glyphs)
     for name, transform in parts:
@@ -120,17 +120,17 @@ def _composite(
 class FontPlan:
     """What `make_font` builds; the tests change one field to break it."""
 
-    readings: Dict[str, List[str]] = field(
+    readings: dict[str, list[str]] = field(
         default_factory=lambda: {char: list(r) for char, r in READINGS.items()}
     )
     # The reading the glyph of (char, ss index) really shows, when it is not
     # the one the dictionary gives.
-    shown: Dict[Tuple[str, int], str] = field(default_factory=dict)
+    shown: dict[tuple[str, int], str] = field(default_factory=dict)
     with_rclt: bool = True
     with_aalt: bool = True
     with_selectors: bool = True
     # (char, selector offset) pairs to leave out of the variation sequences.
-    missing_selectors: Sequence[Tuple[str, int]] = ()
+    missing_selectors: Sequence[tuple[str, int]] = ()
     # Characters to leave out of the cmap.
     unmapped: Sequence[str] = ()
     # Characters after which the 着手 rule wrongly does not fire.
@@ -151,21 +151,21 @@ class FontPlan:
     # (char, ss index) -> how far its annotation is moved sideways, how far
     # it is raised, and by what factor its letters (and their spacing) are
     # shrunk. Each moves one glyph's annotation and nothing else.
-    annotation_dx: Dict[Tuple[str, int], int] = field(default_factory=dict)
-    baseline_shift: Dict[Tuple[str, int], int] = field(default_factory=dict)
-    shrink: Dict[Tuple[str, int], float] = field(default_factory=dict)
+    annotation_dx: dict[tuple[str, int], int] = field(default_factory=dict)
+    baseline_shift: dict[tuple[str, int], int] = field(default_factory=dict)
+    shrink: dict[tuple[str, int], float] = field(default_factory=dict)
     # head.unitsPerEm. The outlines stay as they are, so a larger value makes
     # the same distances in units a smaller part of the em.
     units_per_em: int = UNITS_PER_EM
     # hhea ascender: with the descender it sets the line spacing.
     hhea_ascent: int = 1000
     # Glyph name -> an advance width other than the font's.
-    advances: Dict[str, int] = field(default_factory=dict)
+    advances: dict[str, int] = field(default_factory=dict)
     # Two composite glyphs that refer to each other.
     circular: bool = False
     # Other code points mapped to the glyph of a character, as a font maps
     # KANGXI RADICAL ONE (U+2F00) to the glyph of 一.
-    aliases: Dict[str, str] = field(default_factory=dict)
+    aliases: dict[str, str] = field(default_factory=dict)
     # Extra glyphs that do nothing, to reach a glyph count.
     padding_glyphs: int = 0
     # Draw each letter as a composite of a body and a mark above it (the
@@ -176,7 +176,7 @@ class FontPlan:
 
 
 def _annotated(
-    plan: FontPlan, char: str, index: int, glyphs: Dict[str, Glyph]
+    plan: FontPlan, char: str, index: int, glyphs: dict[str, Glyph]
 ) -> Glyph:
     """The composite for reading `index` (1-based) of `char`."""
     reading = plan.shown.get((char, index), plan.readings[char][index - 1])
@@ -187,7 +187,7 @@ def _annotated(
     ink = step * (len(reading) - 1) + 400 * scale
     x = (ADVANCE - ink) / 2 - 50 * scale + plan.annotation_dx.get((char, index), 0)
     y = plan.annotation_y + plan.baseline_shift.get((char, index), 0)
-    parts: List[Tuple[str, Transform]] = []
+    parts: list[tuple[str, Transform]] = []
     for letter in reading:
         parts.append(
             (
@@ -243,8 +243,8 @@ def _features(plan: FontPlan, alternates: Sequence[str]) -> str:
 
 
 def _hanzi_glyphs(
-    plan: FontPlan, char: str, glyphs: Dict[str, Glyph]
-) -> Tuple[List[str], str]:
+    plan: FontPlan, char: str, glyphs: dict[str, Glyph]
+) -> tuple[list[str], str]:
     """Adds the glyphs of `char`. Returns the glyphs its selectors choose,
     the bare one first, and its `aalt` rule."""
     base = base_name(char)
@@ -262,7 +262,7 @@ def _hanzi_glyphs(
 
 
 def _letter_glyphs(
-    plan: FontPlan, letters: Sequence[str], glyphs: Dict[str, Glyph]
+    plan: FontPlan, letters: Sequence[str], glyphs: dict[str, Glyph]
 ) -> None:
     """Adds a glyph for each letter: a box, or a body with a mark above it."""
     if plan.composite_letters:
@@ -278,16 +278,16 @@ def _letter_glyphs(
             glyphs[letter_glyph_name(letter)] = _box(50, 0, 450, 500)
 
 
-def make_font(path: Path, plan: Optional[FontPlan] = None) -> Path:  # noqa: C901
+def make_font(path: Path, plan: FontPlan | None = None) -> Path:  # noqa: C901
     plan = plan or FontPlan()
-    glyphs: Dict[str, Glyph] = {".notdef": _box(100, 0, 900, 700)}
+    glyphs: dict[str, Glyph] = {".notdef": _box(100, 0, 900, 700)}
     letters = sorted({ch for rs in plan.readings.values() for r in rs for ch in r})
     letters = sorted(set(letters) | {ch for r in plan.shown.values() for ch in r})
     _letter_glyphs(plan, letters, glyphs)
 
-    cmap: Dict[int, str] = {}
-    uvs: List[Tuple[int, int, str]] = []
-    alternates: List[str] = []
+    cmap: dict[int, str] = {}
+    uvs: list[tuple[int, int, str]] = []
+    alternates: list[str] = []
     for char in plan.readings:
         base = base_name(char)
         variants, alternate = _hanzi_glyphs(plan, char, glyphs)
@@ -367,9 +367,7 @@ def corrupt_gsub(path: Path) -> Path:
     return path
 
 
-def write_dictionary(
-    path: Path, readings: Optional[Dict[str, List[str]]] = None
-) -> Path:
+def write_dictionary(path: Path, readings: dict[str, list[str]] | None = None) -> Path:
     """A dictionary in Mengshen's `merged-mapping-table.txt` format."""
     lines = [
         f"U+{ord(char):04X}: {','.join(rs)}  #{char}"

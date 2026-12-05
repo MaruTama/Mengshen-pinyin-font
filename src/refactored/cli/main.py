@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Command line interface with dependency injection."""
 
 from __future__ import annotations
@@ -6,7 +5,6 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import List, Optional
 
 from ..config import FontType, ProjectPaths
 from ..font_types import FontPaths
@@ -17,7 +15,7 @@ from ..utils.logging_config import get_logger, setup_logging
 class FontGenerationCLI:
     """Command line interface for font generation."""
 
-    def __init__(self, paths: Optional[ProjectPaths] = None):
+    def __init__(self, paths: ProjectPaths | None = None):
         """Initialize CLI with project paths."""
         self.paths = paths or ProjectPaths()
         self.logger = get_logger("mengshen.cli")
@@ -92,9 +90,7 @@ Examples:
             "overlap": self.paths.outputs_dir / "duoyinzi_overlap.json",
         }
 
-    def _get_output_path(
-        self, font_type: FontType, custom_output: Optional[Path]
-    ) -> Path:
+    def _get_output_path(self, font_type: FontType, custom_output: Path | None) -> Path:
         """Get output font file path."""
         if custom_output:
             return custom_output
@@ -108,7 +104,7 @@ Examples:
 
         return self.paths.get_output_path(filename)
 
-    def _validate_prerequisites(self, template_paths: FontPaths) -> List[str]:
+    def _validate_prerequisites(self, template_paths: FontPaths) -> list[str]:
         """Validate that all required files exist."""
         missing_files = []
 
@@ -118,7 +114,7 @@ Examples:
 
         return missing_files
 
-    def run(self, args: Optional[List[str]] = None) -> int:
+    def run(self, args: list[str] | None = None) -> int:
         """Run the CLI application."""
         parser = self._create_argument_parser()
         parsed_args = parser.parse_args(args)
@@ -183,7 +179,7 @@ Examples:
             return 1
 
     def generate_font(
-        self, font_type: FontType, output_path: Optional[Path] = None
+        self, font_type: FontType, output_path: Path | None = None
     ) -> Path:
         """Generate font programmatically (for testing and API usage).
 
@@ -221,7 +217,7 @@ Examples:
         return final_output_path
 
 
-def main(args: Optional[list[str]] = None) -> int:
+def main(args: list[str] | None = None) -> int:
     """Main entry point for the CLI application."""
     cli = FontGenerationCLI()
     return cli.run(args)

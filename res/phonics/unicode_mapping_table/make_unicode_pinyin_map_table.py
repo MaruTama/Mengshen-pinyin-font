@@ -96,11 +96,10 @@ def download_table_texts():
     try:
         with urllib.request.urlopen(url=SIMPLIFIED_FILE_URL) as res:
             data = res.read().decode("utf-8")
-            file_ = open(
+            with open(
                 os.path.join(DIR_MT, SIMPLIFIED_FILE_NAME), mode="w", encoding="utf-8"
-            )
-            file_.write(data)
-            file_.close()
+            ) as file_:
+                file_.write(data)
 
     except urllib.error.HTTPError as e:
         print("in get_simplified_chinese_mapping_tables()")
@@ -113,11 +112,10 @@ def download_table_texts():
     try:
         with urllib.request.urlopen(url=TRADITIONAL_FILE_URL) as res:
             data = res.read().decode("utf-8")
-            file_ = open(
+            with open(
                 os.path.join(DIR_MT, TRADITIONAL_FILE_NAME), mode="w", encoding="utf-8"
-            )
-            file_.write(data)
-            file_.close()
+            ) as file_:
+                file_.write(data)
 
     except urllib.error.HTTPError as e:
         print("in get_traditional_chinese_mapping_tables()")
@@ -141,10 +139,10 @@ def get_simplified_chinese_mapping_tables():
     """
     # 通用规范汉字表　三行目から開始
     with open(
-        os.path.join(DIR_MT, SIMPLIFIED_FILE_NAME), mode="r", encoding="utf-8"
+        os.path.join(DIR_MT, SIMPLIFIED_FILE_NAME), encoding="utf-8"
     ) as read_file:
         # 二行分読み飛ばす
-        for i in range(2):
+        for _i in range(2):
             next(read_file)
         for line in read_file:
             str_unicode = line.rstrip("\n").split("	")[1]
@@ -159,12 +157,10 @@ def get_simplified_chinese_mapping_tables():
             pinyin_list = get_pinyin_from_txt(character)
             if pinyin_list:
                 for p in pinyin_list:
-                    str_pinyins += "{},".format(p) if p != pinyin_list[-1] else p
+                    str_pinyins += f"{p}," if p != pinyin_list[-1] else p
             else:
                 str_pinyins = "unknown"  # Fallback for characters not in pinyin.txt
-            write_file.write(
-                "U+{:X}: {}  #{}\n".format(_unicode, str_pinyins, character)
-            )
+            write_file.write(f"U+{_unicode:X}: {str_pinyins}  #{character}\n")
 
 
 # 繁体字の情報取得する
@@ -180,7 +176,7 @@ def get_traditional_chinese_mapping_tables():
     """
     # Big5-2003 二行目から開始
     with open(
-        os.path.join(DIR_MT, TRADITIONAL_FILE_NAME), mode="r", encoding="utf-8"
+        os.path.join(DIR_MT, TRADITIONAL_FILE_NAME), encoding="utf-8"
     ) as read_file:
         # 一行分読み飛ばす
         next(read_file)
@@ -198,12 +194,10 @@ def get_traditional_chinese_mapping_tables():
             pinyin_list = get_pinyin_from_txt(character)
             if pinyin_list:
                 for p in pinyin_list:
-                    str_pinyins += "{},".format(p) if p != pinyin_list[-1] else p
+                    str_pinyins += f"{p}," if p != pinyin_list[-1] else p
             else:
                 str_pinyins = "unknown"  # Fallback for characters not in pinyin.txt
-            write_file.write(
-                "U+{:X}: {}  #{}\n".format(_unicode, str_pinyins, character)
-            )
+            write_file.write(f"U+{_unicode:X}: {str_pinyins}  #{character}\n")
 
 
 # 繁体字 の漢字以外のコードを消す
@@ -215,11 +209,11 @@ def deleteWithoutHunzi4big5(unicode_table):
     # U+FE30 - U+FE4F CJK互換形(縦書き用記号グリフ)
     # U+FF00 - U+FFE5 半角・全角形(Halfwidth and Fullwidth Forms)
     for uc in unicode_table:
-        if int("00A7", 16) <= uc and uc <= int("33D5", 16):
-            _unicode_table.remove(uc)
-        elif int("E000", 16) <= uc and uc <= int("F6B0", 16):
-            _unicode_table.remove(uc)
-        elif int("FE30", 16) <= uc and uc <= int("FFE5", 16):
+        if (
+            (int("00A7", 16) <= uc and uc <= int("33D5", 16))
+            or (int("E000", 16) <= uc and uc <= int("F6B0", 16))
+            or (int("FE30", 16) <= uc and uc <= int("FFE5", 16))
+        ):
             _unicode_table.remove(uc)
 
     return _unicode_table
@@ -231,7 +225,7 @@ def marge_mapping_table():
     unicode_list_for_sort = []
 
     # 簡体字
-    with open(TGSCC_MAPPING_TABLE, mode="r", encoding="utf-8") as read_file:
+    with open(TGSCC_MAPPING_TABLE, encoding="utf-8") as read_file:
         for line in read_file:
             # "U+4ECD" -> "4ECD" -> 20173　ソートのために文字列から数値にする
             str_unicode = line.rstrip("\n").split(":")[0]
@@ -239,7 +233,7 @@ def marge_mapping_table():
             unicode_list_for_sort.append(int_unicode)
             marged_mapping_table.update({int_unicode: line})
     # 繁体字
-    with open(BIG5_MAPPING_TABLE, mode="r", encoding="utf-8") as read_file:
+    with open(BIG5_MAPPING_TABLE, encoding="utf-8") as read_file:
         for line in read_file:
             str_unicode = line.rstrip("\n").split(":")[0]
             int_unicode = int(str_unicode[2:], 16)
@@ -264,7 +258,7 @@ def overwrite_pinyin():
     header = ""
 
     with open(
-        os.path.join(DIR_OT, MERGED_MAPPING_TABLE), mode="r", encoding="utf-8"
+        os.path.join(DIR_OT, MERGED_MAPPING_TABLE), encoding="utf-8"
     ) as read_file:
         for line in read_file:
             # "U+4ECD" -> "4ECD" -> 20173　ソートのために文字列から数値にする
@@ -273,9 +267,9 @@ def overwrite_pinyin():
             unicode_list_for_sort.append(int_unicode)
             marged_mapping_table.update({int_unicode: line})
 
-    with open(OVERWRITE_MAPPING_TABLE, mode="r", encoding="utf-8") as read_file:
+    with open(OVERWRITE_MAPPING_TABLE, encoding="utf-8") as read_file:
         # 3行分読み飛ばす
-        for i in range(3):
+        for _i in range(3):
             header += read_file.readline()
         for line in read_file:
             str_unicode = line.rstrip("\n").split(":")[0]

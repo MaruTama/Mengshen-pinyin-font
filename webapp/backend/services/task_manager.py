@@ -1,19 +1,18 @@
-# -*- coding: utf-8 -*-
 """Background task execution for prepare/build with state in project.json."""
 
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
-from typing import Callable, Optional
+from datetime import UTC, datetime
 
 from ..schemas import Project, TaskKind, TaskState
 from .project_store import ProjectStore
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 class TaskManager:
@@ -34,7 +33,7 @@ class TaskManager:
         project_id: str,
         kind: TaskKind,
         **fields: object,
-    ) -> Optional[Project]:
+    ) -> Project | None:
         with self._lock:
             project = self.store.get(project_id)
             if project is None:
@@ -82,7 +81,7 @@ class TaskManager:
                     progress=1.0,
                     finished_at=_now(),
                 )
-            except Exception as e:  # noqa: BLE001 - surfaced via task state
+            except Exception as e:
                 self._update_task(
                     project_id,
                     kind,

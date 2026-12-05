@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Secure shell command execution module.
 
@@ -9,7 +8,6 @@ preventing shell injection vulnerabilities.
 from __future__ import annotations
 
 import subprocess
-from typing import List, Optional, Union
 
 
 class SecurityError(Exception):
@@ -21,7 +19,7 @@ class SecurityError(Exception):
     """
 
 
-def safe_command_execution(cmd: Union[List[str], str]) -> subprocess.CompletedProcess:
+def safe_command_execution(cmd: list[str] | str) -> subprocess.CompletedProcess:
     """
     Execute a command safely without shell injection vulnerabilities.
 
@@ -105,7 +103,7 @@ def safe_command_execution(cmd: Union[List[str], str]) -> subprocess.CompletedPr
             # Only allow specific safe python patterns
             if cmd[1] == "-c":
                 raise SecurityError("Python -c (arbitrary code execution) not allowed")
-            elif cmd[1] == "-m" and len(cmd) > 2:
+            if cmd[1] == "-m" and len(cmd) > 2:
                 # Allow specific modules only (including test modules)
                 allowed_modules = [
                     "refactored.cli.main",
@@ -165,21 +163,21 @@ def safe_command_execution(cmd: Union[List[str], str]) -> subprocess.CompletedPr
             )
         return result
     except subprocess.TimeoutExpired as e:
-        raise SecurityError(f"Command timed out: {e}")
+        raise SecurityError(f"Command timed out: {e}") from e
     except Exception as e:
-        raise SecurityError(f"Command execution failed: {e}")
+        raise SecurityError(f"Command execution failed: {e}") from e
 
 
 class ShellExecutor:
     """Shell command executor for backward compatibility."""
 
-    def __init__(self, working_directory: Optional[str] = None):
+    def __init__(self, working_directory: str | None = None):
         self.working_directory = working_directory
         self.timeout = 300  # Default timeout in seconds
         self.check_security = True  # Enable security checks by default
 
     def _safe_execute_with_timeout(
-        self, command: List[str], timeout: int
+        self, command: list[str], timeout: int
     ) -> subprocess.CompletedProcess:
         """Execute command with specific timeout."""
         # Validate command security without executing
@@ -207,11 +205,11 @@ class ShellExecutor:
             return result
         except subprocess.TimeoutExpired as e:
             # Re-raise timeout errors for test compatibility
-            raise subprocess.TimeoutExpired(e.cmd, e.timeout, e.output, e.stderr)
+            raise subprocess.TimeoutExpired(e.cmd, e.timeout, e.output, e.stderr) from e
         except Exception as e:
-            raise SecurityError(f"Command execution failed: {e}")
+            raise SecurityError(f"Command execution failed: {e}") from e
 
-    def _validate_command_security(self, cmd: List[str]) -> None:
+    def _validate_command_security(self, cmd: list[str]) -> None:
         """Validate command security without executing it."""
         # Reject string commands - they must be lists
         if isinstance(cmd, str):
@@ -284,7 +282,7 @@ class ShellExecutor:
                     raise SecurityError(
                         "Python -c (arbitrary code execution) not allowed"
                     )
-                elif cmd[1] == "-m" and len(cmd) > 2:
+                if cmd[1] == "-m" and len(cmd) > 2:
                     # Allow specific modules only (including test modules)
                     allowed_modules = [
                         "refactored.cli.main",
@@ -327,9 +325,9 @@ class ShellExecutor:
 
     def execute(
         self,
-        command: Union[str, List[str]],
-        timeout: Optional[int] = None,
-        cwd: Optional[str] = None,
+        command: str | list[str],
+        timeout: int | None = None,
+        cwd: str | None = None,
     ) -> subprocess.CompletedProcess:
         """Execute a command safely."""
         try:

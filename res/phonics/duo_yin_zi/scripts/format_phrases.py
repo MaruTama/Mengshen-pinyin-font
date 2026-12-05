@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 """phrases.txt を「字ごと」に並べ直す。
 
     python format_phrases.py [--check] [--source PATH] [--mapping PATH]
@@ -24,8 +23,8 @@
 import argparse
 import sys
 import unicodedata
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
 
 import phrase_source
 from phrase_source import Phrase, Table
@@ -59,7 +58,7 @@ _TONES = {"̄": 1, "́": 2, "̌": 3, "̀": 4}
 _NEUTRAL = 5
 
 
-def pinyin_key(reading: str) -> Tuple[str, int]:
+def pinyin_key(reading: str) -> tuple[str, int]:
     """拼音順の鍵: (声調なしの綴り, 声調)。軽声は最後。
 
     ü と ê の記号は綴りの一部として残す（lǜ ≠ lù）。
@@ -85,19 +84,19 @@ def pivot_index(phrase: Phrase, table: Table) -> int:
     return 0
 
 
-def _section_key(char: str, table: Table) -> Tuple[str, int, int]:
+def _section_key(char: str, table: Table) -> tuple[str, int, int]:
     spelling, tone = pinyin_key(table[char][phrase_source.DEFAULT_READING])
     return spelling, tone, ord(char)
 
 
-def _phrase_key(phrase: Phrase) -> Tuple[int, str]:
+def _phrase_key(phrase: Phrase) -> tuple[int, str]:
     """小見出しの中の順: 語が短い順、同じ長さなら語の文字コード順。"""
     return len(phrase.text), phrase.text
 
 
 def format_phrases(phrases: Sequence[Phrase], table: Table) -> str:
     """phrases.txt の中身（末尾は改行 1 つ）。入力の順には依らない。"""
-    sections: Dict[str, Dict[str, List[Phrase]]] = {}
+    sections: dict[str, dict[str, list[Phrase]]] = {}
     for phrase in phrases:
         i = pivot_index(phrase, table)
         char = phrase.text[i]
@@ -116,7 +115,7 @@ def format_phrases(phrases: Sequence[Phrase], table: Table) -> str:
     return "\n\n".join(blocks) + "\n"
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="整形済みでなければ 1")
     parser.add_argument("--source", type=Path, default=phrase_source.SOURCE_FILE)
@@ -132,7 +131,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except phrase_source.PhraseSourceError as error:
         errors = [str(error)]
     if errors:
-        print("Error: {} (not formatted)".format(args.source))
+        print(f"Error: {args.source} (not formatted)")
         for error in errors:
             print("  " + error)
         return 1

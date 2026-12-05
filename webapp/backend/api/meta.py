@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 """Health check and builtin font listing."""
 
 from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
@@ -17,7 +16,7 @@ from ..services.project_store import default_canvas
 
 
 @lru_cache(maxsize=8)
-def _family_info(path: str) -> tuple[Optional[str], bool]:
+def _family_info(path: str) -> tuple[str | None, bool]:
     """(family name, whether the font can render that whole name)."""
     from ..services.font_inspector import name_is_renderable
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Custom pinyin letter glyphs: lookup, composition and status per project.
 
 A pinyin font often lacks some letters real readings need (ê-family, m̄,
@@ -13,7 +12,7 @@ from __future__ import annotations
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Protocol, Tuple
+from typing import Any, Protocol
 
 from src.refactored.utils import bundled_glyphs
 from src.refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
@@ -25,7 +24,7 @@ from .glyph_composer import Composition, CompositionError, Glyph
 # Letter -> (base letter, mark source letter, flip_y) prefilled in the UI.
 # ê has no circumflex source in fonts lacking it: a vertically mirrored
 # caron (from ě) serves as the circumflex.
-DEFAULT_RECIPES: Dict[str, Tuple[str, str, bool]] = {
+DEFAULT_RECIPES: dict[str, tuple[str, str, bool]] = {
     "ê": ("e", "ě", True),  # ê  = e + mirrored caron of ě
     "ê̄": ("ê", "ē", False),  # ê̄ = ê + macron of ē
     "ế": ("ê", "é", False),  # ế  = ê + acute of é
@@ -40,7 +39,7 @@ DEFAULT_RECIPES: Dict[str, Tuple[str, str, bool]] = {
 }
 
 # simplified ASCII name (e.g. "eh1") -> letter; "v" resolves to plain v
-LETTER_BY_NAME: Dict[str, str] = {
+LETTER_BY_NAME: dict[str, str] = {
     name: letter for letter, name in PINYIN_TONE_TO_NUMERIC.items()
 }
 
@@ -52,18 +51,18 @@ class FontOutlines(Protocol):
     glyph_set: Any
     upem: int
 
-    def glyph_name(self, char: str) -> Optional[str]: ...
+    def glyph_name(self, char: str) -> str | None: ...
 
     def advance_width(self, glyph_name: str) -> float: ...
 
 
-def font_has(outlines: Optional[FontOutlines], letter: str) -> bool:
+def font_has(outlines: FontOutlines | None, letter: str) -> bool:
     if outlines is None or len(letter) != 1:
         return False
     return outlines.glyph_name(letter) is not None
 
 
-def font_glyph(outlines: FontOutlines, letter: str) -> Optional[Glyph]:
+def font_glyph(outlines: FontOutlines, letter: str) -> Glyph | None:
     """The font's glyph for a letter as an otfcc-format glyph.
 
     Components are decomposed and cubic (CFF) outlines converted to
@@ -88,7 +87,7 @@ def font_glyph(outlines: FontOutlines, letter: str) -> Optional[Glyph]:
         recorder.replay(Cu2QuPen(tt_pen, max_err=1.0, reverse_direction=True))
     glyph = tt_pen.glyph()
 
-    contours: List[List[Dict[str, Any]]] = []
+    contours: list[list[dict[str, Any]]] = []
     if glyph.numberOfContours > 0:
         # GlyphCoordinates iterates through __getitem__, which ty does not model.
         coordinates = list(glyph.coordinates)  # ty: ignore[invalid-argument-type]
@@ -97,8 +96,8 @@ def font_glyph(outlines: FontOutlines, letter: str) -> Optional[Glyph]:
             contours.append(
                 [
                     {
-                        "x": int(round(coordinates[i][0])),
-                        "y": int(round(coordinates[i][1])),
+                        "x": round(coordinates[i][0]),
+                        "y": round(coordinates[i][1]),
                         "on": bool(glyph.flags[i] & 1),
                     }
                     for i in range(start, end + 1)
@@ -108,7 +107,7 @@ def font_glyph(outlines: FontOutlines, letter: str) -> Optional[Glyph]:
     return {"advanceWidth": outlines.advance_width(glyph_name), "contours": contours}
 
 
-def active_custom_glyphs(project: Optional[Project]) -> Dict[str, CustomGlyph]:
+def active_custom_glyphs(project: Project | None) -> dict[str, CustomGlyph]:
     """Custom glyphs composed from the currently selected pinyin font."""
     if project is None or project.pinyin_font is None:
         return {}
@@ -123,7 +122,7 @@ def active_custom_glyphs(project: Optional[Project]) -> Dict[str, CustomGlyph]:
 @lru_cache(maxsize=16)
 def _bundled_for(
     path: str, sha256: str, bundle_dir: str
-) -> Tuple[Dict[str, Glyph], Dict[str, Glyph]]:
+) -> tuple[dict[str, Glyph], dict[str, Glyph]]:
     """(fill glyphs, override glyphs) of the bundle for the font."""
     del sha256  # cache key only: a replaced file at the same path reloads
     return (
@@ -132,7 +131,7 @@ def _bundled_for(
     )
 
 
-def _bundle(project: Optional[Project]) -> Tuple[Dict[str, Glyph], Dict[str, Glyph]]:
+def _bundle(project: Project | None) -> tuple[dict[str, Glyph], dict[str, Glyph]]:
     if project is None or project.pinyin_font is None:
         return {}, {}
     return _bundled_for(
@@ -142,7 +141,7 @@ def _bundle(project: Optional[Project]) -> Tuple[Dict[str, Glyph], Dict[str, Gly
     )
 
 
-def bundled_letter_glyphs(project: Optional[Project]) -> Dict[str, Glyph]:
+def bundled_letter_glyphs(project: Project | None) -> dict[str, Glyph]:
     """Letter -> glyph shipped for the selected pinyin font (builtin fonts).
 
     Bundled fill glyphs plus overrides (letters the font has but whose
@@ -154,21 +153,21 @@ def bundled_letter_glyphs(project: Optional[Project]) -> Dict[str, Glyph]:
     return {**fills, **overrides}
 
 
-def bundled_override_glyphs(project: Optional[Project]) -> Dict[str, Glyph]:
+def bundled_override_glyphs(project: Project | None) -> dict[str, Glyph]:
     """Letter -> bundled glyph replacing the selected pinyin font's own one."""
     return _bundle(project)[1]
 
 
 def font_provides(
-    project: Optional[Project], outlines: Optional[FontOutlines], letter: str
+    project: Project | None, outlines: FontOutlines | None, letter: str
 ) -> bool:
     """The pinyin font as shipped has the letter (own glyph or bundled)."""
     return font_has(outlines, letter) or letter in bundled_letter_glyphs(project)
 
 
 def custom_glyphs_in_use(
-    project: Optional[Project], outlines: Optional[FontOutlines]
-) -> Dict[str, CustomGlyph]:
+    project: Project | None, outlines: FontOutlines | None
+) -> dict[str, CustomGlyph]:
     """Active custom glyphs for letters the pinyin font (+ bundle) lacks."""
     return {
         name: custom
@@ -178,13 +177,13 @@ def custom_glyphs_in_use(
 
 
 def extra_letter_glyphs(
-    project: Optional[Project], outlines: Optional[FontOutlines]
-) -> Dict[str, Tuple[str, Glyph, str]]:
+    project: Project | None, outlines: FontOutlines | None
+) -> dict[str, tuple[str, Glyph, str]]:
     """ASCII name -> (letter, glyph, "bundled"|"custom") for letters not in
     the font's cmap or replacing the font's own glyph (bundled overrides):
     what build and preview add on top of the font. These take precedence
     over the font's glyphs."""
-    extra: Dict[str, Tuple[str, Glyph, str]] = {}
+    extra: dict[str, tuple[str, Glyph, str]] = {}
     overrides = bundled_override_glyphs(project)
     for letter, glyph in bundled_letter_glyphs(project).items():
         if letter in overrides or not font_has(outlines, letter):
@@ -195,8 +194,8 @@ def extra_letter_glyphs(
 
 
 def lookup_glyph(
-    project: Optional[Project], outlines: FontOutlines, letter: str
-) -> Optional[Glyph]:
+    project: Project | None, outlines: FontOutlines, letter: str
+) -> Glyph | None:
     """Bundled override, else the font glyph for the letter, else a bundled
     one, else an active custom one (= what the built font shows)."""
     letter = unicodedata.normalize("NFC", letter)
@@ -216,7 +215,7 @@ def lookup_glyph(
 
 
 def available_letters(
-    project: Optional[Project], outlines: Optional[FontOutlines]
+    project: Project | None, outlines: FontOutlines | None
 ) -> set[str]:
     """Pinyin letters that have a glyph (in the font, bundled or custom)."""
     letters = {
@@ -228,7 +227,7 @@ def available_letters(
 
 
 def compose_letter(
-    project: Optional[Project], outlines: FontOutlines, recipe: CustomGlyphRecipe
+    project: Project | None, outlines: FontOutlines, recipe: CustomGlyphRecipe
 ) -> Composition:
     """Compose a glyph per the recipe from the project's pinyin glyphs."""
     base = lookup_glyph(project, outlines, recipe.base)
@@ -261,7 +260,7 @@ def compose_letter(
     )
 
 
-def default_recipe(letter: str) -> Optional[CustomGlyphRecipe]:
+def default_recipe(letter: str) -> CustomGlyphRecipe | None:
     defaults = DEFAULT_RECIPES.get(letter)
     if defaults is None:
         return None
@@ -270,8 +269,8 @@ def default_recipe(letter: str) -> Optional[CustomGlyphRecipe]:
 
 
 def letter_row(
-    project: Project, outlines: Optional[FontOutlines], letter: str
-) -> Dict[str, Any]:
+    project: Project, outlines: FontOutlines | None, letter: str
+) -> dict[str, Any]:
     """Status of one pinyin letter: in font / bundled / custom / missing."""
     name = PINYIN_TONE_TO_NUMERIC[letter]
     stored = project.glyph_overrides.custom_glyphs.get(name)
@@ -297,5 +296,5 @@ def letter_row(
     }
 
 
-def letter_rows(project: Project, outlines: Optional[FontOutlines]) -> List[dict]:
+def letter_rows(project: Project, outlines: FontOutlines | None) -> list[dict]:
     return [letter_row(project, outlines, letter) for letter in PINYIN_TONE_TO_NUMERIC]

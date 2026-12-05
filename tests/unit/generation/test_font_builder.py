@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Tests for FontBuilder.
 
@@ -7,7 +6,7 @@ dependency injection, template loading, and font generation orchestration.
 """
 
 from pathlib import Path
-from typing import Dict, cast
+from typing import cast
 from unittest.mock import Mock, mock_open, patch
 
 import pytest
@@ -245,7 +244,7 @@ class TestFontBuilder:
             "cmap": {"20013": "cid00001"},
             "head": {"fontRevision": 1.0},
         }
-        mock_glyf_data: Dict[str, GlyphData] = {"cid00001": {"advanceWidth": 1000}}
+        mock_glyf_data: dict[str, GlyphData] = {"cid00001": {"advanceWidth": 1000}}
 
         # Create mock managers
         mock_glyph_manager = Mock()

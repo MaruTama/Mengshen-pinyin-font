@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Bundled (pre-composed) pinyin letter glyphs for builtin pinyin fonts."""
 
 from __future__ import annotations
@@ -132,7 +131,7 @@ class TestRealBundles:
     """The bundles shipped in res/fonts/custom_pinyin_glyphs."""
 
     @pytest.mark.parametrize(
-        "style,letters",
+        ("style", "letters"),
         [
             ("han_serif", {"ê̄", "ê̌", "m̄", "m̀"}),
             (
@@ -160,7 +159,7 @@ class TestRealBundles:
             assert len(glyph["contours"]) >= 2, letter
 
     @pytest.mark.parametrize(
-        "style,letters",
+        ("style", "letters"),
         [
             # mplus: every a-family glyph is double-story -> ɑ (+ tone mark)
             ("han_serif", {"a", "ā", "á", "ǎ", "à"}),

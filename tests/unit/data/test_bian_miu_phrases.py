@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Words where 便 reads pián and 缪 / 繆 reads miù (both default elsewhere).
 
 便 defaults to biàn and 缪 / 繆 default to móu, so these words need phrases.txt

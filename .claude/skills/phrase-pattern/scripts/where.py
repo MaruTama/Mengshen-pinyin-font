@@ -27,7 +27,6 @@ import sys
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 PHRASE_DIR = Path("res/phonics/duo_yin_zi")
 SOURCE_FILE = PHRASE_DIR / "phrases.txt"
@@ -35,8 +34,8 @@ PHRASE_SOURCE_MODULE = PHRASE_DIR / "scripts" / "phrase_source.py"
 MAPPING_FILE = Path("outputs/merged-mapping-table.txt")
 OUTPUT_SINGLE_FILE = Path("outputs/duoyinzi_single.txt")
 
-Mapping = Dict[str, List[str]]
-Table = Dict[str, str]
+Mapping = dict[str, list[str]]
+Table = dict[str, str]
 
 
 @dataclass
@@ -44,21 +43,21 @@ class Result:
     phrase: str
     reading: str
     count: int = 0
-    positions: List[int] = field(default_factory=list)
+    positions: list[int] = field(default_factory=list)
     expected: str = ""
-    target_char: Optional[str] = None
-    order: Optional[int] = None
-    pattern: Optional[str] = None
-    details: List[Tuple[int, str, str, str]] = field(default_factory=list)
-    warnings: List[str] = field(default_factory=list)
-    error: Optional[str] = None
+    target_char: str | None = None
+    order: int | None = None
+    pattern: str | None = None
+    details: list[tuple[int, str, str, str]] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    error: str | None = None
 
 
 @dataclass
 class Data:
     mapping: Mapping
-    tables: Dict[str, Table]
-    outputs_one: List[Tuple[int, str, str, List[str]]]
+    tables: dict[str, Table]
+    outputs_one: list[tuple[int, str, str, list[str]]]
 
 
 def load_mapping(path: Path) -> Mapping:
@@ -72,12 +71,13 @@ def load_mapping(path: Path) -> Mapping:
     return mapping
 
 
-def load_tables(root: Path) -> Dict[str, Table]:
+def load_tables(root: Path) -> dict[str, Table]:
     """phrases.txt を、生成と同じ規則で 1 字置換・複数字置換・重なり語句の表に分ける。"""
     spec = importlib.util.spec_from_file_location(
         "phrase_source", root / PHRASE_SOURCE_MODULE
     )
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     ps = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ps)
     phrases = ps.load_phrases(root / SOURCE_FILE)
@@ -93,7 +93,7 @@ def load_tables(root: Path) -> Dict[str, Table]:
     }
 
 
-def load_outputs_one(path: Path) -> List[Tuple[int, str, str, List[str]]]:
+def load_outputs_one(path: Path) -> list[tuple[int, str, str, list[str]]]:
     """`2, 占, zhān, [~卜|~领]` の行を (order, 字, 読み, [パターン]) にする。"""
     rows = []
     if not path.exists():
@@ -139,7 +139,7 @@ def classify(phrase: str, reading: str, mapping: Mapping) -> Result:
     return result
 
 
-def _compare(result: Result, syllables: List[str], mapping: Mapping) -> None:
+def _compare(result: Result, syllables: list[str], mapping: Mapping) -> None:
     """字の位置ごとに既定の読みと比べ、数と警告を result に入れる。"""
     for i, char in enumerate(result.phrase):
         syllable = syllables[i]
@@ -160,7 +160,7 @@ def _compare(result: Result, syllables: List[str], mapping: Mapping) -> None:
             result.positions.append(i)
 
 
-def _decide(result: Result, syllables: List[str], mapping: Mapping) -> None:
+def _decide(result: Result, syllables: list[str], mapping: Mapping) -> None:
     """数から入るべき表（と 字・order・パターン）を決める。"""
     phrase = result.phrase
     if result.count >= 2:
@@ -182,7 +182,7 @@ def _decide(result: Result, syllables: List[str], mapping: Mapping) -> None:
     result.pattern = phrase[:pos] + "~" + phrase[pos + 1 :]
 
 
-def related(phrase: str, tables: Dict[str, Table]) -> List[Tuple[str, str, str]]:
+def related(phrase: str, tables: dict[str, Table]) -> list[tuple[str, str, str]]:
     """含み合う語句を (相手, 表, 種類) で返す。同じ語句は含めない。
 
     種類: "contained" = 相手が phrase の一部、"container" = 相手が phrase を含む。
@@ -199,14 +199,14 @@ def related(phrase: str, tables: Dict[str, Table]) -> List[Tuple[str, str, str]]
     return found
 
 
-def current_tables(phrase: str, tables: Dict[str, Table]) -> List[str]:
+def current_tables(phrase: str, tables: dict[str, Table]) -> list[str]:
     return [name for name, table in tables.items() if phrase in table]
 
 
-Row = Tuple[int, str, str, List[str]]
+Row = tuple[int, str, str, list[str]]
 
 
-def find_in_outputs(result: Result, data: Data) -> List[Row]:
+def find_in_outputs(result: Result, data: Data) -> list[Row]:
     """outputs/duoyinzi_single.txt で、この語句（と読み）になる行を探す。
 
     パターンの ~ を行の字に置き換えた形が語句と同じで、行の読みが語句のその位置の
@@ -231,7 +231,7 @@ def format_row(row: Row) -> str:
 
 
 def check_outputs(
-    result: Result, data: Data, problems: List[str], counts: Dict[str, int]
+    result: Result, data: Data, problems: list[str], counts: dict[str, int]
 ) -> None:
     """single の語句が outputs に出ているか。1 個の語句は必ず出る。"""
     rows = find_in_outputs(result, data)
@@ -248,9 +248,9 @@ def check_outputs(
             counts["zero_moved"] += 1
 
 
-def verify(data: Data) -> Tuple[List[str], Dict[str, int]]:
+def verify(data: Data) -> tuple[list[str], dict[str, int]]:
     """本体の語句表の全語句で、今ある表と入るべき表を比べる。"""
-    problems: List[str] = []
+    problems: list[str] = []
     counts = {name: len(table) for name, table in data.tables.items()}
     for key in ("replace0", "replace1", "zero_present", "zero_absent", "zero_moved"):
         counts[key] = 0
@@ -279,7 +279,7 @@ def verify(data: Data) -> Tuple[List[str], Dict[str, int]]:
     return problems, counts
 
 
-def parse_spec(spec: str, tables: Dict[str, Table]) -> Tuple[str, Optional[str]]:
+def parse_spec(spec: str, tables: dict[str, Table]) -> tuple[str, str | None]:
     spec = unicodedata.normalize("NFC", spec)
     if ": " in spec:
         phrase, reading = spec.split(": ", 1)
@@ -290,7 +290,7 @@ def parse_spec(spec: str, tables: Dict[str, Table]) -> Tuple[str, Optional[str]]
     return spec, None
 
 
-def print_expected(result: Result, now: List[str]) -> None:
+def print_expected(result: Result, now: list[str]) -> None:
     if "overlap" in now:
         print(
             "  入るべき表: 重なり語句（ほかの語句と含み合って読みが食い違う、または含む語句にだけ必要な置き換えがある）"
@@ -311,7 +311,7 @@ def print_expected(result: Result, now: List[str]) -> None:
         )
 
 
-def print_related(phrase: str, tables: Dict[str, Table]) -> None:
+def print_related(phrase: str, tables: dict[str, Table]) -> None:
     others = related(phrase, tables)
     if not others:
         print("  含み合う語句: なし")
@@ -325,7 +325,7 @@ def print_related(phrase: str, tables: Dict[str, Table]) -> None:
     )
 
 
-def print_outputs(result: Result, data: Data, now: List[str]) -> None:
+def print_outputs(result: Result, data: Data, now: list[str]) -> None:
     rows = find_in_outputs(result, data)
     for row in rows:
         print(f"  outputs/duoyinzi_single.txt: {format_row(row)}")
@@ -340,7 +340,7 @@ def print_outputs(result: Result, data: Data, now: List[str]) -> None:
         print("  outputs/duoyinzi_single.txt: この語句の行が無い（表にないか再生成前）")
 
 
-def is_misplaced(result: Result, now: List[str]) -> bool:
+def is_misplaced(result: Result, now: list[str]) -> bool:
     if not now or "overlap" in now:
         return False
     return not (
@@ -380,7 +380,7 @@ def report(spec: str, data: Data) -> int:
     return status
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("specs", nargs="*", help="語句、または '語句: 読み/読み'")
     parser.add_argument(

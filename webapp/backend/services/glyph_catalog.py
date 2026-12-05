@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Glyph index and thumbnail SVGs for the glyph browser screen.
 
 The index is built once per font selection from the TTFs via fonttools and
@@ -12,7 +11,6 @@ import hashlib
 import json
 import threading
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from src.refactored.scripts.retrieve_latin_alphabet import ALPHABET
 
@@ -33,8 +31,8 @@ _INDEX_VERSION = "v8"
 _PINYIN_ALPHABET = frozenset(ALPHABET)
 
 _index_lock = threading.Lock()
-_index_cache: Dict[str, tuple[str, List[dict]]] = {}
-_standard_tables_cache: Optional[Dict[str, frozenset[int]]] = None
+_index_cache: dict[str, tuple[str, list[dict]]] = {}
+_standard_tables_cache: dict[str, frozenset[int]] | None = None
 
 STANDARD_TABLE_LABELS = {
     "tgscc": "通用规范汉字表",
@@ -56,7 +54,7 @@ def _is_cjk(codepoint: int) -> bool:
     return any(start <= codepoint <= end for start, end in _CJK_RANGES)
 
 
-def standard_tables() -> Dict[str, frozenset[int]]:
+def standard_tables() -> dict[str, frozenset[int]]:
     """Per-table codepoint sets parsed from res/download_unicode_tables/."""
     global _standard_tables_cache
     if _standard_tables_cache is not None:
@@ -105,7 +103,7 @@ def allowed_hanzi() -> frozenset[int]:
     return tables["tgscc"] | tables["big5"] | tables["joyo"]
 
 
-def tables_for(codepoints: List[int]) -> List[str]:
+def tables_for(codepoints: list[int]) -> list[str]:
     """Which standard tables the glyph's codepoints belong to."""
     return [
         name
@@ -114,7 +112,7 @@ def tables_for(codepoints: List[int]) -> List[str]:
     ]
 
 
-def _table_lines(path: Path) -> List[str]:
+def _table_lines(path: Path) -> list[str]:
     if not path.exists():
         return []
     return [
@@ -124,7 +122,7 @@ def _table_lines(path: Path) -> List[str]:
     ]
 
 
-def _categorize(name: str, char: Optional[str]) -> str:
+def _categorize(name: str, char: str | None) -> str:
     if name.startswith("py_"):
         return "pinyin_alphabet"
     if char is not None and _is_cjk(ord(char)):
@@ -132,7 +130,7 @@ def _categorize(name: str, char: Optional[str]) -> str:
     return "other"
 
 
-def _built_output_path(project: Project) -> Optional[Path]:
+def _built_output_path(project: Project) -> Path | None:
     """Path of the built TTF, only when it reflects the current settings."""
     build = project.tasks.get("build")
     if build is None or build.status != "done":
@@ -143,7 +141,7 @@ def _built_output_path(project: Project) -> Optional[Path]:
     return path if path.exists() else None
 
 
-def _pronunciation_entries(project: Project) -> List[dict]:
+def _pronunciation_entries(project: Project) -> list[dict]:
     """Generated pinyin-composed glyphs (<hanzi>.ssNN) from the built font.
 
     Pronunciation glyphs do not exist in the source fonts — the build
@@ -156,12 +154,12 @@ def _pronunciation_entries(project: Project) -> List[dict]:
         return []
 
     outlines = _FontOutlines(str(output_path), f"out:{output_path.stat().st_mtime}")
-    reverse_cmap: Dict[str, List[int]] = {}
+    reverse_cmap: dict[str, list[int]] = {}
     for codepoint, glyph_name in outlines.cmap.items():
         reverse_cmap.setdefault(glyph_name, []).append(codepoint)
 
     allowed = allowed_hanzi()
-    entries: List[dict] = []
+    entries: list[dict] = []
     for glyph_name in outlines.font.getGlyphOrder():
         base_name, sep, variant = glyph_name.partition(".ss")
         if not sep or not variant.isdigit():
@@ -203,7 +201,7 @@ def _pronunciation_entries(project: Project) -> List[dict]:
     return entries
 
 
-def custom_entries(project: Project) -> List[dict]:
+def custom_entries(project: Project) -> list[dict]:
     """Bundled / custom (composed) pinyin letters filling gaps in the font.
 
     Named like the glyphs they become in the built font (py_alphabet_*).
@@ -227,12 +225,12 @@ def custom_entries(project: Project) -> List[dict]:
     ]
 
 
-def _build_index(project: Project) -> List[dict]:
+def _build_index(project: Project) -> list[dict]:
     # Keyed by glyph name. Base and pinyin fonts often share latin glyph
     # names ("a", "amacron", ...); the pinyin font must own the pinyin
     # letters so they render in the pinyin typeface and are categorized
     # as pinyin_alphabet rather than being shadowed by the base font.
-    by_name: Dict[str, dict] = {}
+    by_name: dict[str, dict] = {}
     allowed = allowed_hanzi()
     # Pinyin letters whose font glyph is replaced by a bundled override
     # (e.g. single-story a): listed via custom_entries instead
@@ -245,7 +243,7 @@ def _build_index(project: Project) -> List[dict]:
         if font_ref is None:
             continue
         outlines = _FontOutlines(font_ref.path, font_ref.sha256)
-        reverse_cmap: Dict[str, List[int]] = {}
+        reverse_cmap: dict[str, list[int]] = {}
         for codepoint, glyph_name in outlines.cmap.items():
             reverse_cmap.setdefault(glyph_name, []).append(codepoint)
 
@@ -266,7 +264,7 @@ def _build_index(project: Project) -> List[dict]:
                 category = "pinyin_alphabet"
 
             existing = by_name.get(glyph_name)
-            if existing is not None:
+            if existing is not None:  # noqa: SIM102 (the comment explains the inner test)
                 # Only the pinyin font's own pinyin letters may override an
                 # already-seen (base-font) glyph of the same name
                 if not (is_pinyin_letter and existing["category"] != "pinyin_alphabet"):
@@ -310,7 +308,7 @@ def _fonts_key(project: Project) -> str:
     return f"{_INDEX_VERSION}:{base}:{pinyin}:{overrides}:{customs}:{output}"
 
 
-def get_index(store: ProjectStore, project: Project) -> List[dict]:
+def get_index(store: ProjectStore, project: Project) -> list[dict]:
     """Load (or build) the glyph index for the project."""
     key = _fonts_key(project)
     with _index_lock:
@@ -336,7 +334,7 @@ def get_index(store: ProjectStore, project: Project) -> List[dict]:
 
 
 def search(
-    entries: List[dict],
+    entries: list[dict],
     query: str = "",
     category: str = "",
     page: int = 1,
@@ -368,14 +366,14 @@ def search(
     }
 
 
-def find_glyph(entries: List[dict], name: str) -> Optional[dict]:
+def find_glyph(entries: list[dict], name: str) -> dict | None:
     for entry in entries:
         if entry["name"] == name:
             return entry
     return None
 
 
-def ivs_sequences(readings: List[str]) -> List[dict]:
+def ivs_sequences(readings: list[str]) -> list[dict]:
     """IVS selectors the build assigns to a hanzi with these readings.
 
     Mirrors FontBuilder._add_cmap_uvs: every hanzi with pinyin gets
@@ -408,7 +406,7 @@ def ivs_sequences(readings: List[str]) -> List[dict]:
     return sequences
 
 
-def ivs_index(store: ProjectStore, project: Project) -> List[dict]:
+def ivs_index(store: ProjectStore, project: Project) -> list[dict]:
     """Planned cmap_uvs rows for every hanzi in the project's base font."""
     from .preview_composer import get_pronunciations
 
@@ -431,7 +429,7 @@ def ivs_index(store: ProjectStore, project: Project) -> List[dict]:
 
 
 def search_ivs(
-    rows: List[dict],
+    rows: list[dict],
     query: str = "",
     homographs_only: bool = False,
     page: int = 1,
@@ -459,7 +457,7 @@ def search_ivs(
     }
 
 
-def _custom_thumbnail_svg(project: Project, entry: dict) -> Optional[str]:
+def _custom_thumbnail_svg(project: Project, entry: dict) -> str | None:
     if project.pinyin_font is None:
         return None
     outlines = _FontOutlines(project.pinyin_font.path, project.pinyin_font.sha256)
@@ -479,7 +477,7 @@ def _custom_thumbnail_svg(project: Project, entry: dict) -> Optional[str]:
     )
 
 
-def thumbnail_svg(project: Project, entry: dict) -> Optional[str]:
+def thumbnail_svg(project: Project, entry: dict) -> str | None:
     if entry["font"] in ("custom", "bundled"):
         return _custom_thumbnail_svg(project, entry)
     if entry["font"] == "output":

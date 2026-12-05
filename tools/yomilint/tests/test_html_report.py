@@ -70,7 +70,8 @@ def test_the_summary_counts_each_check(project, capsys):
     built = project(plan=FontPlan(with_rclt=False, with_aalt=False))
     code, out = html_of(built, capsys)
     assert code == 1
-    assert "context/phrase" in out and "select/aalt-covers-readings" in out
+    assert "context/phrase" in out
+    assert "select/aalt-covers-readings" in out
     assert re.search(r"<td>context/phrase</td><td>1</td>", out)
 
 
@@ -83,15 +84,18 @@ def test_a_phrase_that_fails_shows_what_it_should_and_does_read(project, capsys)
     assert ["diff" in c for c in expected] == [True, False]
     assert ["diff" in c for c in actual] == [True, False]
     # Not by colour alone: the readings are written.
-    assert "zhuó" in out and "zhe" in out
-    assert "<path" in out and "<use" in out
+    assert "zhuó" in out
+    assert "zhe" in out
+    assert "<path" in out
+    assert "<use" in out
 
 
 def test_the_same_glyph_is_defined_once(project, capsys):
     built = project(plan=FontPlan(with_rclt=False))
     _, out = html_of(built, capsys)
     ids = re.findall(r'<path id="([^"]+)"', out)
-    assert ids and len(ids) == len(set(ids))
+    assert ids
+    assert len(ids) == len(set(ids))
     # 手 is drawn in both rows through one definition.
     uses = re.findall(r'<use href="#([^"]+)"', out)
     assert len(uses) > len(set(uses))
@@ -116,7 +120,8 @@ def test_the_page_is_well_formed(project, capsys):
     parser = Balanced()
     parser.feed(out)
     parser.close()
-    assert parser.errors == [] and parser.stack == []
+    assert parser.errors == []
+    assert parser.stack == []
 
 
 def test_the_page_fetches_nothing(project, capsys):
@@ -137,7 +142,8 @@ def test_the_page_follows_the_colour_scheme_and_fits_a_phone(project, capsys):
 def test_a_phrase_from_the_dictionary_is_escaped(project, capsys):
     built = project(phrases=["<script>alert(1)</script>: a/b"])
     _, out = html_of(built, capsys)
-    assert "<script>" not in out and "alert(1)</script>" not in out
+    assert "<script>" not in out
+    assert "alert(1)</script>" not in out
     assert "&lt;script&gt;" in out
 
 
@@ -148,7 +154,8 @@ def test_the_font_path_is_escaped(project, tmp_path, capsys):
     code = main(["check", str(odd), "--spec", str(built.spec), "--format", "html"])
     out = capsys.readouterr().out
     assert code == 0
-    assert "a<b>" not in out and "a&lt;b&gt;&amp;c.ttf" in out
+    assert "a<b>" not in out
+    assert "a&lt;b&gt;&amp;c.ttf" in out
 
 
 def test_a_glyph_name_is_escaped(project, capsys):
@@ -171,7 +178,8 @@ def test_a_font_that_cannot_draw_still_gets_the_words(project, capsys, monkeypat
     monkeypatch.setattr(FontUnderTest, "glyph_path", lambda self, name: None)
     _, out = html_of(built, capsys)
     assert "<path" not in out
-    assert "zhuó" in out and "zhe" in out
+    assert "zhuó" in out
+    assert "zhe" in out
     assert ["diff" in c for c in cells(out, "expected")] == [True, False]
 
 
@@ -307,7 +315,8 @@ def test_a_cff_font_is_drawn_too(project, capsys):
     to_cff(built.font)
     from fontTools.ttLib import TTFont
 
-    assert "CFF " in TTFont(str(built.font)) and "glyf" not in TTFont(str(built.font))
+    assert "CFF " in TTFont(str(built.font))
+    assert "glyf" not in TTFont(str(built.font))
     code = main(
         ["check", str(built.font), "--spec", str(built.spec), "--format", "html"]
     )
@@ -317,4 +326,5 @@ def test_a_cff_font_is_drawn_too(project, capsys):
     assert ["diff" in c for c in cells(out, "expected")] == [True, False]
     assert ["diff" in c for c in cells(out, "actual")] == [True, False]
     paths = re.findall(r'<path id="g\d+" d="([^"]*)"', out)
-    assert paths and all("M" in d for d in paths)
+    assert paths
+    assert all("M" in d for d in paths)

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 from .checks import Context
 from .font import FontUnderTest
@@ -17,7 +16,7 @@ from .runner import build_context
 from .spec import load_spec
 
 # What the glyphs of a text show, one reading (None: none) per glyph.
-Readings = Tuple[Optional[str], ...]
+Readings = tuple[str | None, ...]
 
 
 @dataclass(frozen=True)
@@ -36,9 +35,9 @@ class PhraseChange:
     phrase met its expected readings before and after."""
 
     text: str
-    expected: List[str]
-    old: Optional[Readings]
-    new: Optional[Readings]
+    expected: list[str]
+    old: Readings | None
+    new: Readings | None
     kind: str
 
 
@@ -46,11 +45,11 @@ class PhraseChange:
 class GlyphChange:
     old_count: int
     new_count: int
-    added: List[str]
-    removed: List[str]
+    added: list[str]
+    removed: list[str]
     # GSUB lookups; None for a font without GSUB.
-    old_lookups: Optional[int]
-    new_lookups: Optional[int]
+    old_lookups: int | None
+    new_lookups: int | None
 
     def lookups_changed(self) -> bool:
         return self.old_lookups != self.new_lookups
@@ -61,10 +60,10 @@ class GlyphChange:
 
 @dataclass
 class FontDiff:
-    added_chars: List[str]
-    removed_chars: List[str]
-    changed_readings: List[ReadingChange]
-    phrases: List[PhraseChange]
+    added_chars: list[str]
+    removed_chars: list[str]
+    changed_readings: list[ReadingChange]
+    phrases: list[PhraseChange]
     glyphs: GlyphChange = field(
         default_factory=lambda: GlyphChange(0, 0, [], [], None, None)
     )
@@ -79,7 +78,7 @@ class FontDiff:
         )
 
 
-def _lookup_count(font: FontUnderTest) -> Optional[int]:
+def _lookup_count(font: FontUnderTest) -> int | None:
     if "GSUB" not in font.tt:
         return None
     lookups = font.tt["GSUB"].table.LookupList
@@ -91,7 +90,7 @@ class _Reader:
 
     def __init__(self, context: Context) -> None:
         self.context = context
-        self._memo: Dict[str, Optional[str]] = {}
+        self._memo: dict[str, str | None] = {}
 
     def _shown(self, text: str) -> Readings:
         glyphs = self.context.font.shape(text)
@@ -104,19 +103,19 @@ class _Reader:
         """The readings `char` shows set by itself, as the shaper gives them."""
         return self._shown(char)
 
-    def phrase(self, text: str) -> Optional[Readings]:
+    def phrase(self, text: str) -> Readings | None:
         if any(self.context.font.glyph_for(char) is None for char in text):
             return None
         return self._shown(text)
 
 
-def _kind(expected: List[str], old: Optional[Readings], new: Optional[Readings]) -> str:
+def _kind(expected: list[str], old: Readings | None, new: Readings | None) -> str:
     before = old is not None and list(old) == expected
     after = new is not None and list(new) == expected
     return f"{'pass' if before else 'fail'}->{'pass' if after else 'fail'}"
 
 
-def _readings(old: _Reader, new: _Reader) -> List[ReadingChange]:
+def _readings(old: _Reader, new: _Reader) -> list[ReadingChange]:
     common = sorted(set(old.context.font.cmap) & set(new.context.font.cmap))
     changed = []
     for code in common:
@@ -127,7 +126,7 @@ def _readings(old: _Reader, new: _Reader) -> List[ReadingChange]:
     return changed
 
 
-def _phrases(old: _Reader, new: _Reader) -> List[PhraseChange]:
+def _phrases(old: _Reader, new: _Reader) -> list[PhraseChange]:
     changed = []
     for item in new.context.phrases:
         expected = [new.context.profile.normalize(r) for r in item.readings]

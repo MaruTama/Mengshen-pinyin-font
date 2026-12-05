@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Bundled pinyin letter glyphs for the builtin pinyin (latin) fonts.
 
 Some pinyin letters real readings need have no glyph in the builtin latin
@@ -31,15 +30,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Dict, Mapping, Optional, Union
+from typing import Any
 
 from ..config.paths import FONTS_DIR
 
 BUNDLED_GLYPHS_DIR = FONTS_DIR / "custom_pinyin_glyphs"
 
-Glyph = Dict[str, Any]
-PathLike = Union[str, Path]
+Glyph = dict[str, Any]
+PathLike = str | Path
 
 
 def file_sha256(path: PathLike) -> str:
@@ -51,8 +51,8 @@ def file_sha256(path: PathLike) -> str:
 
 
 def load_bundle_for_font(
-    font_path: PathLike, bundle_dir: Optional[Path] = None
-) -> Optional[Dict[str, Any]]:
+    font_path: PathLike, bundle_dir: Path | None = None
+) -> dict[str, Any] | None:
     """The bundle composed from this exact font file, if any."""
     directory = Path(bundle_dir) if bundle_dir is not None else BUNDLED_GLYPHS_DIR
     if not directory.is_dir() or not Path(font_path).is_file():
@@ -66,8 +66,8 @@ def load_bundle_for_font(
 
 
 def _section_for_font(
-    font_path: PathLike, bundle_dir: Optional[Path], section: str
-) -> Dict[str, Glyph]:
+    font_path: PathLike, bundle_dir: Path | None, section: str
+) -> dict[str, Glyph]:
     bundle = load_bundle_for_font(font_path, bundle_dir)
     if bundle is None:
         return {}
@@ -77,15 +77,15 @@ def _section_for_font(
 
 
 def bundled_glyphs_for_font(
-    font_path: PathLike, bundle_dir: Optional[Path] = None
-) -> Dict[str, Glyph]:
+    font_path: PathLike, bundle_dir: Path | None = None
+) -> dict[str, Glyph]:
     """Letter -> otfcc glyph filling letters the font lacks (or {})."""
     return _section_for_font(font_path, bundle_dir, "glyphs")
 
 
 def bundled_overrides_for_font(
-    font_path: PathLike, bundle_dir: Optional[Path] = None
-) -> Dict[str, Glyph]:
+    font_path: PathLike, bundle_dir: Path | None = None
+) -> dict[str, Glyph]:
     """Letter -> otfcc glyph replacing the font's own letter (or {})."""
     return _section_for_font(font_path, bundle_dir, "overrides")
 
@@ -93,8 +93,8 @@ def bundled_overrides_for_font(
 def merge_bundled_glyphs(
     alphabet: Mapping[str, Glyph],
     bundled: Mapping[str, Glyph],
-    overrides: Optional[Mapping[str, Glyph]] = None,
-) -> Dict[str, Glyph]:
+    overrides: Mapping[str, Glyph] | None = None,
+) -> dict[str, Glyph]:
     """Add bundled letters the font lacks (the font's own glyphs win), then
     replace letters with their overrides."""
     merged = dict(alphabet)

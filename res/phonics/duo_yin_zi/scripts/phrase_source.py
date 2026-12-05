@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """多音字の語句表 phrases.txt を読み、1 字置換・複数字置換・重なり語句に振り分ける。
 
 標準ライブラリだけを使う（tools/make_duoyinzi_dictionary.py、webapp、skill の
@@ -23,7 +22,7 @@ phrases.txt の書式: 1 行に 1 語句、`語句: 読み/読み/...`（字ご�
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Optional, Tuple, Union
+from typing import NamedTuple, Union
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 SOURCE_FILE = SCRIPTS_DIR.parent / "phrases.txt"
@@ -34,7 +33,7 @@ DEFAULT_READING = 0
 SS_OFFSET = 1
 OVERLAP_LOOKUP = "lookup_overlap_{}"
 
-Table = Dict[str, List[str]]
+Table = dict[str, list[str]]
 PathLike = Union[str, "os.PathLike[str]"]
 
 
@@ -44,19 +43,19 @@ class PhraseSourceError(ValueError):
 
 class Phrase(NamedTuple):
     text: str
-    readings: Tuple[str, ...]
+    readings: tuple[str, ...]
     line: int
 
 
 @dataclass
 class Classification:
-    single: List[Phrase] = field(default_factory=list)
-    multi: List[Phrase] = field(default_factory=list)
+    single: list[Phrase] = field(default_factory=list)
+    multi: list[Phrase] = field(default_factory=list)
     # 族のリスト。族の中は長い語句が先（同じ長さは文字コード順）
-    overlap: List[List[Phrase]] = field(default_factory=list)
+    overlap: list[list[Phrase]] = field(default_factory=list)
 
 
-def rule_order(phrase: Phrase) -> Tuple[int, str]:
+def rule_order(phrase: Phrase) -> tuple[int, str]:
     """生成物の並び順の鍵: 語が長い順、同じ長さなら語の文字コード順。
 
     表の行の順には依らない（phrases.txt をどう並べ替えても生成物は同じ）。
@@ -64,8 +63,8 @@ def rule_order(phrase: Phrase) -> Tuple[int, str]:
     return (-len(phrase.text), phrase.text)
 
 
-def parse_phrases(text: str, name: str = "phrases.txt") -> List[Phrase]:
-    phrases: List[Phrase] = []
+def parse_phrases(text: str, name: str = "phrases.txt") -> list[Phrase]:
+    phrases: list[Phrase] = []
     for number, line in enumerate(text.split("\n"), 1):
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
@@ -85,7 +84,7 @@ def parse_phrases(text: str, name: str = "phrases.txt") -> List[Phrase]:
     return phrases
 
 
-def load_phrases(path: PathLike = SOURCE_FILE) -> List[Phrase]:
+def load_phrases(path: PathLike = SOURCE_FILE) -> list[Phrase]:
     path = Path(path)
     return parse_phrases(path.read_text(encoding="utf-8"), path.name)
 
@@ -101,7 +100,7 @@ def load_reading_table(path: PathLike = MAPPING_TABLE_FILE) -> Table:
     return table
 
 
-def non_default_positions(phrase: Phrase, table: Table) -> List[int]:
+def non_default_positions(phrase: Phrase, table: Table) -> list[int]:
     """既定でない読みの字の位置（同じ字も位置ごとに数える）。"""
     return [
         i
@@ -110,7 +109,7 @@ def non_default_positions(phrase: Phrase, table: Table) -> List[int]:
     ]
 
 
-def _occurrences(inner: str, outer: str) -> List[int]:
+def _occurrences(inner: str, outer: str) -> list[int]:
     found = []
     start = outer.find(inner)
     while start >= 0:
@@ -119,7 +118,7 @@ def _occurrences(inner: str, outer: str) -> List[int]:
     return found
 
 
-def _containments(phrases: List[Phrase]) -> List[Tuple[Phrase, Phrase, bool]]:
+def _containments(phrases: list[Phrase]) -> list[tuple[Phrase, Phrase, bool]]:
     """(含まれる語句, 含む語句, 読みが一致するか)。
 
     含む語句の中のどこか 1 か所でも読みが違えば一致しないとする。
@@ -139,8 +138,8 @@ def _containments(phrases: List[Phrase]) -> List[Tuple[Phrase, Phrase, bool]]:
 
 
 def containment_pairs(
-    phrases: List[Phrase],
-) -> Tuple[List[Tuple[Phrase, Phrase]], List[Tuple[Phrase, Phrase]]]:
+    phrases: list[Phrase],
+) -> tuple[list[tuple[Phrase, Phrase]], list[tuple[Phrase, Phrase]]]:
     """(含まれる語句, 含む語句) の組を、読みが一致する組と食い違う組に分ける。"""
     consistent = [(i, o) for i, o, agrees in _containments(phrases) if agrees]
     conflicting = [(i, o) for i, o, agrees in _containments(phrases) if not agrees]
@@ -148,8 +147,8 @@ def containment_pairs(
 
 
 def linked_pairs(
-    phrases: List[Phrase], table: Table
-) -> Tuple[List[Tuple[Phrase, Phrase]], List[Tuple[Phrase, Phrase]]]:
+    phrases: list[Phrase], table: Table
+) -> tuple[list[tuple[Phrase, Phrase]], list[tuple[Phrase, Phrase]]]:
     """(含まれる語句, 含む語句) の組を、同じ族にする組と、書きすぎの組に分ける。
 
     GSUB の lookup は左から右へ進み、各位置で最初に一致した規則だけを適用して、
@@ -166,8 +165,8 @@ def linked_pairs(
         （I の出現ごとの位置の和集合）: O は I に何も足さない。書きすぎ（redundant）
       - そうでなければ（O にだけ必要な置き換えがある）: 族にする
     """
-    linked: List[Tuple[Phrase, Phrase]] = []
-    redundant: List[Tuple[Phrase, Phrase]] = []
+    linked: list[tuple[Phrase, Phrase]] = []
+    redundant: list[tuple[Phrase, Phrase]] = []
     for inner, outer, agrees in _containments(phrases):
         if not agrees:
             linked.append((inner, outer))
@@ -186,8 +185,8 @@ def linked_pairs(
 
 
 def _families(
-    phrases: List[Phrase], linked: List[Tuple[Phrase, Phrase]]
-) -> List[List[Phrase]]:
+    phrases: list[Phrase], linked: list[tuple[Phrase, Phrase]]
+) -> list[list[Phrase]]:
     """含み合いでつながった語句をまとめる。
 
     族の中は rule_order、族どうしは族の最長の語句（= 族の先頭）の rule_order。
@@ -202,7 +201,7 @@ def _families(
     for inner, outer in linked:
         parent[root(inner.text)] = root(outer.text)
     members = {inner.text for inner, _ in linked} | {outer.text for _, outer in linked}
-    groups: Dict[str, List[Phrase]] = {}
+    groups: dict[str, list[Phrase]] = {}
     for phrase in phrases:
         if phrase.text in members:
             groups.setdefault(root(phrase.text), []).append(phrase)
@@ -210,7 +209,7 @@ def _families(
     return sorted(families, key=lambda family: rule_order(family[0]))
 
 
-def classify(phrases: List[Phrase], table: Table) -> Classification:
+def classify(phrases: list[Phrase], table: Table) -> Classification:
     linked, _ = linked_pairs(phrases, table)
     result = Classification(overlap=_families(phrases, linked))
     overlap = {p.text for family in result.overlap for p in family}
@@ -226,10 +225,10 @@ def classify(phrases: List[Phrase], table: Table) -> Classification:
     return result
 
 
-def check(phrases: List[Phrase], table: Table) -> List[str]:
+def check(phrases: list[Phrase], table: Table) -> list[str]:
     """生成の前に止める誤りを返す（空なら問題なし）。"""
-    errors: List[str] = []
-    seen: Dict[str, Phrase] = {}
+    errors: list[str] = []
+    seen: dict[str, Phrase] = {}
     for phrase in phrases:
         if phrase.text in seen:
             errors.append(
@@ -276,10 +275,10 @@ def _ignore_string(outer: Phrase, mark: int) -> str:
     return " ".join(c + ("'" if i == mark else "") for i, c in enumerate(outer.text))
 
 
-Targets = Dict[str, List[int]]
+Targets = dict[str, list[int]]
 
 
-def _inner_marks(outer: Phrase, family: List[Phrase], targets: Targets) -> List[int]:
+def _inner_marks(outer: Phrase, family: list[Phrase], targets: Targets) -> list[int]:
     """outer の中の、ほかの語句の規則が最初に置き換える位置。"""
     return sorted(
         {
@@ -294,8 +293,8 @@ def _inner_marks(outer: Phrase, family: List[Phrase], targets: Targets) -> List[
 
 
 def _rule_for(
-    outer: Phrase, family: List[Phrase], targets: Targets
-) -> Tuple[bool, Optional[str]]:
+    outer: Phrase, family: list[Phrase], targets: Targets
+) -> tuple[bool, str | None]:
     """(規則を作るか, ignore の文字列) を返す。
 
     順序だけで正しくできない形は PhraseSourceError にする（誤った規則は出さない）。
@@ -332,10 +331,10 @@ def _rule_for(
 
 
 def _ss_numbers_by_char(
-    rules: List[Tuple[Phrase, Optional[str]]], targets: Targets, table: Table
-) -> Dict[str, List[int]]:
+    rules: list[tuple[Phrase, str | None]], targets: Targets, table: Table
+) -> dict[str, list[int]]:
     """字ごとに規則で使う ss 番号（小さい順）。字は規則に最初に出る順。"""
-    ss_by_char: Dict[str, List[int]] = {}
+    ss_by_char: dict[str, list[int]] = {}
     for phrase, _ in rules:
         for i in targets[phrase.text]:
             char = phrase.text[i]
@@ -346,7 +345,7 @@ def _ss_numbers_by_char(
     return {char: sorted(numbers) for char, numbers in ss_by_char.items()}
 
 
-def derive_overlap(families: List[List[Phrase]], table: Table) -> dict:
+def derive_overlap(families: list[list[Phrase]], table: Table) -> dict:
     """重なり語句の規則（duoyinzi_overlap.json の中身）を作る。
 
     - 規則は族の順、族の中は長い語句が先（lookup は最初に一致した規則だけが働く）
@@ -356,7 +355,7 @@ def derive_overlap(families: List[List[Phrase]], table: Table) -> dict:
     - lookup_overlap_K: 字ごとに使う .ssNN を小さい順に並べた K 番目
     """
     targets = {p.text: non_default_positions(p, table) for f in families for p in f}
-    rules: List[Tuple[Phrase, Optional[str]]] = []
+    rules: list[tuple[Phrase, str | None]] = []
     for family in families:
         for outer in family:
             needed, ignore = _rule_for(outer, family, targets)
@@ -374,7 +373,7 @@ def derive_overlap(families: List[List[Phrase]], table: Table) -> dict:
         for k in range(depth)
     }
 
-    patterns: Dict[str, dict] = {}
+    patterns: dict[str, dict] = {}
     for phrase, ignore in rules:
         pattern = []
         for i, char in enumerate(phrase.text):

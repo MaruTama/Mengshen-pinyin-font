@@ -13,8 +13,8 @@ escaped; a glyph name is never used as an id (a glyph's number is).
 from __future__ import annotations
 
 import html
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple
 
 from .checks import CHECKS, Context, Finding, shown
 from .report import summary
@@ -34,8 +34,8 @@ class Cell:
     missing."""
 
     char: str
-    glyph: Optional[str]
-    reading: Optional[str]
+    glyph: str | None
+    reading: str | None
     advance: int
     x_offset: int = 0
     y_offset: int = 0
@@ -46,14 +46,14 @@ class Cell:
 @dataclass(frozen=True)
 class PhraseView:
     text: str
-    expected: List[Cell]
-    actual: List[Cell]
-    wanted: List[str]
-    got: List[Optional[str]]
+    expected: list[Cell]
+    actual: list[Cell]
+    wanted: list[str]
+    got: list[str | None]
     comparable: bool
 
 
-def _glyph_for_reading(context: Context, char: str, reading: str) -> Optional[str]:
+def _glyph_for_reading(context: Context, char: str, reading: str) -> str | None:
     """The first glyph the font can show for `char` that reads `reading`:
     the default one, a variation sequence's, or an alternate of `aalt`."""
     for glyph in context.glyphs_of(char):
@@ -62,7 +62,7 @@ def _glyph_for_reading(context: Context, char: str, reading: str) -> Optional[st
     return None
 
 
-def phrase_view(context: Context, text: str) -> Optional[PhraseView]:
+def phrase_view(context: Context, text: str) -> PhraseView | None:
     """What the phrase `text` should show and what it shows, or None when
     there is nothing to draw (no readings to match its characters, or a
     character the font does not have)."""
@@ -93,7 +93,7 @@ def phrase_view(context: Context, text: str) -> Optional[PhraseView]:
             )
             for i, p in enumerate(placed)
         ]
-        expected: List[Cell] = []
+        expected: list[Cell] = []
         for i, char in enumerate(text):
             glyph = _glyph_for_reading(context, char, wanted[i])
             default = font.glyph_for(char)
@@ -118,10 +118,10 @@ class Drawing:
     def __init__(self, context: Context) -> None:
         self.font = context.font
         self.low, self.high = self.font.vertical_extent()
-        self._ids: Dict[str, Optional[str]] = {}
-        self._paths: List[Tuple[str, str]] = []
+        self._ids: dict[str, str | None] = {}
+        self._paths: list[tuple[str, str]] = []
 
-    def glyph_id(self, glyph: str) -> Optional[str]:
+    def glyph_id(self, glyph: str) -> str | None:
         """The id of `glyph`'s definition, defining it on first use; None
         when it cannot be drawn or draws nothing."""
         if glyph not in self._ids:
@@ -220,7 +220,7 @@ def _pair(view: PhraseView, drawing: Drawing) -> str:
 
 
 def _finding_item(
-    finding: Finding, context: Optional[Context], drawing: Optional[Drawing]
+    finding: Finding, context: Context | None, drawing: Drawing | None
 ) -> str:
     text = f"<strong>{esc(finding.subject)}</strong>: {esc(finding.message)}"
     if finding.check == PHRASE_CHECK and context is not None and drawing is not None:
@@ -273,16 +273,16 @@ svg.defs{position:absolute}
 
 def as_html(
     font: str,
-    findings: List[Finding],
+    findings: list[Finding],
     known: int = 0,
-    gone: Sequence[Tuple[str, str]] = (),
-    context: Optional[Context] = None,
-    limit: Optional[int] = None,
+    gone: Sequence[tuple[str, str]] = (),
+    context: Context | None = None,
+    limit: int | None = None,
 ) -> str:
     """The page for `findings`; with `context`, failing phrases are drawn."""
     limit = DEFAULT_LIMIT if limit is None else limit
     drawing = Drawing(context) if context is not None else None
-    by_check: Dict[str, List[Finding]] = {}
+    by_check: dict[str, list[Finding]] = {}
     for finding in findings:
         by_check.setdefault(finding.check, []).append(finding)
     rationale = {check.id: check.rationale for check in CHECKS}

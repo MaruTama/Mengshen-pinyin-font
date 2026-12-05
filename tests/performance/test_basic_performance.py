@@ -5,7 +5,6 @@ These tests provide baseline performance benchmarks for CI/CD pipeline.
 """
 
 import time
-from typing import List
 
 import pytest
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # !/usr/bin/env python
 
 """
@@ -11,7 +10,6 @@ from __future__ import annotations
 
 import unicodedata
 from functools import lru_cache
-from typing import List
 
 # ピンイン表記の簡略化、e.g.: wěi -> we3i
 #
@@ -90,13 +88,13 @@ PINYIN_TONE_TO_NUMERIC = {
 }
 
 
-def split_pinyin_letters(text: str) -> List[str]:
+def split_pinyin_letters(text: str) -> list[str]:
     """Split pinyin into letters (graphemes), NFC-normalized.
 
     Combining marks attach to the preceding base character, so letters
     without a precomposed code point (ê̄, ê̌, m̄, m̀) stay one unit.
     """
-    letters: List[str] = []
+    letters: list[str] = []
     for char in unicodedata.normalize("NFC", text):
         if letters and unicodedata.combining(char):
             letters[-1] += char

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Lightweight SVG preview of hanzi + positioned pinyin.
 
 Outlines come from the selected TTFs via fonttools; the placement math is
@@ -11,7 +10,7 @@ from __future__ import annotations
 
 import threading
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple, cast
+from typing import cast
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
@@ -61,7 +60,7 @@ class _FontOutlines:
         self.hmtx = self.font["hmtx"]
         self.upem = int(self.font["head"].unitsPerEm)  # ty: ignore[missing-attribute]
 
-    def glyph_name(self, char: str) -> Optional[str]:
+    def glyph_name(self, char: str) -> str | None:
         return self.cmap.get(ord(char))
 
     def svg_path(self, glyph_name: str) -> str:
@@ -75,15 +74,15 @@ class _FontOutlines:
 
 
 def _alphabet_metric_glyphs(
-    outlines: _FontOutlines, project: Optional[Project] = None
-) -> Dict[str, dict]:
+    outlines: _FontOutlines, project: Project | None = None
+) -> dict[str, dict]:
     """Metric-only glyph dicts keyed by py_alphabet_* names.
 
     Only advanceWidth/advanceHeight are consumed by the placement math.
     Bundled / custom (composed) letters fill in letters the font lacks and
     bundled overrides replace the font's own (e.g. single-story a).
     """
-    glyphs: Dict[str, dict] = {}
+    glyphs: dict[str, dict] = {}
     for char in ALPHABET:
         glyph_name = outlines.glyph_name(char)
         if glyph_name is None:
@@ -108,8 +107,8 @@ def _pinyin_references(
     hanzi_advance_height: float,
     canvas: CanvasModel,
     project: Project,
-    alphabet_glyphs: Dict[str, dict],
-) -> List[dict]:
+    alphabet_glyphs: dict[str, dict],
+) -> list[dict]:
     """Run the production placement math for one pronunciation."""
     working = project.model_copy(update={"canvas": canvas})
     font_metadata = font_metadata_from_project(working)
@@ -128,18 +127,18 @@ def _pinyin_references(
     glyph = generator.get_pronunciation_glyphs().get(simplified)
     if glyph is None:
         return []
-    return list(cast(List[dict], glyph.get("references", [])))
+    return list(cast(list[dict], glyph.get("references", [])))
 
 
 @lru_cache(maxsize=1)
-def _alphabet_target_by_glyph_key() -> Dict[str, str]:
+def _alphabet_target_by_glyph_key() -> dict[str, str]:
     """py_alphabet_{simplified} -> original toned pinyin char (e.g. 'ǚ')."""
     return {f"py_alphabet_{simplification_pronunciation(c)}": c for c in ALPHABET}
 
 
 def _pinyin_letter_outline(
     pinyin: _FontOutlines, project: Project, glyph_key: str
-) -> Optional[Tuple[str, str, float, str]]:
+) -> tuple[str, str, float, str] | None:
     """(glyph name, SVG path, advance width, letter) for a py_alphabet_* key.
 
     Bundled overrides win, then the pinyin font's own glyph; bundled/custom
@@ -173,12 +172,12 @@ def _pinyin_letter_outline(
 _pinyin_data = PinyinDataManager()
 
 
-def get_base_pronunciations(char: str) -> List[str]:
+def get_base_pronunciations(char: str) -> list[str]:
     """Readings from the base mapping data, ignoring project overrides."""
     return _pinyin_data.get_pinyin(char) or []
 
 
-def get_pronunciations(project: Project, char: str) -> List[str]:
+def get_pronunciations(project: Project, char: str) -> list[str]:
     """Effective readings: base data merged with project overrides."""
     override = project.glyph_overrides.readings.get(char)
     base = _pinyin_data.get_pinyin(char) or []
@@ -186,8 +185,7 @@ def get_pronunciations(project: Project, char: str) -> List[str]:
         return base
     if override.mode == "replace":
         return list(override.pronunciations)
-    merged = base + [p for p in override.pronunciations if p not in base]
-    return merged
+    return base + [p for p in override.pronunciations if p not in base]
 
 
 def compose_preview(  # noqa: C901
@@ -198,8 +196,8 @@ def compose_preview(  # noqa: C901
             items=[], warnings=["Select both base and pinyin fonts first"]
         )
 
-    warnings: List[str] = []
-    items: List[PreviewItem] = []
+    warnings: list[str] = []
+    items: list[PreviewItem] = []
 
     with _font_lock:
         base = _FontOutlines(project.base_font.path, project.base_font.sha256)
@@ -212,7 +210,7 @@ def compose_preview(  # noqa: C901
             )
 
         # Placement math sizes everything against ǚ (the tallest glyph)
-        pinyin_paths: Dict[str, Tuple[str, float]] = {}
+        pinyin_paths: dict[str, tuple[str, float]] = {}
 
         for char in text:
             if char.isspace():
@@ -309,7 +307,7 @@ def compose_detail(project: Project, char: str, canvas: CanvasModel) -> PreviewD
             label=char,
         )
 
-        pinyin_outlines: List[OutlineGlyph] = []
+        pinyin_outlines: list[OutlineGlyph] = []
         if pronunciation and "py_alphabet_v3" in alphabet_glyphs:
             references = _pinyin_references(
                 pronunciation,

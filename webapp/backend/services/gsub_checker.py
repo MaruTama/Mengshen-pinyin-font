@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """GSUB (rclt) simulation and phrase verification.
 
 Simulates how an OpenType shaper applies the generated rclt chaining
@@ -20,8 +19,9 @@ from __future__ import annotations
 import importlib.util
 import re
 import threading
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple, cast
+from typing import cast
 
 from .. import settings
 from ..schemas import Project
@@ -29,13 +29,13 @@ from ..schemas import Project
 _SS_SUFFIX = re.compile(r"\.ss(\d{2})$")
 
 _lock = threading.Lock()
-_cmap_cache: Dict[str, tuple[float, Dict[str, str], Dict[str, str]]] = {}
+_cmap_cache: dict[str, tuple[float, dict[str, str], dict[str, str]]] = {}
 
 
 # ---- glyph <-> char mapping (same cmap the GSUB generator used) ----
 
 
-def char_glyph_maps(project: Project) -> Tuple[Dict[str, str], Dict[str, str]]:
+def char_glyph_maps(project: Project) -> tuple[dict[str, str], dict[str, str]]:
     """(char -> glyph name, glyph name -> char) from the project template."""
     from src.refactored.tables.cmap_manager import CmapTableManager
 
@@ -53,8 +53,8 @@ def char_glyph_maps(project: Project) -> Tuple[Dict[str, str], Dict[str, str]]:
             return cached[1], cached[2]
 
     cmap = CmapTableManager.from_path(str(template_main)).get_cmap_table()
-    char_to_glyph: Dict[str, str] = {}
-    glyph_to_char: Dict[str, str] = {}
+    char_to_glyph: dict[str, str] = {}
+    glyph_to_char: dict[str, str] = {}
     for code, glyph in cmap.items():
         try:
             char = chr(int(code))
@@ -70,7 +70,7 @@ def char_glyph_maps(project: Project) -> Tuple[Dict[str, str], Dict[str, str]]:
 # ---- shaper simulation ----
 
 
-def _rclt_lookups(table: dict) -> List[str]:
+def _rclt_lookups(table: dict) -> list[str]:
     """rclt chaining lookups in application (LookupList) order."""
     lookups = table.get("lookups", {})
     order = table.get("lookupOrder") or sorted(lookups)
@@ -82,16 +82,16 @@ def _rclt_lookups(table: dict) -> List[str]:
     ]
 
 
-def _single_sub(table: dict, lookup_name: str) -> Dict[str, str]:
+def _single_sub(table: dict, lookup_name: str) -> dict[str, str]:
     lookup = table.get("lookups", {}).get(lookup_name, {})
     subtables = lookup.get("subtables") or [{}]
     first = subtables[0]
-    return cast(Dict[str, str], first) if isinstance(first, dict) else {}
+    return cast(dict[str, str], first) if isinstance(first, dict) else {}
 
 
-def _rules_by_first_input(rules: List[dict]) -> Dict[str, List[tuple[int, dict]]]:
+def _rules_by_first_input(rules: list[dict]) -> dict[str, list[tuple[int, dict]]]:
     """Index chaining rules by the first input glyph for fast matching."""
-    indexed: Dict[str, List[tuple[int, dict]]] = {}
+    indexed: dict[str, list[tuple[int, dict]]] = {}
     for rule_index, rule in enumerate(rules):
         match = rule.get("match") or []
         input_begins = rule.get("inputBegins", 0)
@@ -102,7 +102,7 @@ def _rules_by_first_input(rules: List[dict]) -> Dict[str, List[tuple[int, dict]]
     return indexed
 
 
-def _rule_matches(rule: dict, seq: List[Optional[str]], pos: int) -> bool:
+def _rule_matches(rule: dict, seq: list[str | None], pos: int) -> bool:
     """Does the chaining rule match with its input sequence starting at pos?"""
     match = rule.get("match") or []
     input_begins = rule.get("inputBegins", 0)
@@ -119,18 +119,18 @@ def _rule_matches(rule: dict, seq: List[Optional[str]], pos: int) -> bool:
 def simulate(  # noqa: C901
     table: dict,
     text: str,
-    char_to_glyph: Dict[str, str],
-    glyph_to_char: Dict[str, str],
-    readings_for: Callable[[str], List[str]],
-) -> List[dict]:
+    char_to_glyph: dict[str, str],
+    glyph_to_char: dict[str, str],
+    readings_for: Callable[[str], list[str]],
+) -> list[dict]:
     """Apply the rclt lookups to `text` and resolve final readings.
 
     Returns one row per character: original/final glyph, the reading the
     final glyph displays, the default reading, and which rules fired
     (ignore matches included, flagged with ``ignored: True``).
     """
-    seq: List[Optional[str]] = [char_to_glyph.get(c) for c in text]
-    applied: List[List[dict]] = [[] for _ in text]
+    seq: list[str | None] = [char_to_glyph.get(c) for c in text]
+    applied: list[list[dict]] = [[] for _ in text]
 
     for lookup_name in _rclt_lookups(table):
         rules = table["lookups"][lookup_name].get("subtables") or []
@@ -198,7 +198,7 @@ def simulate(  # noqa: C901
     return rows
 
 
-def _glyph_reading(glyph: Optional[str], readings: List[str]) -> Optional[str]:
+def _glyph_reading(glyph: str | None, readings: list[str]) -> str | None:
     """Reading displayed by a glyph: base = readings[0], .ssNN = readings[NN-1]."""
     if glyph is None:
         return None
@@ -218,9 +218,9 @@ def _phrase_dir() -> Path:
     return settings.PATHS.resources_dir / "phonics" / "duo_yin_zi"
 
 
-def parse_expected_phrases() -> List[dict]:
+def parse_expected_phrases() -> list[dict]:
     """[{phrase, expected: [pinyin, ...], source}] from the phrase tables."""
-    cases: List[dict] = []
+    cases: list[dict] = []
     seen: set[str] = set()
 
     def add(phrase: str, pinyin: str, source: str) -> None:
@@ -254,7 +254,8 @@ def _phrase_source():
     """res/phonics/duo_yin_zi/scripts/phrase_source.py (stdlib only)."""
     path = _phrase_dir() / "scripts" / "phrase_source.py"
     spec = importlib.util.spec_from_file_location("phrase_source", path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -263,7 +264,7 @@ def _phrase_source():
 # ---- verification ----
 
 
-def _classify(expected: str, actual: Optional[str], default: Optional[str]) -> str:
+def _classify(expected: str, actual: str | None, default: str | None) -> str:
     """ok = matches expectation; fallback = default reading shown instead
     (no rule fired / intentionally ignored); wrong = a rule produced a
     different reading than expected."""
@@ -276,10 +277,10 @@ def _classify(expected: str, actual: Optional[str], default: Optional[str]) -> s
 
 def verify_phrases(
     table: dict,
-    cases: List[dict],
-    char_to_glyph: Dict[str, str],
-    glyph_to_char: Dict[str, str],
-    readings_for: Callable[[str], List[str]],
+    cases: list[dict],
+    char_to_glyph: dict[str, str],
+    glyph_to_char: dict[str, str],
+    readings_for: Callable[[str], list[str]],
 ) -> dict:
     """Simulate every expected phrase and classify each character."""
     results = []
@@ -328,18 +329,18 @@ def verify_phrases(
 def char_rule_graph(
     table: dict,
     char: str,
-    char_to_glyph: Dict[str, str],
-    glyph_to_char: Dict[str, str],
-    readings: List[str],
+    char_to_glyph: dict[str, str],
+    glyph_to_char: dict[str, str],
+    readings: list[str],
 ) -> dict:
     """Every rclt rule involving `char` as substitution target, shaped for
     a context -> lookup -> reading graph."""
     glyph = char_to_glyph.get(char)
-    rules_out: List[dict] = []
+    rules_out: list[dict] = []
     if glyph is None:
         return {"char": char, "glyph": None, "readings": readings, "rules": []}
 
-    def to_chars(group: List[str]) -> List[str]:
+    def to_chars(group: list[str]) -> list[str]:
         return [glyph_to_char.get(g, g) for g in group]
 
     for lookup_name in _rclt_lookups(table):

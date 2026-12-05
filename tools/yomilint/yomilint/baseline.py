@@ -9,19 +9,18 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import List, Set, Tuple
 
 from .checks import Finding
 from .readers import DataError
 
-Key = Tuple[str, str]
+Key = tuple[str, str]
 
 
 def key(finding: Finding) -> Key:
     return finding.check, finding.subject
 
 
-def write_baseline(path: Path, findings: List[Finding]) -> None:
+def write_baseline(path: Path, findings: list[Finding]) -> None:
     known = [{"check": c, "subject": s} for c, s in sorted({key(f) for f in findings})]
     Path(path).write_text(
         json.dumps({"known": known}, ensure_ascii=False, indent=2) + "\n",
@@ -29,7 +28,7 @@ def write_baseline(path: Path, findings: List[Finding]) -> None:
     )
 
 
-def read_baseline(path: Path) -> Set[Key]:
+def read_baseline(path: Path) -> set[Key]:
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         return {(item["check"], item["subject"]) for item in data["known"]}
@@ -38,8 +37,8 @@ def read_baseline(path: Path) -> Set[Key]:
 
 
 def split(
-    findings: List[Finding], known: Set[Key], ran: Set[str]
-) -> Tuple[List[Finding], List[Finding], List[Key]]:
+    findings: list[Finding], known: set[Key], ran: set[str]
+) -> tuple[list[Finding], list[Finding], list[Key]]:
     """The findings that are new, those that are known, and the known ones
     no longer found among the checks that ran."""
     new = [f for f in findings if key(f) not in known]

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Geometry of composing pinyin letters from a base glyph + a tone mark."""
 
 from __future__ import annotations

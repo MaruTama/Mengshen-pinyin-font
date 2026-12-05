@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """overwrite.txt lines whose reading set equals pinyin.txt but whose order differs.
 
 Issue #63 (rest). 121 lines were left after the first-level defaults were fixed:
@@ -153,7 +152,7 @@ def test_removed_char_merged_follows_pinyin_data(char):
 
 
 @pytest.mark.parametrize(
-    "char,readings",
+    ("char", "readings"),
     list(
         {
             **KEPT_NOTED,

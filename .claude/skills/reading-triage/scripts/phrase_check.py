@@ -63,7 +63,7 @@ PHRASE_FILES = (
     "phrase_of_pattern_two.txt",
 )
 EXCEPTIONAL_FILE = "phrase_of_exceptional_pattern.txt"
-SNAPSHOT_FILES = PHRASE_FILES + (EXCEPTIONAL_FILE,)
+SNAPSHOT_FILES = (*PHRASE_FILES, EXCEPTIONAL_FILE)
 OVERWRITE = "res/phonics/unicode_mapping_table/overwrite.txt"
 LINE = re.compile(r"^U\+([0-9A-Fa-f]+):\s*([^#]*?)\s*#")
 TONE = {"1": "̄", "2": "́", "3": "̌", "4": "̀"}

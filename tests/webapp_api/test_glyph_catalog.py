@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Glyph catalog: standard-table hanzi restriction."""
 
 from __future__ import annotations

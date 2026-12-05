@@ -115,17 +115,39 @@ extend-exclude = [
 ]
 
 [tool.ruff.lint]
-# pycodestyle, pyflakes, mccabe and isort: what flake8 and isort checked
-select = ["E", "F", "W", "C90", "I"]
-# E501: the formatter owns line length. E402: scripts set sys.path first.
-ignore = ["E501", "E402"]
+select = [
+    "E", "F", "W",  # pycodestyle, pyflakes
+    "C90",          # mccabe complexity
+    "I",            # import order
+    "UP",           # syntax older than target-version
+    "B",            # likely bugs
+    "SIM", "C4", "RET", "PERF",  # simpler or faster equivalents
+    "PT",           # pytest usage
+    "RUF",          # Ruff's own checks
+]
+ignore = [
+    "E501",  # the formatter owns line length
+    "E402",  # scripts set sys.path first
+    # Ambiguous Unicode characters: this project's text is Chinese and Japanese
+    "RUF001", "RUF002", "RUF003",
+    # zip() without strict=: each call needs a decision on unequal lengths
+    "B905",
+    # Class-level constants that nothing mutates
+    "RUF012",
+    # A loop that appends is often the clearer form
+    "PERF401",
+]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
 # Tests import fixtures and helpers for their side effects
-"tests/**" = ["F401", "F811", "F841"]
+"tests/**" = [
+    "F401", "F811", "F841",
+    # Nested `with` blocks and broad pytest.raises in the existing tests
+    "SIM117", "PT011", "PT012",
+]
 "src/refactored/**" = ["C901"]
 
 [tool.ruff.lint.isort]

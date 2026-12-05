@@ -295,7 +295,7 @@ def _found(built, check):
 
 
 @pytest.mark.parametrize(
-    "check, option",
+    ("check", "option"),
     [
         ("context/unreachable-rule", {"shadowed_rule": True}),
         ("context/rule-conflict", {"conflicting_rule": True}),

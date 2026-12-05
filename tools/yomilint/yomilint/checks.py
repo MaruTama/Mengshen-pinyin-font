@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import tempfile
 from collections import Counter
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from fontTools.ttLib import TTFont
 
@@ -42,7 +42,7 @@ class Annotated:
     glyph: str
     base: Box
     box: Box
-    letters: List[Part]
+    letters: list[Part]
 
 
 @dataclass
@@ -53,19 +53,19 @@ class Context:
     spec: Spec
     profile: Profile
     dictionary: Dictionary
-    phrases: List[Phrase]
+    phrases: list[Phrase]
     resolver: Resolver
     # The resolver of the other kind, when the spec allows both.
-    second_resolver: Optional[Resolver] = None
+    second_resolver: Resolver | None = None
     # Phrase -> the glyphs `context/phrase` saw it shape to when it failed:
     # a report draws these and does not shape again, so that it shows what
     # the check judged.
-    failed_phrases: Dict[str, List[Placed]] = field(default_factory=dict)
-    _sequences: Optional[Dict] = field(default=None, repr=False)
-    _selected: Optional[Dict[str, List[str]]] = field(default=None, repr=False)
-    _alternates: Optional[Dict[str, List[str]]] = field(default=None, repr=False)
-    _annotations: Optional[List[Annotated]] = field(default=None, repr=False)
-    _gsub: Optional[GsubModel] = field(default=None, repr=False)
+    failed_phrases: dict[str, list[Placed]] = field(default_factory=dict)
+    _sequences: dict | None = field(default=None, repr=False)
+    _selected: dict[str, list[str]] | None = field(default=None, repr=False)
+    _alternates: dict[str, list[str]] | None = field(default=None, repr=False)
+    _annotations: list[Annotated] | None = field(default=None, repr=False)
+    _gsub: GsubModel | None = field(default=None, repr=False)
 
     def gsub(self) -> GsubModel:
         """The substitution rules of the font, read once."""
@@ -73,10 +73,10 @@ class Context:
             self._gsub = GsubModel(self.font.tt)
         return self._gsub
 
-    def reading(self, glyph: str) -> Optional[str]:
+    def reading(self, glyph: str) -> str | None:
         return self.resolver.reading(glyph)
 
-    def layout(self, glyph: str) -> Optional[Tuple[Box, Box]]:
+    def layout(self, glyph: str) -> tuple[Box, Box] | None:
         """The box of the character and the box of its annotation in
         `glyph`, or None when it has not both or its parts cannot be told
         apart (the font has no composites, or the spec no way to name the
@@ -84,7 +84,7 @@ class Context:
         found = self._split(glyph)
         return None if found is None else (found[0], found[1])
 
-    def _split(self, glyph: str) -> Optional[Tuple[Box, Box, List[Part]]]:
+    def _split(self, glyph: str) -> tuple[Box, Box, list[Part]] | None:
         for resolver in (self.resolver, self.second_resolver):
             if isinstance(resolver, ComponentsResolver):
                 base, annotation = resolver.split(glyph)
@@ -95,7 +95,7 @@ class Context:
                 return base_box, annotation_box, [part for part, _ in annotation]
         return None
 
-    def annotations(self) -> List[Annotated]:
+    def annotations(self) -> list[Annotated]:
         """Every glyph that draws an annotation, with what it is made of.
         Worked out once: the geometry checks all walk it."""
         if self._annotations is None:
@@ -109,16 +109,16 @@ class Context:
                         )
         return self._annotations
 
-    def annotated(self) -> Iterator[Tuple[str, str, Box, Box]]:
+    def annotated(self) -> Iterator[tuple[str, str, Box, Box]]:
         """(character, glyph, character box, annotation box) of every glyph
         that draws an annotation."""
         for item in self.annotations():
             yield item.char, item.glyph, item.base, item.box
 
-    def expected(self, char: str) -> List[str]:
+    def expected(self, char: str) -> list[str]:
         return [self.profile.normalize(r) for r in self.dictionary.get(char, [])]
 
-    def mapped(self) -> Iterator[Tuple[str, str]]:
+    def mapped(self) -> Iterator[tuple[str, str]]:
         """The characters of the dictionary the font has a glyph for, each
         with its default glyph."""
         for char in self.dictionary:
@@ -126,17 +126,17 @@ class Context:
             if glyph is not None:
                 yield char, glyph
 
-    def sequences(self) -> Dict:
+    def sequences(self) -> dict:
         if self._sequences is None:
             self._sequences = self.font.variation_sequences()
         return self._sequences
 
-    def alternates(self) -> Dict[str, List[str]]:
+    def alternates(self) -> dict[str, list[str]]:
         if self._alternates is None:
             self._alternates = self.font.alternates()
         return self._alternates
 
-    def glyphs_of(self, char: str) -> List[str]:
+    def glyphs_of(self, char: str) -> list[str]:
         """Every glyph the font can show for `char`: the default one, those
         the variation selectors choose, and those `aalt` offers."""
         default = self.font.glyph_for(char)
@@ -164,7 +164,7 @@ class Check:
     run: CheckFunction
 
 
-CHECKS: List[Check] = []
+CHECKS: list[Check] = []
 
 
 def check(id: str, severity: str, rationale: str) -> Callable[[Callable], Callable]:
@@ -181,7 +181,7 @@ def check(id: str, severity: str, rationale: str) -> Callable[[Callable], Callab
     return register
 
 
-def shown(reading: Optional[str]) -> str:
+def shown(reading: str | None) -> str:
     return "no annotation" if reading is None else reading
 
 
@@ -387,9 +387,9 @@ def unreachable_rule(context: Context):
 )
 def feature_always_on(context: Context):
     model = context.gsub()
-    readings: Dict[str, Optional[str]] = {}
+    readings: dict[str, str | None] = {}
 
-    def reading(glyph: str) -> Optional[str]:
+    def reading(glyph: str) -> str | None:
         if glyph not in readings:
             readings[glyph] = context.reading(glyph)
         return readings[glyph]
@@ -509,7 +509,7 @@ def methods_agree(context: Context):
 # ---- geometry ----------------------------------------------------------
 
 
-def once_per_character(found: Iterable[Tuple[str, str]]) -> Iterator[Tuple[str, str]]:
+def once_per_character(found: Iterable[tuple[str, str]]) -> Iterator[tuple[str, str]]:
     """The first finding of each character: its glyphs share a design, so
     one says it."""
     seen = set()
@@ -798,7 +798,7 @@ def glyph_count(context: Context):
 )
 def tables_parse(context: Context):
     strict = TTFont(str(context.font.path), lazy=False, ignoreDecompileErrors=False)
-    for tag in strict.keys():
+    for tag in strict.keys():  # noqa: SIM118 (a TTFont is not iterable)
         if tag == "GlyphOrder":
             continue
         try:

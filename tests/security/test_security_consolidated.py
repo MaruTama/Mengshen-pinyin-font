@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Consolidated security tests for shell execution and path validation."""
 
 import pytest
@@ -64,7 +63,7 @@ class TestSecurityConsolidated:
             "tmp/temp_file.json",
         ]
 
-        for path in safe_paths:
+        for _path in safe_paths:
             # Should not raise exception
             pass  # validate_file_path not implemented
 

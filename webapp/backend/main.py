@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """FastAPI application for the Mengshen Font Studio webapp.
 
 Run from the repository root:

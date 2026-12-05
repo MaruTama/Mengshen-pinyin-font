@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Pinyin letter coverage and custom (composed) letter glyphs."""
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ def _compose(project: Project, outlines: _FontOutlines, recipe: CustomGlyphRecip
     try:
         return custom_glyphs.compose_letter(project, outlines, recipe)
     except CompositionError as e:
-        raise problem(422, e.code, str(e))
+        raise problem(422, e.code, str(e)) from e
 
 
 @router.get("/pinyin-letters")

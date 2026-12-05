@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Preview placement must match the production PinyinGlyphGenerator math."""
 
 from __future__ import annotations

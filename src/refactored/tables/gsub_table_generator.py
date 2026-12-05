@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 """GSUB table generation."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, cast
+from typing import cast
 
 import orjson
 
@@ -169,7 +168,7 @@ class GSUBTableGenerator:
 
         # Single substitution (single character patterns)
         self.single = [{}]
-        with open(self.single_table_path, "r", encoding="utf-8") as f:
+        with open(self.single_table_path, encoding="utf-8") as f:
             for line in f:
                 parts = line.rstrip("\n").split(", ")
                 if len(parts) >= 4:
@@ -238,10 +237,10 @@ class GSUBTableGenerator:
         # > }
 
         aalt_0_subtables = cast(
-            Dict[str, str], self.gsub_data["lookups"]["lookup_aalt_0"]["subtables"][0]
+            dict[str, str], self.gsub_data["lookups"]["lookup_aalt_0"]["subtables"][0]
         )
         aalt_1_subtables = cast(
-            Dict[str, List[str]],
+            dict[str, list[str]],
             self.gsub_data["lookups"]["lookup_aalt_1"]["subtables"][0],
         )
 
@@ -335,13 +334,13 @@ class GSUBTableGenerator:
 
         # Generate substitution rules for lookup_rclt_0 (single substitution)
         rclt_0_subtables = cast(
-            List[ChainingRule], lookups["lookup_rclt_0"]["subtables"]
+            list[ChainingRule], lookups["lookup_rclt_0"]["subtables"]
         )
 
         for idx in range(max_num_patterns):
             lookup_name = f"lookup_single_{idx + 2}"
             lookup_subtables = cast(
-                Dict[str, str], lookups[lookup_name]["subtables"][0]
+                dict[str, str], lookups[lookup_name]["subtables"][0]
             )
 
             for hanzi, pattern_info in self.single[idx].items():
@@ -376,7 +375,7 @@ class GSUBTableGenerator:
                             continue
                         at_pos = pattern.index("~")
                         chars = list(pattern.replace("~", hanzi))
-                        match_cids: List[List[str]] = []
+                        match_cids: list[list[str]] = []
                         for char in chars:
                             char_cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
                             if not char_cid:
@@ -402,7 +401,7 @@ class GSUBTableGenerator:
 
         # Create additional lookup tables from multi
         if "lookup_table" in self.multi:
-            lookup_table = cast(Dict[str, Dict[str, str]], self.multi["lookup_table"])
+            lookup_table = cast(dict[str, dict[str, str]], self.multi["lookup_table"])
             for lookup_name, table in lookup_table.items():
                 lookups[lookup_name] = {
                     "type": "gsub_single",
@@ -412,7 +411,7 @@ class GSUBTableGenerator:
 
                 # Add substitutions
                 lookup_subtables = cast(
-                    Dict[str, str], lookups[lookup_name]["subtables"][0]
+                    dict[str, str], lookups[lookup_name]["subtables"][0]
                 )
                 for hanzi, target in table.items():
                     cid = self.cmap_manager.convert_hanzi_to_cid_safe(hanzi)
@@ -426,25 +425,25 @@ class GSUBTableGenerator:
         # Generate contextual rules for lookup_rclt_1 (multi substitution)
         if "patterns" in self.multi:
             rclt_1_subtables = cast(
-                List[ChainingRule], lookups["lookup_rclt_1"]["subtables"]
+                list[ChainingRule], lookups["lookup_rclt_1"]["subtables"]
             )
             patterns_dict = cast(
-                Dict[str, List[Dict[str, str]]], self.multi.get("patterns", {})
+                dict[str, list[dict[str, str]]], self.multi.get("patterns", {})
             )
 
             for phrase, pattern_list in patterns_dict.items():
-                applies: List[ChainingRuleApply] = []
+                applies: list[ChainingRuleApply] = []
                 ats = []
 
                 for i, table in enumerate(pattern_list):
                     if isinstance(table, dict) and table:
-                        lookup_name = list(table.values())[0]
+                        lookup_name = next(iter(table.values()))
                         if lookup_name:
                             ats.append(i)
                             applies.append({"at": i, "lookup": lookup_name})
 
                 if applies:
-                    match_cids: List[List[str]] = []
+                    match_cids: list[list[str]] = []
                     for char in phrase:
                         cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
                         if cid:
@@ -469,7 +468,7 @@ class GSUBTableGenerator:
 
         # Create additional lookup tables from overlap
         if "lookup_table" in self.overlap:
-            lookup_table = cast(Dict[str, Dict[str, str]], self.overlap["lookup_table"])
+            lookup_table = cast(dict[str, dict[str, str]], self.overlap["lookup_table"])
             for lookup_name, table in lookup_table.items():
                 lookups[lookup_name] = {
                     "type": "gsub_single",
@@ -479,7 +478,7 @@ class GSUBTableGenerator:
 
                 # Add substitutions
                 lookup_subtables = cast(
-                    Dict[str, str], lookups[lookup_name]["subtables"][0]
+                    dict[str, str], lookups[lookup_name]["subtables"][0]
                 )
                 for hanzi, target in table.items():
                     cid = self.cmap_manager.convert_hanzi_to_cid_safe(hanzi)
@@ -493,7 +492,7 @@ class GSUBTableGenerator:
         # Generate contextual rules for lookup_rclt_2 (overlapping phrases)
         if "patterns" in self.overlap:
             rclt_2_subtables = cast(
-                List[ChainingRule], lookups["lookup_rclt_2"]["subtables"]
+                list[ChainingRule], lookups["lookup_rclt_2"]["subtables"]
             )
             patterns_dict = self.overlap.get("patterns", {})
 
@@ -517,7 +516,7 @@ class GSUBTableGenerator:
 
                     if target_char and at_pos >= 0:
                         ignore_phrase = ignore_pattern.replace(" ", "").replace("'", "")
-                        ignore_match_cids: List[List[str]] = []
+                        ignore_match_cids: list[list[str]] = []
                         for char in ignore_phrase:
                             cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
                             if cid:
@@ -534,18 +533,18 @@ class GSUBTableGenerator:
                             )
 
                 # Handle normal patterns
-                applies: List[ChainingRuleApply] = []
+                applies: list[ChainingRuleApply] = []
                 ats = []
 
                 for i, table in enumerate(pattern_list):
                     if isinstance(table, dict) and table:
-                        lookup_name = list(table.values())[0]
+                        lookup_name = next(iter(table.values()))
                         if lookup_name:
                             ats.append(i)
                             applies.append({"at": i, "lookup": lookup_name})
 
                 if applies:
-                    match_cids: List[List[str]] = []
+                    match_cids: list[list[str]] = []
                     for char in phrase:
                         cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
                         if cid:

@@ -5,9 +5,10 @@ from __future__ import annotations
 
 import math
 import struct
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -16,10 +17,10 @@ from fontTools.ttLib import TTFont
 # Composite glyphs nest a few levels; deeper than this is a reference cycle.
 MAX_COMPONENT_DEPTH = 16
 
-Matrix = Tuple[float, float, float, float]
+Matrix = tuple[float, float, float, float]
 IDENTITY: Matrix = (1.0, 0.0, 0.0, 1.0)
 # xMin, yMin, xMax, yMax
-Box = Tuple[float, float, float, float]
+Box = tuple[float, float, float, float]
 # Tells whether a glyph is drawn as one part, however it is made.
 Stop = Callable[[str], bool]
 
@@ -64,7 +65,7 @@ class Part:
     scale: float = 1.0
 
 
-def union(boxes: Sequence[Box]) -> Optional[Box]:
+def union(boxes: Sequence[Box]) -> Box | None:
     """The box around `boxes`, or None when there is none."""
     if not boxes:
         return None
@@ -111,11 +112,11 @@ class FontUnderTest:
         # Not lazy=False: that decodes every outline, which for a font of
         # tens of thousands of characters is most of the running time.
         self.tt = TTFont(str(self.path))
-        self.glyph_order: List[str] = self.tt.getGlyphOrder()
-        self.cmap: Dict[int, str] = dict(self.tt.getBestCmap() or {})
+        self.glyph_order: list[str] = self.tt.getGlyphOrder()
+        self.cmap: dict[int, str] = dict(self.tt.getBestCmap() or {})
         # A glyph may be mapped from several characters: a font maps both
         # KANGXI RADICAL ONE and 一 to one glyph.
-        self.chars_of: Dict[str, List[str]] = {}
+        self.chars_of: dict[str, list[str]] = {}
         for code in sorted(self.cmap):
             self.chars_of.setdefault(self.cmap[code], []).append(chr(code))
         if not shaper_is_reliable(hb.version_string(), len(self.glyph_order)):
@@ -126,17 +127,17 @@ class FontUnderTest:
                 "or later (HarfBuzz 14.6)"
             )
         self._hb_font = hb.Font(hb.Face(self.path.read_bytes()))
-        self._parts: Dict[Tuple[str, Optional[Stop]], List[Part]] = {}
+        self._parts: dict[tuple[str, Stop | None], list[Part]] = {}
         self._glyph_set: Any = None
 
     # ---- mapping -------------------------------------------------------
 
-    def glyph_for(self, char: str) -> Optional[str]:
+    def glyph_for(self, char: str) -> str | None:
         return self.cmap.get(ord(char))
 
-    def variation_sequences(self) -> Dict[Tuple[str, int], str]:
+    def variation_sequences(self) -> dict[tuple[str, int], str]:
         """(character, selector) -> glyph, from the cmap format 14 subtable."""
-        sequences: Dict[Tuple[str, int], str] = {}
+        sequences: dict[tuple[str, int], str] = {}
         for table in self.tt["cmap"].tables:
             if table.format != 14:
                 continue
@@ -148,7 +149,7 @@ class FontUnderTest:
                         sequences[(chr(code), selector)] = name
         return sequences
 
-    def alternates(self) -> Dict[str, List[str]]:
+    def alternates(self) -> dict[str, list[str]]:
         """Glyph -> the glyphs the `aalt` feature offers in its place."""
         if "GSUB" not in self.tt:
             return {}
@@ -161,7 +162,7 @@ class FontUnderTest:
             if record.FeatureTag == "aalt"
             for index in record.Feature.LookupListIndex
         }
-        offered: Dict[str, List[str]] = {}
+        offered: dict[str, list[str]] = {}
         for index in sorted(lookups):
             for subtable in gsub.LookupList.Lookup[index].SubTable:
                 if subtable.LookupType == 7:  # extension
@@ -179,13 +180,13 @@ class FontUnderTest:
     def advance(self, glyph: str) -> int:
         return int(self.tt["hmtx"][glyph][0])
 
-    def extents(self) -> Dict[str, Tuple[float, float]]:
+    def extents(self) -> dict[str, tuple[float, float]]:
         """Glyph -> (lowest y, highest y) of every glyph the cmap maps that
         draws something, from the bounding box in `glyf`. Empty without a
         `glyf` table."""
         if "glyf" not in self.tt:
             return {}
-        found: Dict[str, Tuple[float, float]] = {}
+        found: dict[str, tuple[float, float]] = {}
         for name in dict.fromkeys(self.cmap.values()):
             glyph = self._outline(name)
             if glyph.numberOfContours != 0:
@@ -195,7 +196,7 @@ class FontUnderTest:
     def units_per_em(self) -> int:
         return int(self.tt["head"].unitsPerEm)  # ty: ignore[missing-attribute]
 
-    def line_pitch(self) -> Optional[int]:
+    def line_pitch(self) -> int | None:
         """The distance between two lines of text set with the font's own
         spacing: hhea ascender, descender and lineGap. None without hhea."""
         if "hhea" not in self.tt:
@@ -204,7 +205,7 @@ class FontUnderTest:
         line_gap: int = hhea.lineGap  # ty: ignore[missing-attribute]
         return int(hhea.ascent - hhea.descent + line_gap)
 
-    def window(self) -> Optional[Tuple[int, int]]:
+    def window(self) -> tuple[int, int] | None:
         """The lowest and highest y Windows draws: outside usWinDescent and
         usWinAscent a glyph is cut off. None without an OS/2 table."""
         if "OS/2" not in self.tt:
@@ -216,11 +217,11 @@ class FontUnderTest:
 
     # ---- shaping -------------------------------------------------------
 
-    def shape(self, text: str) -> List[str]:
+    def shape(self, text: str) -> list[str]:
         """The glyphs HarfBuzz gives for `text`, with its default features."""
         return [placed.glyph for placed in self.shape_placed(text)]
 
-    def shape_placed(self, text: str) -> List[Placed]:
+    def shape_placed(self, text: str) -> list[Placed]:
         """The glyphs of `shape`, each with its advance and offsets."""
         buffer = hb.Buffer()
         buffer.add_str(text)
@@ -238,7 +239,7 @@ class FontUnderTest:
 
     # ---- drawing -------------------------------------------------------
 
-    def glyph_path(self, name: str) -> Optional[str]:
+    def glyph_path(self, name: str) -> str | None:
         """The outline of glyph `name` as the `d` of an SVG path, y up, as
         the font has it; "" for a glyph that draws nothing. None when it
         cannot be drawn (no such glyph, or an outline that cannot be read).
@@ -252,10 +253,10 @@ class FontUnderTest:
         except Exception:  # an outline that cannot be read is not drawn
             return None
 
-    def vertical_extent(self) -> Tuple[int, int]:
+    def vertical_extent(self) -> tuple[int, int]:
         """The lowest and highest y any glyph reaches, by `head`; the em
         box when the font does not say."""
-        head = self.tt["head"] if "head" in self.tt else None
+        head = self.tt.get("head", None)
         low = int(getattr(head, "yMin", 0))
         high = int(getattr(head, "yMax", 0))
         if high <= low:
@@ -264,7 +265,7 @@ class FontUnderTest:
 
     # ---- glyph structure -----------------------------------------------
 
-    def parts(self, glyph: str, stop: Optional[Stop] = None) -> List[Part]:
+    def parts(self, glyph: str, stop: Stop | None = None) -> list[Part]:
         """The simple glyphs `glyph` draws, composites followed to the end.
         A glyph for which `stop` is true is not followed: it is one part,
         its box the one around what it draws (a letter made of a body and a
@@ -275,7 +276,7 @@ class FontUnderTest:
             if "glyf" not in self.tt:
                 self._parts[key] = [Part(glyph, 0.0, 0.0, (0.0, 0.0, 0.0, 0.0))]
             else:
-                found: List[Part] = []
+                found: list[Part] = []
                 self._collect(glyph, IDENTITY, (0.0, 0.0), 0, found, stop)
                 self._parts[key] = found
         return self._parts[key]
@@ -297,17 +298,17 @@ class FontUnderTest:
         self,
         name: str,
         matrix: Matrix,
-        offset: Tuple[float, float],
+        offset: tuple[float, float],
         depth: int,
-        found: List[Part],
-        stop: Optional[Stop] = None,
+        found: list[Part],
+        stop: Stop | None = None,
     ) -> None:
         if depth > MAX_COMPONENT_DEPTH:
             raise CircularReference(name)
         glyph = self._outline(name)
         a, b, c, d = matrix
         if stop is not None and glyph.isComposite() and stop(name):
-            inner: List[Part] = []
+            inner: list[Part] = []
             self._collect(name, matrix, offset, depth, inner)
             box = union([part.box for part in inner])
             if box is not None:
@@ -353,13 +354,13 @@ class FontUnderTest:
                 stop,
             )
 
-    def circular_glyphs(self) -> List[str]:
+    def circular_glyphs(self) -> list[str]:
         """One glyph of each loop of composite glyphs that refer to each
         other, in glyph order."""
         if "glyf" not in self.tt:
             return []
-        done: Dict[str, bool] = {}  # name -> finished (False: on the path)
-        loops: List[str] = []
+        done: dict[str, bool] = {}  # name -> finished (False: on the path)
+        loops: list[str] = []
         for start in self.glyph_order:
             if start in done:
                 continue
@@ -381,7 +382,7 @@ class FontUnderTest:
                     loops.append(child)
         return list(dict.fromkeys(loops))
 
-    def _components(self, name: str) -> List[str]:
+    def _components(self, name: str) -> list[str]:
         glyph = self._outline(name)
         if not glyph.isComposite():
             return []

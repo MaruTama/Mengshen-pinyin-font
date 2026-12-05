@@ -69,7 +69,9 @@ def test_shaping_gives_each_glyph_its_advance_and_offsets(tmp_path):
 def test_a_glyph_outline_is_an_svg_path(tmp_path):
     font = FontUnderTest(Project(tmp_path).font)
     path = font.glyph_path(glyph_of(font, "手"))
-    assert path and path.startswith("M") and path.endswith("Z")
+    assert path
+    assert path.startswith("M")
+    assert path.endswith("Z")
 
 
 def test_a_glyph_that_is_not_there_has_no_path(tmp_path):
@@ -98,7 +100,7 @@ def test_the_vertical_extent_is_the_font_bounding_box(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "version, glyphs, reliable",
+    ("version", "glyphs", "reliable"),
     [
         ("12.1.0", 65000, True),
         ("12.2.0", 65000, True),
@@ -124,7 +126,7 @@ def test_a_big_font_is_refused_with_an_unreliable_shaper(tmp_path, monkeypatch):
     path = Project(tmp_path).font
     monkeypatch.setattr(module.hb, "version_string", lambda: "14.2.1")
     monkeypatch.setattr(module, "SHAPER_CACHE_GLYPHS", 1)
-    with pytest.raises(module.UnreliableShaper, match="14.2.1"):
+    with pytest.raises(module.UnreliableShaper, match=r"14\.2\.1"):
         FontUnderTest(path)
 
 

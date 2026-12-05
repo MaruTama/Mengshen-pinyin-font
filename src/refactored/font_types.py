@@ -1,16 +1,15 @@
-# -*- coding: utf-8 -*-
 """Font-specific type definitions for the Mengshen font project."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional, TypedDict, Union
+from typing import TypedDict, Union
 
 # More precise font JSON structure types
-GlyphValue = Union[str, int, float]
-GlyphInstruction = Dict[str, GlyphValue]
-GlyphContour = List[GlyphInstruction]
-GlyphData = Dict[str, Union[GlyphValue, List[GlyphInstruction], GlyphContour]]
+GlyphValue = str | int | float
+GlyphInstruction = dict[str, GlyphValue]
+GlyphContour = list[GlyphInstruction]
+GlyphData = dict[str, GlyphValue | list[GlyphInstruction] | GlyphContour]
 
 
 # Font table types with specific structures
@@ -29,7 +28,7 @@ class GlyfTableData(TypedDict):
 
     advanceWidth: int
     leftSideBearing: int
-    contours: Optional[List[GlyphContour]]
+    contours: list[GlyphContour] | None
 
 
 class HeadTableData(TypedDict, total=False):
@@ -41,7 +40,7 @@ class HeadTableData(TypedDict, total=False):
     magicNumber: int
     flags: int
     unitsPerEm: int
-    yMax: Union[int, float]
+    yMax: int | float
 
 
 class HheaTableData(TypedDict, total=False):
@@ -51,7 +50,7 @@ class HheaTableData(TypedDict, total=False):
     ascent: int
     descent: int
     lineGap: int
-    ascender: Union[int, float]
+    ascender: int | float
 
 
 class NameTableData(TypedDict):
@@ -60,12 +59,12 @@ class NameTableData(TypedDict):
     version: int
     count: int
     stringOffset: int
-    nameRecords: List["FontNameEntry"]
+    nameRecords: list[FontNameEntry]
 
 
 # Character mappings (defined early for FontTableValue)
-CmapTable = Dict[str, str]  # Unicode -> CID mapping
-PinyinMappings = Dict[str, List[str]]  # Character -> Pinyin list
+CmapTable = dict[str, str]  # Unicode -> CID mapping
+PinyinMappings = dict[str, list[str]]  # Character -> Pinyin list
 
 # Font table union type with specific structures
 FontTableValue = Union[
@@ -73,31 +72,29 @@ FontTableValue = Union[
     "HeadTable",  # For head table structures
     "HheaTable",  # For hhea table structures
     "NameTable",  # For name table structures
-    List[str],  # For glyph_order and similar string lists
+    list[str],  # For glyph_order and similar string lists
     CmapTable,  # For cmap table structures
     "OTFCCGSUBTable",  # For GSUB table structures
-    Dict[str, Union[str, int, float]],  # For simple table structures
+    dict[str, str | int | float],  # For simple table structures
     str,
     int,
     float,  # Simple values
 ]
 
 # Fallback for truly complex structures
-ComplexFontTable = Dict[str, Union[str, int, float, List[Union[str, int, float]]]]
+ComplexFontTable = dict[str, str | int | float | list[str | int | float]]
 
 # Glyf table structure
-GlyfTable = Dict[str, "GlyphData"]
+GlyfTable = dict[str, "GlyphData"]
 
 # FontData type for the main font JSON structure
-FontData = Dict[str, FontTableValue]
+FontData = dict[str, FontTableValue]
 
 # FontTableData type for individual table data
-FontTableData = Dict[
-    str, Union[str, int, float, List[Dict[str, Union[str, int, float]]]]
-]
+FontTableData = dict[str, str | int | float | list[dict[str, str | int | float]]]
 
 # Complete font JSON structure with better typing
-FontJson = Dict[str, Union[GlyphValue, FontTableValue, ComplexFontTable]]
+FontJson = dict[str, GlyphValue | FontTableValue | ComplexFontTable]
 
 
 # Name table entry
@@ -119,32 +116,32 @@ class SingleEntry(TypedDict):
     patterns: str
 
 
-SingleData = List[Dict[str, SingleEntry]]
+SingleData = list[dict[str, SingleEntry]]
 
 
 class MultiLookupTable(TypedDict, total=False):
     """Lookup table structure for multi substitution."""
 
-    lookup_table: Optional[Dict[str, Dict[str, str]]]
-    patterns: Optional[Dict[str, List[Dict[str, str]]]]
+    lookup_table: dict[str, dict[str, str]] | None
+    patterns: dict[str, list[dict[str, str]]] | None
 
 
-MultiData = Dict[str, Union[Dict[str, str], List[Dict[str, str]]]]
+MultiData = dict[str, dict[str, str] | list[dict[str, str]]]
 
 
 class OverlapEntry(TypedDict, total=False):
     """Overlapping phrases entry structure."""
 
-    ignore: Optional[str]
-    pattern: Optional[List[Dict[str, str]]]
+    ignore: str | None
+    pattern: list[dict[str, str]] | None
 
 
-OverlapData = Dict[str, Dict[str, OverlapEntry]]
+OverlapData = dict[str, dict[str, OverlapEntry]]
 
 
 # GSUB table structures with better typing
-CoverageTable = Union[Dict[str, Union[str, int, List[str]]], List[str]]
-ChainSubRuleSet = Dict[str, Union[str, int, List[Union[str, int]]]]
+CoverageTable = dict[str, str | int | list[str]] | list[str]
+ChainSubRuleSet = dict[str, str | int | list[str | int]]
 
 
 class GSUBLookupSubtable(TypedDict, total=False):
@@ -152,8 +149,8 @@ class GSUBLookupSubtable(TypedDict, total=False):
 
     substFormat: int
     coverage: CoverageTable
-    substituteGlyphIDs: Optional[List[str]]
-    chainSubRuleSets: Optional[List[ChainSubRuleSet]]
+    substituteGlyphIDs: list[str] | None
+    chainSubRuleSets: list[ChainSubRuleSet] | None
 
 
 class GSUBLookup(TypedDict):
@@ -161,26 +158,26 @@ class GSUBLookup(TypedDict):
 
     lookupType: int
     lookupFlag: int
-    markFilteringSet: Optional[int]
-    subtables: List[GSUBLookupSubtable]
+    markFilteringSet: int | None
+    subtables: list[GSUBLookupSubtable]
 
 
 class GSUBFeature(TypedDict):
     """GSUB feature structure."""
 
-    featureParams: Optional[int]
-    lookupListIndices: List[int]
+    featureParams: int | None
+    lookupListIndices: list[int]
 
 
 # Language system structure
-LangSysRecord = Dict[str, Union[str, int, List[int]]]
+LangSysRecord = dict[str, str | int | list[int]]
 
 
 class GSUBScript(TypedDict):
     """GSUB script structure."""
 
-    defaultLangSys: Optional[LangSysRecord]
-    langSysRecords: Dict[str, LangSysRecord]
+    defaultLangSys: LangSysRecord | None
+    langSysRecords: dict[str, LangSysRecord]
 
 
 # Custom types for OTFCC GSUB structure
@@ -194,14 +191,14 @@ class ChainingRuleApply(TypedDict):
 class ChainingRule(TypedDict):
     """A chaining contextual substitution rule."""
 
-    match: List[List[str]]
-    apply: List[ChainingRuleApply]
+    match: list[list[str]]
+    apply: list[ChainingRuleApply]
     inputBegins: int
     inputEnds: int
 
 
 # GSUB lookup flags structure
-GSUBLookupFlags = Dict[str, Union[str, int, bool]]
+GSUBLookupFlags = dict[str, str | int | bool]
 
 
 class GsubSingleLookup(TypedDict):
@@ -209,7 +206,7 @@ class GsubSingleLookup(TypedDict):
 
     type: str  # Should be 'gsub_single'
     flags: GSUBLookupFlags
-    subtables: List[Dict[str, str]]
+    subtables: list[dict[str, str]]
 
 
 class GsubAlternateLookup(TypedDict):
@@ -217,7 +214,7 @@ class GsubAlternateLookup(TypedDict):
 
     type: str  # Should be 'gsub_alternate'
     flags: GSUBLookupFlags
-    subtables: List[Dict[str, List[str]]]
+    subtables: list[dict[str, list[str]]]
 
 
 class GsubChainingLookup(TypedDict):
@@ -225,20 +222,20 @@ class GsubChainingLookup(TypedDict):
 
     type: str  # Should be 'gsub_chaining'
     flags: GSUBLookupFlags
-    subtables: List[ChainingRule]
+    subtables: list[ChainingRule]
 
 
-OTFCCGSUBLookup = Union[GsubSingleLookup, GsubAlternateLookup, GsubChainingLookup]
+OTFCCGSUBLookup = GsubSingleLookup | GsubAlternateLookup | GsubChainingLookup
 
 
 # OTFCC-style GSUB table structure (matches our implementation)
 class OTFCCGSUBTable(TypedDict):
     """OTFCC-style GSUB table structure used in font generation."""
 
-    languages: Dict[str, Dict[str, List[str]]]  # Script-language mappings
-    features: Dict[str, List[str]]  # Feature-lookup mappings
-    lookups: Dict[str, OTFCCGSUBLookup]  # Use the union type for more specific lookups
-    lookupOrder: List[str]  # Lookup execution order
+    languages: dict[str, dict[str, list[str]]]  # Script-language mappings
+    features: dict[str, list[str]]  # Feature-lookup mappings
+    lookups: dict[str, OTFCCGSUBLookup]  # Use the union type for more specific lookups
+    lookupOrder: list[str]  # Lookup execution order
 
 
 # Standard OpenType GSUB table structure (for reference)
@@ -246,9 +243,9 @@ class StandardGSUBTable(TypedDict):
     """Standard OpenType GSUB table structure."""
 
     version: float
-    scriptList: Dict[str, GSUBScript]
-    featureList: Dict[str, GSUBFeature]
-    lookupList: List[GSUBLookup]
+    scriptList: dict[str, GSUBScript]
+    featureList: dict[str, GSUBFeature]
+    lookupList: list[GSUBLookup]
 
 
 # Alias for current implementation
@@ -258,13 +255,13 @@ GSUBTable = OTFCCGSUBTable
 # (CmapTable and PinyinMappings moved to earlier in file)
 
 # Configuration types
-FontPaths = Dict[str, Path]
-CanvasSize = Dict[str, int]
-TrackingConfig = Dict[str, Union[int, float]]
+FontPaths = dict[str, Path]
+CanvasSize = dict[str, int]
+TrackingConfig = dict[str, int | float]
 
 # Glyph processing types
-GlyphMetrics = Dict[str, Union[int, float]]
-BoundingBox = List[int]  # [xMin, yMin, xMax, yMax]
+GlyphMetrics = dict[str, int | float]
+BoundingBox = list[int]  # [xMin, yMin, xMax, yMax]
 
 
 # Statistics structures
@@ -280,21 +277,21 @@ class GlyphGenerationStats(TypedDict, total=False):
     """Glyph generation statistics structure."""
 
     total_glyphs: int
-    pinyin_alphabets: Optional[int]
-    substance_glyphs: Optional[int]
-    template_glyphs: Optional[int]
-    unicode_range: Optional[UnicodeRangeStats]
-    uvs_mappings: Optional[int]
+    pinyin_alphabets: int | None
+    substance_glyphs: int | None
+    template_glyphs: int | None
+    unicode_range: UnicodeRangeStats | None
+    uvs_mappings: int | None
 
 
 # Statistics return types (flexible for various uses)
-StatsDict = Dict[str, Union[str, int, float, Dict[str, int]]]
+StatsDict = dict[str, str | int | float | dict[str, int]]
 
 # Font table access types
-HheaTable = Dict[str, Union[str, int, float]]
-HeadTable = Dict[str, Union[str, int, float]]
-OS2Table = Dict[str, Union[str, int, float]]
-NameTable = Union[Dict[str, Union[str, int, List[FontNameEntry]]], List[FontNameEntry]]
+HheaTable = dict[str, str | int | float]
+HeadTable = dict[str, str | int | float]
+OS2Table = dict[str, str | int | float]
+NameTable = dict[str, str | int | list[FontNameEntry]] | list[FontNameEntry]
 
 
 # Character data types
@@ -302,9 +299,9 @@ class CharacterInfo(TypedDict):
     """Character information structure."""
 
     character: str
-    pronunciations: List[str]
+    pronunciations: list[str]
 
 
 # Font generation types
-FontStyle = Union[str, int]  # 'han_serif' | 'handwritten' or enum values
-ProcessingResult = Dict[str, Union[str, int, float, bool, List[str]]]
+FontStyle = str | int  # 'han_serif' | 'handwritten' or enum values
+ProcessingResult = dict[str, str | int | float | bool | list[str]]

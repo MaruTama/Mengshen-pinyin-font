@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Homograph list and GSUB (rclt) table endpoints."""
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ def gsub_overview(project_id: str) -> dict:
     try:
         table = duoyinzi_catalog.get_gsub(project)
     except FileNotFoundError as e:
-        raise problem(409, "prepare_incomplete", str(e))
+        raise problem(409, "prepare_incomplete", str(e)) from e
     return duoyinzi_catalog.gsub_overview(table)
 
 
@@ -60,7 +59,7 @@ def gsub_verify(project_id: str) -> dict:
         table = duoyinzi_catalog.get_gsub(project)
         char_to_glyph, glyph_to_char = gsub_checker.char_glyph_maps(project)
     except FileNotFoundError as e:
-        raise problem(409, "prepare_incomplete", str(e))
+        raise problem(409, "prepare_incomplete", str(e)) from e
     cases = gsub_checker.parse_expected_phrases()
     return gsub_checker.verify_phrases(
         table,
@@ -83,7 +82,7 @@ def gsub_simulate(project_id: str, body: SimulateRequest) -> dict:
         table = duoyinzi_catalog.get_gsub(project)
         char_to_glyph, glyph_to_char = gsub_checker.char_glyph_maps(project)
     except FileNotFoundError as e:
-        raise problem(409, "prepare_incomplete", str(e))
+        raise problem(409, "prepare_incomplete", str(e)) from e
     rows = gsub_checker.simulate(
         table,
         text,
@@ -104,7 +103,7 @@ def gsub_graph(project_id: str, char: str) -> dict:
         table = duoyinzi_catalog.get_gsub(project)
         char_to_glyph, glyph_to_char = gsub_checker.char_glyph_maps(project)
     except FileNotFoundError as e:
-        raise problem(409, "prepare_incomplete", str(e))
+        raise problem(409, "prepare_incomplete", str(e)) from e
     return gsub_checker.char_rule_graph(
         table, char, char_to_glyph, glyph_to_char, get_pronunciations(project, char)
     )
@@ -144,6 +143,6 @@ def gsub_lookup_rules(
         }
         return result
     except FileNotFoundError as e:
-        raise problem(409, "prepare_incomplete", str(e))
+        raise problem(409, "prepare_incomplete", str(e)) from e
     except KeyError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e

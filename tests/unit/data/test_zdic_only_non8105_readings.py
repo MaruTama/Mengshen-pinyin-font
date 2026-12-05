@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Readings that only zdic.txt attests are dropped for characters outside the 8105.
 
 overwrite.txt had 246 (character, reading) pairs where all of these hold:

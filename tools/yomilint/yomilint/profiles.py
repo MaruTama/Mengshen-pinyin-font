@@ -7,10 +7,9 @@ nothing about pinyin; they ask the profile.
 from __future__ import annotations
 
 import unicodedata
-from typing import Dict, Optional
 
 # Base letter -> the same letter with tones 1 to 4.
-_TONES: Dict[str, str] = {
+_TONES: dict[str, str] = {
     "a": "āáǎà",
     "e": "ēéěè",
     "i": "īíǐì",
@@ -35,7 +34,7 @@ class Profile:
         """Whether `char` can be part of an annotation (and not the base)."""
         return True
 
-    def decode_letter(self, encoded: str, encoding: Optional[str]) -> Optional[str]:
+    def decode_letter(self, encoded: str, encoding: str | None) -> str | None:
         """The letter a glyph name stands for, or None when it is none."""
         return encoded if len(encoded) == 1 else None
 
@@ -48,7 +47,7 @@ class PinyinProfile(Profile):
             return True
         return unicodedata.name(char, "").startswith("LATIN")
 
-    def decode_letter(self, encoded: str, encoding: Optional[str]) -> Optional[str]:
+    def decode_letter(self, encoded: str, encoding: str | None) -> str | None:
         if encoding != "tone-number":
             return super().decode_letter(encoded, encoding)
         stem, tone = encoded, 0

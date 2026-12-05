@@ -17,13 +17,13 @@
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence
 
 import phrase_source
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", type=Path, default=phrase_source.SOURCE_FILE)
     parser.add_argument(
@@ -38,15 +38,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except phrase_source.PhraseSourceError as error:
         errors = [str(error)]
     if errors:
-        print("Error: {}".format(args.source))
+        print(f"Error: {args.source}")
         for error in errors:
             print("  " + error)
         return 1
 
     result = phrase_source.classify(phrases, table)
     print("success!")
-    print("single substitution: {} phrases".format(len(result.single)))
-    print("multi substitution: {} phrases".format(len(result.multi)))
+    print(f"single substitution: {len(result.single)} phrases")
+    print(f"multi substitution: {len(result.multi)} phrases")
     for family in result.overlap:
         print("overlapping phrases: " + ", ".join(p.text for p in family))
     return 0

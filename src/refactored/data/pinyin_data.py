@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 """Pinyin data management with clean architecture."""
 
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import List, Optional, Protocol
+from typing import Protocol
 
 from ..config import FontConstants, ProjectPaths
 from ..font_types import PinyinMappings
@@ -13,7 +12,7 @@ from ..font_types import PinyinMappings
 class PinyinDataSource(Protocol):
     """Protocol for pinyin data sources."""
 
-    def get_pinyin(self, hanzi: str) -> Optional[List[str]]:
+    def get_pinyin(self, hanzi: str) -> list[str] | None:
         """Get pinyin pronunciations for a character."""
         raise NotImplementedError
 
@@ -25,10 +24,10 @@ class PinyinDataSource(Protocol):
 class MergedMappingPinyinDataSource:
     """Pinyin data source using merged-mapping-table.txt."""
 
-    def __init__(self, paths: Optional[ProjectPaths] = None):
+    def __init__(self, paths: ProjectPaths | None = None):
         """Initialize with project paths."""
         self.paths = paths or ProjectPaths()
-        self._data: Optional[PinyinMappings] = None
+        self._data: PinyinMappings | None = None
 
     def _load_data(self) -> None:
         """Load pinyin mapping data from merged-mapping-table.txt."""
@@ -64,7 +63,7 @@ class MergedMappingPinyinDataSource:
                     if pinyins:
                         self._data[hanzi] = pinyins
 
-    def get_pinyin(self, hanzi: str) -> Optional[List[str]]:
+    def get_pinyin(self, hanzi: str) -> list[str] | None:
         """Get pinyin pronunciations for a character."""
         self._load_data()
         if self._data is None:
@@ -82,12 +81,12 @@ class MergedMappingPinyinDataSource:
 class PinyinDataManager:
     """Manages pinyin data access with pluggable data sources."""
 
-    def __init__(self, data_source: Optional[PinyinDataSource] = None):
+    def __init__(self, data_source: PinyinDataSource | None = None):
         """Initialize with optional data source."""
         self._data_source = data_source or MergedMappingPinyinDataSource()
 
-    @lru_cache(maxsize=FontConstants.LRU_CACHE_SIZE_LARGE)
-    def get_pinyin(self, hanzi: str) -> Optional[List[str]]:
+    @lru_cache(maxsize=FontConstants.LRU_CACHE_SIZE_LARGE)  # noqa: B019 (the object lives for the whole build)
+    def get_pinyin(self, hanzi: str) -> list[str] | None:
         """Get pinyin pronunciations for a character (cached)."""
         return self._data_source.get_pinyin(hanzi)
 
@@ -122,7 +121,7 @@ ZDIC_URL = "https://www.zdic.net/hans/{}"
 
 
 @lru_cache(maxsize=512)
-def get_pinyin_with_baidu(hanzi: str) -> Optional[List[str]]:
+def get_pinyin_with_baidu(hanzi: str) -> list[str] | None:
     """
     DEPRECATED: This function is only used for manual verification, not in production.
     """
@@ -150,7 +149,7 @@ def get_pinyin_with_baidu(hanzi: str) -> Optional[List[str]]:
 
 
 @lru_cache(maxsize=512)
-def get_pinyin_with_zdic(hanzi: str) -> Optional[List[str]]:
+def get_pinyin_with_zdic(hanzi: str) -> list[str] | None:
     """
     DEPRECATED: This function is only used for manual verification, not in production.
     """

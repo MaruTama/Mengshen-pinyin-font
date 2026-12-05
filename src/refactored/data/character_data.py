@@ -1,11 +1,11 @@
-# -*- coding: utf-8 -*-
 """Character data management and classification."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Iterator, List, Optional, Protocol, Union
+from typing import Protocol
 
 from ..font_types import StatsDict
 from .pinyin_data import PinyinDataManager
@@ -16,7 +16,7 @@ class CharacterInfo:
     """Information about a Chinese character."""
 
     character: str
-    pronunciations: List[str]
+    pronunciations: list[str]
 
     @property
     def is_single_pronunciation(self) -> bool:
@@ -33,11 +33,11 @@ class CharacterInfo:
         """Get number of pronunciations."""
         return len(self.pronunciations)
 
-    def __iter__(self) -> Iterator[Union[str, List[str]]]:
+    def __iter__(self) -> Iterator[str | list[str]]:
         """Enable tuple unpacking for backward compatibility."""
         return iter((self.character, self.pronunciations))
 
-    def __getitem__(self, index: int) -> Union[str, List[str]]:
+    def __getitem__(self, index: int) -> str | list[str]:
         """Enable index access for backward compatibility."""
         if index == 0:
             return self.character
@@ -73,7 +73,7 @@ class MultiplePronunciationClassifier:
 class CharacterDataManager:
     """Manages character data and provides classification services."""
 
-    def __init__(self, pinyin_manager: Optional[PinyinDataManager] = None):
+    def __init__(self, pinyin_manager: PinyinDataManager | None = None):
         """Initialize with optional pinyin data manager."""
         self._pinyin_manager = pinyin_manager or PinyinDataManager()
 
@@ -101,8 +101,8 @@ class CharacterDataManager:
         classifier = MultiplePronunciationClassifier()
         return self.iter_characters_by_classifier(classifier)
 
-    @lru_cache(maxsize=1)
-    def get_single_pronunciation_characters(self) -> List[CharacterInfo]:
+    @lru_cache(maxsize=1)  # noqa: B019 (the object lives for the whole build)
+    def get_single_pronunciation_characters(self) -> list[CharacterInfo]:
         """Get all characters with single pronunciation (cached)."""
         # ピンインが一つだけの漢字をすべて取得する
         return list(self.iter_single_pronunciation_characters())

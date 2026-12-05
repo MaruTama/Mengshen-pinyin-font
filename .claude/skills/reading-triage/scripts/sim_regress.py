@@ -190,7 +190,7 @@ def find_phrases(arg: str | None) -> Path:
 
 
 def load_levels(src_dirs: list[str]) -> dict[str, int]:
-    for d in src_dirs + ["."]:
+    for d in [*src_dirs, "."]:
         p = Path(d) / LIST_8105
         if os.path.isdir(d) and p.exists():
             lv = {}

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """ビルド済みフォントの GSUB 回帰テスト（issue #40）。
 
 aalt の lookup_aalt_1（全多音字の Alternate Substitution）は caryll otfcc
@@ -12,7 +11,6 @@ aalt の lookup_aalt_1（全多音字の Alternate Substitution）は caryll otf
 
 import os
 from pathlib import Path
-from typing import Dict, List
 
 import pytest
 
@@ -22,7 +20,7 @@ FONT_DIR = Path(os.environ.get("MENGSHEN_FONT_DIR", OUTPUTS_DIR))
 FONT_FILES = ["Mengshen-HanSerif.ttf", "Mengshen-Handwritten.ttf"]
 
 
-def load_multiple_pronunciations() -> Dict[int, List[str]]:
+def load_multiple_pronunciations() -> dict[int, list[str]]:
     """merged-mapping-table.txt から {codepoint: [読み...]}（読みが複数のもの）。"""
     table = {}
     with open(OUTPUTS_DIR / "merged-mapping-table.txt", encoding="utf-8") as f:
@@ -43,9 +41,9 @@ def font(request):
     return font_tools.TTFont(str(path))
 
 
-def collect_alternates(font) -> Dict[str, List[str]]:
+def collect_alternates(font) -> dict[str, list[str]]:
     gsub = font["GSUB"].table  # parses the whole GSUB table
-    alternates: Dict[str, List[str]] = {}
+    alternates: dict[str, list[str]] = {}
     for lookup in gsub.LookupList.Lookup:
         for subtable in lookup.SubTable:
             if lookup.LookupType == 7:  # Extension

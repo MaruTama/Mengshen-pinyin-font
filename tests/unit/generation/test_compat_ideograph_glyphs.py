@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """CJK compatibility ideographs get pinyin glyphs in every style (issue #120).
 
 U+FA0C and U+FA0D have the same readings as U+5140 and U+55C0. HanSerif maps

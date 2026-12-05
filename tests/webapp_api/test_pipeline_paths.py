@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Per-project template path resolution and legacy fallback."""
 
 from __future__ import annotations

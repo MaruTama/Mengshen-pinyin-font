@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Configuration management module."""
 
 from __future__ import annotations
@@ -22,17 +21,17 @@ from .font_name_tables import (
 from .paths import ProjectPaths
 
 __all__ = [
-    "FontType",
-    "FontConfig",
-    "PinyinCanvas",
-    "HanziCanvas",
-    "FontMetadata",
-    "ProjectPaths",
-    "FontConstants",
-    "FontNameEntry",
-    "HAN_SERIF",
-    "HANDWRITTEN",
-    "VERSION",
     "FONT_REVISION",
+    "HANDWRITTEN",
+    "HAN_SERIF",
+    "VERSION",
+    "FontConfig",
+    "FontConstants",
+    "FontMetadata",
+    "FontNameEntry",
+    "FontType",
+    "HanziCanvas",
+    "PinyinCanvas",
+    "ProjectPaths",
     "font_name_tables",
 ]

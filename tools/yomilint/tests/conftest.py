@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from fontmaker import (  # noqa: E402
+from fontmaker import (
     FontPlan,
     make_font,
     write_dictionary,
@@ -64,14 +65,14 @@ class Project:
     def __init__(
         self,
         directory: Path,
-        plan: Optional[FontPlan] = None,
+        plan: FontPlan | None = None,
         phrases: Sequence[str] = PHRASES,
-        dictionary: Optional[Dict[str, List[str]]] = None,
+        dictionary: dict[str, list[str]] | None = None,
         kind: str = "components",
         headroom: int = 500,
         min_gap: int = 0,
-        geometry: Optional[Dict[str, float]] = None,
-        context: Optional[Dict[str, Any]] = None,
+        geometry: dict[str, float] | None = None,
+        context: dict[str, Any] | None = None,
     ) -> None:
         self.font = make_font(directory / "font.ttf", plan)
         write_dictionary(directory / "dictionary.txt", dictionary)
@@ -92,7 +93,7 @@ class Project:
             encoding="utf-8",
         )
 
-    def findings(self) -> List[str]:
+    def findings(self) -> list[str]:
         """The ids of the checks that found something, one per finding."""
         from yomilint.runner import run
 

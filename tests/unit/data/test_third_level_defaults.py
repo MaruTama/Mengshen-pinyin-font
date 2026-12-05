@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Default readings of 48 三级 / 8105 外の繁体字 (23 change, 25 are pinned as they are)
 plus 51 rare characters (38 change, 13 are pinned as they are).
 

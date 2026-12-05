@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Defaults aligned to pinyin.txt (16 characters) and single-word readings dropped (17).
 
 A: the default (first reading) of 16 characters is pinyin.txt's first reading.

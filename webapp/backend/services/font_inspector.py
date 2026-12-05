@@ -1,11 +1,9 @@
-# -*- coding: utf-8 -*-
 """Font metadata and license inspection via fonttools (no otfccdump)."""
 
 from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-from typing import List, Optional
 
 from fontTools.ttLib import TTFont
 
@@ -43,12 +41,11 @@ def best_cmap(font: TTFont) -> dict[int, str]:
     return cmap
 
 
-def _best_name(font: TTFont, name_id: int) -> Optional[str]:
-    record = font["name"].getDebugName(name_id)
-    return record
+def _best_name(font: TTFont, name_id: int) -> str | None:
+    return font["name"].getDebugName(name_id)
 
 
-def read_license_entries(path: Path) -> List[LicenseEntry]:
+def read_license_entries(path: Path) -> list[LicenseEntry]:
     font = TTFont(str(path), lazy=True)
     try:
         entries = []
@@ -71,7 +68,7 @@ def validate_font_file(path: Path) -> None:
     """Raise FontValidationError when the file is not a usable TTF/OTF."""
     try:
         font = TTFont(str(path), lazy=True)
-    except Exception as e:  # noqa: BLE001 - fonttools raises many types
+    except Exception as e:
         raise FontValidationError("invalid_font", f"Not a valid font file: {e}") from e
     try:
         glyph_count = len(font.getGlyphOrder())

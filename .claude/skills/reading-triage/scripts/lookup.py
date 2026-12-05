@@ -146,9 +146,8 @@ class Unihan:
             if p.exists():
                 yield from p.open(encoding="utf-8")
             return
-        with zipfile.ZipFile(source) as z:
-            with z.open(name) as f:
-                yield from io.TextIOWrapper(f, encoding="utf-8")
+        with zipfile.ZipFile(source) as z, z.open(name) as f:
+            yield from io.TextIOWrapper(f, encoding="utf-8")
 
     def get(self, ch: str, field: str) -> str | None:
         return self.data.get((ch, field))
@@ -178,7 +177,7 @@ def moe_readings(ch: str, cache: Path) -> list[str] | None:
         try:
             with urllib.request.urlopen(req, timeout=20) as r:  # nosec B310
                 path.write_bytes(r.read())
-        except Exception as e:  # noqa: BLE001 - network errors are reported only
+        except Exception as e:
             print(f"  (moedict {ch}: {e})", file=sys.stderr)
             return None
     try:

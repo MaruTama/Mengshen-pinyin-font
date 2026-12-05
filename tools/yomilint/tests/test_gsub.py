@@ -17,8 +17,8 @@ def font_of(fea: str):
     builder.setupGlyphOrder(GLYPHS)
     builder.setupCharacterMap({ord(g): g for g in "abcdef"})
     empty = TTGlyphPen(None).glyph()
-    builder.setupGlyf({name: empty for name in GLYPHS})
-    builder.setupHorizontalMetrics({name: (500, 0) for name in GLYPHS})
+    builder.setupGlyf(dict.fromkeys(GLYPHS, empty))
+    builder.setupHorizontalMetrics(dict.fromkeys(GLYPHS, (500, 0)))
     builder.setupHorizontalHeader()
     addOpenTypeFeaturesFromString(builder.font, fea)
     return builder.font
@@ -58,9 +58,11 @@ def test_the_rest_of_the_font_holds_what_it_leaves_out_of_its_list():
 
 
 def test_a_set_knows_its_members():
-    assert s("a").has("a") and not s("a").has("b")
+    assert s("a").has("a")
+    assert not s("a").has("b")
     rest = GlyphSet(frozenset({"a"}), negated=True)
-    assert rest.has("b") and not rest.has("a")
+    assert rest.has("b")
+    assert not rest.has("a")
 
 
 # ---- reading the subtables ----------------------------------------------
@@ -232,7 +234,8 @@ def test_the_surroundings_are_compared_from_the_input_outwards():
 def test_rules_with_inputs_of_different_lengths_do_not_cover_each_other():
     one = rule_of(input=[s("a")])
     two = rule_of(input=[s("a"), s("b")])
-    assert not one.covers(two) and not two.covers(one)
+    assert not one.covers(two)
+    assert not two.covers(one)
 
 
 # ---- hidden rules --------------------------------------------------------
@@ -388,8 +391,10 @@ def test_a_font_without_gsub_has_nothing():
     builder = FontBuilder(1000, isTTF=True)
     builder.setupGlyphOrder([".notdef"])
     model = GsubModel(builder.font)
-    assert model.rules(0) == [] and model.features == {}
-    assert model.hidden_rules() == [] and model.conflicting_rules() == []
+    assert model.rules(0) == []
+    assert model.features == {}
+    assert model.hidden_rules() == []
+    assert model.conflicting_rules() == []
 
 
 # ---- where a rule is, as ttx shows it -------------------------------------

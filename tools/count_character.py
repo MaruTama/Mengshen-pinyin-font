@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #!/usr/bin/env python
 
 # python3 tools/count_character.py ./res/fonts/SawarabiMincho-Regular.ttf
@@ -23,7 +22,7 @@ CMAP_JSON = "cmap.json"
 
 def convert_otf2json(source_font_name):
     temp_json_path = os.path.join(DIR_TEMP, TEMP_JSON)
-    cmd = "otfccdump -o {} --pretty {}".format(temp_json_path, source_font_name)
+    cmd = f"otfccdump -o {temp_json_path} --pretty {source_font_name}"
     shell.process(cmd)
 
 
@@ -31,7 +30,7 @@ def convert_otf2json(source_font_name):
 def make_new_cmap_table_json():
     temp_json_path = os.path.join(DIR_TEMP, TEMP_JSON)
     cmap_json_path = os.path.join(DIR_TEMP, CMAP_JSON)
-    cmd = "cat {} | jq '.cmap' > {}".format(temp_json_path, cmap_json_path)
+    cmd = f"cat {temp_json_path} | jq '.cmap' > {cmap_json_path}"
     shell.process(cmd)
 
 
@@ -45,7 +44,7 @@ def read_table(file_path):
             # 常用漢字
             else:
                 [_, hanzi] = line.rstrip("\n").split(": ")
-            hanzi_unicodes.append("{:d}".format(ord(hanzi)))
+            hanzi_unicodes.append(f"{ord(hanzi):d}")
     return hanzi_unicodes
 
 
@@ -55,14 +54,14 @@ def count(table_name):
     abs_dir_name = os.getcwd()
     cmap_json_path = os.path.normpath(os.path.join(abs_dir_name, DIR_TEMP, CMAP_JSON))
     json_dict = {}
-    with open(cmap_json_path, "r", encoding="utf_8") as f:
+    with open(cmap_json_path, encoding="utf_8") as f:
         json_dict = json.load(f)
 
     font_has_character_count = 0
     for str_unicode in unicodes_in_table:
         if str_unicode in json_dict:
             font_has_character_count += 1
-    return "  {}/{}".format(font_has_character_count, len(unicodes_in_table))
+    return f"  {font_has_character_count}/{len(unicodes_in_table)}"
 
 
 def count_TGSCC():
@@ -107,7 +106,7 @@ def main(args=None):
     # 変換するフォント
     source_font_name = options.source_font_name
     extension = os.path.splitext(source_font_name)[-1]
-    if ".otf" == extension or ".ttf" == extension:
+    if extension == ".otf" or extension == ".ttf":
         if not os.path.exists(DIR_TEMP):
             os.makedirs(DIR_TEMP)
         pickup_cmap(source_font_name)

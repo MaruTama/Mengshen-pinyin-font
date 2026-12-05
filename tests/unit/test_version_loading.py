@@ -80,17 +80,19 @@ name = "test"
 
     def test_version_fallback_when_file_not_found(self) -> None:
         """Test fallback behavior when pyproject.toml is not found."""
-        with patch("pathlib.Path.exists", return_value=False):
-            with patch(
+        with (
+            patch("pathlib.Path.exists", return_value=False),
+            patch(
                 "refactored.utils.version_utils.version",
                 side_effect=ModuleNotFoundError("Not installed"),
-            ):
-                from refactored.utils.version_utils import get_project_version
+            ),
+        ):
+            from refactored.utils.version_utils import get_project_version
 
-                version = get_project_version()
+            version = get_project_version()
 
-                # Should return fallback version
-                assert version == "2.0.0"
+            # Should return fallback version
+            assert version == "2.0.0"
 
     def test_version_fallback_when_parsing_fails(self) -> None:
         """Test fallback behavior when version parsing fails."""

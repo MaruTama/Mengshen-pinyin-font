@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Tests for GSUBTableGenerator class.
 
@@ -9,7 +8,7 @@ Following TDD principles with comprehensive coverage of all generation phases.
 
 import json
 from pathlib import Path
-from typing import Dict, List, cast
+from typing import cast
 from unittest.mock import Mock, mock_open, patch
 
 import pytest
@@ -253,11 +252,11 @@ class TestGSUBTableGeneratorPatternLoading:
             },
         }
 
-        with patch("builtins.open", mock_open()):
-            with patch(
-                "orjson.loads", side_effect=[{}, exception_data]
-            ):  # multi empty, exception has data
-                generator._load_pattern_data()
+        with (
+            patch("builtins.open", mock_open()),
+            patch("orjson.loads", side_effect=[{}, exception_data]),
+        ):  # multi empty, exception has data
+            generator._load_pattern_data()
 
         assert generator.overlap == exception_data
 
@@ -1158,7 +1157,7 @@ class TestGSUBTableGeneratorIntegration:
         # AALT features: multiple pronunciation character -> lookup_aalt_1
         assert lookups["lookup_aalt_1"]["type"] == "gsub_alternate"
         aalt_subtable = cast(
-            Dict[str, List[str]], lookups["lookup_aalt_1"]["subtables"][0]
+            dict[str, list[str]], lookups["lookup_aalt_1"]["subtables"][0]
         )
         assert aalt_subtable["uni4E2D"] == [
             "uni4E2D.ss00",
@@ -1202,7 +1201,7 @@ class TestGSUBTableGeneratorErrorHandling:
         """Test handling of file reading errors."""
         generator = self._generator_for(tmp_path)
 
-        with patch("builtins.open", side_effect=IOError("File read error")):
+        with patch("builtins.open", side_effect=OSError("File read error")):
             with pytest.raises(IOError):
                 generator._load_pattern_data()
 

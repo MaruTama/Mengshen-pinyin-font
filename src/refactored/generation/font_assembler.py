@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 """Font assembly and metadata management."""
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Optional, cast
+from datetime import UTC, datetime
+from typing import cast
 
 from ..config import (
     FONT_REVISION,
@@ -46,18 +45,18 @@ class FontAssembler:
         # Font epoch: 1904/01/01 00:00 GMT (UTC)
         base_date = datetime.strptime(
             FontConstants.FONT_EPOCH_BASE_DATE, FontConstants.DATE_FORMAT
-        ).replace(tzinfo=timezone.utc)
+        ).replace(tzinfo=UTC)
         base_time = base_date.timestamp()
 
         # Current time in UTC
-        generation_time = datetime.now(timezone.utc).timestamp()
+        generation_time = datetime.now(UTC).timestamp()
         return round(generation_time - base_time)
 
     def set_font_metadata(
         self,
         font_data: FontData,
         font_type: FontType,
-        name_table: Optional[NameTable] = None,
+        name_table: NameTable | None = None,
     ) -> None:
         """Set font metadata including version and creation date.
 
