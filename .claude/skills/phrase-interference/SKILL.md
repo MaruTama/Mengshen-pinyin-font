@@ -17,7 +17,7 @@ Harm when it breaks: a learner reads a word with the wrong pinyin although `phra
 
 Details of the statement:
 
-- A phrase inside a longer listed phrase of the same text is overruled by the longer one (着手 inside 背着手). This is the rule `phrase_source.linked_pairs` implements.
+- A phrase inside a longer listed phrase of the same text is overruled by the longer one (着手 inside 背着手). `phrase_source.classify` implements it: a nested phrase whose reading disagrees with the longer phrase goes into one family with it (`containment_pairs`).
 - When two phrases that are not nested disagree on a shared character (挨着 `āi/zhe` and 着凉 `zháo/liáng` in 挨着凉), the text has no agreed reading. It is counted as `ambiguous` and is not checked.
 - Only characters with more than one reading in `outputs/merged-mapping-table.txt` are compared.
 
@@ -71,7 +71,7 @@ How the rules avoid the interference, in the code's terms:
 2. Every rule's input is the one glyph it changes (`inputBegins` = the changed position, `inputEnds` = that + 1). A single phrase gives one rule (`_make_rclt0_feature`). A multi or overlap phrase gives one rule per changed character, with the rest of the phrase as backtrack and lookahead (`_phrase_rules`, called by `_make_rclt1_feature` and `_make_rclt2_feature`). So no rule consumes a character that another rule starts on (乐曲 + 曲子 in 乐曲子).
 3. A context position of a multi or overlap rule matches the original glyph and the glyph of the reading that phrase gives the character there. A character that an agreeing rule already changed, in an earlier lookup or earlier in the same walk, still counts as context (处分 + 分外 in 处分外: 分外 changes 分 to `fèn` in `lookup_rclt_0`, and the rule for 处 in `lookup_rclt_1` accepts that glyph). Context positions where the phrase keeps the default reading match only the original glyph, as in every single rule.
 4. The input matches only the original glyph. A character that already shows a reading, set by an earlier rule or chosen with an IVS selector, is never replaced.
-5. A nested phrase is overruled because the longer phrase's rules come first (`phrase_source.rule_order`) and sit on every position the nested phrase changes: a substitution where the longer phrase changes the character, an `ignore` rule where it keeps the default (背着手). `phrase_source._rule_for` stops generation for a family where neither holds.
+5. A nested phrase is overruled because the longer phrase's rules come first (`phrase_source.rule_order`) and sit on every position the nested phrase changes: a substitution where the longer phrase changes the character, an `ignore` rule where it keeps the default (背着手). `phrase_source._rule_for` stops generation for a family where neither holds. Only phrases whose readings disagree form a family. A nested phrase that agrees with the longer one stays in single or multi, possibly in an earlier lookup than the longer phrase, and item 3 keeps the longer phrase's rules matching (强嘴 in `lookup_rclt_0`, 强嘴拗舌 in `lookup_rclt_1`).
 
 Before this shape (the sync commit `3ceee80`) a multi or overlap rule consumed every character from its first to its last change and matched only original glyphs, and the fonts broke the property in 366 texts: 323 single with multi, 14 multi with multi, 29 with an overlap-family phrase.
 
@@ -95,7 +95,7 @@ Sync commit: `3ceee80` (master, 2026-12-05). At this commit the check and this f
 | Covered | What the check relies on |
 | --- | --- |
 | `res/phonics/duo_yin_zi/phrases.txt`, `outputs/merged-mapping-table.txt` | the phrases, their readings, and each character's default reading (data; changes move the counts and the known findings) |
-| `res/phonics/duo_yin_zi/scripts/phrase_source.py`: `classify`, `linked_pairs`, `rule_order`, `derive_overlap`, `_rule_for`, `_inner_marks` | a nested phrase is overruled by the longer one; rules are ordered longest first; every position a nested phrase changes is one the longer phrase changes or marks `ignore` |
+| `res/phonics/duo_yin_zi/scripts/phrase_source.py`: `classify`, `containment_pairs`, `rule_order`, `derive_overlap`, `_rule_for`, `_inner_marks` | a nested phrase whose reading disagrees is overruled by the longer one; rules are ordered longest first; every position a nested phrase changes is one the longer phrase changes or marks `ignore`; a nested phrase that agrees forms no family and relies on context that matches the reading glyph |
 | `res/phonics/duo_yin_zi/scripts/make_pattern_table.py`: `make_single_table`, `compress_single_table`, `make_multi_table`, `make_overlap_table` | one rule per phrase with a non-default reading |
 | `src/refactored/tables/gsub_table_generator.py`: `_make_rclt0_feature`, `_make_rclt1_feature`, `_make_rclt2_feature`, `_phrase_rules`, `_make_lookup_order` | one-glyph inputs that match only the original glyph; context that also matches the phrase's reading glyph; the order `lookup_rclt_0`, `_1`, `_2` |
 | `.claude/skills/reading-triage/scripts/phrase_check.py`: `Shaper`, `build` | building the fonts and decoding a shaped glyph to a reading |

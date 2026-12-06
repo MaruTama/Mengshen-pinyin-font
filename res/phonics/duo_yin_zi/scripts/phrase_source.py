@@ -9,9 +9,8 @@ phrases.txt の書式: 1 行に 1 語句、`語句: 読み/読み/...`（字ご�
 
 振り分け（既定の読み = merged-mapping-table.txt の先頭の読み）:
 
-- 重なり語句: 別の語句の一部になっていて、(a) その位置の読みが食い違う、または
-  (b) 読みは同じだが、含む語句にだけ必要な置き換えがある（得起 と 禁得起 の 禁）
-  語句と、それを含む語句（含み合いでつながった語句をまとめて 1 つの族にする）
+- 重なり語句: 別の語句の一部になっていて、その位置の読みが食い違う語句と、
+  それを含む語句（含み合いでつながった語句をまとめて 1 つの族にする）
 - 複数字置換: 残りのうち、既定でない読みの字が 2 個以上の語句
 - 1 字置換: 残りのうち、既定でない読みの字が 0〜1 個の語句
 
@@ -146,51 +145,29 @@ def containment_pairs(
     return consistent, conflicting
 
 
-def linked_pairs(
-    phrases: list[Phrase], table: Table
-) -> tuple[list[tuple[Phrase, Phrase]], list[tuple[Phrase, Phrase]]]:
-    """(含まれる語句, 含む語句) の組を、同じ族にする組と、書きすぎの組に分ける。
+def _adds_nothing(inner: Phrase, outer: Phrase, table: Table) -> bool:
+    """読みが一致する含み合いで、含む語句が含まれる語句に置き換えを何も足さないか。
+
+    含まれる語句に既定でない読みの字があり、含む語句の既定でない読みの字が
+    すべて含まれる語句の規則の置き換え位置（出現ごとの位置の和集合）にある。
+    """
+    inner_nd = non_default_positions(inner, table)
+    covered = {at + i for at in _occurrences(inner.text, outer.text) for i in inner_nd}
+    return bool(inner_nd) and set(non_default_positions(outer, table)) <= covered
+
+
+def _families(
+    phrases: list[Phrase], conflicting: list[tuple[Phrase, Phrase]]
+) -> list[list[Phrase]]:
+    """読みが食い違う含み合いでつながった語句をまとめる。
 
     GSUB の lookup は左から右へ 1 字ずつ進み、各位置で最初に一致した規則だけを
     適用する。規則は置き換える 1 字だけを入力にする。含まれる語句 I と含む語句 O の
     読みが食い違うとき、O の規則を I より前に置けば、O が置き換える位置では O が
     先に働き、I は O の外でだけ働く。この順にするのが同じ族にするということ。
 
-    読みが一致する組を族にするのは、規則が文脈の字を元のグリフでしか認めなかった
-    ころの名残り（I が先に置き換えた字で O が一致しなくなった）。いまの規則は文脈に
-    その語句の読みのグリフも認めるので、族にしなくても O は働く。生成物を変えない
-    ために振り分けはそのままにしている。
-
-    - 読みが食い違う組: 族にする
-    - 読みが一致する組（含む語句の中のすべての出現で一致）:
-      - I に既定でない読みの字が無い: I は置き換えをしないので何もしない（除外）
-      - O の既定でない読みの字がすべて I の規則の置き換え位置に含まれる
-        （I の出現ごとの位置の和集合）: O は I に何も足さない。書きすぎ（redundant）
-      - そうでなければ（O にだけ必要な置き換えがある）: 族にする
-    """
-    linked: list[tuple[Phrase, Phrase]] = []
-    redundant: list[tuple[Phrase, Phrase]] = []
-    for inner, outer, agrees in _containments(phrases):
-        if not agrees:
-            linked.append((inner, outer))
-            continue
-        inner_nd = non_default_positions(inner, table)
-        if not inner_nd:
-            continue
-        covered = {
-            at + i for at in _occurrences(inner.text, outer.text) for i in inner_nd
-        }
-        if set(non_default_positions(outer, table)) <= covered:
-            redundant.append((inner, outer))
-        else:
-            linked.append((inner, outer))
-    return linked, redundant
-
-
-def _families(
-    phrases: list[Phrase], linked: list[tuple[Phrase, Phrase]]
-) -> list[list[Phrase]]:
-    """含み合いでつながった語句をまとめる。
+    読みが一致する組は族にしない。規則は文脈の字に、その語句の読みのグリフも
+    認めるので、I が先に置き換えても O の規則は働く。
 
     族の中は rule_order、族どうしは族の最長の語句（= 族の先頭）の rule_order。
     """
@@ -201,9 +178,9 @@ def _families(
             text = parent[text]
         return text
 
-    for inner, outer in linked:
+    for inner, outer in conflicting:
         parent[root(inner.text)] = root(outer.text)
-    members = {inner.text for inner, _ in linked} | {outer.text for _, outer in linked}
+    members = {i.text for i, _ in conflicting} | {o.text for _, o in conflicting}
     groups: dict[str, list[Phrase]] = {}
     for phrase in phrases:
         if phrase.text in members:
@@ -213,8 +190,8 @@ def _families(
 
 
 def classify(phrases: list[Phrase], table: Table) -> Classification:
-    linked, _ = linked_pairs(phrases, table)
-    result = Classification(overlap=_families(phrases, linked))
+    _, conflicting = containment_pairs(phrases)
+    result = Classification(overlap=_families(phrases, conflicting))
     overlap = {p.text for family in result.overlap for p in family}
     for phrase in phrases:
         if phrase.text in overlap:
@@ -257,11 +234,9 @@ def check(phrases: list[Phrase], table: Table) -> list[str]:
     # 1 字置換どうしは、含まれる語句が置き換えをしない場合も同じ扱い。
     one = {p.text for p in classify(phrases, table).single}
     consistent, _ = containment_pairs(phrases)
-    _, redundant = linked_pairs(phrases, table)
-    extra = {(i.text, o.text) for i, o in redundant}
     for inner, outer in consistent:
-        if (inner.text in one and outer.text in one) or (
-            (inner.text, outer.text) in extra
+        if (inner.text in one and outer.text in one) or _adds_nothing(
+            inner, outer, table
         ):
             errors.append(
                 f"line {outer.line}: {outer.text} contains {inner.text} "

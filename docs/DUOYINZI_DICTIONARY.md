@@ -9,7 +9,7 @@ There is one hanzi only that can be replaced by variational pronunciation in a p
 |Number|hanzi|pinyin|phrase|
 |---:|:---|:---|:---|
 |1|哄|hǒng|哄骗|
-||哄|hōng|趁哄打劫, 哄传, 哄动, 哄堂, 哄抢, 哄抬, 哄然, 哄笑, 哄闹|
+||哄|hōng|趁哄打劫, 哄传, 哄动, 哄堂, 哄抢, 哄抬, 哄然, 哄笑, 哄闹, 闹哄|
 ||哄|hòng|一哄而散, 一哄而起, 起哄|
 |2|和|hé|和善, 和声, 和好, 和尚, 和局, 和平, 和数, 和煦, 和睦, 和约, 和缓, 和蔼, 和解, 和谈, 和谐, 和风, 温和, 人和, 说和|
 ||和|hè|一唱一和|
@@ -43,7 +43,7 @@ There is one hanzi only that can be replaced by variational pronunciation in a p
 ||豁|huá|豁拳|
 |20|强|qiáng|加强, 强健, 强制, 强化, 强占, 强壮, 强大, 强奸, 强度, 强攻, 强暴, 强权, 强烈, 强盗, 强盛, 强硬, 强行, 强调, 强项|
 ||强|qiǎng|强词夺理, 强颜欢笑, 强人, 强求, 强辩, 强迫|
-||强|jiàng|倔强|
+||强|jiàng|倔强, 强嘴|
 |21|斗|dòu|斗争|
 ||斗|dǒu|才高八斗, 五斗柜, 五斗橱, 北斗, 墨斗, 抽斗, 斗笠, 斗胆, 星斗, 漏斗, 烟斗, 熨斗|
 |22|么|yāo|挑么挑六|
@@ -381,65 +381,69 @@ There is more than one hanzi that can be replaced by variational pronunciation i
 |4|大腹便便|dà/fù/pián/pián|
 |5|少不更事|shào/bù/gēng/shì|
 |6|广种薄收|guǎng/zhòng/bó/shōu|
-|7|德薄能鲜|dé/bó/néng/xiǎn|
-|8|曲高和寡|qǔ/gāo/hè/guǎ|
-|9|百舍重茧|bǎi/shè/chóng/jiǎn|
-|10|百舍重趼|bǎi/shè/chóng/jiǎn|
-|11|空腹便便|kōng/fù/pián/pián|
-|12|腹笥便便|fù/sì/pián/pián|
-|13|菲食薄衣|fěi/shí/bó/yī|
-|14|重紕貤繆|chóng/pī/yí/miù|
-|15|重纰貤缪|chóng/pī/yí/miù|
-|16|长恶靡悛|cháng/è/mǐ/quān|
-|17|间作离间|jiàn/zuò/lí/jiàn|
-|18|靡靡之乐|mǐ/mǐ/zhī/yuè|
-|19|靡靡之音|mǐ/mǐ/zhī/yīn|
-|20|乱哄哄|luàn/hōng/hōng|
-|21|勉强地|miǎn/qiǎng/de|
-|22|含糊地|hán/hu/de|
-|23|大方地|dà/fang/de|
-|24|奔头儿|bèn/tou/r|
-|25|左撇子|zuǒ/piě/zi|
-|26|数不着|shǔ/bù/zháo|
-|27|数得着|shǔ/de/zháo|
-|28|树行子|shù/hàng/zi|
-|29|犯得着|fàn/de/zháo|
-|30|禁不住|jīn/bú/zhù|
-|31|禁得起|jīn/de/qǐ|
-|32|舒服地|shū/fu/de|
-|33|乐曲|yuè/qǔ|
-|34|了得|liǎo/de|
-|35|便嬛|pián/xuān|
-|36|勾当|gòu/dàng|
-|37|参差|cēn/cī|
-|38|吐血|tù/xiě|
-|39|咖哩|gā/lí|
-|40|唠嗑|lào/kē|
-|41|囊揣|nāng/chuài|
-|42|处分|chǔ/fèn|
-|43|干将|gàn/jiàng|
-|44|应和|yìng/hè|
-|45|担子|dàn/zi|
-|46|挣揣|zhèng/chuài|
-|47|散曲|sǎn/qǔ|
-|48|曲子|qǔ/zi|
-|49|潦倒|liáo/dǎo|
-|50|熏着|xùn/zháo|
-|51|爪子|zhuǎ/zi|
-|52|相片|xiàng/piān|
-|53|空子|kòng/zi|
-|54|答应|dā/yìng|
-|55|结实|jiē/shi|
-|56|翘棱|qiáo/lēng|
-|57|耙子|pá/zi|
-|58|臊子|sào/zi|
-|59|菲薄|fěi/bó|
-|60|萎靡|wěi/mǐ|
-|61|蒙着|mēng/zháo|
-|62|血晕|xiě/yùn|
-|63|调处|tiáo/chǔ|
-|64|跄踉|qiàng/liàng|
-|65|踏实|tā/shi|
+|7|强嘴拗舌|jiàng/zuǐ/niù/shé|
+|8|德薄能鲜|dé/bó/néng/xiǎn|
+|9|曲高和寡|qǔ/gāo/hè/guǎ|
+|10|百舍重茧|bǎi/shè/chóng/jiǎn|
+|11|百舍重趼|bǎi/shè/chóng/jiǎn|
+|12|空腹便便|kōng/fù/pián/pián|
+|13|腹笥便便|fù/sì/pián/pián|
+|14|菲食薄衣|fěi/shí/bó/yī|
+|15|踉踉跄跄|liàng/liàng/qiàng/qiàng|
+|16|重紕貤繆|chóng/pī/yí/miù|
+|17|重纰貤缪|chóng/pī/yí/miù|
+|18|长恶靡悛|cháng/è/mǐ/quān|
+|19|间作离间|jiàn/zuò/lí/jiàn|
+|20|靡靡之乐|mǐ/mǐ/zhī/yuè|
+|21|靡靡之音|mǐ/mǐ/zhī/yīn|
+|22|乱哄哄|luàn/hōng/hōng|
+|23|勉强地|miǎn/qiǎng/de|
+|24|含糊地|hán/hu/de|
+|25|大方地|dà/fang/de|
+|26|奔头儿|bèn/tou/r|
+|27|左撇子|zuǒ/piě/zi|
+|28|数不着|shǔ/bù/zháo|
+|29|数得着|shǔ/de/zháo|
+|30|树行子|shù/hàng/zi|
+|31|犯得着|fàn/de/zháo|
+|32|禁不住|jīn/bú/zhù|
+|33|禁得起|jīn/de/qǐ|
+|34|舒服地|shū/fu/de|
+|35|闹哄哄|nào/hōng/hōng|
+|36|乐曲|yuè/qǔ|
+|37|了得|liǎo/de|
+|38|便嬛|pián/xuān|
+|39|勾当|gòu/dàng|
+|40|参差|cēn/cī|
+|41|吐血|tù/xiě|
+|42|咖哩|gā/lí|
+|43|唠嗑|lào/kē|
+|44|囊揣|nāng/chuài|
+|45|处分|chǔ/fèn|
+|46|干将|gàn/jiàng|
+|47|应和|yìng/hè|
+|48|担子|dàn/zi|
+|49|挣揣|zhèng/chuài|
+|50|散曲|sǎn/qǔ|
+|51|曲子|qǔ/zi|
+|52|潦倒|liáo/dǎo|
+|53|熏着|xùn/zháo|
+|54|爪子|zhuǎ/zi|
+|55|相片|xiàng/piān|
+|56|空子|kòng/zi|
+|57|答应|dā/yìng|
+|58|结实|jiē/shi|
+|59|翘棱|qiáo/lēng|
+|60|耙子|pá/zi|
+|61|臊子|sào/zi|
+|62|菲薄|fěi/bó|
+|63|萎靡|wěi/mǐ|
+|64|蒙着|mēng/zháo|
+|65|血晕|xiě/yùn|
+|66|调处|tiáo/chǔ|
+|67|跄踉|qiàng/liàng|
+|68|踉跄|liàng/qiàng|
+|69|踏实|tā/shi|
 
 ## Overlapping phrases
 
@@ -447,12 +451,9 @@ There are phrases that contain one another and cannot be handled by separate rul
 
 |Number|be affected phrase|affect phrase|
 |---:|:---|:---|
-|1|强嘴: jiàng/zuǐ|强嘴拗舌: jiàng/zuǐ/niù/shé|
-|2|中人: zhōng/rén|薄寒中人: bó/hán/zhòng/rén|
-|3|踉跄: liàng/qiàng|踉踉跄跄: liàng/liàng/qiàng/qiàng|
-|4|轴子: zhóu/zǐ|压轴子: yā/zhòu/zi, 大轴子: dà/zhòu/zi|
-|5|着手: zhuó/shǒu|背着手: bèi/zhe/shǒu|
-|6|闹哄: nào/hōng|闹哄哄: nào/hōng/hōng|
+|1|中人: zhōng/rén|薄寒中人: bó/hán/zhòng/rén|
+|2|轴子: zhóu/zǐ|压轴子: yā/zhòu/zi, 大轴子: dà/zhòu/zi|
+|3|着手: zhuó/shǒu|背着手: bèi/zhe/shǒu|
 
 ## References
 

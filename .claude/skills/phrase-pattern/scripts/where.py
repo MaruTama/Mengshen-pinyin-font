@@ -292,9 +292,7 @@ def parse_spec(spec: str, tables: dict[str, Table]) -> tuple[str, str | None]:
 
 def print_expected(result: Result, now: list[str]) -> None:
     if "overlap" in now:
-        print(
-            "  入るべき表: 重なり語句（ほかの語句と含み合って読みが食い違う、または含む語句にだけ必要な置き換えがある）"
-        )
+        print("  入るべき表: 重なり語句（ほかの語句と含み合って読みが食い違う）")
     elif result.expected == "multi":
         print("  入るべき表: 複数字置換（置き換わる字が 2 個以上）")
     elif result.expected == "out_of_table":
