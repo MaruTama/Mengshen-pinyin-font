@@ -125,78 +125,35 @@ class TestCheck:
 
 
 class TestConsistentContainment:
-    """読みが一致する含み合い。含む語句に、含まれる語句の規則が置き換えない字の
-    置き換えがあるときは、含む語句の規則を先に働かせるため同じ族にする。"""
+    """読みが一致する含み合い。規則は文脈の字に、その語句の読みのグリフも認める
+    ので、含まれる語句が先に置き換えても含む語句の規則は働く。だから族にせず、
+    どちらも自分の既定でない読みの数で 1 字置換か複数字置換に入る。含む語句が
+    何も足さないときは書きすぎで、誤りにする。"""
 
-    def test_single_in_multi_forms_a_family(self, ps):
-        """得起 を足すと 禁得起 の 禁 が置き換わらなくなる、という形。"""
-        items = phrases(ps, "得起: de/qǐ", "禁得起: jīn/de/qǐ")
-        result = ps.classify(items, TABLE)
-        assert result.single == []
-        assert result.multi == []
-        assert [texts(f) for f in result.overlap] == [["禁得起", "得起"]]
-        assert ps.check(items, TABLE) == []
-
-    def test_single_in_multi_rules_and_lookups(self, ps):
-        items = phrases(ps, "得起: de/qǐ", "禁得起: jīn/de/qǐ")
-        data = ps.derive_overlap(ps.classify(items, TABLE).overlap, TABLE)
-        assert data == {
-            "lookup_table": {"lookup_overlap_0": {"禁": "禁.ss02", "得": "得.ss02"}},
-            "patterns": {
-                "禁得起": {
-                    "ignore": None,
-                    "pattern": [
-                        {"禁": "lookup_overlap_0"},
-                        {"得": "lookup_overlap_0"},
-                        {"起": None},
-                    ],
-                },
-                "得起": {
-                    "ignore": None,
-                    "pattern": [{"得": "lookup_overlap_0"}, {"起": None}],
-                },
-            },
-        }
-        assert list(data["patterns"]) == ["禁得起", "得起"]
-
-    def test_order_in_the_table_does_not_matter(self, ps):
-        items = phrases(ps, "禁得起: jīn/de/qǐ", "得起: de/qǐ")
-        result = ps.classify(items, TABLE)
-        assert [texts(f) for f in result.overlap] == [["禁得起", "得起"]]
-
-    def test_multi_in_multi_extra_before(self, ps):
-        items = phrases(ps, "着得: zhe/de", "禁着得: jīn/zhe/de")
-        result = ps.classify(items, TABLE)
-        assert result.multi == []
-        assert result.single == []
-        assert [texts(f) for f in result.overlap] == [["禁着得", "着得"]]
-        data = ps.derive_overlap(result.overlap, TABLE)
-        assert list(data["patterns"]) == ["禁着得", "着得"]
-
-    def test_multi_in_multi_extra_after(self, ps):
-        items = phrases(ps, "着得: zhe/de", "着得参: zhe/de/shēn")
-        result = ps.classify(items, TABLE)
-        assert [texts(f) for f in result.overlap] == [["着得参", "着得"]]
-        data = ps.derive_overlap(result.overlap, TABLE)
-        assert list(data["patterns"]) == ["着得参", "着得"]
-        assert data["patterns"]["着得参"]["pattern"][2] == {"参": "lookup_overlap_0"}
-
-    def test_single_in_multi_extra_only_after(self, ps):
-        items = phrases(ps, "得起: de/qǐ", "得起参: de/qǐ/shēn")
-        result = ps.classify(items, TABLE)
-        assert [texts(f) for f in result.overlap] == [["得起参", "得起"]]
-        data = ps.derive_overlap(result.overlap, TABLE)
-        assert list(data["patterns"]) == ["得起参", "得起"]
-        assert data["lookup_table"] == {
-            "lookup_overlap_0": {"得": "得.ss02", "参": "参.ss02"}
-        }
-
-    def test_inner_without_non_default_reading_is_not_linked(self, ps):
-        items = phrases(ps, "买起: mǎi/qǐ", "禁买起得: jīn/mǎi/qǐ/de")
+    @pytest.mark.parametrize(
+        ("lines", "single", "multi"),
+        [
+            # 得起 の 得 に加えて 禁 を置き換える（足す字が前）
+            (("得起: de/qǐ", "禁得起: jīn/de/qǐ"), ["得起"], ["禁得起"]),
+            # 表の行の順は効かない
+            (("禁得起: jīn/de/qǐ", "得起: de/qǐ"), ["得起"], ["禁得起"]),
+            # 足す字が後ろ
+            (("得起: de/qǐ", "得起参: de/qǐ/shēn"), ["得起"], ["得起参"]),
+            # 含まれる語句も複数字置換
+            (("着得: zhe/de", "禁着得: jīn/zhe/de"), [], ["禁着得", "着得"]),
+            (("着得: zhe/de", "着得参: zhe/de/shēn"), [], ["着得参", "着得"]),
+            # 含まれる語句が 2 回出る
+            (("得起: de/qǐ", "禁得起得起: jīn/de/qǐ/de/qǐ"), ["得起"], ["禁得起得起"]),
+            # 含まれる語句が何も置き換えない
+            (("买起: mǎi/qǐ", "禁买起得: jīn/mǎi/qǐ/de"), ["买起"], ["禁买起得"]),
+        ],
+    )
+    def test_outer_adding_a_change_is_not_a_family(self, ps, lines, single, multi):
+        items = phrases(ps, *lines)
         result = ps.classify(items, TABLE)
         assert result.overlap == []
-        assert texts(result.single) == ["买起"]
-        assert texts(result.multi) == ["禁买起得"]
+        assert texts(result.single) == single
+        assert texts(result.multi) == multi
         assert ps.check(items, TABLE) == []
 
     def test_both_single_is_still_an_error(self, ps):
@@ -213,20 +170,14 @@ class TestConsistentContainment:
             "来着得" in e and "着得" in e and "same readings" in e for e in errors
         )
 
-    def test_inner_occurring_twice_is_linked(self, ps):
-        items = phrases(ps, "得起: de/qǐ", "禁得起得起: jīn/de/qǐ/de/qǐ")
-        result = ps.classify(items, TABLE)
-        assert [texts(f) for f in result.overlap] == [["禁得起得起", "得起"]]
-        data = ps.derive_overlap(result.overlap, TABLE)
-        assert list(data["patterns"]) == ["禁得起得起", "得起"]
-        assert ps.check(items, TABLE) == []
-
     def test_outer_covered_by_inner_occurring_twice_is_an_error(self, ps):
         items = phrases(ps, "得起: de/qǐ", "得起得起: de/qǐ/de/qǐ")
         errors = ps.check(items, TABLE)
         assert any("得起得起" in e and "same readings" in e for e in errors)
 
-    def test_mixed_family_with_conflicting_and_consistent_links(self, ps):
+    def test_agreeing_phrase_joins_a_family_through_a_conflicting_one(self, ps):
+        """禁背着手 と 背着手 は読みが一致するが、どちらも 着手 と食い違うので
+        1 つの族になる（長い語句の規則が先に働き、着手 を止める）。"""
         items = phrases(
             ps,
             "着手: zhuó/shǒu",
@@ -238,25 +189,6 @@ class TestConsistentContainment:
         data = ps.derive_overlap(result.overlap, TABLE)
         assert list(data["patterns"]) == ["禁背着手", "背着手", "着手"]
         assert ps.check(items, TABLE) == []
-
-    def test_linked_pairs_split(self, ps):
-        items = phrases(
-            ps,
-            "得起: de/qǐ",
-            "禁得起: jīn/de/qǐ",
-            "买起: mǎi/qǐ",
-            "禁买起得: jīn/mǎi/qǐ/de",
-            "着得: zhe/de",
-            "来着得: lái/zhe/de",
-            "着手: zhuó/shǒu",
-            "背着手: bèi/zhe/shǒu",
-        )
-        linked, redundant = ps.linked_pairs(items, TABLE)
-        assert [(a.text, b.text) for a, b in linked] == [
-            ("得起", "禁得起"),
-            ("着手", "背着手"),
-        ]
-        assert [(a.text, b.text) for a, b in redundant] == [("着得", "来着得")]
 
 
 class TestContainment:
@@ -384,39 +316,19 @@ MASTER_OVERLAP = {
 
 # 一级 119 字の既定の読みを pinyin.txt に合わせた後の実データ。着 の既定の読みが
 # zhe になったので 背着手 は何も替えず（ignore で 着手 を止める）、着手 は ss05。
-# 旧い既定の読みの語を足した後は、强嘴拗舌・薄寒中人 が 强嘴・中人 と族になる
-# （强嘴 の 强 は jiàng、中人 は 薄寒中人 の 薄 と 中 に別の規則が要る）。
-# 闹哄哄 も 闹哄 と族になる（哄 を 2 か所とも hōng にする規則が要る）。
-# 二级字の既定を揃えた後は、踉踉跄跄 も 踉跄 と族になる（踉 の 1 つ目にも規則が要る）。
+# 薄寒中人 は 中人 と中 の読みが食い違うので族になる。読みが一致する含み合い
+# （强嘴 と 强嘴拗舌、闹哄 と 闹哄哄、踉跄 と 踉踉跄跄）は族にならない。
 CURRENT_OVERLAP = {
     "lookup_table": {
         "lookup_overlap_0": {
             "中": "中.ss02",
             "子": "子.ss02",
-            "强": "强.ss03",
-            "拗": "拗.ss02",
             "着": "着.ss05",
             "薄": "薄.ss02",
             "轴": "轴.ss02",
-            "哄": "哄.ss02",
-            "踉": "踉.ss02",
-            "跄": "跄.ss02",
         },
     },
     "patterns": {
-        "强嘴拗舌": {
-            "ignore": None,
-            "pattern": [
-                {"强": "lookup_overlap_0"},
-                {"嘴": None},
-                {"拗": "lookup_overlap_0"},
-                {"舌": None},
-            ],
-        },
-        "强嘴": {
-            "ignore": None,
-            "pattern": [{"强": "lookup_overlap_0"}, {"嘴": None}],
-        },
         "薄寒中人": {
             "ignore": None,
             "pattern": [
@@ -449,31 +361,6 @@ CURRENT_OVERLAP = {
                 {"轴": "lookup_overlap_0"},
                 {"子": "lookup_overlap_0"},
             ],
-        },
-        "闹哄哄": {
-            "ignore": None,
-            "pattern": [
-                {"闹": None},
-                {"哄": "lookup_overlap_0"},
-                {"哄": "lookup_overlap_0"},
-            ],
-        },
-        "闹哄": {
-            "ignore": None,
-            "pattern": [{"闹": None}, {"哄": "lookup_overlap_0"}],
-        },
-        "踉踉跄跄": {
-            "ignore": None,
-            "pattern": [
-                {"踉": "lookup_overlap_0"},
-                {"踉": "lookup_overlap_0"},
-                {"跄": "lookup_overlap_0"},
-                {"跄": "lookup_overlap_0"},
-            ],
-        },
-        "踉跄": {
-            "ignore": None,
-            "pattern": [{"踉": "lookup_overlap_0"}, {"跄": "lookup_overlap_0"}],
         },
     },
 }
@@ -549,15 +436,20 @@ class TestRealData:
 
     def test_classification_counts(self, ps, real):
         result = ps.classify(*real)
-        assert (len(result.single), len(result.multi)) == (2171, 65)
+        assert (len(result.single), len(result.multi)) == (2173, 69)
         assert [texts(f) for f in result.overlap] == [
-            ["强嘴拗舌", "强嘴"],
             ["薄寒中人", "中人"],
-            ["踉踉跄跄", "踉跄"],
             ["压轴子", "大轴子", "轴子"],
             ["背着手", "着手"],
-            ["闹哄哄", "闹哄"],
         ]
+
+    def test_agreeing_containments_are_single_or_multi(self, ps, real):
+        """読みが一致する含み合い（强嘴 と 强嘴拗舌 など）は族にならず、
+        既定でない読みの数で 1 字置換か複数字置換に入る。"""
+        result = ps.classify(*real)
+        single, multi = set(texts(result.single)), set(texts(result.multi))
+        assert {"强嘴", "闹哄", "空腹"} <= single
+        assert {"强嘴拗舌", "闹哄哄", "踉跄", "踉踉跄跄", "空腹便便"} <= multi
 
     def test_containment_pairs(self, ps, real):
         consistent, conflicting = ps.containment_pairs(real[0])
@@ -572,20 +464,6 @@ class TestRealData:
             ("着手", "背着手"),
             ("轴子", "压轴子"),
             ("轴子", "大轴子"),
-        ]
-
-    def test_no_consistent_containment_needs_a_decision(self, ps, real):
-        """読みが一致する含み合い 强嘴 と 强嘴拗舌 は、含む語句にだけ置き換え（拗）があるので族になる。"""
-        linked, redundant = ps.linked_pairs(*real)
-        assert redundant == []
-        assert sorted((a.text, b.text) for a, b in linked) == [
-            ("中人", "薄寒中人"),
-            ("强嘴", "强嘴拗舌"),
-            ("着手", "背着手"),
-            ("踉跄", "踉踉跄跄"),
-            ("轴子", "压轴子"),
-            ("轴子", "大轴子"),
-            ("闹哄", "闹哄哄"),
         ]
 
     def test_overlap_rules(self, ps, real):
