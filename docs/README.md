@@ -13,7 +13,6 @@ Every document in this repository, grouped by who reads it.
 ## Building the font and editing its data
 
 - [Build Guide](dev/BUILD.md): environment, setup, build steps, tests and development tools.
-- [Docker](../docker/DOCKER.md): build both fonts in Docker.
 - [Tests](../tests/README.md): how to run the test suites.
 - [Pinyin table](../res/phonics/unicode_mapping_table/README.md): how the reading table is built from pinyin-data and `overwrite.txt`.
 - [Homograph phrases](../res/phonics/duo_yin_zi/README.md): the phrase table `phrases.txt` and how it becomes the GSUB pattern tables.

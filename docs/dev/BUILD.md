@@ -14,7 +14,7 @@ The Python version is managed by [uv](https://docs.astral.sh/uv/), following `.p
 uv python install
 ```
 
-Non-Python tool versions (Node.js, the Docker CLI and Compose) are managed by [mise](https://mise.jdx.dev/) (`.mise.toml`).
+The Node.js version is managed by [mise](https://mise.jdx.dev/) (`.mise.toml`).
 
 ```bash
 mise install
@@ -25,26 +25,28 @@ mise install
 #### otfcc (otfcc-rs)
 
 The font is dumped to JSON and rebuilt with the otfcc-compatible `otfccdump` / `otfccbuild` CLI.
-[caryll/otfcc](https://github.com/caryll/otfcc) v0.10.4 corrupts large GSUB alternate lookups (aalt) when writing the table ([MaruTama/otfcc-rs#5](https://github.com/MaruTama/otfcc-rs/pull/5)), so build the fixed Rust port [otfcc-rs](https://github.com/MaruTama/otfcc-rs) at a pinned commit. Its CLI is the same as caryll otfcc v0.10.4 (`--version` prints the otfcc-rs version, `0.10.5` at the pinned commit, the commit of the `v0.10.5` release). The Docker image (`docker/Dockerfile`) builds the same commit.
+[caryll/otfcc](https://github.com/caryll/otfcc) v0.10.4 corrupts large GSUB alternate lookups (aalt) when writing the table ([MaruTama/otfcc-rs#5](https://github.com/MaruTama/otfcc-rs/pull/5)), so the build uses the fixed Rust port [otfcc-rs](https://github.com/MaruTama/otfcc-rs) at a pinned release. Its CLI is the same as caryll otfcc v0.10.4.
 
-Install Rust with [rustup](https://rustup.rs/). The toolchain (1.97.1) is pinned by otfcc-rs's `rust-toolchain.toml` and selected automatically. On Linux, `cc` is needed as the linker (on debian/ubuntu: `sudo apt-get install -y build-essential git`). Same steps on macOS and debian/ubuntu:
+`scripts/otfcc-rs.sh` prints the directory that holds the two tools. The first time, it downloads the pinned release (Linux x64 or macOS arm64) into `~/.cache/mengshen/otfcc-rs/` and checks the archive against the SHA-256 recorded in the script. `scripts/build-fonts.sh` calls it, and CI and the release workflow build the fonts with that script. To run a build step by hand, put the tools on `PATH`:
+
+```shell
+export PATH="$(scripts/otfcc-rs.sh):$PATH"
+otfccbuild --version    # version 0.10.5
+```
+
+To move to another release, change `TAG` and the two SHA-256 values in `scripts/otfcc-rs.sh`. A new release can change the fonts, so compare the built fonts before and after.
+
+On other platforms (an Intel Mac, Linux on arm64), build the same release from source and point `OTFCC_BIN` at it. Install Rust with [rustup](https://rustup.rs/); otfcc-rs's `rust-toolchain.toml` selects the toolchain. On Linux, `cc` is needed as the linker (on debian/ubuntu: `sudo apt-get install -y build-essential git`).
 
 ```shell
 git clone https://github.com/MaruTama/otfcc-rs.git ~/otfcc-rs
 cd ~/otfcc-rs
-git checkout b7b7a200aa48516078e15d685fa2461e516961ef
+git checkout v0.10.5    # the tag scripts/otfcc-rs.sh --tag prints
 cargo build --release --locked
-
-# Put target/release first on PATH (ahead of brew's otfcc-mac64)
-export PATH="$HOME/otfcc-rs/target/release:$PATH"
-
-# Verify installation (should print the otfcc-rs paths)
-which otfccdump otfccbuild
-otfccdump --version
-otfccbuild --version
+export OTFCC_BIN="$HOME/otfcc-rs/target/release"
 ```
 
-Also add the `export PATH=...` line to your shell profile (e.g. `~/.zshrc`). If you installed `otfcc-mac64` with brew, you may `brew uninstall otfcc-mac64`.
+Homebrew's `otfcc-mac64` is caryll otfcc v0.10.4: do not build the fonts with it.
 
 #### jq
 
@@ -105,18 +107,20 @@ Run a hook by hand with `lefthook run pre-commit`, or one job with `lefthook run
 
 ## Build
 
-### With Docker
+### With the build script
 
-The image builds otfcc-rs (jq is not needed there). Each service regenerates the mapping and pattern tables, dumps the base font and builds the font into `outputs/`:
+`scripts/build-fonts.sh` regenerates the mapping and pattern tables, dumps the base fonts and builds the fonts into `outputs/`. CI and the release workflow run the same script.
 
 ```bash
-cd docker
-docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
+scripts/build-fonts.sh                # both styles
+scripts/build-fonts.sh han_serif      # one style (or handwritten)
 ```
 
-`pipeline-han-serif` and `pipeline-handwritten` build one style. See [docker/DOCKER.md](../../docker/DOCKER.md).
+It rewrites the tracked `tmp/json/template_main_<style>.json`. Run `git checkout -- tmp/json` afterwards unless you mean to commit them.
 
-### Locally
+### Step by step
+
+These are the steps the script runs. Put otfcc-rs on `PATH` first (`export PATH="$(scripts/otfcc-rs.sh):$PATH"`).
 
 #### 1. Regenerate the tables
 
@@ -135,7 +139,7 @@ After editing `phrases.txt`, also run `python res/phonics/duo_yin_zi/scripts/for
 
 #### 2. Dump the base fonts to JSON
 
-Needed once in a new clone. The glyf table is written to its own file under `tmp/json/`, apart from the other tables.
+Needed once in a new clone, and again after a change to the base fonts or to the otfcc-rs release. The glyf table is written to its own file under `tmp/json/`, apart from the other tables.
 
 ```bash
 PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style han_serif
@@ -208,5 +212,5 @@ A release happens only when the release pull request is merged, not on every mer
 
 - Pull requests are squash-merged, so the PR title becomes the commit on master. The title must be `type(scope): subject`; `.github/workflows/pr-title.yml` checks it with `scripts/check_pr_title.py`. The type decides the changelog section (`release-please-config.json`); a title without a known type is left out of the changelog and the version bump.
 - release-please keeps one `chore(master): release X.Y.Z` pull request up to date with the version in `pyproject.toml` and `CHANGELOG.md`.
-- Merging it tags `vX.Y.Z` and opens a draft release. The workflow then runs the unit tests at that tag, builds both fonts with Docker, runs `scripts/check-built-fonts.sh`, attaches the fonts and publishes the release. If a step fails, the release stays a draft without fonts.
+- Merging it tags `vX.Y.Z` and opens a draft release. The workflow then runs the unit tests at that tag, builds both fonts with `scripts/build-fonts.sh`, runs `scripts/check-built-fonts.sh`, attaches the fonts and publishes the release. If a step fails, the release stays a draft without fonts.
 - The font shows the version as `major.NNN` (name ID 5): release 2.0.1 is font version 2.001 (`font_version` in `src/refactored/utils/version_utils.py`).

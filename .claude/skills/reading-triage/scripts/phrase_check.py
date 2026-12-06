@@ -158,11 +158,6 @@ def git(*args, cwd=None) -> str:
     return out.stdout.strip()
 
 
-def main_checkout() -> Path:
-    common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
-    return common.parent
-
-
 def otfcc_dir(arg: str | None) -> Path:
     d = arg or os.environ.get("OTFCC_BIN")
     if not d:
@@ -186,19 +181,20 @@ def prepare_templates(
 ) -> None:
     """Fresh worktrees lack the untracked tmp/json/template_glyf_*.json.
 
-    Link a valid copy (template cache, then the main checkout's tmp/json); a stub
-    (< 1 MB, e.g. main's handwritten one) does not count. Otherwise run
+    Link a valid copy from the template cache; a stub (< 1 MB) does not count.
+    A link left by an earlier run that points outside this cache is dropped: it
+    can be a dump by another otfcc-rs release. Otherwise run
     make_template_jsons in the tree, restore the tracked template_main json it
     rewrites, and keep a copy in the cache for the next build.
     """
     for st in styles:
         dst = tree / "tmp" / "json" / f"template_glyf_{st}.json"
+        cached = cache / dst.name
+        if dst.is_symlink() and dst.resolve() != cached.resolve():
+            dst.unlink()
         if dst.exists() and dst.stat().st_size > 1_000_000:
             continue
-        candidates = [cache / dst.name, main_checkout() / "tmp" / "json" / dst.name]
-        src = next(
-            (c for c in candidates if c.exists() and c.stat().st_size > 1_000_000), None
-        )
+        src = cached if cached.exists() and cached.stat().st_size > 1_000_000 else None
         if src and src.resolve() != dst.resolve():
             if dst.exists() or dst.is_symlink():
                 dst.unlink()

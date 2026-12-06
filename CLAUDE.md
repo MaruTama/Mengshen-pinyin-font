@@ -51,7 +51,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | PR の題名は `type(scope): subject` で、型は `release-please-config.json` にあるもの（題名が master のコミットになる。知らない型は変更履歴から黙って落ちる） | `scripts/check_pr_title.py`（型を `release-please-config.json` から読む）。`.github/workflows/pr-title.yml` がすべての PR で実行する。`tests/unit/scripts/test_check_pr_title.py` |
 | リリースする版でユニットテストが通ること（リリース PR には CI が走らない） | `.github/workflows/release.yml` の公開ジョブが、ビルドの前に `tests/unit` を実行する。失敗すればリリースは下書きのまま |
 | `lefthook.yml` は lefthook が読める設定であること（知らないキーは黙って捨てられる） | `.github/workflows/code-quality.yml` の `lefthook-config` ジョブ（`lefthook validate`） |
-| master に入る PR は、テストと両書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Docker Build Test (han_serif)`、`Docker Build Test (handwritten)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
+| master に入る PR は、テストと両書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Build Font (han_serif)`、`Build Font (handwritten)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
 | PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、マージコミットは選べない。スカッシュのコミットは「PR の題名、本文なし」になる。リベースでのマージは選べる |
 | master は PR を通して変える（直接の push、強制 push、削除はしない） | master のブランチ保護（PR が必須、承認は 0 件、管理者にも適用）。必須のステータスチェックは設定していない |
 
@@ -66,7 +66,11 @@ python res/phonics/duo_yin_zi/scripts/make_pattern_table.py
 python tools/make_duoyinzi_dictionary.py            # --check で古さだけ調べる
 python res/phonics/duo_yin_zi/scripts/format_phrases.py   # phrases.txt を整形（--check）
 
-# フォントのビルド（新しい clone では先に template を作る）
+# フォントのビルド。CI とリリースはこのスクリプトで作る（表の再生成、template、両書体）
+scripts/build-fonts.sh                 # 1 書体なら han_serif か handwritten を付ける
+
+# 手で 1 段ずつ（template は新しい clone と、元フォントか otfcc-rs を替えたあとに作り直す）
+export PATH="$(scripts/otfcc-rs.sh):$PATH"
 PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style han_serif
 PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style han_serif
 PYTHONPATH=src python -m refactored.cli.main -t han_serif    # handwritten も同様
@@ -75,11 +79,11 @@ PYTHONPATH=src python -m refactored.cli.main -t han_serif    # handwritten も�
 python -m pytest tests/unit -q
 ```
 
-`tests/integration` は追跡中の `tmp/json/*.json` を書き換えることがある。実行後に `git status` を見て `git checkout -- tmp/json` で戻す。
+`scripts/build-fonts.sh` と `tests/integration` は追跡中の `tmp/json/*.json` を書き換えることがある。実行後に `git status` を見て `git checkout -- tmp/json` で戻す。
 
 ## 外部依存
 
 - Python 3.11 以上。`uv sync --all-extras`（`uv.lock` の版を `.venv` に入れる。CI と同じ版）
-- otfcc-rs（固定コミットをビルドする。caryll otfcc 0.10.4 は GSUB を壊す。手順は `docs/dev/BUILD.md` の「otfcc (otfcc-rs)」）
-- jq（`make_template_jsons` が使う）
+- otfcc-rs（`scripts/otfcc-rs.sh` が固定したリリースを取得し、SHA-256 を照合する。Linux x64 と macOS arm64。caryll otfcc 0.10.4 は GSUB を壊す。詳細は `docs/dev/BUILD.md` の「otfcc (otfcc-rs)」）
+- jq（`make_template_jsons` と `retrieve_latin_alphabet` が使う）
 - lefthook、cspell、markdownlint-cli（`lefthook install` でフックを入れる）

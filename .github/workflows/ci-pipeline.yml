@@ -10,7 +10,6 @@ on:
       - 'uv.lock'
       - 'pytest.ini'
       - 'lefthook.yml'
-      - 'docker/**'
       # Everything release.yml builds the fonts from (keep the two lists equal)
       - 'res/phonics/**'
       - 'res/fonts/**'
@@ -28,10 +27,6 @@ on:
   # never starts leaves the pull request waiting forever.
   pull_request:
     branches: [ master ]
-
-env:
-  DOCKER_BUILDKIT: 1
-  COMPOSE_DOCKER_CLI_BUILD: 1
 
 # No job writes to the repository
 permissions:
@@ -85,81 +80,23 @@ jobs:
           flags: unittests
           name: codecov-umbrella
 
-  docker-build:
-    name: Docker Build Test
+  build-font:
+    name: Build Font
     runs-on: ubuntu-latest
     needs: test
-    
+
     strategy:
       matrix:
         font-style: [han_serif, handwritten]
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: recursive
-        
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        
-      - name: Build Docker image
-        run: |
-          cd docker
-          docker compose build mengshen-font
-          
-      - name: Verify Docker image
-        run: |
-          cd docker
-          docker compose run --rm mengshen-font otfccdump --version
-          docker compose run --rm mengshen-font python --version
-          
-      - name: Test template JSON generation
-        run: |
-          cd docker
-          docker compose run --rm -v "$(pwd)/../outputs:/app/outputs" -v "$(pwd)/../tmp:/app/tmp" mengshen-font \
-            bash -c "
-              set -e
-              echo 'Testing template JSON generation for ${{ matrix.font-style }}'
-              PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style ${{ matrix.font-style }}
-              ls -la /app/tmp/json/
-            "
-            
-      - name: Test Latin alphabet extraction
-        run: |
-          cd docker
-          docker compose run --rm -v "$(pwd)/../outputs:/app/outputs" -v "$(pwd)/../tmp:/app/tmp" mengshen-font \
-            bash -c "
-              set -e
-              echo 'Testing Latin alphabet extraction for ${{ matrix.font-style }}'
-              PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style ${{ matrix.font-style }}
-              ls -la /app/tmp/json/
-            "
-            
-      - name: Test pattern table generation
-        run: |
-          cd docker
-          docker compose run --rm -v "$(pwd)/../outputs:/app/outputs" -v "$(pwd)/../res:/app/res" mengshen-font \
-            bash -c "
-              set -e
-              echo 'Testing pattern table generation'
-              cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py
-              cd ../duo_yin_zi/scripts && python make_pattern_table.py
-              ls -la /app/outputs/
-            "
-            
-      - name: Build ${{ matrix.font-style }} font
-        run: |
-          cd docker
-          # pipeline-han-serif / pipeline-handwritten: the same service
-          # release.yml's pipeline-all runs for this style. Writes
-          # outputs/Mengshen-<Style>.ttf on the host.
-          docker compose -f docker-compose.yml up --exit-code-from "pipeline-${FONT_STYLE//_/-}" "pipeline-${FONT_STYLE//_/-}"
-        env:
-          FONT_STYLE: ${{ matrix.font-style }}
 
-      - name: Set up Python 3.11 for the built-font check
+      - name: Set up Python 3.11
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
@@ -169,9 +106,16 @@ jobs:
         with:
           activate-environment: true
 
-      - name: Install built-font check dependencies
-        # Only the font-check extra, at the versions uv.lock pins
-        run: uv sync --locked --no-install-project --extra font-check
+      - name: Install the build and built-font check dependencies
+        # The versions uv.lock pins. font-check is for the check below.
+        run: uv sync --locked --extra font-check
+
+      - name: Build ${{ matrix.font-style }} font
+        # The script release.yml builds the fonts with. It downloads the
+        # pinned otfcc-rs release and writes outputs/Mengshen-<Style>.ttf.
+        run: scripts/build-fonts.sh "$FONT_STYLE"
+        env:
+          FONT_STYLE: ${{ matrix.font-style }}
 
       - name: Check the built font
         run: scripts/check-built-fonts.sh ${{ matrix.font-style }}

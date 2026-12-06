@@ -17,17 +17,17 @@ Fonts. One run lives in `RUN`; builds take about a minute for base and head toge
 
 ```bash
 export PATH="$(git rev-parse --path-format=absolute --git-common-dir)/../.venv/bin:$PATH"
-export OTFCC_BIN="$(sh .claude/skills/verify/scripts/otfcc.sh)"
+export OTFCC_BIN="$(scripts/otfcc-rs.sh)"
 export LC_ALL=en_US.UTF-8
 RUN=$PWD/.claude/tmp/verify/$(date +%Y%m%d-%H%M%S); mkdir -p "$RUN/evidence"
-TEMPLATES=~/.cache/mengshen-verify/templates-$(git rev-parse HEAD:res/fonts | cut -c1-12)
+TEMPLATES=~/.cache/mengshen-verify/templates-$(git rev-parse HEAD:res/fonts | cut -c1-12)-$(scripts/otfcc-rs.sh --tag)
 git fetch -q origin master
 python .claude/skills/reading-triage/scripts/phrase_check.py all \
   --base "$(git merge-base HEAD origin/master)" --head . \
   --work "$RUN/build" --template-cache "$TEMPLATES" | tee "$RUN/evidence/phrase_check.txt"
 ```
 
-- The first line puts the main checkout's `.venv` on `PATH` (worktrees have none). `otfcc.sh` prints the otfcc-rs bin dir at the commit `docker/Dockerfile` pins, cloning and building it into `~/.cache/mengshen-verify/` the first time (about 15 s).
+- The first line puts the main checkout's `.venv` on `PATH` (worktrees have none). `scripts/otfcc-rs.sh` prints the bin dir of the otfcc-rs release it pins, downloading it into `~/.cache/mengshen/otfcc-rs/` the first time. `TEMPLATES` names the base fonts and the otfcc-rs release, because a template is a dump of a base font by that otfcc-rs.
 - `--head .` builds the working tree, uncommitted edits included. `--base <ref>` builds that commit in a temporary git worktree under `$RUN/build/base/wt` and removes it.
 - Ready: each style prints `rc=0`, and `$RUN/build/{base,head}/{han_serif,handwritten}.ttf` exist. The last line is `RESULT: OK` (exit 0) or `RESULT: CHECK FAILED` (exit 1, a newly broken phrase or a glyph count change; see [phrase readings](features/phrase-readings.md)).
 - Head only: `python .claude/skills/reading-triage/scripts/phrase_check.py build . --out "$RUN/build/head" --template-cache "$TEMPLATES"`.
@@ -92,6 +92,7 @@ ls "$RUN/evidence"
 
 - A build that crashed can leave `$RUN/build/*/wt` registered. Remove it with `git worktree remove --force <that path>` (the path from `git worktree list`).
 - The fonts are scratch (35 MB per build). The template cache under `~/.cache/mengshen-verify/` is shared on purpose; leave it.
+- `phrase_check.py` builds base and head with the same otfcc-rs and the same templates, so it shows no difference for a change of the otfcc-rs release. For that change, build each side with `scripts/build-fonts.sh` (it dumps the templates again), or compare the `font-<style>` artifacts of the two CI runs.
 - `phrase_check.py build .` can rewrite tracked `tmp/json/template_main_<style>.json` when it has to generate a template. It prints `NOTE tracked tmp/json changed`.
 - Kill only the PID this run wrote. Never `pkill uvicorn`: the user may be running Font Studio on port 8000.
 - The last command must list the evidence files.
@@ -100,7 +101,7 @@ ls "$RUN/evidence"
 
 All take `--help`.
 
-- `scripts/otfcc.sh`: prints the pinned otfcc-rs bin dir, building it once. Homebrew `otfccbuild` (caryll 0.10.4) writes a GSUB fontTools cannot parse, so it is never used.
+- `scripts/otfcc-rs.sh` (in the repository's `scripts/`, not this skill's): prints the pinned otfcc-rs bin dir, downloading the release once. Homebrew `otfccbuild` (caryll 0.10.4) writes a GSUB fontTools cannot parse, so it is never used.
 - `scripts/doctor.py [--otfcc-bin DIR] [--fonts DIR ...]`: the Doctor above.
 - `scripts/shape.py --font F [--font G] [TEXT ...] [--expect TEXT=r/r ...] [--out FILE]`: HarfBuzz shaping to JSON rows (`text`, `glyphs`, `reading`; `null` for no pinyin). `{U+XXXXX}` in TEXT is a code point.
 - Reused from the neighbor skills, not copied: `.claude/skills/reading-triage/scripts/phrase_check.py` (build and base/head compare; `shape.py` and `doctor.py` import its `Shaper`), `.claude/skills/phrase-pattern/scripts/where.py` (which table a phrase belongs to), `.claude/skills/font-glyph-view/render_glyphs.py` (PNG sheets), `tools/yomilint`.

@@ -79,7 +79,7 @@ def check_toolchain(otfcc_bin: str | None, build_needed: bool) -> None:
             "FAIL" if build_needed else "INFO",
             "otfcc-rs",
             "no --otfcc-bin or OTFCC_BIN; get it with "
-            'OTFCC_BIN="$(sh .claude/skills/verify/scripts/otfcc.sh)"',
+            'OTFCC_BIN="$(scripts/otfcc-rs.sh)"',
         )
         return
     build = Path(d).expanduser() / "otfccbuild"
