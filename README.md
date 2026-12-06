@@ -98,21 +98,22 @@ If a character shows a wrong reading, please report it in [Issues](https://githu
 
 ## Building the fonts
 
-Docker is the recommended way to build the fonts. This command builds both styles:
+`scripts/build-fonts.sh` builds both styles into `outputs/`. It needs Python with the project's dependencies (`uv sync`) and jq, and downloads the otfcc-rs tools it uses (Linux x64 and macOS arm64).
 
 ```bash
-cd docker
-docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
+git submodule update --init res/pinyin-data
+uv sync
+uv run scripts/build-fonts.sh
 ```
 
-To build one style only, run one of these in the same directory:
+To build one style only, name it:
 
 ```bash
-docker compose -f docker-compose.yml up --exit-code-from pipeline-han-serif pipeline-han-serif
-docker compose -f docker-compose.yml up --exit-code-from pipeline-handwritten pipeline-handwritten
+uv run scripts/build-fonts.sh han_serif
+uv run scripts/build-fonts.sh handwritten
 ```
 
-See the [Build Guide](./docs/dev/BUILD.md) for details and [docker/DOCKER.md](./docker/DOCKER.md) for the Docker services.
+See the [Build Guide](./docs/dev/BUILD.md) for details and other platforms.
 
 ## Font Studio (web app)
 

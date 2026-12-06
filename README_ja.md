@@ -98,21 +98,22 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ## フォントの生成
 
-Docker での生成を推奨します。次のコマンドで 2 書体とも生成します。
+`scripts/build-fonts.sh` が 2 書体を `outputs/` に生成します。プロジェクトの依存パッケージを入れた Python（`uv sync`）と jq が必要です。otfcc-rs のツールはスクリプトがダウンロードします（Linux x64 と macOS arm64）。
 
 ```bash
-cd docker
-docker compose -f docker-compose.yml up --exit-code-from pipeline-all pipeline-all
+git submodule update --init res/pinyin-data
+uv sync
+uv run scripts/build-fonts.sh
 ```
 
-1 書体だけ生成するときは、同じディレクトリで次のどちらかを実行します。
+1 書体だけ生成するときは、書体を指定します。
 
 ```bash
-docker compose -f docker-compose.yml up --exit-code-from pipeline-han-serif pipeline-han-serif
-docker compose -f docker-compose.yml up --exit-code-from pipeline-handwritten pipeline-handwritten
+uv run scripts/build-fonts.sh han_serif
+uv run scripts/build-fonts.sh handwritten
 ```
 
-詳細は [フォント生成ガイド（英語）](./docs/dev/BUILD.md) を、Docker のサービスは [docker/DOCKER.md](./docker/DOCKER.md) を参照してください。
+詳細とほかの環境での手順は [フォント生成ガイド（英語）](./docs/dev/BUILD.md) を参照してください。
 
 ## Font Studio（Web アプリ）
 
