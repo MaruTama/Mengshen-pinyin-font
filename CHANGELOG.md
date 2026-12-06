@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.2](https://github.com/MaruTama/Mengshen-pinyin-font/compare/v2.0.1...v2.0.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **build:** build the fonts with otfcc-rs v0.10.5 ([#159](https://github.com/MaruTama/Mengshen-pinyin-font/issues/159)) ([2f95cd6](https://github.com/MaruTama/Mengshen-pinyin-font/commit/2f95cd68d0afd40251239d541ac404b24a622027))
+* **gsub:** keep both readings when two listed phrases overlap ([#163](https://github.com/MaruTama/Mengshen-pinyin-font/issues/163)) ([2cfe155](https://github.com/MaruTama/Mengshen-pinyin-font/commit/2cfe1559d8a86de77dda8635140ee54a53f83458))
+
+
+### Performance Improvements
+
+* **build:** share contours with the source glyph in the no-pinyin glyph ([#158](https://github.com/MaruTama/Mengshen-pinyin-font/issues/158)) ([ce5c764](https://github.com/MaruTama/Mengshen-pinyin-font/commit/ce5c764d41724b09809a8dfccecd867922b24605))
+
 ## [2.0.1](https://github.com/MaruTama/Mengshen-pinyin-font/compare/v2.0.0...v2.0.1) (2026-12-04)
 
 
