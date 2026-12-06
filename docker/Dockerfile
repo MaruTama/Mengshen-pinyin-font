@@ -8,7 +8,7 @@
 FROM --platform=linux/amd64 rust:1.97.1-slim-trixie AS builder
 
 # Pinned otfcc-rs commit (bump deliberately)
-ARG OTFCC_RS_REF=9f512d836d16d4c155ceb6faf2e20d624c7b204f
+ARG OTFCC_RS_REF=b7b7a200aa48516078e15d685fa2461e516961ef
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
