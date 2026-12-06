@@ -113,7 +113,7 @@ class TestSecurityConsolidated:
                 pass  # validate_file_path not implemented
                 # If no error, path should be safe
                 assert not path.startswith("/")
-            except (SecurityError, ValueError):
+            except SecurityError, ValueError:
                 # Expected behavior for dangerous paths
                 pass
 
@@ -142,6 +142,6 @@ class TestSecurityConsolidated:
                 pass  # validate_file_path not implemented
                 # If no error, ensure path doesn't contain dangerous patterns
                 assert ".." not in attack or not attack.startswith(".")
-            except (SecurityError, ValueError):
+            except SecurityError, ValueError:
                 # Expected behavior for encoding attacks
                 pass

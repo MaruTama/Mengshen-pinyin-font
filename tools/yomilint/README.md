@@ -9,7 +9,7 @@ The design is in [docs/spec/ANNOTATION_FONT_LINT_DESIGN.md](../../docs/spec/ANNO
 
 ## Usage
 
-It needs `fonttools` and `uharfbuzz` (0.56.3 or later), on Python 3.11 or later. HarfBuzz 12.3.0 to 14.5.0
+It needs `fonttools` and `uharfbuzz` (0.56.3 or later), on Python 3.14 or later. HarfBuzz 12.3.0 to 14.5.0
 (uharfbuzz 0.53.2 to 0.56.2) gives unstable results on fonts with more than 32768 glyphs,
 so yomilint stops with an error when given such a font. With `opentype-sanitizer`
 installed, the `format/ots` check also runs.

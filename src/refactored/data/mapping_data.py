@@ -105,7 +105,7 @@ class MappingDataManager:
             return None
         try:
             return chr(int(unicode_key))
-        except (ValueError, OverflowError):
+        except ValueError, OverflowError:
             return None
 
     def get_unicode_mappings(self) -> dict[str, str]:

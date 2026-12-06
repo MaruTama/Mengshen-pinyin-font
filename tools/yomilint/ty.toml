@@ -2,7 +2,7 @@
 include = ["yomilint", "tests"]
 
 [environment]
-python-version = "3.11"
+python-version = "3.14"
 
 [rules]
 # Off by default: a function must not return Any where it declares a narrower type.

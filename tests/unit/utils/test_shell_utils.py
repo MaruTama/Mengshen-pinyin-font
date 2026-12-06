@@ -76,7 +76,7 @@ class TestSafeCommandExecution:
             result = safe_command_execution([])
             # If it works, it should return a CompletedProcess
             assert isinstance(result, subprocess.CompletedProcess)
-        except (SecurityError, FileNotFoundError, subprocess.SubprocessError):
+        except SecurityError, FileNotFoundError, subprocess.SubprocessError:
             # These are acceptable errors for empty commands
             pass
 

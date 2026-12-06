@@ -172,14 +172,13 @@ def find_phrases(arg: str | None) -> Path:
     candidates = []
     if spec and spec.origin:
         candidates.append(Path(spec.origin).with_name("phrases_dict.json"))
-    candidates.append(
-        Path(".venv/lib/python3.11/site-packages/pypinyin/phrases_dict.json")
-    )
     candidates += [
         Path(p)
-        for p in glob.glob(
-            os.path.expanduser("~/.cache/uv/archive-v0/*/pypinyin/phrases_dict.json")
+        for pattern in (
+            ".venv/lib/python3.*/site-packages/pypinyin/phrases_dict.json",
+            os.path.expanduser("~/.cache/uv/archive-v0/*/pypinyin/phrases_dict.json"),
         )
+        for p in glob.glob(pattern)
     ]
     for c in candidates:
         if c.exists():

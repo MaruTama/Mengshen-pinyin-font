@@ -45,7 +45,7 @@ def report(status: str, what: str, detail: str = "") -> None:
 
 def check_toolchain(otfcc_bin: str | None, build_needed: bool) -> None:
     v = sys.version_info
-    report("PASS" if v >= (3, 11) else "FAIL", "python", f"{v.major}.{v.minor}")
+    report("PASS" if v >= (3, 14) else "FAIL", "python", f"{v.major}.{v.minor}")
     try:
         import uharfbuzz as hb
 
