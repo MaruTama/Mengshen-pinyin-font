@@ -82,8 +82,8 @@ def load_sections(
     phrases = ps.load_phrases(root / SOURCE_PATH)
     table = ps.load_reading_table(root / MAPPING_PATH)
     result = ps.classify(phrases, table)
-    linked, _ = ps.linked_pairs(phrases, table)
-    inner = {a.text for a, _ in linked}
+    _, conflicting = ps.containment_pairs(phrases)
+    inner = {a.text for a, _ in conflicting}
 
     def pair(p) -> Phrase:
         phrase: Phrase = (p.text, "/".join(p.readings))

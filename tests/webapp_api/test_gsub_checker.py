@@ -137,15 +137,11 @@ class TestExpectedPhrases:
             "轴子",
             "大轴子",
             "压轴子",
-            "强嘴",
-            "强嘴拗舌",
             "中人",
             "薄寒中人",
-            "闹哄",
-            "闹哄哄",
-            "踉跄",
-            "踉踉跄跄",
         }
+        assert by_phrase["强嘴"]["source"] == "single"
+        assert by_phrase["强嘴拗舌"]["source"] == "multi"
         phrases_txt = (gsub_checker._phrase_dir() / "phrases.txt").read_text(
             encoding="utf-8"
         )
