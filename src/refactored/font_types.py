@@ -10,25 +10,6 @@ GlyphContour = list[GlyphInstruction]
 GlyphData = dict[str, GlyphValue | list[GlyphInstruction] | GlyphContour]
 
 
-# Font table types with specific structures
-class CmapTableData(TypedDict):
-    """Character mapping table structure."""
-
-    format: int
-    platformID: int
-    encodingID: int
-    languageID: int
-    segCount: int
-
-
-class GlyfTableData(TypedDict):
-    """Glyph table data structure."""
-
-    advanceWidth: int
-    leftSideBearing: int
-    contours: list[GlyphContour] | None
-
-
 class HeadTableData(TypedDict, total=False):
     """Font head table structure."""
 
@@ -51,15 +32,6 @@ class HheaTableData(TypedDict, total=False):
     ascender: int | float
 
 
-class NameTableData(TypedDict):
-    """Name table structure."""
-
-    version: int
-    count: int
-    stringOffset: int
-    nameRecords: list[FontNameEntry]
-
-
 # Character mappings (defined early for FontTableValue)
 CmapTable = dict[str, str]  # Unicode -> CID mapping
 PinyinMappings = dict[str, list[str]]  # Character -> Pinyin list
@@ -79,8 +51,6 @@ FontTableValue = Union[
     float,  # Simple values
 ]
 
-# Fallback for truly complex structures
-ComplexFontTable = dict[str, str | int | float | list[str | int | float]]
 
 # Glyf table structure
 GlyfTable = dict[str, "GlyphData"]
@@ -90,9 +60,6 @@ FontData = dict[str, FontTableValue]
 
 # FontTableData type for individual table data
 FontTableData = dict[str, str | int | float | list[dict[str, str | int | float]]]
-
-# Complete font JSON structure with better typing
-FontJson = dict[str, GlyphValue | FontTableValue | ComplexFontTable]
 
 
 # Name table entry
@@ -117,13 +84,6 @@ class SingleEntry(TypedDict):
 SingleData = list[dict[str, SingleEntry]]
 
 
-class MultiLookupTable(TypedDict, total=False):
-    """Lookup table structure for multi substitution."""
-
-    lookup_table: dict[str, dict[str, str]] | None
-    patterns: dict[str, list[dict[str, str]]] | None
-
-
 MultiData = dict[str, dict[str, str] | list[dict[str, str]]]
 
 
@@ -137,45 +97,7 @@ class OverlapEntry(TypedDict, total=False):
 OverlapData = dict[str, dict[str, OverlapEntry]]
 
 
-# GSUB table structures with better typing
-CoverageTable = dict[str, str | int | list[str]] | list[str]
 ChainSubRuleSet = dict[str, str | int | list[str | int]]
-
-
-class GSUBLookupSubtable(TypedDict, total=False):
-    """GSUB lookup subtable structure."""
-
-    substFormat: int
-    coverage: CoverageTable
-    substituteGlyphIDs: list[str] | None
-    chainSubRuleSets: list[ChainSubRuleSet] | None
-
-
-class GSUBLookup(TypedDict):
-    """GSUB lookup table structure."""
-
-    lookupType: int
-    lookupFlag: int
-    markFilteringSet: int | None
-    subtables: list[GSUBLookupSubtable]
-
-
-class GSUBFeature(TypedDict):
-    """GSUB feature structure."""
-
-    featureParams: int | None
-    lookupListIndices: list[int]
-
-
-# Language system structure
-LangSysRecord = dict[str, str | int | list[int]]
-
-
-class GSUBScript(TypedDict):
-    """GSUB script structure."""
-
-    defaultLangSys: LangSysRecord | None
-    langSysRecords: dict[str, LangSysRecord]
 
 
 # Custom types for OTFCC GSUB structure
@@ -236,16 +158,6 @@ class OTFCCGSUBTable(TypedDict):
     lookupOrder: list[str]  # Lookup execution order
 
 
-# Standard OpenType GSUB table structure (for reference)
-class StandardGSUBTable(TypedDict):
-    """Standard OpenType GSUB table structure."""
-
-    version: float
-    scriptList: dict[str, GSUBScript]
-    featureList: dict[str, GSUBFeature]
-    lookupList: list[GSUBLookup]
-
-
 # Alias for current implementation
 GSUBTable = OTFCCGSUBTable
 
@@ -254,32 +166,6 @@ GSUBTable = OTFCCGSUBTable
 
 # Configuration types
 FontPaths = dict[str, Path]
-CanvasSize = dict[str, int]
-TrackingConfig = dict[str, int | float]
-
-# Glyph processing types
-GlyphMetrics = dict[str, int | float]
-BoundingBox = list[int]  # [xMin, yMin, xMax, yMax]
-
-
-# Statistics structures
-class UnicodeRangeStats(TypedDict):
-    """Unicode range statistics structure."""
-
-    start: int
-    end: int
-    count: int
-
-
-class GlyphGenerationStats(TypedDict, total=False):
-    """Glyph generation statistics structure."""
-
-    total_glyphs: int
-    pinyin_alphabets: int | None
-    substance_glyphs: int | None
-    template_glyphs: int | None
-    unicode_range: UnicodeRangeStats | None
-    uvs_mappings: int | None
 
 
 # Statistics return types (flexible for various uses)
@@ -298,8 +184,3 @@ class CharacterInfo(TypedDict):
 
     character: str
     pronunciations: list[str]
-
-
-# Font generation types
-FontStyle = str | int  # 'han_serif' | 'handwritten' or enum values
-ProcessingResult = dict[str, str | int | float | bool | list[str]]

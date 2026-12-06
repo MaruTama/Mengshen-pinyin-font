@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Protocol
 
-from ..font_types import StatsDict
 from .pinyin_data import PinyinDataManager
 
 
@@ -25,11 +24,6 @@ class CharacterInfo:
     def is_multiple_pronunciation(self) -> bool:
         """Check if character has multiple pronunciations."""
         return len(self.pronunciations) > 1
-
-    @property
-    def pronunciation_count(self) -> int:
-        """Get number of pronunciations."""
-        return len(self.pronunciations)
 
     def __iter__(self) -> Iterator[str | list[str]]:
         """Enable tuple unpacking for backward compatibility."""
@@ -104,25 +98,3 @@ class CharacterDataManager:
         """Get all characters with single pronunciation (cached)."""
         # ピンインが一つだけの漢字をすべて取得する
         return list(self.iter_single_pronunciation_characters())
-
-    def get_statistics(self) -> StatsDict:
-        """Get character statistics."""
-        total = 0
-        single_count = 0
-        multiple_count = 0
-
-        for char_info in self.iter_all_characters():
-            total += 1
-            if char_info.is_single_pronunciation:
-                single_count += 1
-            else:
-                multiple_count += 1
-
-        return {
-            "total_characters": total,
-            "single_pronunciation": single_count,
-            "multiple_pronunciation": multiple_count,
-            "homograph_percentage": (
-                round((multiple_count / total) * 100, 2) if total > 0 else 0
-            ),
-        }

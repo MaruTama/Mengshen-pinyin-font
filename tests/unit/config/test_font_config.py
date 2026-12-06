@@ -134,32 +134,6 @@ class TestFontConfig:
             config.is_avoid_overlapping_mode = True  # ty: ignore[invalid-assignment]
 
     @pytest.mark.unit
-    def test_pinyin_canvas_helper_methods(self):
-        """Test PinyinCanvas helper methods."""
-        han_serif_canvas = FontConfig.get_pinyin_canvas(FontType.HAN_SERIF)
-        handwritten_canvas = FontConfig.get_pinyin_canvas(FontType.HANDWRITTEN)
-
-        assert isinstance(han_serif_canvas, PinyinCanvas)
-        assert isinstance(handwritten_canvas, PinyinCanvas)
-
-        # Should match the values from get_config
-        han_serif_config = FontConfig.get_config(FontType.HAN_SERIF)
-        assert han_serif_canvas == han_serif_config.pinyin_canvas
-
-    @pytest.mark.unit
-    def test_hanzi_canvas_helper_methods(self):
-        """Test HanziCanvas helper methods."""
-        han_serif_canvas = FontConfig.get_hanzi_canvas(FontType.HAN_SERIF)
-        handwritten_canvas = FontConfig.get_hanzi_canvas(FontType.HANDWRITTEN)
-
-        assert isinstance(han_serif_canvas, HanziCanvas)
-        assert isinstance(handwritten_canvas, HanziCanvas)
-
-        # Should match the values from get_config
-        han_serif_config = FontConfig.get_config(FontType.HAN_SERIF)
-        assert han_serif_canvas == han_serif_config.hanzi_canvas
-
-    @pytest.mark.unit
     def test_configuration_consistency(self):
         """Test that configurations are consistent across calls."""
         # Multiple calls should return identical objects

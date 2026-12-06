@@ -83,29 +83,3 @@ class MappingDataManager:
     def has_glyph_for_character(self, hanzi: str) -> bool:
         """Check if font has glyph for character."""
         return self.convert_hanzi_to_cid(hanzi) is not None
-
-    def get_available_characters(self, characters: list[str]) -> list[str]:
-        """Get characters that have glyphs in the font."""
-        return [char for char in characters if self.has_glyph_for_character(char)]
-
-    def get_unicode_from_cid(self, cid: str) -> str | None:
-        """Reverse lookup: get unicode from CID."""
-        cmap_table = self.get_cmap_table()
-        for unicode_key, mapped_cid in cmap_table.items():
-            if mapped_cid == cid:
-                return unicode_key
-        return None
-
-    def get_character_from_cid(self, cid: str) -> str | None:
-        """Get character from CID."""
-        unicode_key = self.get_unicode_from_cid(cid)
-        if unicode_key is None:
-            return None
-        try:
-            return chr(int(unicode_key))
-        except ValueError, OverflowError:
-            return None
-
-    def get_unicode_mappings(self) -> dict[str, str]:
-        """Get Unicode to CID mappings (alias for compatibility)."""
-        return self.get_cmap_table()

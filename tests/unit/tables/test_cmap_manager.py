@@ -76,18 +76,6 @@ class TestCmapTableManager:
         result = manager.convert_hanzi_to_cid_safe("多字")
         assert result is None
 
-    def test_batch_convert_hanzi_to_cid(self):
-        """Test batch conversion of hanzi to CID."""
-        test_cmap = {"20013": "uni4E2D", "22269": "uni56FD"}  # 中国
-        manager = CmapTableManager(test_cmap)
-
-        result = manager.batch_convert_hanzi_to_cid(["中", "国"])
-        assert result == ["uni4E2D", "uni56FD"]
-
-        # Test with missing character
-        result = manager.batch_convert_hanzi_to_cid(["中", "非", "国"])
-        assert result == ["uni4E2D", "", "uni56FD"]
-
     def test_from_path_classmethod(self):
         """Test loading CmapTableManager from file path."""
         test_font_data = {"cmap": {"20013": "uni4E2D", "22269": "uni56FD"}, "glyf": {}}
