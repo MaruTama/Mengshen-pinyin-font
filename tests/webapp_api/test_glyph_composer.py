@@ -1,7 +1,5 @@
 """Geometry of composing pinyin letters from a base glyph + a tone mark."""
 
-from __future__ import annotations
-
 import pytest
 
 from webapp.backend.services import glyph_composer as gc

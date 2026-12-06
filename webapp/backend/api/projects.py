@@ -1,7 +1,5 @@
 """Project CRUD, builtin font selection, and license acknowledgment."""
 
-from __future__ import annotations
-
 from datetime import UTC, datetime
 from pathlib import Path
 

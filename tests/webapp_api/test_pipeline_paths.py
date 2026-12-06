@@ -1,7 +1,5 @@
 """Per-project template path resolution and legacy fallback."""
 
-from __future__ import annotations
-
 import pytest
 
 from webapp.backend.services import pipeline

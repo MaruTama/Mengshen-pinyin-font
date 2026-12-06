@@ -4,8 +4,6 @@ Run from the repository root:
     uvicorn webapp.backend.main:app --port 8000
 """
 
-from __future__ import annotations
-
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI

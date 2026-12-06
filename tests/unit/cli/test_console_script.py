@@ -1,7 +1,5 @@
 """The console script in pyproject.toml must point at something importable."""
 
-from __future__ import annotations
-
 import importlib
 import tomllib
 from pathlib import Path

@@ -28,8 +28,6 @@ newly violated or a known one now reads right, 2 on bad input.
 
 # cspell:words uharfbuzz
 
-from __future__ import annotations
-
 import argparse
 import collections
 import sys

@@ -6,8 +6,6 @@ Pinyin processing utilities.
 Contains functions for pinyin simplification and pronunciation handling.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from functools import lru_cache
 

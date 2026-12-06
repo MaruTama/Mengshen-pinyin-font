@@ -1,7 +1,5 @@
 """Tests for pinyin simplification (tone marks -> ASCII glyph-name parts)."""
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

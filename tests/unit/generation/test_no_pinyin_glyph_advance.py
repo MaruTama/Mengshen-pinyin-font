@@ -5,8 +5,6 @@ glyph. The text after it must not move, so both glyphs need the same advance
 width even when the source font drew the character 999 units wide.
 """
 
-from __future__ import annotations
-
 import pytest
 
 from refactored.config import FontConfig, FontType, ProjectPaths

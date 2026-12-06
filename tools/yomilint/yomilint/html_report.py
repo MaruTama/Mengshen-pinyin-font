@@ -10,8 +10,6 @@ Everything that comes from the font, the dictionary or the phrases is
 escaped; a glyph name is never used as an id (a glyph's number is).
 """
 
-from __future__ import annotations
-
 import html
 from collections.abc import Sequence
 from dataclasses import dataclass

@@ -1,7 +1,5 @@
 """Pydantic models for the webapp project state (persisted as tmp/ JSON)."""
 
-from __future__ import annotations
-
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field

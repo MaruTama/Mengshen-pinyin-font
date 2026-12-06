@@ -22,8 +22,6 @@ reading while the overwrite readings are a subset of pinyin.txt's.
 The set of readings and the relative order of the others are unchanged.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

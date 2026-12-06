@@ -5,8 +5,6 @@ cached as tmp/projects/<id>/glyph_index.json; thumbnails are rendered on
 demand with the same outline mechanism as the preview.
 """
 
-from __future__ import annotations
-
 import hashlib
 import json
 import threading

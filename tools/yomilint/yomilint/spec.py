@@ -1,7 +1,5 @@
 """The spec file (`yomilint.toml`): what the font under test should do."""
 
-from __future__ import annotations
-
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path

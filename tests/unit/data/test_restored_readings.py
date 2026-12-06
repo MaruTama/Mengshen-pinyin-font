@@ -1,7 +1,5 @@
 """Readings restored to overwrite.txt and pinyin letter glyph coverage."""
 
-from __future__ import annotations
-
 import json
 import unicodedata
 from pathlib import Path

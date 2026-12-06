@@ -5,8 +5,6 @@ words keep their place-name reading through phrases.txt entries. Both are
 attested in pinyin-data (cc_cedict.txt).
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

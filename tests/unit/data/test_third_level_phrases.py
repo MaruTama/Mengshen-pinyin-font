@@ -5,8 +5,6 @@ needs the previous default regresses unless phrases.txt lists it, so the words
 confirmed in 汉典 are pinned here with their readings.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

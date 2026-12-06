@@ -1,7 +1,5 @@
 """Reading (pinyin) override endpoints."""
 
-from __future__ import annotations
-
 import unicodedata
 
 from fastapi import APIRouter

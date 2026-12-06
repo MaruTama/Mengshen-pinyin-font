@@ -14,8 +14,6 @@ line per check; exits 1 if any FAIL. Run from the repo root. Writes nothing.
 
 # cspell:words uharfbuzz maxp
 
-from __future__ import annotations
-
 import argparse
 import json
 import os

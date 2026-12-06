@@ -1,8 +1,6 @@
 """The checks. Each is a function from a `Context` to findings, registered
 with an id, a severity and the reason it exists."""
 
-from __future__ import annotations
-
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator

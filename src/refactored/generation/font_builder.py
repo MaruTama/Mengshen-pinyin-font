@@ -1,7 +1,5 @@
 """Main font builder with clean architecture and dependency injection."""
 
-from __future__ import annotations
-
 import subprocess
 from pathlib import Path
 from typing import Protocol, cast

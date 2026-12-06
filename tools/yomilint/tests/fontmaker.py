@@ -8,8 +8,6 @@ variation selectors. Each keyword of `make_font` breaks the font in one way,
 so a test can show that a check notices it.
 """
 
-from __future__ import annotations
-
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path

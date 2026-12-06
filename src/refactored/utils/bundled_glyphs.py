@@ -26,8 +26,6 @@ shape does not suit pinyin (e.g. the double-story ``a`` -> single-story
 Regenerate with: python tools/make_bundled_pinyin_glyphs.py
 """
 
-from __future__ import annotations
-
 import hashlib
 import json
 from collections.abc import Mapping

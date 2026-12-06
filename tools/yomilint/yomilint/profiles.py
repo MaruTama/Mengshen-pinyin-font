@@ -4,8 +4,6 @@ A profile knows how a reading is written. The checks and the resolvers know
 nothing about pinyin; they ask the profile.
 """
 
-from __future__ import annotations
-
 import unicodedata
 
 # Base letter -> the same letter with tones 1 to 4.

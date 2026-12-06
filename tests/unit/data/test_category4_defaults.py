@@ -7,8 +7,6 @@ B: 17 readings that only one CC-CEDICT word attests are removed (哩 lí stays:
    咖哩 uses it).
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

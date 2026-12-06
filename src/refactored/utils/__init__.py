@@ -5,8 +5,6 @@ This module contains utility functions for handling Chinese characters,
 pinyin processing, and font operations.
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable
 from typing import Any
 

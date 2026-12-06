@@ -4,8 +4,6 @@ Implements the PinyinDataSource protocol (src/refactored/data/pinyin_data.py)
 so a per-project PinyinDataManager can be injected into FontBuilder.
 """
 
-from __future__ import annotations
-
 from src.refactored.data.pinyin_data import MergedMappingPinyinDataSource
 
 from ..schemas import Project

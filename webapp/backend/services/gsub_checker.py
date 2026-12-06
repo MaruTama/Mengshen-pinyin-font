@@ -14,8 +14,6 @@ changed (e.g. 着手 must substitute to the zhuó variant, and the ignore
 rule must keep 背着手 from triggering it).
 """
 
-from __future__ import annotations
-
 import importlib.util
 import re
 import threading

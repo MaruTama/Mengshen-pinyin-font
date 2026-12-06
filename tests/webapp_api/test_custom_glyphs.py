@@ -1,7 +1,5 @@
 """Custom (composed) pinyin letter glyphs: service, API, readings, build."""
 
-from __future__ import annotations
-
 import json
 from collections.abc import Sequence
 from typing import Any

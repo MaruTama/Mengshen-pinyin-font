@@ -5,8 +5,6 @@ Shaping gives glyphs, and the checks need readings. A resolver answers
 the glyph is made of, or from its name.
 """
 
-from __future__ import annotations
-
 import re
 from re import Pattern
 

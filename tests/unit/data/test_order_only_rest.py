@@ -12,8 +12,6 @@ Issue #63 (rest). 121 lines were left after the first-level defaults were fixed:
 - 堨: default becomes è (the other readings keep their order)
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

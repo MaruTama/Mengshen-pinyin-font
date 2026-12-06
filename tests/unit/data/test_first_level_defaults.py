@@ -6,8 +6,6 @@ carries no "->" / "?" doubt note. The readings other than the first, and their
 relative order, are unchanged.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

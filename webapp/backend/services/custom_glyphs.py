@@ -7,8 +7,6 @@ geometry. Custom glyphs are tied to the pinyin font they were composed
 from (``font_sha256``) and only fill letters that font lacks.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from functools import lru_cache
 from pathlib import Path

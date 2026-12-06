@@ -1,7 +1,5 @@
 """Glyph catalog: standard-table hanzi restriction."""
 
-from __future__ import annotations
-
 from webapp.backend.services.glyph_catalog import allowed_hanzi
 
 

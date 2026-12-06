@@ -6,8 +6,6 @@ that line must not list a reading the unified form lacks (huo4 of U+55C0 is
 attested by no pinyin-data source).
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

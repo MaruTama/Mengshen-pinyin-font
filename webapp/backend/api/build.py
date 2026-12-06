@@ -1,7 +1,5 @@
 """Prepare/build background tasks and font download."""
 
-from __future__ import annotations
-
 from fastapi import APIRouter
 from fastapi.responses import FileResponse
 

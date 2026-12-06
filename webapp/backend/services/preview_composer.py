@@ -6,8 +6,6 @@ the built font exactly — including tracking clamp, centering, and the
 avoid-overlap x-scale reduction. No otfcc round-trip, works before prepare.
 """
 
-from __future__ import annotations
-
 import threading
 from functools import lru_cache
 from typing import cast

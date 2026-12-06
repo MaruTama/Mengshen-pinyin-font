@@ -1,7 +1,5 @@
 """Webapp settings anchored on the existing project path conventions."""
 
-from __future__ import annotations
-
 import shutil
 from pathlib import Path
 

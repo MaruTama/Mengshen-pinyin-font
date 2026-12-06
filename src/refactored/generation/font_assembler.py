@@ -1,7 +1,5 @@
 """Font assembly and metadata management."""
 
-from __future__ import annotations
-
 from datetime import UTC, datetime
 from typing import cast
 

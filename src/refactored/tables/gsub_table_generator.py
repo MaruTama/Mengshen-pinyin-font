@@ -1,7 +1,5 @@
 """GSUB table generation."""
 
-from __future__ import annotations
-
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import cast

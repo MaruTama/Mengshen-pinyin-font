@@ -10,8 +10,6 @@ Build both fonts first. Chrome is found in the usual places; set CHROME to the
 binary to use another one.
 """
 
-from __future__ import annotations
-
 import argparse
 import os
 import re

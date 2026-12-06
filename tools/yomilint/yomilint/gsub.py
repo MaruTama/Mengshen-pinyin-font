@@ -14,8 +14,6 @@ same. The lookups of the features that are on run one after another in
 LookupList order, each on the output of the one before.
 """
 
-from __future__ import annotations
-
 import hashlib
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
