@@ -6,6 +6,8 @@ glyph a code point maps to must carry its readings, whichever way the template
 shares glyphs.
 """
 
+from typing import override
+
 import pytest
 
 from refactored.config import FontConfig, FontType, ProjectPaths
@@ -32,6 +34,7 @@ UNIFIED = {chr(0x5140): ["wù", "wū"], chr(0x55C0): ["hù", "huò"]}
 class _PinyinGlyphs(dict):
     """Every pronunciation has a glyph that names it."""
 
+    @override
     def __contains__(self, key: object) -> bool:
         return True
 

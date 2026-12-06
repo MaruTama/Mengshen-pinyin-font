@@ -3,6 +3,7 @@ read as expected the glyphs it should show beside the glyphs it shows."""
 
 import re
 from html.parser import HTMLParser
+from typing import override
 
 import pytest
 from fontmaker import FontPlan
@@ -20,13 +21,16 @@ class Balanced(HTMLParser):
         self.stack = []
         self.errors = []
 
+    @override
     def handle_starttag(self, tag, attrs):
         if tag not in VOID:
             self.stack.append(tag)
 
+    @override
     def handle_startendtag(self, tag, attrs):
         """`<use ... />`: opens and closes at once."""
 
+    @override
     def handle_endtag(self, tag):
         if not self.stack or self.stack[-1] != tag:
             self.errors.append(f"unexpected </{tag}> after {self.stack[-3:]}")

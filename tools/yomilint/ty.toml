@@ -8,6 +8,10 @@ python-version = "3.14"
 # Off by default: a function must not return Any where it declares a narrower type.
 unsound-return = "error"
 
+# Off by default: a method that replaces an inherited one must say so with
+# @override, so renaming the parent's method is reported in every subclass.
+missing-override-decorator = "error"
+
 [analysis]
 # uharfbuzz is a compiled module without type stubs, and ots (opentype-sanitizer)
 # is optional at run time.

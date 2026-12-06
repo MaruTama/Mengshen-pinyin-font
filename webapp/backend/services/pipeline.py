@@ -6,6 +6,7 @@ import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
+from typing import override
 
 from src.refactored.config.font_config import (
     FontConstants,
@@ -129,9 +130,11 @@ class ProjectScopedPaths(ProjectPaths):
         self._project_json_dir = project_json_dir(project)
 
     @property
+    @override
     def json_temp_dir(self) -> Path:
         return self._project_json_dir
 
+    @override
     def get_temp_json_path(self, filename: str) -> Path:
         self._project_json_dir.mkdir(parents=True, exist_ok=True)
         return self._project_json_dir / filename
@@ -149,6 +152,7 @@ class _ProgressLogHandler(logging.Handler):
         super().__init__(level=logging.INFO)
         self.on_progress = on_progress
 
+    @override
     def emit(self, record: logging.LogRecord) -> None:
         message = record.getMessage()
         for prefix, stage, fraction in _BUILD_STAGES:

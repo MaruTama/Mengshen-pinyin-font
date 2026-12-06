@@ -97,6 +97,10 @@ allowed-unresolved-imports = ["extractor.**", "defcon.**", "ufo2ft.**"]
 # Any) where it declares a narrower type. JSON read from disk is the usual case.
 unsound-return = "error"
 
+# Off by default: a method that replaces an inherited one must say so with
+# @override, so renaming the parent's method is reported in every subclass.
+missing-override-decorator = "error"
+
 # Ruff lints and formats the Python of this repository (scripts/check-lint.sh).
 # The version is pinned in the dev extra because a new release can report new
 # findings or format differently. src/legacy is frozen and res/pinyin-data is

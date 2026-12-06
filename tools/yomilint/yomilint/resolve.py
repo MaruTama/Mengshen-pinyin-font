@@ -7,6 +7,7 @@ the glyph is made of, or from its name.
 
 import re
 from re import Pattern
+from typing import override
 
 from .font import FontUnderTest, Part
 from .profiles import Profile, get_profile
@@ -71,6 +72,7 @@ class ComponentsResolver(Resolver):
                 annotation.append((part, letter))
         return base, annotation
 
+    @override
     def reading(self, glyph: str) -> str | None:
         _, annotation = self.split(glyph)
         if not annotation:
@@ -96,6 +98,7 @@ class NamesResolver(Resolver):
         self.pattern = re.compile(pattern)
         self.dictionary = dictionary
 
+    @override
     def reading(self, glyph: str) -> str | None:
         match = self.pattern.match(glyph)
         # A name without the suffix is the default glyph: the first reading.
