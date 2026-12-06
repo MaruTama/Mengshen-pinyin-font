@@ -1,7 +1,5 @@
 """Simplified path configuration management."""
 
-from __future__ import annotations
-
 from pathlib import Path
 
 # Project root directory

@@ -11,8 +11,6 @@ kMandarin_8105 doubt note candidate equals it; 6 characters (町 呷 嚄 槭 湫
 take the doubt note candidate as the default, which differs from pinyin.txt.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

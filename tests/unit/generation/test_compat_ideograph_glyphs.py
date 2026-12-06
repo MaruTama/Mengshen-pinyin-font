@@ -6,8 +6,6 @@ glyph a code point maps to must carry its readings, whichever way the template
 shares glyphs.
 """
 
-from __future__ import annotations
-
 import pytest
 
 from refactored.config import FontConfig, FontType, ProjectPaths

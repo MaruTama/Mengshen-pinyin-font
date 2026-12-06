@@ -1,7 +1,5 @@
 """Loads a font and its spec, and runs the checks."""
 
-from __future__ import annotations
-
 from pathlib import Path
 
 from .checks import CHECKS, ERROR, Context, Finding

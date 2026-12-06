@@ -5,8 +5,6 @@ This module provides safe alternatives to shell command execution,
 preventing shell injection vulnerabilities.
 """
 
-from __future__ import annotations
-
 import subprocess
 
 

@@ -1,7 +1,5 @@
 """Configuration management module."""
 
-from __future__ import annotations
-
 from . import font_name_tables
 from .font_config import (
     FontConfig,

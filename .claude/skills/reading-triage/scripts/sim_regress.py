@@ -25,8 +25,6 @@ on built fonts), which does check those phrases.
 (a worktree / checkout root). --head defaults to the current directory.
 """
 
-from __future__ import annotations
-
 import argparse
 import glob
 import importlib.util

@@ -40,8 +40,6 @@ The defaults that test_unattested_defaults.py aligned later are the exception: t
 SAMPLE below names the default that holds after that change.
 """
 
-from __future__ import annotations
-
 import re
 import unicodedata
 from pathlib import Path

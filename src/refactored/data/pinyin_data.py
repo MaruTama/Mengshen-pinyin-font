@@ -1,7 +1,5 @@
 """Pinyin data management with clean architecture."""
 
-from __future__ import annotations
-
 from functools import lru_cache
 from typing import Protocol
 

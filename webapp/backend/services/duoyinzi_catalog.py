@@ -6,8 +6,6 @@ GSUBTableGenerator against the project's prepared templates and cached
 in memory per project.
 """
 
-from __future__ import annotations
-
 import json
 import re
 import threading

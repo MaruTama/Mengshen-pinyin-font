@@ -1,7 +1,5 @@
 """ProjectStore persistence tests."""
 
-from __future__ import annotations
-
 from webapp.backend.schemas import Project
 
 

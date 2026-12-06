@@ -1,8 +1,6 @@
 """The font under test: what it maps, what it shapes to, what a glyph is
 made of. Everything the checks know about the font comes through here."""
 
-from __future__ import annotations
-
 import math
 import struct
 from collections.abc import Callable, Sequence

@@ -126,6 +126,7 @@ select = [
     "SIM", "C4", "RET", "PERF",  # simpler or faster equivalents
     "PT",           # pytest usage
     "RUF",          # Ruff's own checks
+    "TID251",       # banned imports (see flake8-tidy-imports below)
 ]
 ignore = [
     "E501",  # the formatter owns line length
@@ -149,6 +150,9 @@ max-complexity = 10
     # Nested `with` blocks and broad pytest.raises in the existing tests
     "SIM117", "PT011", "PT012",
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"__future__.annotations".msg = "Python 3.14 evaluates annotations lazily. Delete this import."
 
 [tool.ruff.lint.isort]
 known-first-party = ["refactored", "mengshen_font"]

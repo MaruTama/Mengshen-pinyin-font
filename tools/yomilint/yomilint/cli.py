@@ -1,8 +1,6 @@
 """The command line: `yomilint check FONT... --spec yomilint.toml`, and
 `baseline` and `diff`."""
 
-from __future__ import annotations
-
 import argparse
 import sys
 from pathlib import Path

@@ -1,7 +1,5 @@
 """OverlayPinyinDataSource merge semantics."""
 
-from __future__ import annotations
-
 from webapp.backend.schemas import ReadingOverride
 from webapp.backend.services.overlay_pinyin_source import OverlayPinyinDataSource
 

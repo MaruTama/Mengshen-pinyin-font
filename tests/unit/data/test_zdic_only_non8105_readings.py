@@ -18,8 +18,6 @@ The pairs are removed. The remaining readings keep their order, so the default
 identical to pinyin.txt is deleted.
 """
 
-from __future__ import annotations
-
 import re
 import unicodedata
 from pathlib import Path

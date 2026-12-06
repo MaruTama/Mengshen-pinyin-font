@@ -1,7 +1,5 @@
 """Font metadata and license inspection via fonttools (no otfccdump)."""
 
-from __future__ import annotations
-
 import hashlib
 from pathlib import Path
 

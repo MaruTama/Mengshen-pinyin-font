@@ -1,7 +1,5 @@
 """Pinyin letter glyph naming and grapheme-aware layout."""
 
-from __future__ import annotations
-
 import json
 
 import pytest

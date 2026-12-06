@@ -1,7 +1,5 @@
 """Glyph generation and management with clean architecture."""
 
-from __future__ import annotations
-
 import copy
 from collections.abc import Sequence
 from dataclasses import dataclass

@@ -1,7 +1,5 @@
 """Data processing module for pinyin and character mappings."""
 
-from __future__ import annotations
-
 from .character_data import (
     CharacterDataManager,
     CharacterInfo,

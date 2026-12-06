@@ -17,8 +17,6 @@ Readings are compared NFC-normalized.
 
 # cspell:words Hanyu Pinlu TGHZ cedict moedict
 
-from __future__ import annotations
-
 import argparse
 import io
 import json

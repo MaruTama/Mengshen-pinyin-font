@@ -1,7 +1,5 @@
 """API route tests with an isolated project store (pipeline not executed)."""
 
-from __future__ import annotations
-
 import pytest
 from fastapi.testclient import TestClient
 

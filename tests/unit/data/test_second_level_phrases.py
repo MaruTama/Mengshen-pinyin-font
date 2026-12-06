@@ -5,8 +5,6 @@ needs the previous default regresses unless phrases.txt lists it, so a
 representative word per affected character is pinned here with its reading.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

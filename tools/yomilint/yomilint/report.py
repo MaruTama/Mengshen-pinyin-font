@@ -1,7 +1,5 @@
 """Findings as text for a person, or as JSON for a tool."""
 
-from __future__ import annotations
-
 import json
 from collections import Counter
 from collections.abc import Sequence

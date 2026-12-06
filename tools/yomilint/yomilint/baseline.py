@@ -5,8 +5,6 @@ of its counts, and points out the ones that are no longer found, so the
 file can be kept in step with the font.
 """
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 

@@ -1,7 +1,5 @@
 """Simplified logging configuration for the Mengshen Font project."""
 
-from __future__ import annotations
-
 import logging
 import sys
 from pathlib import Path

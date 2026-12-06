@@ -5,8 +5,6 @@ entries. Each word is attested in pinyin-data (pinyin.txt or cc_cedict.txt);
 the traditional spellings are the same words in traditional characters.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

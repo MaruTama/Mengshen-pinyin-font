@@ -1,7 +1,5 @@
 """Font-specific type definitions for the Mengshen font project."""
 
-from __future__ import annotations
-
 from pathlib import Path
 from typing import TypedDict, Union
 

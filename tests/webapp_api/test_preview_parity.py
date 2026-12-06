@@ -1,7 +1,5 @@
 """Preview placement must match the production PinyinGlyphGenerator math."""
 
-from __future__ import annotations
-
 from typing import cast
 
 import pytest

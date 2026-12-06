@@ -39,8 +39,6 @@ py_alphabet_* components of the shaped glyphs and NFC-normalized.
 
 # cspell:words uharfbuzz maxp worktrees
 
-from __future__ import annotations
-
 import argparse
 import json
 import os

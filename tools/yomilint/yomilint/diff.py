@@ -5,8 +5,6 @@ characters whose default reading changed, the phrases that now read
 otherwise, and the glyphs that came or went.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from pathlib import Path
 

@@ -1,7 +1,5 @@
 """GSUB rclt simulation: chaining semantics, ignore rules, readings."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from webapp.backend.services import gsub_checker

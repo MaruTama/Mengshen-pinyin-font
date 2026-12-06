@@ -1,7 +1,5 @@
 """Atomic JSON persistence for webapp projects under tmp/projects/<id>/."""
 
-from __future__ import annotations
-
 import builtins
 import os
 import shutil

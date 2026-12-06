@@ -1,7 +1,5 @@
 """Bundled (pre-composed) pinyin letter glyphs for builtin pinyin fonts."""
 
-from __future__ import annotations
-
 import hashlib
 import json
 

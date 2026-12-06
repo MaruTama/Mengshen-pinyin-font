@@ -11,8 +11,6 @@ Usage (run from anywhere):
 - Several fonts: one block per font, stacked vertically.
 """
 
-from __future__ import annotations
-
 import argparse
 import sys
 from pathlib import Path

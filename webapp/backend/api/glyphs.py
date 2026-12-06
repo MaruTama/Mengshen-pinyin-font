@@ -1,7 +1,5 @@
 """Glyph browser endpoints: paged listing, detail, thumbnail SVG."""
 
-from __future__ import annotations
-
 from fastapi import APIRouter, HTTPException, Query, Response
 
 from ..services import glyph_catalog

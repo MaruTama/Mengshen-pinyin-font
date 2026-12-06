@@ -6,8 +6,6 @@ tree and compares it with the committed file, so an edit to overwrite.txt (or a
 moved submodule pointer) without a regeneration fails here.
 """
 
-from __future__ import annotations
-
 import difflib
 import subprocess
 import sys

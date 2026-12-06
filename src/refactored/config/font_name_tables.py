@@ -9,8 +9,6 @@ of original comments, copyright information, and Japanese documentation.
 Migrated to work independently in the refactored architecture.
 """
 
-from __future__ import annotations
-
 from typing import TypedDict
 
 from ..utils.version_utils import font_revision, font_version, get_project_version

@@ -7,8 +7,6 @@ they are restored as non-default readings. The default (first reading) of the
 traditional character is unchanged.
 """
 
-from __future__ import annotations
-
 import unicodedata
 from pathlib import Path
 

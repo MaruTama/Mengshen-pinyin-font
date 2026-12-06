@@ -1,7 +1,5 @@
 """Version utility functions for font metadata and project version management."""
 
-from __future__ import annotations
-
 import re
 from importlib.metadata import version
 from pathlib import Path

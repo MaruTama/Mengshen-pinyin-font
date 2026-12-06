@@ -6,8 +6,6 @@ code to a localized string. The English message keeps the raw API and the
 tests readable without a translation layer.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 from fastapi import HTTPException

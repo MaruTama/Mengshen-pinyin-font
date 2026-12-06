@@ -1,7 +1,5 @@
 """Homograph list and GSUB (rclt) table endpoints."""
 
-from __future__ import annotations
-
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 

@@ -12,8 +12,6 @@ Usage (from the repository root):
     python tools/make_bundled_pinyin_glyphs.py [--style han_serif|handwritten]
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import sys
