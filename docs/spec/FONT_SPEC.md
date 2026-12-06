@@ -215,7 +215,7 @@ The dump is [tmp/json/Sawarabi_GSUB.json](../../tmp/json/Sawarabi_GSUB.json). So
 | `sub [A B C] A' lookup lookup_1 D' A' lookup lookup_2;` | 1, 3 | 1 | 4 |
 | `ignore sub uni80CC uni7740' uni624B;` | none | 1 | 2 |
 
-The generator follows these rules in [src/refactored/tables/gsub_table_generator.py](../../src/refactored/tables/gsub_table_generator.py): single substitution sets `at_pos` and `at_pos + 1` (lines 391-392), multi substitution and overlapping phrases set `min(ats)` and `max(ats) + 1` (lines 458-459 and 559-560), and an `ignore` rule sets the marked position and position + 1 with an empty `apply` (lines 530-532).
+The generator in [src/refactored/tables/gsub_table_generator.py](../../src/refactored/tables/gsub_table_generator.py) writes only rules whose input is one glyph: `inputBegins` is the changed position and `inputEnds` is that position + 1. A single-substitution rule changes its one character. A multi-substitution or overlapping phrase gets one rule per character it changes (`_phrase_rules`), with the rest of the phrase as backtrack and lookahead. A context position of such a rule matches the original glyph and the glyph of the reading the phrase gives that character, so a character that an agreeing phrase already changed still counts as context. The input matches only the original glyph, so a reading chosen with an IVS selector is never replaced. An `ignore` rule sets the marked position and position + 1 with an empty `apply`. With one-glyph inputs a rule never hides a rule that starts on a later character, which a rule with a longer input does (`sub A' lookup lookup_1 A' lookup lookup_2 F;` consumes both `A`).
 
 ### Font names under the OFL
 
