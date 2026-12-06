@@ -13,8 +13,6 @@ from typing import TypedDict
 
 from ..utils.version_utils import font_revision, font_version, get_project_version
 
-# from .font_config import FontType
-
 # VERSION is the text the name table shows ("2.001"); FONT_REVISION is the same
 # number for head.fontRevision.
 VERSION = font_version(get_project_version())

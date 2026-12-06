@@ -13,7 +13,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = "src/refactored/"
-NOT_PRODUCT = ("src/legacy/", "res/pinyin-data/", "tests/", "tools/yomilint/tests/")
+NOT_PRODUCT = (
+    "src/legacy/",
+    "res/pinyin-data/",
+    "tests/",
+    "tools/yomilint/tests/",
+    # Old web scrapers that only src/legacy uses.
+    "tools/createduoyinziJson.py",
+    "res/phonics/duo_yin_zi/scripts/pinyin_getter.py",
+)
 
 
 def _tracked_python() -> list[str]:

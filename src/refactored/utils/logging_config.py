@@ -67,9 +67,3 @@ def get_logger(name: str = "mengshen") -> logging.Logger:
         Configured logger instance
     """
     return logging.getLogger(name)
-
-
-# Usage examples:
-# logger = get_logger("mengshen.font_builder")
-# logger.info("INFO level message")
-# logger.debug("DEBUG level message")

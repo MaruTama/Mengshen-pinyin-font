@@ -198,10 +198,6 @@ class FontBuilder:
             self.logger.error("Unexpected font build error: %s", e)
             raise
 
-    # def get_build_statistics(self) -> StatsDict:
-    #     """Get font build statistics."""
-    #     return {"status": "placeholder"}
-
     def _load_templates(self) -> None:
         """Load font template files (main + glyf data).
 
@@ -599,32 +595,10 @@ class FontBuilder:
                         new_glyf[glyph_name] = glyph_data
                     template_glyphs_added += 1
 
-                    # Debug specific basic characters
-                    self._debug_basic_character_preservation(glyph_name, glyph_data)
-
         self.logger.debug(
             " Added %d template glyphs to preserve basic characters",
             template_glyphs_added,
         )
-
-    def _debug_basic_character_preservation(
-        self, glyph_name: str, glyph_data: GlyphData
-    ) -> None:
-        """Debug specific basic character preservation."""
-        # Debug specific basic characters
-        if glyph_name in [
-            "cid01460",
-            "cid00034",
-            "cid01461",
-            "cid01462",
-        ] and isinstance(glyph_data, dict):
-            contours = glyph_data.get("contours", [])
-            contour_count = len(contours) if isinstance(contours, list) else 0
-            self.logger.debug(
-                "Added template glyph %s with %d contours",
-                glyph_name,
-                contour_count,
-            )
 
     def _finalize_glyf_table(self, new_glyf: dict[str, GlyphData]) -> None:
         """
