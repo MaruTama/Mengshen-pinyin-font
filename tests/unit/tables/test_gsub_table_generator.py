@@ -33,12 +33,6 @@ def _write_tables(tmp_path, multi="{}", overlap="{}", single=""):
 class TestGSUBTableGeneratorInitialization:
     """Test GSUBTableGenerator initialization and setup."""
 
-    def _create_mock_managers(self):
-        """Create mock managers for testing."""
-        character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
-        return character_manager, mapping_manager
-
     def _create_mock_cmap_table(self):
         """Create mock cmap table."""
         return {
@@ -51,7 +45,7 @@ class TestGSUBTableGeneratorInitialization:
     @pytest.mark.unit
     def test_initialization_basic(self):
         """Test basic GSUBTableGenerator initialization."""
-        character_manager, mapping_manager = self._create_mock_managers()
+        character_manager = Mock(spec=CharacterDataManager)
         cmap_table = self._create_mock_cmap_table()
 
         generator = GSUBTableGenerator(
@@ -59,8 +53,7 @@ class TestGSUBTableGeneratorInitialization:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Verify initialization
@@ -68,8 +61,7 @@ class TestGSUBTableGeneratorInitialization:
         assert generator.multi_table_path == Path("/mock/multi.json")
         assert generator.overlap_table_path == Path("/mock/exception.json")
         assert generator.character_manager is character_manager
-        assert generator.mapping_manager is mapping_manager
-        assert generator.cmap_table is cmap_table
+        assert generator.mapping_manager.get_cmap_table() is cmap_table
         assert generator.lookup_order == set()
         assert generator.single == [{}]
         assert generator.multi == {}
@@ -78,7 +70,7 @@ class TestGSUBTableGeneratorInitialization:
     @pytest.mark.unit
     def test_initialization_gsub_structure(self):
         """Test that initial GSUB structure matches legacy format."""
-        character_manager, mapping_manager = self._create_mock_managers()
+        character_manager = Mock(spec=CharacterDataManager)
         cmap_table = self._create_mock_cmap_table()
 
         generator = GSUBTableGenerator(
@@ -86,8 +78,7 @@ class TestGSUBTableGeneratorInitialization:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         gsub_data = generator.gsub_data
@@ -154,7 +145,6 @@ class TestGSUBTableGeneratorPatternLoading:
     def _create_test_generator(self, tmp_path, single_content=""):
         """Create test generator whose three table files exist."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {"19968": "uni4E00", "20013": "uni4E2D"}
 
         single_table_path = tmp_path / "single.txt"
@@ -169,8 +159,7 @@ class TestGSUBTableGeneratorPatternLoading:
             multi_table_path=multi_table_path,
             overlap_table_path=overlap_table_path,
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
     @pytest.mark.unit
@@ -286,7 +275,6 @@ class TestGSUBTableGeneratorAALTFeature:
     def _create_test_generator_with_characters(self):
         """Create generator with mock character data."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {
             "19968": "uni4E00",  # 一 (single pronunciation)
             "20013": "uni4E2D",  # 中 (multiple pronunciations)
@@ -318,8 +306,7 @@ class TestGSUBTableGeneratorAALTFeature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
     @pytest.mark.unit
@@ -374,7 +361,6 @@ class TestGSUBTableGeneratorAALTFeature:
     def test_make_aalt_feature_multiple_pronunciation_missing_cmap(self):
         """Homographs missing from cmap are skipped in lookup_aalt_1."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         character_manager.get_single_pronunciation_characters.return_value = []
 
         multi_char_info = Mock()
@@ -389,8 +375,7 @@ class TestGSUBTableGeneratorAALTFeature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table={},
+            mapping_manager=MappingDataManager({}),
         )
 
         generator._make_aalt_feature()
@@ -404,7 +389,6 @@ class TestGSUBTableGeneratorAALTFeature:
     def test_make_aalt_feature_missing_cmap(self):
         """Test AALT feature when characters missing from cmap."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}  # Empty cmap
 
         # Mock character data
@@ -420,8 +404,7 @@ class TestGSUBTableGeneratorAALTFeature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         generator._make_aalt_feature()
@@ -439,7 +422,6 @@ class TestGSUBTableGeneratorRCLT0Feature:
     def _create_test_generator_with_single(self):
         """Create generator with single substitution data."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {
             "20013": "uni4E2D",  # 中
             "34892": "uni884C",  # 行
@@ -451,15 +433,13 @@ class TestGSUBTableGeneratorRCLT0Feature:
         }
 
         # Mock mapping manager
-        mapping_manager.has_glyph_for_character.return_value = True
 
         generator = GSUBTableGenerator(
             single_table_path=Path("/mock/single.txt"),
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Set up single substitution data manually
@@ -545,8 +525,6 @@ class TestGSUBTableGeneratorRCLT0Feature:
         のように文字ごとの文脈グループを生成していた。
         """
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
-        mapping_manager.has_glyph_for_character.return_value = True
         cmap_table = {
             "34255": "uni85CF",  # 藏
             "32418": "uni7EA2",  # 红
@@ -557,8 +535,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
         generator.single = [
             {"藏": {"variational_pronunciation": "zàng", "patterns": "[~红花]"}}
@@ -579,8 +556,6 @@ class TestGSUBTableGeneratorRCLT0Feature:
     def test_make_rclt0_feature_multi_char_left_context(self):
         """左文脈が2文字以上のパターン（例: 和 の "一唱一~"）もルール化される。"""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
-        mapping_manager.has_glyph_for_character.return_value = True
         cmap_table = {
             "21644": "uni548C",  # 和
             "19968": "uni4E00",  # 一
@@ -591,8 +566,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
         generator.single = [
             {"和": {"variational_pronunciation": "hè", "patterns": "[一唱一~]"}}
@@ -617,8 +591,6 @@ class TestGSUBTableGeneratorRCLT0Feature:
         生成せず、ルール自体を捨てる。
         """
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
-        mapping_manager.has_glyph_for_character.return_value = True
         cmap_table = {
             "34255": "uni85CF",  # 藏
             "32418": "uni7EA2",  # 红
@@ -629,8 +601,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
         generator.single = [
             {"藏": {"variational_pronunciation": "zàng", "patterns": "[~红花]"}}
@@ -645,7 +616,6 @@ class TestGSUBTableGeneratorRCLT0Feature:
     def test_make_rclt0_feature_max_patterns_limit(self):
         """Test RCLT0 maximum patterns limit."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}
 
         generator = GSUBTableGenerator(
@@ -653,8 +623,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Create 11 patterns (exceeds limit of 10)
@@ -670,8 +639,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
         """Test RCLT0 when no glyph available for character."""
         generator = self._create_test_generator_with_single()
 
-        # Mock mapping manager to return False
-        generator.mapping_manager.has_glyph_for_character.return_value = False
+        generator.mapping_manager = MappingDataManager({})
 
         generator._make_rclt0_feature()
 
@@ -690,7 +658,6 @@ class TestGSUBTableGeneratorRCLT1Feature:
     def _create_test_generator_with_multi(self):
         """Create generator with multi substitution data."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {"20013": "uni4E2D", "22283": "uni570B"}  # 中  # 國
 
         generator = GSUBTableGenerator(
@@ -698,8 +665,7 @@ class TestGSUBTableGeneratorRCLT1Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Set up multi substitution data
@@ -788,7 +754,6 @@ class TestGSUBTableGeneratorRCLT1Feature:
     def test_make_rclt1_feature_empty_multi(self):
         """Test RCLT1 with empty multi substitution."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}
 
         generator = GSUBTableGenerator(
@@ -796,8 +761,7 @@ class TestGSUBTableGeneratorRCLT1Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Empty multi substitution
@@ -826,7 +790,6 @@ class TestGSUBTableGeneratorRCLT2Feature:
     def _create_test_generator_with_overlap(self):
         """Create generator with overlapping phrases data."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {"29305": "uni7279", "21035": "uni522B"}  # 特  # 别
 
         generator = GSUBTableGenerator(
@@ -834,8 +797,7 @@ class TestGSUBTableGeneratorRCLT2Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Set up overlapping phrases data
@@ -922,7 +884,6 @@ class TestGSUBTableGeneratorRCLT2Feature:
     def test_make_rclt2_feature_empty_overlap(self):
         """Test RCLT2 with empty overlapping phrases."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}
 
         generator = GSUBTableGenerator(
@@ -930,8 +891,7 @@ class TestGSUBTableGeneratorRCLT2Feature:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Empty overlapping phrases
@@ -959,7 +919,6 @@ class TestGSUBTableGeneratorLookupOrder:
     def test_make_lookup_order_basic(self):
         """Test basic lookup order generation."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}
 
         generator = GSUBTableGenerator(
@@ -967,8 +926,7 @@ class TestGSUBTableGeneratorLookupOrder:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Add some lookups to track
@@ -995,7 +953,6 @@ class TestGSUBTableGeneratorLookupOrder:
     def test_make_lookup_order_no_aalt_1(self):
         """Test lookup order when aalt_1 is not present."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}
 
         generator = GSUBTableGenerator(
@@ -1003,8 +960,7 @@ class TestGSUBTableGeneratorLookupOrder:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         generator.lookup_order.add("lookup_single_2")
@@ -1026,7 +982,6 @@ class TestGSUBTableGeneratorLookupOrder:
     def test_make_lookup_order_filters_non_strings(self):
         """Test that lookup order filters out non-string values."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}
 
         generator = GSUBTableGenerator(
@@ -1034,8 +989,7 @@ class TestGSUBTableGeneratorLookupOrder:
             multi_table_path=Path("/mock/multi.json"),
             overlap_table_path=Path("/mock/exception.json"),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Add mixed types to lookup_order
@@ -1064,7 +1018,6 @@ class TestGSUBTableGeneratorIntegration:
     def test_generate_gsub_table_complete_flow(self, tmp_path):
         """Test complete GSUB table generation flow."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {"20013": "uni4E2D"}  # 中
 
         # Mock character data
@@ -1076,7 +1029,6 @@ class TestGSUBTableGeneratorIntegration:
         character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
 
         # Mock mapping
-        mapping_manager.has_glyph_for_character.return_value = True
 
         single, multi, overlap = _write_tables(tmp_path)
         generator = GSUBTableGenerator(
@@ -1084,8 +1036,7 @@ class TestGSUBTableGeneratorIntegration:
             multi_table_path=multi,
             overlap_table_path=overlap,
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         with patch("builtins.print"):  # Suppress debug output
@@ -1109,7 +1060,6 @@ class TestGSUBTableGeneratorIntegration:
     def test_generate_gsub_table_with_all_patterns(self, tmp_path):
         """Test GSUB generation with all pattern types."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {
             "20013": "uni4E2D",  # 中
             "22269": "uni570D",  # 國
@@ -1125,8 +1075,6 @@ class TestGSUBTableGeneratorIntegration:
         character_manager.iter_multiple_pronunciation_characters.return_value = iter(
             [multi_char_info]
         )
-
-        mapping_manager.has_glyph_for_character.return_value = True
 
         multi = {
             "lookup_table": {"lookup_pt2_0": {"中": "中.ss05"}},
@@ -1148,8 +1096,7 @@ class TestGSUBTableGeneratorIntegration:
             multi_table_path=multi_path,
             overlap_table_path=overlap_path,
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         with patch("builtins.print"):  # Suppress debug output
@@ -1196,8 +1143,7 @@ class TestGSUBTableGeneratorErrorHandling:
             multi_table_path=multi,
             overlap_table_path=overlap,
             character_manager=Mock(spec=CharacterDataManager),
-            mapping_manager=Mock(spec=MappingDataManager),
-            cmap_table={},
+            mapping_manager=MappingDataManager({}),
         )
 
     @pytest.mark.unit
@@ -1221,7 +1167,6 @@ class TestGSUBTableGeneratorErrorHandling:
     def test_empty_cmap_table_handling(self):
         """Test handling of empty cmap table."""
         character_manager = Mock(spec=CharacterDataManager)
-        mapping_manager = Mock(spec=MappingDataManager)
         cmap_table = {}  # Empty cmap
 
         # Mock character data with characters not in cmap
@@ -1237,8 +1182,7 @@ class TestGSUBTableGeneratorErrorHandling:
             multi_table_path=Mock(spec=Path),
             overlap_table_path=Mock(spec=Path),
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
+            mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Should not raise errors, just skip missing characters
@@ -1261,8 +1205,7 @@ class TestGSUBTableGeneratorMissingTables:
             multi_table_path=multi,
             overlap_table_path=overlap,
             character_manager=Mock(spec=CharacterDataManager),
-            mapping_manager=Mock(spec=MappingDataManager),
-            cmap_table={},
+            mapping_manager=MappingDataManager({}),
         )
 
     @staticmethod
@@ -1382,15 +1325,14 @@ class TestRcltPhrasesInRunningText:
         character_manager = Mock(spec=CharacterDataManager)
         character_manager.get_single_pronunciation_characters.return_value = []
         character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
-        mapping_manager = Mock(spec=MappingDataManager)
-        mapping_manager.has_glyph_for_character.return_value = True
         generator = GSUBTableGenerator(
             single_table_path=single,
             multi_table_path=multi_path,
             overlap_table_path=overlap_path,
             character_manager=character_manager,
-            mapping_manager=mapping_manager,
-            cmap_table={str(ord(c)): cls._gid(c) for c in cls.CHARS},
+            mapping_manager=MappingDataManager(
+                {str(ord(c)): cls._gid(c) for c in cls.CHARS}
+            ),
         )
         return generator.generate_gsub_table()
 

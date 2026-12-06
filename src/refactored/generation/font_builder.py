@@ -17,7 +17,6 @@ from ..config import (
 )
 from ..config.font_config import FontConfig
 from ..data import CharacterDataManager, MappingDataManager, PinyinDataManager
-from ..data.mapping_data import JsonCmapDataSource
 
 # Import comprehensive type definitions
 from ..font_types import (  # StatsDict,
@@ -29,7 +28,6 @@ from ..font_types import (  # StatsDict,
     NameTable,
     OS2Table,
 )
-from ..tables.cmap_manager import CmapTableManager
 from ..tables.gsub_table_generator import GSUBTableGenerator
 from ..utils.logging_config import get_logger
 from ..utils.shell_utils import SecurityError, safe_command_execution
@@ -108,17 +106,9 @@ class FontBuilder:
         self.character_manager = character_manager or CharacterDataManager(
             self.pinyin_manager
         )
-        # Create mapping manager with correct template path
-        if mapping_manager is None:
-            cmap_source = JsonCmapDataSource(self.template_main_path)
-            mapping_manager = MappingDataManager(
-                cmap_source=cmap_source, paths=self.paths
-            )
-        self.mapping_manager = mapping_manager
-
-        # Initialize cmap table manager from template path
-        self.cmap_manager = CmapTableManager.from_path(str(self.template_main_path))
-        self._cmap_table = self.cmap_manager.get_cmap_table()
+        self.mapping_manager = mapping_manager or MappingDataManager.from_template(
+            self.template_main_path
+        )
 
         # Font processing components
         self.glyph_manager = GlyphManager(
@@ -212,12 +202,7 @@ class FontBuilder:
             self._glyf_data = orjson.loads(f.read())
 
     def _initialize_managers(self) -> None:
-        """Initialize managers with loaded font data.
-
-        Initialization order:
-        1. GlyphManager with font data and alphabet glyphs
-        2. Global cmap table for utility functions
-        """
+        """Hand the loaded templates and the pinyin letters to the glyph manager."""
         if self._font_data is None or self._glyf_data is None:
             raise ValueError("Font data not loaded")
 
@@ -230,11 +215,6 @@ class FontBuilder:
             glyf_data_dict,
             self.alphabet_pinyin_path,
         )
-
-        cmap_data = self._font_data.get("cmap")
-        if isinstance(cmap_data, dict):
-            cmap_table = cast(CmapTable, cmap_data)
-            self.cmap_manager.set_cmap_table(cmap_table)
 
     def _add_cmap_uvs(self) -> None:
         """Add Unicode IVS (Ideographic Variant Selector) support.
@@ -624,7 +604,6 @@ class FontBuilder:
             overlap_table_path=self.overlap_table_path,
             character_manager=self.character_manager,
             mapping_manager=self.mapping_manager,
-            cmap_table=self._cmap_table,
         )
 
         # Generate and add GSUB table

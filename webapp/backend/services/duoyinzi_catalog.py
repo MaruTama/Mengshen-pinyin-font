@@ -17,8 +17,6 @@ from refactored.data import (
     MappingDataManager,
     PinyinDataManager,
 )
-from refactored.data.mapping_data import JsonCmapDataSource
-from refactored.tables.cmap_manager import CmapTableManager
 from refactored.tables.gsub_table_generator import GSUBTableGenerator
 
 from .. import settings
@@ -164,19 +162,15 @@ def _generate_gsub(project: Project) -> dict:
         )
 
     outputs_dir = settings.PATHS.outputs_dir
-    cmap_manager = CmapTableManager.from_path(str(template_main))
     pinyin_manager = PinyinDataManager()
     character_manager = CharacterDataManager(pinyin_manager)
-    mapping_manager = MappingDataManager(
-        cmap_source=JsonCmapDataSource(template_main), paths=settings.PATHS
-    )
+    mapping_manager = MappingDataManager.from_template(template_main)
     generator = GSUBTableGenerator(
         single_table_path=outputs_dir / "duoyinzi_single.txt",
         multi_table_path=outputs_dir / "duoyinzi_multi.json",
         overlap_table_path=outputs_dir / "duoyinzi_overlap.json",
         character_manager=character_manager,
         mapping_manager=mapping_manager,
-        cmap_table=cmap_manager.get_cmap_table(),
     )
     table = generator.generate_gsub_table()
     # orjson round-trip drops any non-JSON types up front

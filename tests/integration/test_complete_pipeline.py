@@ -175,13 +175,11 @@ class TestCompletePipeline:
     @pytest.mark.integration
     def test_font_builder_integration(self, temp_dir, create_test_files):
         """Test FontBuilder integration with real data."""
-        from refactored.config import ProjectPaths
         from refactored.data import (
             CharacterDataManager,
             MappingDataManager,
             PinyinDataManager,
         )
-        from refactored.data.mapping_data import JsonCmapDataSource
         from refactored.generation.font_builder import FontBuilder
 
         # Use test files created by fixture
@@ -201,9 +199,7 @@ class TestCompletePipeline:
         # Create data managers
         pinyin_manager = PinyinDataManager()
         character_manager = CharacterDataManager(pinyin_manager)
-        cmap_source = JsonCmapDataSource(template_main_path)
-        paths = ProjectPaths()
-        mapping_manager = MappingDataManager(cmap_source=cmap_source, paths=paths)
+        mapping_manager = MappingDataManager.from_template(template_main_path)
 
         # Create FontBuilder
         builder = FontBuilder(
@@ -231,13 +227,11 @@ class TestCompletePipeline:
     @pytest.mark.integration
     def test_gsub_table_generation(self, temp_dir, create_test_files):
         """Test GSUB table generation in isolation."""
-        from refactored.config import ProjectPaths
         from refactored.data import (
             CharacterDataManager,
             MappingDataManager,
             PinyinDataManager,
         )
-        from refactored.data.mapping_data import JsonCmapDataSource
         from refactored.tables.gsub_table_generator import GSUBTableGenerator
 
         # Create mock pattern files
@@ -252,15 +246,9 @@ class TestCompletePipeline:
         # Create data managers
         pinyin_manager = PinyinDataManager()
         character_manager = CharacterDataManager(pinyin_manager)
-        cmap_source = JsonCmapDataSource(create_test_files["template_main"])
-        paths = ProjectPaths()
-        mapping_manager = MappingDataManager(cmap_source=cmap_source, paths=paths)
-
-        # Load cmap table
-        import json
-
-        with open(create_test_files["template_main"]) as f:
-            cmap_table = json.load(f)["cmap"]
+        mapping_manager = MappingDataManager.from_template(
+            create_test_files["template_main"]
+        )
 
         # Create GSUB generator
         generator = GSUBTableGenerator(
@@ -269,7 +257,6 @@ class TestCompletePipeline:
             overlap_table_path=overlap_table_path,
             character_manager=character_manager,
             mapping_manager=mapping_manager,
-            cmap_table=cmap_table,
         )
 
         # Test GSUB table generation
