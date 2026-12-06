@@ -1,6 +1,8 @@
 """Main font builder with clean architecture and dependency injection."""
 
 import subprocess
+from collections.abc import Iterator
+from itertools import chain
 from pathlib import Path
 from typing import Protocol, cast
 
@@ -17,6 +19,7 @@ from ..config import (
 )
 from ..config.font_config import FontConfig
 from ..data import CharacterDataManager, MappingDataManager, PinyinDataManager
+from ..data.character_data import CharacterInfo
 
 # Import comprehensive type definitions
 from ..font_types import (  # StatsDict,
@@ -29,6 +32,7 @@ from ..font_types import (  # StatsDict,
     OS2Table,
 )
 from ..tables.gsub_table_generator import GSUBTableGenerator
+from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 from ..utils.logging_config import get_logger
 from ..utils.shell_utils import SecurityError, ShellExecutor
 from .font_assembler import FontAssembler
@@ -219,125 +223,35 @@ class FontBuilder:
             self.alphabet_pinyin_path,
         )
 
+    def _hanzi(self) -> Iterator[CharacterInfo]:
+        """Every hanzi of the reading data: one reading first, then several."""
+        return chain(
+            self.character_manager.iter_single_pronunciation_characters(),
+            self.character_manager.iter_multiple_pronunciation_characters(),
+        )
+
     def _add_cmap_uvs(self) -> None:
-        """Add Unicode IVS (Ideographic Variant Selector) support.
-
-        IVS (Ideographic Variant Selector) の使用例:
-        - hanzi_glyf       標準の読みの拼音
-        - hanzi_glyf.ss00  ピンインの無い漢字グリフ。設定を変更するだけで拼音を変更できる
-        - hanzi_glyf.ss01  （異読のピンインがあるとき）標準の読みの拼音
-          - uni4E0D と重複しているが GSUB の置換（多音字のパターン）を無効にして強制的に置き換えるため
-        - hanzi_glyf.ss02  （異読のピンインがあるとき）以降、異読
-        - ...
-
-        Creates IVS entries for single and multiple pronunciation characters.
-        """
+        """Let a variation selector pick each variant glyph of a hanzi."""
         if self._font_data is None:
             raise ValueError("Font data not loaded")
 
-        # Initialize cmap_uvs table if not exists
-        if "cmap_uvs" not in self._font_data:
-            self._font_data["cmap_uvs"] = {}
-
-        cmap_uvs = cast(CmapTable, self._font_data["cmap_uvs"])
-        ivs_base = FontConstants.IVS_BASE  # 0xE01E0 (917984)
-
-        # Add IVS entries for single-pronunciation characters
-        for char_info in self.character_manager.iter_single_pronunciation_characters():
-            if not self.mapping_manager.has_glyph_for_character(char_info.character):
-                continue
-
-            unicode_value = ord(char_info.character)
-            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
-
-            if cid:
-                # IVS selector for ss00 (no pinyin variant)
-                ivs_key = f"{unicode_value} {ivs_base}"
-                cmap_uvs[ivs_key] = f"{cid}.ss00"
-
-        # Add IVS entries for multiple-pronunciation characters
-        for (
-            char_info
-        ) in self.character_manager.iter_multiple_pronunciation_characters():
-            if not self.mapping_manager.has_glyph_for_character(char_info.character):
-                continue
-
-            unicode_value = ord(char_info.character)
-            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
-
-            if cid:
-                # レガシーコードコメント:
-                # > ss00 は ピンインのないグリフ なので、ピンインのグリフは "ss{:02}".format(len) まで
-                # IVS selectors for all variants (ss00 through ssNN)
-                num_variants = len(char_info.pronunciations) + 1  # +1 for ss00
-                for i in range(num_variants):
-                    ivs_key = f"{unicode_value} {ivs_base + i}"
-                    cmap_uvs[ivs_key] = f"{cid}.ss{i:02d}"
-
+        cmap_uvs = cast(CmapTable, self._font_data.setdefault("cmap_uvs", {}))
+        cmap_uvs.update(build_cmap_uvs(self._hanzi(), self.mapping_manager))
         self.logger.debug("cmap_uvs entries: %d", len(cmap_uvs))
 
-    def _add_glyph_order(self) -> None:  # noqa: C901
-        """Add glyph order definition for proper font rendering.
-
-        Glyph order includes:
-        - Base hanzi glyphs from template
-        - Stylistic set variants (ss00-ssNN) for all characters
-        - Pinyin alphabet glyphs (py_alphabet_*)
-        """
-
-        # レガシーコードコメント:
-        # > e.g.:
-        # > "glyph_order": [
-        # >     ...
-        # >     "uni4E0D","uni4E0D.ss00","uni4E0D.ss01","uni4E0D.ss02","uni4E0D.ss03",
-        # >     ...
-        # > ]
+    def _add_glyph_order(self) -> None:
+        """List the template glyphs, the hanzi variants and the pinyin letters."""
         if self._font_data is None:
             raise ValueError("Font data not loaded")
 
-        # Start with existing glyph order
-        glyph_order_raw = self._font_data.get("glyph_order", [])
-        if isinstance(glyph_order_raw, list):
-            existing_order = set(cast(list[str], glyph_order_raw))
-        else:
-            existing_order = set()
-
-        # Add hanzi glyphs for single-pronunciation characters
-        for char_info in self.character_manager.iter_single_pronunciation_characters():
-            if not self.mapping_manager.has_glyph_for_character(char_info.character):
-                continue
-
-            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
-            if cid:
-                existing_order.add(f"{cid}.ss00")
-
-        # Add hanzi glyphs for multiple-pronunciation characters
-        for (
-            char_info
-        ) in self.character_manager.iter_multiple_pronunciation_characters():
-            if not self.mapping_manager.has_glyph_for_character(char_info.character):
-                continue
-
-            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
-            if cid:
-                # レガシーコードコメント:
-                # > ss00 は ピンインのないグリフ なので、ピンインのグリフは "ss{:02}".format(len) まで
-                # Add all stylistic set variants (ss00 through ssNN)
-                num_variants = len(char_info.pronunciations) + 1  # +1 for ss00
-                for i in range(num_variants):
-                    existing_order.add(f"{cid}.ss{i:02d}")
-
-        # Add pinyin alphabet glyphs
-        pinyin_glyph_names = self.glyph_manager.get_pinyin_glyph_names()
-        existing_order.update(pinyin_glyph_names)
-
-        # Sort and set new glyph order
-        new_glyph_order = list(existing_order)
-        new_glyph_order.sort()
-        if self._font_data is not None:
-            self._font_data["glyph_order"] = new_glyph_order
-
-        self.logger.debug("glyph order entries: %d", len(new_glyph_order))
+        glyph_order = build_glyph_order(
+            template_order=cast(list[str], self._font_data.get("glyph_order", [])),
+            characters=self._hanzi(),
+            mapping=self.mapping_manager,
+            pinyin_glyph_names=self.glyph_manager.get_pinyin_glyph_names(),
+        )
+        self._font_data["glyph_order"] = glyph_order
+        self.logger.debug("glyph order entries: %d", len(glyph_order))
 
     def _add_glyf(self) -> None:
         """Add pinyin-annotated glyphs.
