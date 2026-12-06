@@ -27,14 +27,14 @@ def get_project_version() -> str:
             if match:
                 declared: str = match.group(1)
                 return declared
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         pass
 
     try:
         pkg_version = version("mengshen-pinyin-font")
         if pkg_version:
             return pkg_version
-    except (ImportError, OSError):
+    except ImportError, OSError:
         # Package not installed or metadata not accessible
         pass
 

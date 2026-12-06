@@ -58,7 +58,7 @@ def char_glyph_maps(project: Project) -> tuple[dict[str, str], dict[str, str]]:
     for code, glyph in cmap.items():
         try:
             char = chr(int(code))
-        except (ValueError, OverflowError):
+        except ValueError, OverflowError:
             continue
         char_to_glyph[char] = glyph
         glyph_to_char.setdefault(glyph, char)

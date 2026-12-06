@@ -9,7 +9,7 @@ description = "Chinese pinyin font generator with homograph support"
 authors = [{ name = "MaruTama", email = "noreply@github.com" }]
 license = { text = "MIT" }
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 dependencies = ["requests", "pypinyin", "beautifulsoup4", "orjson"]
 
 [project.urls]
@@ -84,7 +84,7 @@ exclude = [
 ]
 
 [tool.ty.environment]
-python-version = "3.11"
+python-version = "3.14"
 # The tests import the phrase scripts by adding their folder to sys.path.
 extra-paths = ["src", "res/phonics/duo_yin_zi/scripts"]
 
@@ -104,7 +104,7 @@ unsound-return = "error"
 # them as well.
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py314"
 # Also when a hook passes a file by name
 force-exclude = true
 extend-exclude = [

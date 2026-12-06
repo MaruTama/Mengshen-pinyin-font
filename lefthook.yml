@@ -5,7 +5,7 @@
 # ============================================================================
 # SETUP INSTRUCTIONS
 # ============================================================================
-# Required tools installation (requires Python 3.11+; check with `python --version`):
+# Required tools installation (requires Python 3.14+; check with `python --version`):
 #   uv sync --all-extras
 #   npm install -g cspell markdownlint-cli
 #

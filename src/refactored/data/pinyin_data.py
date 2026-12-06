@@ -143,7 +143,7 @@ def get_pinyin_with_baidu(hanzi: str) -> list[str] | None:
         text = text.replace(" ]", "")
         pinyins = text.split(" ")
         return [p.strip() for p in pinyins if p.strip()]
-    except (AttributeError, ValueError, TypeError, KeyError):
+    except AttributeError, ValueError, TypeError, KeyError:
         # Web scraping can fail in various ways
         return None
 
@@ -168,6 +168,6 @@ def get_pinyin_with_zdic(hanzi: str) -> list[str] | None:
         text = text.replace(" ]", "")
         pinyins = text.split(" ")
         return [p.strip() for p in pinyins if p.strip()]
-    except (requests.RequestException, AttributeError, ValueError, TypeError, KeyError):
+    except requests.RequestException, AttributeError, ValueError, TypeError, KeyError:
         # Network errors, parsing errors, or missing elements
         return None

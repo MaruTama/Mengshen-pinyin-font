@@ -9,7 +9,7 @@ A local web app that runs the pinyin font build pipeline from a browser.
 
 ## Requirements
 
-- Python 3.11+ ([uv](https://docs.astral.sh/uv/) recommended: `uv sync --all-extras`)
+- Python 3.14+ ([uv](https://docs.astral.sh/uv/) recommended: `uv sync --all-extras`)
 - Node.js 24+ (managed with [mise](https://mise.jdx.dev/). The frontend's `vite ^8.3.5` requires `node ^20.19.0 || >=22.12.0`, so it cannot be built with Node 18)
 - `otfccdump` / `otfccbuild` (font conversion. Put the pinned [otfcc-rs](https://github.com/MaruTama/otfcc-rs) release first on PATH: `export PATH="$(scripts/otfcc-rs.sh):$PATH"`. See "otfcc (otfcc-rs)" in the [Build Guide](../docs/dev/BUILD.md).)
 - `jq` (`brew install jq`)

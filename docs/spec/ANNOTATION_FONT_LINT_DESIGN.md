@@ -68,7 +68,7 @@ tools/yomilint/
   baselines/        known findings of the 2 Mengshen typefaces
 ```
 
-- The language is Python (3.11 or later). The dependencies are fontTools, uharfbuzz and, optionally, opentype-sanitizer.
+- The language is Python (3.14 or later). The dependencies are fontTools, uharfbuzz and, optionally, opentype-sanitizer.
   uharfbuzz must be 0.56.3 or later (HarfBuzz 14.6). With HarfBuzz 12.3.0 to 14.5.0, in a font with more than 32768
   glyphs, the result depends on what was shaped before (a cache confuses glyph n with
   n + 32768). Loading such a font with a version in this range is an error.
