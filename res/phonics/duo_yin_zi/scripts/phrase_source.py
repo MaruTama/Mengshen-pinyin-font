@@ -151,12 +151,15 @@ def linked_pairs(
 ) -> tuple[list[tuple[Phrase, Phrase]], list[tuple[Phrase, Phrase]]]:
     """(含まれる語句, 含む語句) の組を、同じ族にする組と、書きすぎの組に分ける。
 
-    GSUB の lookup は左から右へ進み、各位置で最初に一致した規則だけを適用して、
-    その規則が置き換える範囲（最初の置き換え位置〜最後の置き換え位置）の後ろへ
-    進む。だから、含まれる語句 I の規則が先に働くと、含む語句 O に必要な置き換えが
-    I の規則に無いとき O の規則は一致しなくなる（I が置き換えた字は元の字と違う）。
-    O の規則を I より前に置いて先に適用させれば、O が全部を置き換え、I は O の
-    外でだけ働く。この順にするのが同じ族にするということ。
+    GSUB の lookup は左から右へ 1 字ずつ進み、各位置で最初に一致した規則だけを
+    適用する。規則は置き換える 1 字だけを入力にする。含まれる語句 I と含む語句 O の
+    読みが食い違うとき、O の規則を I より前に置けば、O が置き換える位置では O が
+    先に働き、I は O の外でだけ働く。この順にするのが同じ族にするということ。
+
+    読みが一致する組を族にするのは、規則が文脈の字を元のグリフでしか認めなかった
+    ころの名残り（I が先に置き換えた字で O が一致しなくなった）。いまの規則は文脈に
+    その語句の読みのグリフも認めるので、族にしなくても O は働く。生成物を変えない
+    ために振り分けはそのままにしている。
 
     - 読みが食い違う組: 族にする
     - 読みが一致する組（含む語句の中のすべての出現で一致）:
@@ -279,15 +282,14 @@ Targets = dict[str, list[int]]
 
 
 def _inner_marks(outer: Phrase, family: list[Phrase], targets: Targets) -> list[int]:
-    """outer の中の、ほかの語句の規則が最初に置き換える位置。"""
+    """outer の中の、ほかの語句の規則が置き換える位置。"""
     return sorted(
         {
-            at + targets[inner.text][0]
+            at + i
             for inner in family
-            if inner.text != outer.text
-            and inner.text in outer.text
-            and targets[inner.text]
+            if inner.text != outer.text and inner.text in outer.text
             for at in _occurrences(inner.text, outer.text)
+            for i in targets[inner.text]
         }
     )
 
@@ -299,25 +301,25 @@ def _rule_for(
 
     順序だけで正しくできない形は PhraseSourceError にする（誤った規則は出さない）。
 
-    lookup は左から右へ進み、各位置で最初に一致した規則だけを適用し、その規則の
-    入力範囲（最初の置き換え位置〜最後の置き換え位置）の後ろへ進む。長い語句の
-    規則を先に並べると、outer の規則は自分の最初の置き換え位置 own[0] で先に
-    一致して own[0]..own[-1] を飲み込む。含まれる語句の規則が最初に置き換える位置
-    （mark）がこの範囲の中にあれば、その規則は働かない。範囲の前（mark < own[0]）
-    ならカーソルがそこへ先に着いて含まれる語句の規則が先に働くので、止められない。
+    GSUB の生成（gsub_table_generator.py）は、語句が置き換える字ごとに 1 つの
+    規則を作り、その 1 字だけを入力にする（ほかの字は前後の文脈）。lookup は
+    左から右へ 1 字ずつ進み、各位置で最初に一致した規則だけを適用する。長い語句の
+    規則を先に並べると、含まれる語句が置き換える位置（mark）で outer も置き換えるなら
+    outer の規則が先に働き、含まれる語句の規則は働かない。outer がその位置を
+    置き換えない（既定の読みのまま残す）なら、outer の規則はそこに無いので
+    止められない。
 
     読みが一致する含み合いでは、mark（含まれる語句の既定でない読みの位置）は
-    outer の既定でない読みの位置でもあるので、いつも範囲の中に入る。outer の
-    余分な置き換えが含まれる語句の前にあっても後ろにあっても、含まれる語句が
-    2 回現れても同じ。範囲外になるのは読みが食い違う組だけ。
+    outer の既定でない読みの位置でもあるので、いつも outer が置き換える。
+    止められないのは読みが食い違う組だけ。
     """
     marks = _inner_marks(outer, family, targets)
     own = targets[outer.text]
     if own:
-        if any(not own[0] <= mark <= own[-1] for mark in marks):
+        if any(mark not in own for mark in marks):
             raise PhraseSourceError(
-                f"{outer.text}: its rule starts after the substitution "
-                "of a phrase it contains, so it cannot block that rule"
+                f"{outer.text}: a phrase it contains changes a character "
+                "it keeps at the default reading, so it cannot block that rule"
             )
         return True, None
     if not marks:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import cast
 
@@ -392,7 +393,7 @@ class GSUBTableGenerator:
                                 }
                             )
 
-    def _make_rclt1_feature(self) -> None:  # noqa: C901
+    def _make_rclt1_feature(self) -> None:
         """Generate multi substitution -> updates lookup_rclt_1."""
         if not self.multi:
             return
@@ -431,33 +432,8 @@ class GSUBTableGenerator:
                 dict[str, list[dict[str, str]]], self.multi.get("patterns", {})
             )
 
-            for phrase, pattern_list in patterns_dict.items():
-                applies: list[ChainingRuleApply] = []
-                ats = []
-
-                for i, table in enumerate(pattern_list):
-                    if isinstance(table, dict) and table:
-                        lookup_name = next(iter(table.values()))
-                        if lookup_name:
-                            ats.append(i)
-                            applies.append({"at": i, "lookup": lookup_name})
-
-                if applies:
-                    match_cids: list[list[str]] = []
-                    for char in phrase:
-                        cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
-                        if cid:
-                            match_cids.append([cid])
-
-                    if match_cids:
-                        rclt_1_subtables.append(
-                            {
-                                "match": match_cids,
-                                "apply": applies,
-                                "inputBegins": min(ats),
-                                "inputEnds": max(ats) + 1,
-                            }
-                        )
+            for pattern_list in patterns_dict.values():
+                rclt_1_subtables.extend(self._phrase_rules(pattern_list))
 
     def _make_rclt2_feature(self) -> None:  # noqa: C901
         """Generate overlapping phrases -> updates lookup_rclt_2."""
@@ -496,7 +472,7 @@ class GSUBTableGenerator:
             )
             patterns_dict = self.overlap.get("patterns", {})
 
-            for phrase, setting in patterns_dict.items():
+            for setting in patterns_dict.values():
                 if not isinstance(setting, dict):
                     continue
                 ignore_pattern = setting.get("ignore")
@@ -532,33 +508,48 @@ class GSUBTableGenerator:
                                 }
                             )
 
-                # Handle normal patterns
-                applies: list[ChainingRuleApply] = []
-                ats = []
+                rclt_2_subtables.extend(self._phrase_rules(pattern_list))
 
-                for i, table in enumerate(pattern_list):
-                    if isinstance(table, dict) and table:
-                        lookup_name = next(iter(table.values()))
-                        if lookup_name:
-                            ats.append(i)
-                            applies.append({"at": i, "lookup": lookup_name})
+    def _phrase_rules(
+        self, pattern_list: Sequence[Mapping[str, str | None]]
+    ) -> list[ChainingRule]:
+        """One rule per character the phrase changes, the rest as context.
 
-                if applies:
-                    match_cids: list[list[str]] = []
-                    for char in phrase:
-                        cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
-                        if cid:
-                            match_cids.append([cid])
+        A rule consumes only the glyph it changes, so it never hides a rule
+        that starts on a later character of the phrase. A context position
+        matches the original glyph and the glyph of the reading this phrase
+        gives it, so a character an agreeing rule already changed still counts.
+        The input matches only the original glyph: a reading chosen with an
+        IVS selector is never replaced.
+        """
+        lookups = self.gsub_data["lookups"]
+        match: list[list[str]] = []
+        changes: list[ChainingRuleApply] = []
+        for at, entry in enumerate(pattern_list):
+            ((char, lookup_name),) = entry.items()
+            cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
+            if not cid:
+                # 1 文字でも cmap に無ければ語句の規則ごと捨てる
+                return []
+            match.append([cid])
+            if lookup_name:
+                table = cast(dict[str, str], lookups[lookup_name]["subtables"][0])
+                match[at].append(table[cid])
+                changes.append({"at": at, "lookup": lookup_name})
 
-                    if match_cids:
-                        rclt_2_subtables.append(
-                            {
-                                "match": match_cids,
-                                "apply": applies,
-                                "inputBegins": min(ats),
-                                "inputEnds": max(ats) + 1,
-                            }
-                        )
+        rules: list[ChainingRule] = []
+        for change in changes:
+            at = change["at"]
+            rule_match = [*match[:at], match[at][:1], *match[at + 1 :]]
+            rules.append(
+                {
+                    "match": rule_match,
+                    "apply": [change],
+                    "inputBegins": at,
+                    "inputEnds": at + 1,
+                }
+            )
+        return rules
 
     def _make_lookup_order(self) -> None:
         """Set final lookup order."""

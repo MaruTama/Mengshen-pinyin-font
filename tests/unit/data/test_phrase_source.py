@@ -526,6 +526,14 @@ class TestDeriveOverlap:
         with pytest.raises(ps.PhraseSourceError, match="阿谀差"):
             ps.derive_overlap(families, TABLE)
 
+    def test_inner_change_where_the_outer_keeps_the_default_is_an_error(self, ps):
+        """規則は置き換える 1 字だけを入力にするので、含む語句が既定の読みのまま
+        残す位置で含まれる語句が置き換えると、その規則は止められない。"""
+        items = phrases(ps, "着子: zhuó/zi", "背着子: bēi/zháo/zi")
+        families = ps.classify(items, TABLE).overlap
+        with pytest.raises(ps.PhraseSourceError, match="背着子"):
+            ps.derive_overlap(families, TABLE)
+
 
 class TestRealData:
     """コミット済みの phrases.txt と merged-mapping-table.txt の特性化。"""

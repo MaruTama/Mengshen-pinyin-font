@@ -764,21 +764,25 @@ class TestGSUBTableGeneratorRCLT1Feature:
 
         generator._make_rclt1_feature()
 
-        # Check rclt_1 subtables
+        # One rule per changed character of 中國. The rule changes only the
+        # original glyph; the other character is context and may already
+        # show the reading 中國 gives it.
         rclt_1_subtables = generator.gsub_data["lookups"]["lookup_rclt_1"]["subtables"]
 
-        assert len(rclt_1_subtables) == 1
-
-        subtable = rclt_1_subtables[0]
-        assert "match" in subtable
-        assert "apply" in subtable
-
-        # Should have 2 apply rules (for 中國 pattern)
-        assert len(subtable["apply"]) == 2
-        assert subtable["apply"][0]["at"] == 0
-        assert subtable["apply"][0]["lookup"] == "lookup_pt2_0"
-        assert subtable["apply"][1]["at"] == 1
-        assert subtable["apply"][1]["lookup"] == "lookup_pt2_1"
+        assert rclt_1_subtables == [
+            {
+                "match": [["uni4E2D"], ["uni570B", "uni570B.ss06"]],
+                "apply": [{"at": 0, "lookup": "lookup_pt2_0"}],
+                "inputBegins": 0,
+                "inputEnds": 1,
+            },
+            {
+                "match": [["uni4E2D", "uni4E2D.ss05"], ["uni570B"]],
+                "apply": [{"at": 1, "lookup": "lookup_pt2_1"}],
+                "inputBegins": 1,
+                "inputEnds": 2,
+            },
+        ]
 
     @pytest.mark.unit
     def test_make_rclt1_feature_empty_multi(self):
@@ -1298,3 +1302,136 @@ class TestGSUBTableGeneratorMissingTables:
         assert generator.single == [{}]
         assert generator.multi == {"lookup_table": {}, "patterns": {}}
         assert generator.overlap == {"lookup_table": {}, "patterns": {}}
+
+
+def _shape(gsub, glyphs: list[str]) -> list[str]:
+    """Run the rclt lookups over a glyph run as an OpenType shaper does.
+
+    Each chaining lookup walks the run left to right. At each position the
+    first rule whose backtrack, input and lookahead all match applies its
+    nested single substitutions, and the walk continues after the rule's
+    input. A position no rule matches is passed by one glyph.
+    """
+    glyphs = list(glyphs)
+    lookups = gsub["lookups"]
+    for name in gsub["features"]["rclt_00001"]:
+        pos = 0
+        while pos < len(glyphs):
+            step = 1
+            for rule in lookups[name]["subtables"]:
+                start = pos - rule["inputBegins"]
+                end = start + len(rule["match"])
+                if start < 0 or end > len(glyphs):
+                    continue
+                if all(g in cov for g, cov in zip(glyphs[start:end], rule["match"])):
+                    for record in rule["apply"]:
+                        at = start + record["at"]
+                        table = lookups[record["lookup"]]["subtables"][0]
+                        glyphs[at] = table.get(glyphs[at], glyphs[at])
+                    step = rule["inputEnds"] - rule["inputBegins"]
+                    break
+            pos += step
+    return glyphs
+
+
+class TestRcltPhrasesInRunningText:
+    """Readings that overlapping listed phrases agree on all show.
+
+    The tables are the shape make_pattern_table.py writes, for phrases of
+    phrases.txt: 分外 fèn/wài (single), 处分 chǔ/fèn, 乐曲 yuè/qǔ and
+    曲子 qǔ/zi (multi), 着手 zhuó/shǒu inside 背着手 bèi/zhe/shǒu (overlap).
+    Each variant reading is the character's .ss02 glyph, 着 zhuó is .ss05.
+    """
+
+    CHARS = "处分外乐曲子背着手"
+
+    @classmethod
+    def _gid(cls, char: str) -> str:
+        return f"uni{ord(char):04X}"
+
+    @classmethod
+    def _gsub(cls, tmp_path):
+        multi = {
+            "lookup_table": {
+                "lookup_multi_0": {c: f"{c}.ss02" for c in "处分乐曲子"},
+            },
+            "patterns": {
+                phrase: [{c: "lookup_multi_0"} for c in phrase]
+                for phrase in ("乐曲", "处分", "曲子")
+            },
+        }
+        overlap = {
+            "lookup_table": {"lookup_overlap_0": {"着": "着.ss05"}},
+            "patterns": {
+                "背着手": {
+                    "ignore": "背 着' 手",
+                    "pattern": [{"背": None}, {"着": None}, {"手": None}],
+                },
+                "着手": {
+                    "ignore": None,
+                    "pattern": [{"着": "lookup_overlap_0"}, {"手": None}],
+                },
+            },
+        }
+        single, multi_path, overlap_path = _write_tables(
+            tmp_path,
+            single="2, 分, fèn, [~外]\n",
+            multi=json.dumps(multi, ensure_ascii=False),
+            overlap=json.dumps(overlap, ensure_ascii=False),
+        )
+        character_manager = Mock(spec=CharacterDataManager)
+        character_manager.get_single_pronunciation_characters.return_value = []
+        character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
+        mapping_manager = Mock(spec=MappingDataManager)
+        mapping_manager.has_glyph_for_character.return_value = True
+        generator = GSUBTableGenerator(
+            single_table_path=single,
+            multi_table_path=multi_path,
+            overlap_table_path=overlap_path,
+            character_manager=character_manager,
+            mapping_manager=mapping_manager,
+            cmap_table={str(ord(c)): cls._gid(c) for c in cls.CHARS},
+        )
+        return generator.generate_gsub_table()
+
+    @classmethod
+    def _run(cls, text: str) -> list[str]:
+        """Glyphs of text; a character followed by * shows that reading."""
+        glyphs: list[str] = []
+        for char in text:
+            if char == "*":
+                glyphs[-1] += ".ss02"
+            else:
+                glyphs.append(cls._gid(char))
+        return glyphs
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("处分", "处*分*"),
+            ("分外", "分*外"),
+            ("乐曲", "乐*曲*"),
+            ("曲子", "曲*子*"),
+            # 分外 changes 分 in lookup_rclt_0 before 处分 runs
+            ("处分外", "处*分*外"),
+            # 乐曲 and 曲子 share 曲 in one lookup
+            ("乐曲子", "乐*曲*子*"),
+        ],
+    )
+    def test_agreeing_phrases_all_show_their_readings(self, tmp_path, text, expected):
+        gsub = self._gsub(tmp_path)
+        assert _shape(gsub, self._run(text)) == self._run(expected)
+
+    @pytest.mark.unit
+    def test_longer_phrase_overrules_the_phrase_inside_it(self, tmp_path):
+        gsub = self._gsub(tmp_path)
+        zhe = self._gid("着")
+        assert _shape(gsub, self._run("着手"))[0] == f"{zhe}.ss05"
+        assert _shape(gsub, self._run("背着手")) == self._run("背着手")
+
+    @pytest.mark.unit
+    def test_a_reading_chosen_with_a_selector_is_kept(self, tmp_path):
+        gsub = self._gsub(tmp_path)
+        chosen = [self._gid("处"), f"{self._gid('分')}.ss03", self._gid("外")]
+        assert _shape(gsub, chosen) == chosen

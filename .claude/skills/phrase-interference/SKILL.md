@@ -51,27 +51,29 @@ Afterwards run `git status --short`. If it lists tracked `tmp/json` files, run `
 One line per font, then the comparison with the known findings:
 
 ```text
-han_serif: 2249 phrases, 4130 ambiguous, 8118 checked, 366 violations
-handwritten: 2249 phrases, 4130 ambiguous, 8118 checked, 366 violations
-known findings still violated: 366
+han_serif: 2249 phrases, 4130 ambiguous, 8118 checked, 0 violations
+handwritten: 2249 phrases, 4130 ambiguous, 8118 checked, 0 violations
+known findings still violated: 0
 RESULT: OK (no violation beyond the known findings)
 ```
 
 - `RESULT: OK`, exit 0: the violations are exactly the ones in `known-findings.tsv`. Your change added none and fixed none.
-- `RESULT: CHANGED`, exit 1: a list of `NEW violations`, a list of known findings that now read right, or both. Each new violation is one sentence, for example: `处分外: holds 处分 chǔ/fèn (multi, lookup_rclt_1) and 分外 fèn/wài (single, lookup_rclt_0). They agree, so it should read chǔ/fèn/wài, but the font shows chù/fèn/wài.`
+- `RESULT: CHANGED`, exit 1: a list of `NEW violations`, a list of known findings that now read right, or both. Each new violation is one sentence, for example: `处分外: holds 处分 chǔ/fèn (multi, lookup_rclt_1) and 分外 fèn/wài (single, lookup_rclt_0). They agree, so it should read chǔ/fèn/wài, but the font shows chù/fèn/wài.` (this text broke before the rules took one-glyph inputs; see below)
 - Exit 2: no font at the path, or `phrases.txt` fails `phrase_source.check`. Fix that first.
 
 ### The known findings
 
-The fonts break the property today in 366 texts, all of them two overlapping phrases. No phrase alone breaks it. They are recorded in `known-findings.tsv` (text, expected, shown, phrases) and reported to the operator. They are findings, not accepted behavior.
+`known-findings.tsv` holds no text: the fonts keep the property in every text of the scope. If a change brings a violation back, record it with `--write-known` only after the operator decided, as below.
 
-How they happen, in the code's terms:
+How the rules avoid the interference, in the code's terms:
 
-1. The three lookups run one after another over the whole text: `lookup_rclt_0` (single), then `lookup_rclt_1` (multi), then `lookup_rclt_2` (overlap). Every rule's `match` names the original glyph of each character (`_make_rclt0_feature`, `_make_rclt1_feature`, `_make_rclt2_feature`).
-2. In 处分外, the single rule for 分外 changes 分 to its `fèn` glyph in `lookup_rclt_0`.
-3. In `lookup_rclt_1`, the rule for 处分 looks for the original 分 after 处. It finds the changed glyph, does not match, and 处 keeps the default `chù`.
+1. The three lookups run one after another over the whole text: `lookup_rclt_0` (single), then `lookup_rclt_1` (multi), then `lookup_rclt_2` (overlap) (`_make_lookup_order`). Inside a lookup the shaper walks the text one rule input at a time, and at each position the first rule that matches applies.
+2. Every rule's input is the one glyph it changes (`inputBegins` = the changed position, `inputEnds` = that + 1). A single phrase gives one rule (`_make_rclt0_feature`). A multi or overlap phrase gives one rule per changed character, with the rest of the phrase as backtrack and lookahead (`_phrase_rules`, called by `_make_rclt1_feature` and `_make_rclt2_feature`). So no rule consumes a character that another rule starts on (乐曲 + 曲子 in 乐曲子).
+3. A context position of a multi or overlap rule matches the original glyph and the glyph of the reading that phrase gives the character there. A character that an agreeing rule already changed, in an earlier lookup or earlier in the same walk, still counts as context (处分 + 分外 in 处分外: 分外 changes 分 to `fèn` in `lookup_rclt_0`, and the rule for 处 in `lookup_rclt_1` accepts that glyph). Context positions where the phrase keeps the default reading match only the original glyph, as in every single rule.
+4. The input matches only the original glyph. A character that already shows a reading, set by an earlier rule or chosen with an IVS selector, is never replaced.
+5. A nested phrase is overruled because the longer phrase's rules come first (`phrase_source.rule_order`) and sit on every position the nested phrase changes: a substitution where the longer phrase changes the character, an `ignore` rule where it keeps the default (背着手). `phrase_source._rule_for` stops generation for a family where neither holds.
 
-The same happens inside one lookup when the first rule has changed the shared character (乐曲 + 曲子). By kind of the two phrases: 323 single with multi, 14 multi with multi, 29 with an overlap-family phrase, 0 single with single. A single rule consumes only the character it changes, so two single rules never stop each other.
+Before this shape (the sync commit `3ceee80`) a multi or overlap rule consumed every character from its first to its last change and matched only original glyphs, and the fonts broke the property in 366 texts: 323 single with multi, 14 multi with multi, 29 with an overlap-family phrase.
 
 ### A new violation: bug or modeling error
 
@@ -93,9 +95,9 @@ Sync commit: `3ceee80` (master, 2026-12-05). At this commit the check and this f
 | Covered | What the check relies on |
 | --- | --- |
 | `res/phonics/duo_yin_zi/phrases.txt`, `outputs/merged-mapping-table.txt` | the phrases, their readings, and each character's default reading (data; changes move the counts and the known findings) |
-| `res/phonics/duo_yin_zi/scripts/phrase_source.py`: `classify`, `linked_pairs`, `rule_order`, `derive_overlap`, `_rule_for` | a nested phrase is overruled by the longer one; rules are ordered longest first |
+| `res/phonics/duo_yin_zi/scripts/phrase_source.py`: `classify`, `linked_pairs`, `rule_order`, `derive_overlap`, `_rule_for`, `_inner_marks` | a nested phrase is overruled by the longer one; rules are ordered longest first; every position a nested phrase changes is one the longer phrase changes or marks `ignore` |
 | `res/phonics/duo_yin_zi/scripts/make_pattern_table.py`: `make_single_table`, `compress_single_table`, `make_multi_table`, `make_overlap_table` | one rule per phrase with a non-default reading |
-| `src/refactored/tables/gsub_table_generator.py`: `_make_rclt0_feature`, `_make_rclt1_feature`, `_make_rclt2_feature`, `_make_lookup_order` | `match`, `inputBegins`/`inputEnds`, and the order `lookup_rclt_0`, `_1`, `_2` |
+| `src/refactored/tables/gsub_table_generator.py`: `_make_rclt0_feature`, `_make_rclt1_feature`, `_make_rclt2_feature`, `_phrase_rules`, `_make_lookup_order` | one-glyph inputs that match only the original glyph; context that also matches the phrase's reading glyph; the order `lookup_rclt_0`, `_1`, `_2` |
 | `.claude/skills/reading-triage/scripts/phrase_check.py`: `Shaper`, `build` | building the fonts and decoding a shaped glyph to a reading |
 
 See what changed since the sync commit:
@@ -105,14 +107,15 @@ git log --oneline 3ceee80..HEAD -- res/phonics/duo_yin_zi/scripts src/refactored
 ```
 
 - Data-only changes (`phrases.txt`, readings) need a run, not a sync.
-- If that log lists commits, read them against the table. When a row no longer holds (a fourth lookup, rules that match changed glyphs, a different nesting rule), update `check.py`, the mechanism above, and this table, then rerun.
+- If that log lists commits, read them against the table. When a row no longer holds (a fourth lookup, inputs longer than one glyph, a different nesting rule), update `check.py`, the mechanism above, and this table, then rerun.
 - Move the sync commit forward only after you confirmed, at the new commit, that the table and the mechanism describe the code and the run ends as you expect. `/maintain-formal-verification-skill` does this pass.
 
 ## Shown to fail
 
-Each part of the property was seen failing on a broken copy of the code at the sync commit, then passing again after the change was dropped.
+Each part of the property was seen failing on a broken copy of the code, then passing again after the change was dropped. The first two rows were run at the sync commit and again on the one-glyph-input rules; the counts are from the second run.
 
 | Broken variant | Result |
 | --- | --- |
-| `_make_rclt0_feature`: `inputBegins: 0`, `inputEnds: len(match_cids)` (a single rule consumes its whole phrase) | 198 new violations, all single with single, e.g. 中选曲 shows `qū` for 曲 |
-| `phrase_source.rule_order`: shortest phrase first, then `make_pattern_table.py` | 5 new violations, 3 of them phrases alone: 背着手 shows `zhuó`, 强嘴拗舌 shows `ǎo`, 闹哄哄 shows `hǒng` |
+| `_make_rclt0_feature`: `inputBegins: 0`, `inputEnds: len(match_cids)` (a single rule consumes its whole phrase) | 198 new violations, e.g. 一哄而起哄 shows `hǒng` for the second 哄 |
+| `phrase_source.rule_order`: shortest phrase first, then `make_pattern_table.py` | 1 new violation, a phrase alone: 背着手 shows `zhuó` (the `ignore` rule comes after the 着手 rule). At the sync commit it was 5; agreeing nested phrases no longer depend on the order |
+| `_phrase_rules`: a context position matches only the original glyph | 465 new violations, phrases alone among them: 一哄而上 shows `hǒng`, because the rule for 哄 no longer accepts the changed 一 before it |
