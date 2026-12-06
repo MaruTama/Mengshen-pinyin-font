@@ -71,7 +71,7 @@ HAN_SERIF: list[FontNameEntry] = [
         "languageID": 0,
         "nameID": 0,
         # 著作権注釈
-        "nameString": "Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.\n[萌神PROJECT] Copyright(c) 2020 mengshen project",
+        "nameString": "Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.\n[Mengshen PROJECT] Copyright(c) 2020 mengshen project",
     },
     {
         "platformID": 1,
@@ -305,7 +305,7 @@ HANDWRITTEN: list[FontNameEntry] = [
         "languageID": 0,
         "nameID": 0,
         # 著作権注釈
-        "nameString": "[萌神PROJECT] Copyright(c) 2020 mengshen project with Copyright © 2020 LXGW",
+        "nameString": "[Mengshen PROJECT] Copyright(c) 2020 mengshen project with Copyright © 2020 LXGW",
     },
     {
         "platformID": 1,
@@ -361,7 +361,7 @@ HANDWRITTEN: list[FontNameEntry] = [
         "languageID": 0,
         "nameID": 7,
         # 商標
-        "nameString": "萌神 手写体 SC",
+        "nameString": "Mengshen Handwritten SC",
     },
     {
         "platformID": 1,
