@@ -5,6 +5,8 @@ glyph. The text after it must not move, so both glyphs need the same advance
 width even when the source font drew the character 999 units wide.
 """
 
+from typing import override
+
 import pytest
 
 from refactored.config import FontConfig, FontType, ProjectPaths
@@ -19,6 +21,7 @@ FONT_WIDTH = 1000
 class _PinyinGlyphs(dict):
     """Every pronunciation has a glyph."""
 
+    @override
     def __contains__(self, key: object) -> bool:
         return True
 

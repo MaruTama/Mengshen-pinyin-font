@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from typing import override
 
 import pytest
 
@@ -22,6 +23,7 @@ class RecordingShell(ShellExecutor):
         super().__init__()
         self.commands = []
 
+    @override
     def execute(self, command, timeout=None, cwd=None):
         self.commands.append(command)
         return subprocess.CompletedProcess(

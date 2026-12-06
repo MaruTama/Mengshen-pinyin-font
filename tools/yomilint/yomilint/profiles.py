@@ -5,6 +5,7 @@ nothing about pinyin; they ask the profile.
 """
 
 import unicodedata
+from typing import override
 
 # Base letter -> the same letter with tones 1 to 4.
 _TONES: dict[str, str] = {
@@ -40,11 +41,13 @@ class Profile:
 class PinyinProfile(Profile):
     name = "pinyin"
 
+    @override
     def is_annotation_char(self, char: str) -> bool:
         if unicodedata.combining(char):
             return True
         return unicodedata.name(char, "").startswith("LATIN")
 
+    @override
     def decode_letter(self, encoded: str, encoding: str | None) -> str | None:
         if encoding != "tone-number":
             return super().decode_letter(encoded, encoding)

@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import override
 
 Dictionary = dict[str, list[str]]
 
@@ -15,6 +16,7 @@ class Phrase:
     readings: list[str]
     line: int
 
+    @override
     def __hash__(self) -> int:
         return hash((self.text, tuple(self.readings), self.line))
 
