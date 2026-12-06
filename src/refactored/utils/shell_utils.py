@@ -1,357 +1,128 @@
-"""
-Secure shell command execution module.
-
-This module provides safe alternatives to shell command execution,
-preventing shell injection vulnerabilities.
-"""
+"""Run the external tools of the build (otfcc, jq) without a shell."""
 
 import subprocess
 
 
 class SecurityError(Exception):
-    """Raised when a security violation is detected.
-
-    This exception is thrown when potentially dangerous shell commands are detected,
-    such as those that could lead to command injection or path traversal attacks.
-    Legacy shell.py used shell=True which was vulnerable to command injection.
-    """
+    """A command was refused, or could not be started."""
 
 
-def safe_command_execution(cmd: list[str] | str) -> subprocess.CompletedProcess:  # noqa: C901
-    """
-    Execute a command safely without shell injection vulnerabilities.
+# Checked in this order, so `a || b` is reported as `||` and not as `|`.
+SHELL_OPERATORS = (";", "&&", "||", "`", "$(")
+# A jq filter may contain a pipe. No other command may.
+PIPE = "|"
 
-    Args:
-        cmd: Command to execute. Must be a list of strings.
-             String input is rejected to prevent injection.
+# A command is allowed when its file name starts with one of these.
+ALLOWED_COMMANDS = (
+    "otfccbuild",
+    "otfccdump",
+    "otfcc-build",
+    "otfcc-dump",
+    "jq",
+    "python",
+    # The tests run these.
+    "echo",
+    "true",
+    "false",
+    "cat",
+    "ls",
+    "pwd",
+    "sleep",
+)
 
-    Returns:
-        CompletedProcess object with the result
+PYTHON_COMMANDS = ("python", "python3")
+ALLOWED_PYTHON_MODULES = (
+    "refactored.cli.main",
+    "refactored.scripts",
+    "module",
+    "pytest",
+)
 
-    Raises:
-        SecurityError: If cmd is a string or contains dangerous patterns
-    """
-    # Reject string commands - they must be lists
-    if isinstance(cmd, str):
+SENSITIVE_PATHS = (
+    "/etc/passwd",
+    "/etc/shadow",
+    "/root/",
+    "config/sam",
+    "system32",
+    "../../..",
+    "~/",
+    "file://",
+    "\\\\",
+)
+
+
+def validate_command(command: object) -> None:
+    """Raise SecurityError unless `command` is a list this build may run."""
+    if isinstance(command, str):
         raise SecurityError("String commands not allowed - use list format")
-
-    if not isinstance(cmd, list):
+    if not isinstance(command, list):
         raise SecurityError("Command must be a list of strings")
-
-    # Validate that all elements are strings
-    if not all(isinstance(arg, str) for arg in cmd):
+    if not all(isinstance(arg, str) for arg in command):
         raise SecurityError("All command arguments must be strings")
+    if not command:
+        raise SecurityError("Command must not be empty")
 
-    # Check for dangerous shell operators in arguments
-    # Note: We're more permissive here to allow legitimate tool usage
-    dangerous_patterns = [";", "&&", "||", "`", "$(", "$()"]
+    _reject_shell_operators(command)
 
-    # Special handling for jq - allow pipe operators in jq filter expressions
-    if len(cmd) > 0 and cmd[0].split("/")[-1] == "jq":
-        # For jq commands, only check for the most dangerous patterns (no pipe restriction)
-        jq_dangerous_patterns = [";", "&&", "||", "`", "$(", "$()"]
-        for arg in cmd:
-            for pattern in jq_dangerous_patterns:
-                if pattern in arg:
-                    raise SecurityError(
-                        f"Dangerous shell operator '{pattern}' detected in jq command: {arg}"
-                    )
-    else:
-        # For other commands, check for all dangerous patterns including pipes
-        dangerous_patterns.append("|")
-        for arg in cmd:
-            for pattern in dangerous_patterns:
-                if pattern in arg:
-                    raise SecurityError(
-                        f"Dangerous shell operator '{pattern}' detected in: {arg}"
-                    )
+    name = command[0].lower()
+    base = name.split("/")[-1]
+    if not base.startswith(ALLOWED_COMMANDS):
+        raise SecurityError(f"Command not in allowlist: {name}")
+    if base in PYTHON_COMMANDS:
+        _reject_arbitrary_python(command)
+    if base == "cat":
+        _reject_sensitive_paths(command[1:])
 
-    # Use allowlist approach - only permit required font generation commands
-    if len(cmd) > 0:
-        command_name = cmd[0].lower()
-        # Extract command base name for otfcc tools (otfccbuild, otfccdump, etc.)
-        command_base = command_name.split("/")[-1]  # Handle full paths
 
-        # Allowlist of permitted commands for font generation
-        allowed_commands = [
-            "otfccbuild",
-            "otfccdump",
-            "otfcc-build",
-            "otfcc-dump",  # Font tools
-            "jq",  # JSON processing
-            "echo",
-            "true",
-            "false",
-            "cat",
-            "ls",
-            "pwd",
-            "sleep",  # Minimal utilities for testing
-            "python",
-            "python3",  # Python execution (with restrictions)
-        ]
+def _reject_shell_operators(command: list[str]) -> None:
+    is_jq = command[0].split("/")[-1] == "jq"
+    operators = SHELL_OPERATORS if is_jq else (*SHELL_OPERATORS, PIPE)
+    where = "in jq command: " if is_jq else "in: "
+    for arg in command:
+        for operator in operators:
+            if operator in arg:
+                raise SecurityError(
+                    f"Dangerous shell operator '{operator}' detected {where}{arg}"
+                )
 
-        # Check if command is in allowlist
-        if not any(
-            command_base.startswith(allowed_cmd) for allowed_cmd in allowed_commands
-        ):
-            raise SecurityError(f"Command not in allowlist: {command_name}")
 
-        # Additional validation for python commands to prevent arbitrary code execution
-        if command_base in ["python", "python3"] and len(cmd) > 1:
-            # Only allow specific safe python patterns
-            if cmd[1] == "-c":
-                raise SecurityError("Python -c (arbitrary code execution) not allowed")
-            if cmd[1] == "-m" and len(cmd) > 2:
-                # Allow specific modules only (including test modules)
-                allowed_modules = [
-                    "refactored.cli.main",
-                    "refactored.scripts",
-                    "module",
-                    "pytest",
-                ]
-                module_name = cmd[2]
-                if not any(
-                    module_name.startswith(allowed_mod)
-                    for allowed_mod in allowed_modules
-                ):
-                    raise SecurityError(
-                        f"Python module not in allowlist: {module_name}"
-                    )
+def _reject_arbitrary_python(command: list[str]) -> None:
+    if len(command) > 1 and command[1] == "-c":
+        raise SecurityError("Python -c (arbitrary code execution) not allowed")
+    if len(command) > 2 and command[1] == "-m":
+        module = command[2]
+        if not module.startswith(ALLOWED_PYTHON_MODULES):
+            raise SecurityError(f"Python module not in allowlist: {module}")
 
-        # Additional validation for cat command to prevent sensitive file access
-        if command_base == "cat" and len(cmd) > 1:
-            for arg in cmd[1:]:
-                # Block access to sensitive system files and path traversal
-                if any(
-                    sensitive_path in arg.lower()
-                    for sensitive_path in [
-                        "/etc/passwd",
-                        "/etc/shadow",
-                        "/root/",
-                        "config/sam",
-                        "system32",
-                        "../../../",
-                        "../../..",
-                        "../../../../",
-                        "~/",
-                        "file://",
-                        "\\\\",
-                    ]
-                ):
-                    raise SecurityError(f"Access to sensitive file not allowed: {arg}")
 
-    # Execute safely without shell=True
-    try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=False,  # Return bytes for security testing compatibility
-            shell=False,  # Explicitly disable shell
-            timeout=600,  # Increased timeout for font processing
-        )
-        # Convert stderr to text for error handling while keeping stdout as bytes
-        if result.stderr and isinstance(result.stderr, bytes):
-            stderr_text = result.stderr.decode("utf-8", "ignore")
-            # Create a new result with decoded stderr
-            result = subprocess.CompletedProcess(
-                args=result.args,
-                returncode=result.returncode,
-                stdout=result.stdout,
-                stderr=stderr_text.encode("utf-8"),
-            )
-        return result
-    except subprocess.TimeoutExpired as e:
-        raise SecurityError(f"Command timed out: {e}") from e
-    except Exception as e:
-        raise SecurityError(f"Command execution failed: {e}") from e
+def _reject_sensitive_paths(args: list[str]) -> None:
+    for arg in args:
+        if any(path in arg.lower() for path in SENSITIVE_PATHS):
+            raise SecurityError(f"Access to sensitive file not allowed: {arg}")
 
 
 class ShellExecutor:
-    """Shell command executor for backward compatibility."""
+    """Runs an allowed command and returns what it printed, as bytes."""
 
-    def __init__(self, working_directory: str | None = None):
-        self.working_directory = working_directory
-        self.timeout = 300  # Default timeout in seconds
-        self.check_security = True  # Enable security checks by default
-
-    def _safe_execute_with_timeout(
-        self, command: list[str], timeout: int
-    ) -> subprocess.CompletedProcess:
-        """Execute command with specific timeout."""
-        # Validate command security without executing
-        self._validate_command_security(command)
-
-        # Now execute with custom timeout
-        try:
-            result = subprocess.run(
-                command,
-                capture_output=True,
-                text=False,  # Return bytes for security testing compatibility
-                shell=False,
-                timeout=timeout,
-            )
-            # Convert stderr to text for error handling while keeping stdout as bytes
-            if result.stderr and isinstance(result.stderr, bytes):
-                stderr_text = result.stderr.decode("utf-8", "ignore")
-                # Create a new result with decoded stderr
-                result = subprocess.CompletedProcess(
-                    args=result.args,
-                    returncode=result.returncode,
-                    stdout=result.stdout,
-                    stderr=stderr_text.encode("utf-8"),
-                )
-            return result
-        except subprocess.TimeoutExpired as e:
-            # Re-raise timeout errors for test compatibility
-            raise subprocess.TimeoutExpired(e.cmd, e.timeout, e.output, e.stderr) from e
-        except Exception as e:
-            raise SecurityError(f"Command execution failed: {e}") from e
-
-    def _validate_command_security(self, cmd: list[str]) -> None:  # noqa: C901
-        """Validate command security without executing it."""
-        # Reject string commands - they must be lists
-        if isinstance(cmd, str):
-            raise SecurityError("String commands not allowed - use list format")
-
-        if not isinstance(cmd, list):
-            raise SecurityError("Command must be a list of strings")
-
-        # Validate that all elements are strings
-        if not all(isinstance(arg, str) for arg in cmd):
-            raise SecurityError("All command arguments must be strings")
-
-        # Check for dangerous shell operators in arguments
-        dangerous_patterns = [";", "&&", "||", "`", "$(", "$()"]
-
-        # Special handling for jq - allow pipe operators in jq filter expressions
-        if len(cmd) > 0 and cmd[0].split("/")[-1] == "jq":
-            # For jq commands, only check for the most dangerous patterns (no pipe restriction)
-            jq_dangerous_patterns = [";", "&&", "||", "`", "$(", "$()"]
-            for arg in cmd:
-                for pattern in jq_dangerous_patterns:
-                    if pattern in arg:
-                        raise SecurityError(
-                            f"Dangerous shell operator '{pattern}' detected in jq command: {arg}"
-                        )
-        else:
-            # For other commands, check for all dangerous patterns including pipes
-            dangerous_patterns.append("|")
-            for arg in cmd:
-                for pattern in dangerous_patterns:
-                    if pattern in arg:
-                        raise SecurityError(
-                            f"Dangerous shell operator '{pattern}' detected in: {arg}"
-                        )
-
-        # Use allowlist approach - only permit required font generation commands
-        if len(cmd) > 0:
-            command_name = cmd[0].lower()
-            # Extract command base name for otfcc tools (otfccbuild, otfccdump, etc.)
-            command_base = command_name.split("/")[-1]  # Handle full paths
-
-            # Allowlist of permitted commands for font generation
-            allowed_commands = [
-                "otfccbuild",
-                "otfccdump",
-                "otfcc-build",
-                "otfcc-dump",  # Font tools
-                "jq",  # JSON processing
-                "echo",
-                "true",
-                "false",
-                "cat",
-                "ls",
-                "pwd",
-                "sleep",  # Minimal utilities for testing
-                "python",
-                "python3",  # Python execution (with restrictions)
-            ]
-
-            # Check if command is in allowlist
-            if not any(
-                command_base.startswith(allowed_cmd) for allowed_cmd in allowed_commands
-            ):
-                raise SecurityError(f"Command not in allowlist: {command_name}")
-
-            # Additional validation for python commands to prevent arbitrary code execution
-            if command_base in ["python", "python3"] and len(cmd) > 1:
-                # Only allow specific safe python patterns
-                if cmd[1] == "-c":
-                    raise SecurityError(
-                        "Python -c (arbitrary code execution) not allowed"
-                    )
-                if cmd[1] == "-m" and len(cmd) > 2:
-                    # Allow specific modules only (including test modules)
-                    allowed_modules = [
-                        "refactored.cli.main",
-                        "refactored.scripts",
-                        "module",
-                        "pytest",
-                    ]
-                    module_name = cmd[2]
-                    if not any(
-                        module_name.startswith(allowed_mod)
-                        for allowed_mod in allowed_modules
-                    ):
-                        raise SecurityError(
-                            f"Python module not in allowlist: {module_name}"
-                        )
-
-            # Additional validation for cat command to prevent sensitive file access
-            if command_base == "cat" and len(cmd) > 1:
-                for arg in cmd[1:]:
-                    # Block access to sensitive system files and path traversal
-                    if any(
-                        sensitive_path in arg.lower()
-                        for sensitive_path in [
-                            "/etc/passwd",
-                            "/etc/shadow",
-                            "/root/",
-                            "config/sam",
-                            "system32",
-                            "../../../",
-                            "../../..",
-                            "../../../../",
-                            "~/",
-                            "file://",
-                            "\\\\",
-                        ]
-                    ):
-                        raise SecurityError(
-                            f"Access to sensitive file not allowed: {arg}"
-                        )
+    def __init__(self, timeout: int = 300):
+        self.timeout = timeout
 
     def execute(
-        self,
-        command: str | list[str],
-        timeout: int | None = None,
-        cwd: str | None = None,
-    ) -> subprocess.CompletedProcess:
-        """Execute a command safely."""
+        self, command: list[str], timeout: int | None = None
+    ) -> subprocess.CompletedProcess[bytes]:
+        """Run `command`. A non-zero exit status is returned, not raised.
+
+        Raises SecurityError when the command is refused or cannot be started,
+        and subprocess.TimeoutExpired when it runs longer than the timeout.
+        """
+        validate_command(command)
         try:
-            # Use provided timeout or default
-            exec_timeout = timeout if timeout is not None else self.timeout
-
-            # Validate working directory if provided
-            if cwd is not None:
-                # Check if accessing system directories is allowed
-                sensitive_dirs = ["/etc", "/usr/bin", "/root", "/sys", "/proc"]
-                if any(
-                    cwd.startswith(sensitive_dir) for sensitive_dir in sensitive_dirs
-                ):
-                    raise SecurityError(
-                        f"Access to system directory not allowed: {cwd}"
-                    )
-
-            # Handle both string and list commands
-            if isinstance(command, list):
-                # For list commands, use safe_command_execution with timeout
-                return self._safe_execute_with_timeout(command, exec_timeout)
-
-            # For string commands, reject them for security
-            raise SecurityError("String commands not allowed - use list format")
-        except subprocess.TimeoutExpired as e:
-            # Re-raise timeout exceptions directly for test compatibility
-            raise e
-        except Exception as e:
+            return subprocess.run(
+                command,
+                capture_output=True,
+                shell=False,
+                check=False,
+                timeout=self.timeout if timeout is None else timeout,
+            )
+        except (OSError, ValueError) as e:
             raise SecurityError(f"Command execution failed: {e}") from e

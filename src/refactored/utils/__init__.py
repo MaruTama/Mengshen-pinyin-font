@@ -9,7 +9,7 @@ from collections.abc import Callable
 from typing import Any
 
 from .pinyin_utils import PINYIN_TONE_TO_NUMERIC, simplification_pronunciation
-from .shell_utils import SecurityError, ShellExecutor, safe_command_execution
+from .shell_utils import SecurityError, ShellExecutor
 
 # Dynamic import return type
 ModuleAttribute = type | object | Callable
@@ -31,6 +31,5 @@ __all__ = [
     "PINYIN_TONE_TO_NUMERIC",
     "SecurityError",
     "ShellExecutor",
-    "safe_command_execution",
     "simplification_pronunciation",
 ]

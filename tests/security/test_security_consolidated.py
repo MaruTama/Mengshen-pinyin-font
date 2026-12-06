@@ -3,11 +3,7 @@
 import pytest
 
 from refactored.config.paths import ProjectPaths
-from refactored.utils.shell_utils import (
-    SecurityError,
-    ShellExecutor,
-    safe_command_execution,
-)
+from refactored.utils.shell_utils import SecurityError, ShellExecutor
 
 
 class TestSecurityConsolidated:
@@ -16,12 +12,12 @@ class TestSecurityConsolidated:
     @pytest.mark.security
     def test_command_injection_prevention(self, sample_malicious_commands):
         """Test that command injection attacks are prevented."""
-        ShellExecutor()
+        executor = ShellExecutor()
 
         for malicious_cmd in sample_malicious_commands:
             with pytest.raises(SecurityError):
                 # All malicious commands should be rejected
-                safe_command_execution(malicious_cmd)
+                executor.execute(malicious_cmd)
 
     @pytest.mark.security
     def test_path_traversal_prevention(self, sample_path_traversal_attacks):
@@ -36,7 +32,7 @@ class TestSecurityConsolidated:
     def test_safe_command_execution_list_format(self):
         """Test that safe commands in list format are executed properly."""
         # Test with a simple, safe command
-        result = safe_command_execution(["echo", "hello"])
+        result = ShellExecutor().execute(["echo", "hello"])
         assert result is not None
         # Result is a CompletedProcess object, check stdout (bytes)
         assert b"hello" in result.stdout
@@ -79,21 +75,23 @@ class TestSecurityConsolidated:
 
         # Test that dangerous commands are rejected
         with pytest.raises(SecurityError):
-            executor.execute("echo test && rm -rf /")
+            executor.execute(
+                "echo test && rm -rf /"  # ty: ignore[invalid-argument-type]
+            )
 
     @pytest.mark.security
     def test_command_validation_edge_cases(self):
         """Test edge cases in command validation."""
         # Empty commands
         with pytest.raises(SecurityError):
-            safe_command_execution("")
+            ShellExecutor().execute("")  # ty: ignore[invalid-argument-type]
 
         with pytest.raises(SecurityError):
-            safe_command_execution([])
+            ShellExecutor().execute([])
 
         # None input
         with pytest.raises(SecurityError):
-            safe_command_execution(None)  # ty: ignore[invalid-argument-type]
+            ShellExecutor().execute(None)  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.security
     def test_path_validation_edge_cases(self):

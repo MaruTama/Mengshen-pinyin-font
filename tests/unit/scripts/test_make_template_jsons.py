@@ -24,7 +24,7 @@ class RecordingShell(ShellExecutor):
         self.commands = []
 
     @override
-    def execute(self, command, timeout=None, cwd=None):
+    def execute(self, command, timeout=None):
         self.commands.append(command)
         return subprocess.CompletedProcess(
             command, 0, stdout=f"output of {command[1]}", stderr=""
