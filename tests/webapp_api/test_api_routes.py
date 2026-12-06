@@ -52,7 +52,7 @@ class TestProjectRoutes:
         body = result.json()
         assert body["base_font"]["source"] == "builtin:handwritten"
         # The canvas is seeded from the handwritten preset of the font config.
-        from src.refactored.config.font_config import FontConfig, FontType
+        from refactored.config.font_config import FontConfig, FontType
 
         preset = FontConfig.get_config(FontType.HANDWRITTEN).pinyin_canvas
         assert body["canvas"]["pinyin"]["base_line"] == preset.base_line
@@ -209,7 +209,7 @@ class TestDuoyinziRoutes:
 
 class TestPinyinFontUpload:
     def test_font_without_optional_eh_letters_accepted(self, client):
-        from src.refactored.config.font_config import FontConstants
+        from refactored.config.font_config import FontConstants
 
         project_id = client.post("/api/projects", json={"name": "T"}).json()["id"]
         # The Seto subset has no ê/ế/ề; they are optional pinyin letters

@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from src.refactored.config.font_config import FontConfig, FontType
-from src.refactored.generation.glyph_manager import PinyinGlyphGenerator
-from src.refactored.scripts.retrieve_latin_alphabet import (
+from refactored.config.font_config import FontConfig, FontType
+from refactored.generation.glyph_manager import PinyinGlyphGenerator
+from refactored.scripts.retrieve_latin_alphabet import (
     ALPHABET,
     OPTIONAL_ALPHABET,
     REQUIRED_ALPHABET,

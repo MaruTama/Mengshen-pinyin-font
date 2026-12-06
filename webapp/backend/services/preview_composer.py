@@ -13,11 +13,11 @@ from typing import cast
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-from src.refactored.config.font_config import FontType
-from src.refactored.data import PinyinDataManager
-from src.refactored.generation.glyph_manager import PinyinGlyphGenerator
-from src.refactored.scripts.retrieve_latin_alphabet import ALPHABET
-from src.refactored.utils.pinyin_utils import simplification_pronunciation
+from refactored.config.font_config import FontType
+from refactored.data import PinyinDataManager
+from refactored.generation.glyph_manager import PinyinGlyphGenerator
+from refactored.scripts.retrieve_latin_alphabet import ALPHABET
+from refactored.utils.pinyin_utils import simplification_pronunciation
 
 from ..schemas import (
     CanvasModel,
