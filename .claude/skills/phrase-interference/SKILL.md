@@ -73,7 +73,7 @@ How the rules avoid the interference, in the code's terms:
 4. The input matches only the original glyph. A character that already shows a reading, set by an earlier rule or chosen with an IVS selector, is never replaced.
 5. A nested phrase is overruled because the longer phrase's rules come first (`phrase_source.rule_order`) and sit on every position the nested phrase changes: a substitution where the longer phrase changes the character, an `ignore` rule where it keeps the default (背着手). `phrase_source._rule_for` stops generation for a family where neither holds. Only phrases whose readings disagree form a family. A nested phrase that agrees with the longer one stays in single or multi, possibly in an earlier lookup than the longer phrase, and item 3 keeps the longer phrase's rules matching (强嘴 in `lookup_rclt_0`, 强嘴拗舌 in `lookup_rclt_1`).
 
-Before this shape (the sync commit `3ceee80`) a multi or overlap rule consumed every character from its first to its last change and matched only original glyphs, and the fonts broke the property in 366 texts: 323 single with multi, 14 multi with multi, 29 with an overlap-family phrase.
+Before this shape (up to commit `3ceee80`) a multi or overlap rule consumed every character from its first to its last change and matched only original glyphs, and the fonts broke the property in 366 texts: 323 single with multi, 14 multi with multi, 29 with an overlap-family phrase.
 
 ### A new violation: bug or modeling error
 
@@ -90,7 +90,7 @@ Update `known-findings.tsv` only with `check.py --fonts <dir> --write-known`, ne
 
 ## What it covers, and keeping it in step
 
-Sync commit: `3ceee80` (master, 2026-12-05). At this commit the check and this file describe the code.
+Sync commit: `83f572f` (master, 2026-12-06). At this commit the check and this file describe the code.
 
 | Covered | What the check relies on |
 | --- | --- |
@@ -103,7 +103,7 @@ Sync commit: `3ceee80` (master, 2026-12-05). At this commit the check and this f
 See what changed since the sync commit:
 
 ```bash
-git log --oneline 3ceee80..HEAD -- res/phonics/duo_yin_zi/scripts src/refactored/tables/gsub_table_generator.py .claude/skills/reading-triage/scripts/phrase_check.py
+git log --oneline 83f572f..HEAD -- res/phonics/duo_yin_zi/scripts src/refactored/tables/gsub_table_generator.py .claude/skills/reading-triage/scripts/phrase_check.py
 ```
 
 - Data-only changes (`phrases.txt`, readings) need a run, not a sync.
@@ -112,10 +112,10 @@ git log --oneline 3ceee80..HEAD -- res/phonics/duo_yin_zi/scripts src/refactored
 
 ## Shown to fail
 
-Each part of the property was seen failing on a broken copy of the code, then passing again after the change was dropped. The first two rows were run at the sync commit and again on the one-glyph-input rules; the counts are from the second run.
+Each part of the property was seen failing on a broken copy of the code, then passing again after the change was dropped. The first two rows were run at commit `3ceee80` and again on the one-glyph-input rules; the counts are from the second run.
 
 | Broken variant | Result |
 | --- | --- |
 | `_make_rclt0_feature`: `inputBegins: 0`, `inputEnds: len(match_cids)` (a single rule consumes its whole phrase) | 198 new violations, e.g. 一哄而起哄 shows `hǒng` for the second 哄 |
-| `phrase_source.rule_order`: shortest phrase first, then `make_pattern_table.py` | 1 new violation, a phrase alone: 背着手 shows `zhuó` (the `ignore` rule comes after the 着手 rule). At the sync commit it was 5; agreeing nested phrases no longer depend on the order |
+| `phrase_source.rule_order`: shortest phrase first, then `make_pattern_table.py` | 1 new violation, a phrase alone: 背着手 shows `zhuó` (the `ignore` rule comes after the 着手 rule). At `3ceee80` it was 5; agreeing nested phrases no longer depend on the order |
 | `_phrase_rules`: a context position matches only the original glyph | 465 new violations, phrases alone among them: 一哄而上 shows `hǒng`, because the rule for 哄 no longer accepts the changed 一 before it |
