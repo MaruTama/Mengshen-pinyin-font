@@ -100,11 +100,6 @@ class FontConstants:
     LRU_CACHE_SIZE_LARGE = 1024
     LRU_CACHE_SIZE_XLARGE = 2048
 
-    # Date/time constants
-    # TrueType fonts use a different epoch than Unix time (not 1970)
-    FONT_EPOCH_BASE_DATE = "1904/01/01 00:00"
-    DATE_FORMAT = "%Y/%m/%d %H:%M"
-
 
 class FontConfig:
     """Centralized font configuration management."""
