@@ -92,25 +92,10 @@ class PinyinDataManager:
         """Get all character to pinyin mappings."""
         return self._data_source.get_all_mappings()
 
-    def has_multiple_pronunciations(self, hanzi: str) -> bool:
-        """Check if character has multiple pronunciations."""
-        pinyins = self.get_pinyin(hanzi)
-        return pinyins is not None and len(pinyins) > 1
-
     # def has_single_pronunciation(self, hanzi: str) -> bool:
     #     """Check if character has single pronunciation."""
     #     pinyins = self.get_pinyin(hanzi)
     #     return pinyins is not None and len(pinyins) == 1
-
-    def get_character_count(self) -> int:
-        """Get total number of characters with pinyin data."""
-        return len(self.get_all_mappings())
-
-    def get_homograph_count(self) -> int:
-        """Get number of characters with multiple pronunciations."""
-        return sum(
-            1 for pinyins in self.get_all_mappings().values() if len(pinyins) > 1
-        )
 
 
 # Legacy compatibility functions from pinyin_getter.py

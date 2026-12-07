@@ -71,17 +71,6 @@ class CmapTableManager:
         unicode_value = str(ord(hanzi))
         return self.cmap_table.get(unicode_value)
 
-    def batch_convert_hanzi_to_cid(self, hanzi_list: list[str]) -> list[str]:
-        """Convert multiple hanzi characters to CIDs.
-
-        Args:
-            hanzi_list: List of hanzi characters
-
-        Returns:
-            List of CID strings
-        """
-        return [self.convert_hanzi_to_cid(hanzi) for hanzi in hanzi_list]
-
     @classmethod
     def from_path(cls, template_path: str) -> CmapTableManager:
         """Load cmap table from specific template JSON file and create manager.

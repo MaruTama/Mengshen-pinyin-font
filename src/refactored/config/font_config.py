@@ -151,16 +151,6 @@ class FontConfig:
         return cls._CONFIGS[font_type]
 
     @classmethod
-    def get_pinyin_canvas(cls, font_type: FontType) -> PinyinCanvas:
-        """Get pinyin canvas configuration for font type."""
-        return cls.get_config(font_type).pinyin_canvas
-
-    @classmethod
-    def get_hanzi_canvas(cls, font_type: FontType) -> HanziCanvas:
-        """Get hanzi canvas configuration for font type."""
-        return cls.get_config(font_type).hanzi_canvas
-
-    @classmethod
     def get_font_path(cls, font_type: FontType) -> Path:
         """Get main font file path for specified font type."""
         if font_type == FontType.HAN_SERIF:

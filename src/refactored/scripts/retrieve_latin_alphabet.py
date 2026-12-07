@@ -33,9 +33,6 @@ REQUIRED_ALPHABET = [c for c in ALPHABET if c not in OPTIONAL_ALPHABET]
 
 UNICODE_ALPHABET = [ord(c) for c in ALPHABET]
 
-ALPHABET_FOR_PINYIN_JSON = "alphabet4pinyin.json"
-OUTPUT_JSON = "output_for_pinyin.json"
-
 
 class LatinAlphabetRetriever:
     """Retrieves Latin alphabet glyphs for pinyin display from fonts."""
