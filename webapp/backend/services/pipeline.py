@@ -8,18 +8,18 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import override
 
-from src.refactored.config.font_config import (
+from refactored.config.font_config import (
     FontConstants,
     FontMetadata,
     FontType,
     HanziCanvas,
     PinyinCanvas,
 )
-from src.refactored.config.paths import ProjectPaths
-from src.refactored.data import PinyinDataManager
-from src.refactored.generation.font_builder import FontBuilder
-from src.refactored.scripts.make_template_jsons import TemplateJsonMaker
-from src.refactored.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
+from refactored.config.paths import ProjectPaths
+from refactored.data import PinyinDataManager
+from refactored.generation.font_builder import FontBuilder
+from refactored.scripts.make_template_jsons import TemplateJsonMaker
+from refactored.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
 
 from .. import settings
 from ..schemas import Project

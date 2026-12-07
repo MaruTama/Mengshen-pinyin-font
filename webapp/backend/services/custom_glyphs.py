@@ -12,8 +12,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
 
-from src.refactored.utils import bundled_glyphs
-from src.refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
+from refactored.utils import bundled_glyphs
+from refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
 
 from ..schemas import CustomGlyph, CustomGlyphRecipe, Project
 from . import glyph_composer

@@ -21,14 +21,14 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
-from src.refactored.config.font_config import FontConfig, FontType
-from src.refactored.utils.bundled_glyphs import (
+from refactored.config.font_config import FontConfig, FontType
+from refactored.utils.bundled_glyphs import (
     BUNDLED_GLYPHS_DIR,
     file_sha256,
 )
-from src.refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
+from refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
 from webapp.backend.services import glyph_composer
 from webapp.backend.services.custom_glyphs import (
     DEFAULT_RECIPES,

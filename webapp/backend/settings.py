@@ -3,7 +3,7 @@
 import shutil
 from pathlib import Path
 
-from src.refactored.config.paths import ProjectPaths
+from refactored.config.paths import ProjectPaths
 
 PATHS = ProjectPaths()
 

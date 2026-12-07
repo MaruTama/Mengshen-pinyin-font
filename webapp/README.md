@@ -23,7 +23,7 @@ cd webapp/frontend && npm install && npm run build && cd ../..
 # Start the server (from the repository root)
 ./scripts/webapp.sh
 # or
-python -m uvicorn webapp.backend.main:app --port 8000
+PYTHONPATH=src python -m uvicorn webapp.backend.main:app --port 8000
 ```
 
 Open <http://localhost:8000>. The port of `./scripts/webapp.sh` can be changed with the `PORT` environment variable (for example `PORT=8080 ./scripts/webapp.sh`).
@@ -31,7 +31,7 @@ Open <http://localhost:8000>. The port of `./scripts/webapp.sh` can be changed w
 During development, run the frontend with Vite (`/api` is proxied to :8000):
 
 ```bash
-python -m uvicorn webapp.backend.main:app --port 8000 --reload &
+PYTHONPATH=src python -m uvicorn webapp.backend.main:app --port 8000 --reload &
 cd webapp/frontend && npm run dev   # http://localhost:5173
 ```
 

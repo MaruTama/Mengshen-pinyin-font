@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-# webapp modules import as `webapp.*` / `src.refactored.*` from the repo root
+# webapp modules import as `webapp.*` from the repo root
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from webapp.backend.services.project_store import ProjectStore

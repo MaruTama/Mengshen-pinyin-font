@@ -20,7 +20,7 @@ M_MACRON = "m̄"  # m̄
 @pytest.fixture(autouse=True)
 def no_bundles(tmp_path, monkeypatch):
     """Most tests need builtin fonts to *lack* letters: hide the bundles."""
-    from src.refactored.utils import bundled_glyphs
+    from refactored.utils import bundled_glyphs
 
     empty = tmp_path / "no_bundles"
     empty.mkdir()
@@ -80,7 +80,7 @@ def _letters(client, project_id) -> dict:
 
 class TestFontGlyph:
     def test_extracts_quadratic_contours(self, store):
-        from src.refactored.config.font_config import FontConstants
+        from refactored.config.font_config import FontConstants
 
         outlines = _FontOutlines(str(FontConstants.HAN_SERIF_ALPHABET_FONT_PATH), "x")
         glyph = custom_glyphs.font_glyph(outlines, "ē")
@@ -90,7 +90,7 @@ class TestFontGlyph:
         assert custom_glyphs.font_glyph(outlines, E_MACRON_CIRCUMFLEX) is None
 
     def test_compose_e_circumflex_macron_from_mplus(self, store):
-        from src.refactored.config.font_config import FontConstants
+        from refactored.config.font_config import FontConstants
 
         outlines = _FontOutlines(str(FontConstants.HAN_SERIF_ALPHABET_FONT_PATH), "x")
         base = _font_glyph(outlines, E_CIRCUMFLEX)
@@ -444,7 +444,7 @@ class TestSingleStoryA:
 
     @staticmethod
     def _font_path(style):
-        from src.refactored.config.font_config import FontConfig, FontType
+        from refactored.config.font_config import FontConfig, FontType
 
         return FontConfig.get_alphabet_font_path(FontType(style))
 
@@ -452,7 +452,7 @@ class TestSingleStoryA:
         return _FontOutlines(str(self._font_path(style)), f"t:{style}")
 
     def _overrides(self, style):
-        from src.refactored.utils import bundled_glyphs
+        from refactored.utils import bundled_glyphs
 
         return bundled_glyphs.bundled_overrides_for_font(self._font_path(style))
 

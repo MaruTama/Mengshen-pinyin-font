@@ -202,7 +202,7 @@ def prepare_templates(
             continue
         print(f"  generating {dst.name} (make_template_jsons --style {st})")
         rc = run(
-            [py, "-m", "src.refactored.scripts.make_template_jsons", "--style", st],
+            [py, "-m", "refactored.scripts.make_template_jsons", "--style", st],
             cwd=tree,
             env=env,
         )

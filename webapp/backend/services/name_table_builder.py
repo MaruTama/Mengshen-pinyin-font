@@ -6,7 +6,7 @@ license strings are composed from both source fonts' own name entries so
 the generated font carries its upstream attribution.
 """
 
-from src.refactored.config.font_name_tables import VERSION, FontNameEntry
+from refactored.config.font_name_tables import VERSION, FontNameEntry
 
 from ..schemas import LicenseInfo, Project
 from .pipeline import sanitize_family_name

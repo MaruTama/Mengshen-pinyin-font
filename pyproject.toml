@@ -157,6 +157,9 @@ max-complexity = 10
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "__future__.annotations".msg = "Python 3.14 evaluates annotations lazily. Delete this import."
+# `src.refactored.x` and `refactored.x` are two module objects for one file, so
+# a class imported one way is not the class imported the other way.
+"src.refactored".msg = "Import the build package as `refactored`."
 
 [tool.ruff.lint.isort]
 known-first-party = ["refactored", "mengshen_font"]

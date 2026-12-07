@@ -12,14 +12,14 @@ import threading
 
 import orjson
 
-from src.refactored.data import (
+from refactored.data import (
     CharacterDataManager,
     MappingDataManager,
     PinyinDataManager,
 )
-from src.refactored.data.mapping_data import JsonCmapDataSource
-from src.refactored.tables.cmap_manager import CmapTableManager
-from src.refactored.tables.gsub_table_generator import GSUBTableGenerator
+from refactored.data.mapping_data import JsonCmapDataSource
+from refactored.tables.cmap_manager import CmapTableManager
+from refactored.tables.gsub_table_generator import GSUBTableGenerator
 
 from .. import settings
 from ..schemas import Project
