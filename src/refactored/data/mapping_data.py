@@ -1,85 +1,38 @@
-"""Unicode and character mapping data management."""
+"""The cmap of the template font: which glyph a character maps to."""
 
-from functools import lru_cache
 from pathlib import Path
-from typing import Protocol
+from typing import Self
 
 import orjson
 
-from ..config import FontConstants, ProjectPaths
 from ..font_types import CmapTable
 
 
-class CmapDataSource(Protocol):
-    """Protocol for character map data sources."""
-
-    def get_cmap_table(self) -> CmapTable:
-        """Get character map table."""
-        raise NotImplementedError
-
-
-class JsonCmapDataSource:
-    """Character map data source from JSON template."""
-
-    def __init__(self, template_path: Path):
-        """Initialize with template JSON path."""
-        self.template_path = template_path
-        self._cmap_table: CmapTable | None = None
-
-    def _load_cmap_table(self) -> None:
-        """Load cmap table from JSON template."""
-        if self._cmap_table is not None:
-            return
-
-        if not self.template_path.exists():
-            raise FileNotFoundError(f"Template JSON not found: {self.template_path}")
-
-        with open(self.template_path, "rb") as f:
-            font_data = orjson.loads(f.read())
-
-        self._cmap_table = font_data.get("cmap", {})
-
-    def get_cmap_table(self) -> CmapTable:
-        """Get character map table."""
-        self._load_cmap_table()
-        if self._cmap_table is None:
-            return {}
-        return self._cmap_table.copy()
-
-
 class MappingDataManager:
-    """Manages unicode and character mappings."""
+    """Looks up the glyph of a character in the template font's cmap table."""
 
-    def __init__(
-        self,
-        cmap_source: CmapDataSource | None = None,
-        paths: ProjectPaths | None = None,
-    ):
-        """Initialize with optional cmap data source and paths."""
-        self.paths = paths or ProjectPaths()
-        self._cmap_source = cmap_source
-        self._cmap_table: CmapTable | None = None
+    def __init__(self, cmap_table: CmapTable):
+        self._cmap_table = cmap_table
 
-    def _get_cmap_source(self) -> CmapDataSource:
-        """Get or create cmap data source."""
-        if self._cmap_source is None:
-            template_path = self.paths.get_temp_json_path("template_main.json")
-            self._cmap_source = JsonCmapDataSource(template_path)
-        return self._cmap_source
+    @classmethod
+    def from_template(cls, template_path: Path) -> Self:
+        """Read the cmap table of a template JSON that otfccdump wrote."""
+        if not template_path.exists():
+            raise FileNotFoundError(f"Template JSON not found: {template_path}")
+
+        cmap_table = orjson.loads(template_path.read_bytes()).get("cmap")
+        if not isinstance(cmap_table, dict):
+            raise RuntimeError(f"No cmap table in {template_path}")
+        return cls(cmap_table)
 
     def get_cmap_table(self) -> CmapTable:
-        """Get character map table."""
-        if self._cmap_table is None:
-            self._cmap_table = self._get_cmap_source().get_cmap_table()
         return self._cmap_table
 
-    @lru_cache(maxsize=FontConstants.LRU_CACHE_SIZE_XLARGE)  # noqa: B019 (the object lives for the whole build)
     def convert_hanzi_to_cid(self, hanzi: str) -> str | None:
-        """Convert hanzi character to CID (Character ID)."""
-        cmap_table = self.get_cmap_table()
-        unicode_key = str(ord(hanzi))
-        return cmap_table.get(unicode_key)
+        """Glyph name of one character, or None when the font lacks it."""
+        if len(hanzi) != 1:
+            return None
+        return self._cmap_table.get(str(ord(hanzi)))
 
     def has_glyph_for_character(self, hanzi: str) -> bool:
-        """Check if font has glyph for character."""
         return self.convert_hanzi_to_cid(hanzi) is not None

@@ -13,7 +13,6 @@ from ..data import CharacterDataManager, MappingDataManager
 from ..font_types import (
     ChainingRule,
     ChainingRuleApply,
-    CmapTable,
     GSUBTable,
     MultiData,
     OverlapData,
@@ -22,7 +21,6 @@ from ..font_types import (
 from ..utils.logging_config import get_logger
 
 # Import utility functions
-from .cmap_manager import CmapTableManager
 
 
 class GSUBTableGenerator:
@@ -35,7 +33,6 @@ class GSUBTableGenerator:
         overlap_table_path: Path,
         character_manager: CharacterDataManager,
         mapping_manager: MappingDataManager,
-        cmap_table: CmapTable,
     ):
         """Initialize with pattern files and data managers."""
         self.single_table_path = single_table_path
@@ -43,8 +40,6 @@ class GSUBTableGenerator:
         self.overlap_table_path = overlap_table_path
         self.character_manager = character_manager
         self.mapping_manager = mapping_manager
-        self.cmap_table = cmap_table
-        self.cmap_manager = CmapTableManager(cmap_table)
         self.logger = get_logger("mengshen.gsub_table")
 
         # Track dynamically created lookups
@@ -249,7 +244,7 @@ class GSUBTableGenerator:
         )
         for char_info in single_pinyin_characters:
             hanzi = char_info.character
-            cid = self.cmap_manager.convert_hanzi_to_cid_safe(hanzi)
+            cid = self.mapping_manager.convert_hanzi_to_cid(hanzi)
             if cid:
                 aalt_0_subtables[cid] = f"{cid}.ss00"
 
@@ -260,7 +255,7 @@ class GSUBTableGenerator:
             self.character_manager.iter_multiple_pronunciation_characters()
         )
         for char_info in multiple_pinyin_characters:
-            cid = self.cmap_manager.convert_hanzi_to_cid_safe(char_info.character)
+            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
             if not cid:
                 continue
             # ss00 はピンインのないグリフ、ss01..ss{N} が各読みのグリフ
@@ -346,7 +341,7 @@ class GSUBTableGenerator:
                 if not self.mapping_manager.has_glyph_for_character(hanzi):
                     continue
 
-                cid = self.cmap_manager.convert_hanzi_to_cid_safe(hanzi)
+                cid = self.mapping_manager.convert_hanzi_to_cid(hanzi)
                 if not cid:
                     continue
 
@@ -376,7 +371,7 @@ class GSUBTableGenerator:
                         chars = list(pattern.replace("~", hanzi))
                         match_cids: list[list[str]] = []
                         for char in chars:
-                            char_cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
+                            char_cid = self.mapping_manager.convert_hanzi_to_cid(char)
                             if not char_cid:
                                 # 文脈の1文字でも cmap に無ければルールごと捨てる
                                 break
@@ -413,7 +408,7 @@ class GSUBTableGenerator:
                     dict[str, str], lookups[lookup_name]["subtables"][0]
                 )
                 for hanzi, target in table.items():
-                    cid = self.cmap_manager.convert_hanzi_to_cid_safe(hanzi)
+                    cid = self.mapping_manager.convert_hanzi_to_cid(hanzi)
                     if cid and isinstance(target, str):
                         # Replace hanzi with cid in target
                         target_cid = target.replace(hanzi, cid)
@@ -455,7 +450,7 @@ class GSUBTableGenerator:
                     dict[str, str], lookups[lookup_name]["subtables"][0]
                 )
                 for hanzi, target in table.items():
-                    cid = self.cmap_manager.convert_hanzi_to_cid_safe(hanzi)
+                    cid = self.mapping_manager.convert_hanzi_to_cid(hanzi)
                     if cid and isinstance(target, str):
                         # Replace hanzi with cid in target
                         target_cid = target.replace(hanzi, cid)
@@ -492,7 +487,7 @@ class GSUBTableGenerator:
                         ignore_phrase = ignore_pattern.replace(" ", "").replace("'", "")
                         ignore_match_cids: list[list[str]] = []
                         for char in ignore_phrase:
-                            cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
+                            cid = self.mapping_manager.convert_hanzi_to_cid(char)
                             if cid:
                                 ignore_match_cids.append([cid])
 
@@ -525,7 +520,7 @@ class GSUBTableGenerator:
         changes: list[ChainingRuleApply] = []
         for at, entry in enumerate(pattern_list):
             ((char, lookup_name),) = entry.items()
-            cid = self.cmap_manager.convert_hanzi_to_cid_safe(char)
+            cid = self.mapping_manager.convert_hanzi_to_cid(char)
             if not cid:
                 # 1 文字でも cmap に無ければ語句の規則ごと捨てる
                 return []

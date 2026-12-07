@@ -12,7 +12,6 @@ import pytest
 
 from refactored.config import FontConfig, FontType, ProjectPaths
 from refactored.data import CharacterDataManager, MappingDataManager
-from refactored.data.mapping_data import JsonCmapDataSource
 from refactored.generation.glyph_manager import (
     FontGlyphDict,
     HanziGlyphGenerator,
@@ -58,7 +57,7 @@ def _reading(glyphs: dict, name: str) -> str | None:
 def generated(request):
     font_type = request.param
     template = ProjectPaths().get_temp_json_path(TEMPLATE_MAIN[font_type])
-    mapping = MappingDataManager(cmap_source=JsonCmapDataSource(template))
+    mapping = MappingDataManager.from_template(template)
     generator = HanziGlyphGenerator(
         FontConfig.get_config(font_type),
         CharacterDataManager(),

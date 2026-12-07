@@ -60,28 +60,20 @@ class TestFontBuilder:
         mock_external_tool = Mock(spec=ExternalToolInterface)
         mock_paths = Mock(spec=ProjectPaths)
 
-        # Mock the cmap loading
-        with patch(
-            "refactored.tables.cmap_manager.CmapTableManager.from_path"
-        ) as mock_cmap_from_path:
-            # Create a mock CmapTableManager instance
-            mock_cmap_manager = Mock()
-            mock_cmap_manager.get_cmap_table.return_value = {"20013": "cid00001"}
-            mock_cmap_from_path.return_value = mock_cmap_manager
-            builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
-                template_main_path=template_main,
-                template_glyf_path=template_glyf,
-                alphabet_pinyin_path=alphabet_pinyin,
-                single_table_path=single,
-                multi_table_path=multi,
-                overlap_table_path=overlap,
-                pinyin_manager=mock_pinyin_manager,
-                character_manager=mock_character_manager,
-                mapping_manager=mock_mapping_manager,
-                external_tool=mock_external_tool,
-                paths=mock_paths,
-            )
+        builder = FontBuilder(
+            font_type=FontType.HAN_SERIF,
+            template_main_path=template_main,
+            template_glyf_path=template_glyf,
+            alphabet_pinyin_path=alphabet_pinyin,
+            single_table_path=single,
+            multi_table_path=multi,
+            overlap_table_path=overlap,
+            pinyin_manager=mock_pinyin_manager,
+            character_manager=mock_character_manager,
+            mapping_manager=mock_mapping_manager,
+            external_tool=mock_external_tool,
+            paths=mock_paths,
+        )
 
         # Test initialization
         assert builder.font_type == FontType.HAN_SERIF
@@ -111,9 +103,6 @@ class TestFontBuilder:
         overlap = Path("/mock/exception.json")
 
         with (
-            patch(
-                "refactored.tables.cmap_manager.CmapTableManager.from_path",
-            ),
             patch(
                 "refactored.generation.font_builder.PinyinDataManager"
             ) as mock_pinyin_cls,
@@ -156,7 +145,7 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.tables.cmap_manager.CmapTableManager.from_path",
+                "refactored.generation.font_builder.MappingDataManager.from_template",
             ),
             patch("builtins.open", mock_open()) as mock_file,
             patch("orjson.loads", side_effect=[mock_main_data, mock_glyf_data]),
@@ -189,7 +178,7 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.tables.cmap_manager.CmapTableManager.from_path",
+                "refactored.generation.font_builder.MappingDataManager.from_template",
             ),
             patch("builtins.open", side_effect=FileNotFoundError("File not found")),
         ):
@@ -214,7 +203,7 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.tables.cmap_manager.CmapTableManager.from_path",
+                "refactored.generation.font_builder.MappingDataManager.from_template",
             ),
             patch("builtins.open", mock_open()),
             patch("orjson.loads", side_effect=ValueError("Invalid JSON")),
@@ -246,20 +235,10 @@ class TestFontBuilder:
         mock_glyph_manager = Mock()
         mock_mapping_manager = Mock(spec=MappingDataManager)
 
-        with (
-            patch(
-                "refactored.tables.cmap_manager.CmapTableManager.from_path",
-            ) as mock_cmap_from_path,
-            patch(
-                "refactored.generation.font_builder.GlyphManager",
-                return_value=mock_glyph_manager,
-            ),
+        with patch(
+            "refactored.generation.font_builder.GlyphManager",
+            return_value=mock_glyph_manager,
         ):
-            # Set up the mock CmapTableManager
-            mock_cmap_manager = Mock()
-            mock_cmap_manager.get_cmap_table.return_value = mock_font_data["cmap"]
-            mock_cmap_from_path.return_value = mock_cmap_manager
-
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=template_main,
@@ -281,9 +260,6 @@ class TestFontBuilder:
             # Verify glyph manager was initialized
             mock_glyph_manager.initialize.assert_called_once()
 
-            # Verify cmap table was set (now handled by cmap_manager instance)
-            assert builder.cmap_manager.get_cmap_table() == mock_font_data["cmap"]
-
     @pytest.mark.unit
     def test_add_cmap_uvs_single_pronunciation(self):
         """Test _add_cmap_uvs for single pronunciation characters."""
@@ -304,7 +280,9 @@ class TestFontBuilder:
         mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
-        with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=Path("/mock/template_main.json"),
@@ -352,7 +330,9 @@ class TestFontBuilder:
         mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
-        with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=Path("/mock/template_main.json"),
@@ -400,7 +380,9 @@ class TestFontBuilder:
         mock_mapping_manager = Mock(spec=MappingDataManager)
         mock_mapping_manager.has_glyph_for_character.return_value = False  # No glyph
 
-        with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=Path("/mock/template_main.json"),
@@ -426,7 +408,7 @@ class TestFontBuilder:
     # @pytest.mark.unit
     # def test_get_build_statistics(self):
     #     """Test get_build_statistics functionality (method commented out)."""
-    #     with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+    #     with patch("refactored.generation.font_builder.MappingDataManager.from_template"):
     #         builder = FontBuilder(
     #             font_type=FontType.HAN_SERIF,
     #             template_main_path=Path("/mock/template_main.json"),
@@ -460,7 +442,7 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.tables.cmap_manager.CmapTableManager.from_path",
+                "refactored.generation.font_builder.MappingDataManager.from_template",
             ),
             patch(
                 "refactored.generation.font_builder.GlyphManager",
@@ -520,7 +502,9 @@ class TestFontBuilder:
         """Test build failure handling."""
         output_path = Path("/mock/output.ttf")
 
-        with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=Path("/mock/template_main.json"),
@@ -569,7 +553,9 @@ class TestFontBuilderIntegration:
         mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
-        with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=Path("/mock/template_main.json"),
@@ -610,7 +596,9 @@ class TestFontBuilderIntegration:
         mock_pinyin_manager = Mock(spec=PinyinDataManager)
         mock_pinyin_manager.get_all_mappings.return_value = large_character_set
 
-        with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=Path("/mock/template_main.json"),
@@ -631,7 +619,9 @@ class TestFontBuilderIntegration:
         """Test FontBuilder integration with external tools."""
         mock_external_tool = MockExternalTool()
 
-        with patch("refactored.tables.cmap_manager.CmapTableManager.from_path"):
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 template_main_path=Path("/mock/template_main.json"),

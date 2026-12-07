@@ -35,7 +35,7 @@ _cmap_cache: dict[str, tuple[float, dict[str, str], dict[str, str]]] = {}
 
 def char_glyph_maps(project: Project) -> tuple[dict[str, str], dict[str, str]]:
     """(char -> glyph name, glyph name -> char) from the project template."""
-    from refactored.tables.cmap_manager import CmapTableManager
+    from refactored.data import MappingDataManager
 
     from .pipeline import template_paths_for
 
@@ -50,7 +50,7 @@ def char_glyph_maps(project: Project) -> tuple[dict[str, str], dict[str, str]]:
         if cached is not None and cached[0] == mtime:
             return cached[1], cached[2]
 
-    cmap = CmapTableManager.from_path(str(template_main)).get_cmap_table()
+    cmap = MappingDataManager.from_template(template_main).get_cmap_table()
     char_to_glyph: dict[str, str] = {}
     glyph_to_char: dict[str, str] = {}
     for code, glyph in cmap.items():
