@@ -30,9 +30,12 @@ from ..font_types import (  # StatsDict,
 )
 from ..tables.gsub_table_generator import GSUBTableGenerator
 from ..utils.logging_config import get_logger
-from ..utils.shell_utils import SecurityError, safe_command_execution
+from ..utils.shell_utils import SecurityError, ShellExecutor
 from .font_assembler import FontAssembler
 from .glyph_manager import GlyphManager
+
+# Twice the default of ShellExecutor: otfccbuild writes the whole font.
+OTFCCBUILD_TIMEOUT_SECONDS = 600
 
 
 class ExternalToolInterface(Protocol):
@@ -721,8 +724,9 @@ class FontBuilder:
     def _execute_otfccbuild_command(self, json_path: Path, output_path: Path) -> None:
         """Execute otfccbuild command with proper security and error handling."""
         try:
-            result = safe_command_execution(
-                ["otfccbuild", str(json_path), "-o", str(output_path)]
+            result = ShellExecutor().execute(
+                ["otfccbuild", str(json_path), "-o", str(output_path)],
+                timeout=OTFCCBUILD_TIMEOUT_SECONDS,
             )
 
             if result.returncode != 0:

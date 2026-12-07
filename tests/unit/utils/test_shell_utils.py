@@ -1,193 +1,101 @@
-"""
-Tests for shell_utils security module.
-
-This module tests secure shell command execution functionality, ensuring that
-shell injection vulnerabilities are prevented while maintaining functionality.
-Following TDD principles with comprehensive security coverage.
-"""
+"""Running the external tools of the build: which commands are refused, and how one runs."""
 
 import subprocess
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import pytest
 
-from refactored.utils.shell_utils import (
-    SecurityError,
-    ShellExecutor,
-    safe_command_execution,
-)
+from refactored.utils.shell_utils import SecurityError, ShellExecutor, validate_command
 
 
-class TestSecurityError:
-    """Test SecurityError exception functionality."""
+class TestRunning:
+    def test_returns_what_the_command_printed(self):
+        result = ShellExecutor().execute(["echo", "-n", "hello world"])
 
-    def test_security_error_creation(self):
-        """Test creating SecurityError with message."""
-        error = SecurityError("Test security violation")
-        assert str(error) == "Test security violation"
-        assert isinstance(error, Exception)
+        assert result.returncode == 0
+        assert result.stdout == b"hello world"
 
-    def test_security_error_inheritance(self):
-        """Test SecurityError is proper exception subclass."""
-        error = SecurityError("Test message")
-        assert isinstance(error, Exception)
+    def test_a_failing_command_is_returned_not_raised(self):
+        assert ShellExecutor().execute(["false"]).returncode != 0
 
+    def test_runs_without_a_shell(self):
+        completed = subprocess.CompletedProcess(["echo", "test"], 0, b"", b"")
+        with patch("subprocess.run", return_value=completed) as run:
+            result = ShellExecutor().execute(["echo", "test"])
 
-class TestSafeCommandExecution:
-    """Test safe_command_execution function."""
+        assert result is completed
+        assert run.call_args.args[0] == ["echo", "test"]
+        assert run.call_args.kwargs["shell"] is False
+        assert run.call_args.kwargs["capture_output"] is True
 
-    def test_safe_command_execution_list_format(self):
-        """Test that safe commands in list format are executed properly."""
-        # Test with a simple, safe command
-        result = safe_command_execution(["echo", "hello"])
-        assert result is not None
-        assert isinstance(result, subprocess.CompletedProcess)
-        assert b"hello" in result.stdout
+    def test_the_timeout_of_one_call_replaces_the_default(self):
+        completed = subprocess.CompletedProcess(["echo"], 0, b"", b"")
+        with patch("subprocess.run", return_value=completed) as run:
+            executor = ShellExecutor(timeout=300)
+            executor.execute(["echo"])
+            executor.execute(["echo"], timeout=600)
 
-    def test_safe_command_execution_rejects_string(self):
-        """Test that string commands are rejected for security."""
-        with pytest.raises(SecurityError, match="String commands not allowed"):
-            safe_command_execution("echo hello")
+        assert [call.kwargs["timeout"] for call in run.call_args_list] == [300, 600]
 
-    def test_safe_command_execution_rejects_non_list(self):
-        """Test that non-list commands are rejected."""
-        with pytest.raises(SecurityError, match="Command must be a list"):
-            safe_command_execution(123)  # ty: ignore[invalid-argument-type]
+    def test_a_command_that_runs_too_long_times_out(self):
+        with pytest.raises(subprocess.TimeoutExpired):
+            ShellExecutor().execute(["sleep", "5"], timeout=1)
 
-        with pytest.raises(SecurityError, match="Command must be a list"):
-            safe_command_execution(None)  # ty: ignore[invalid-argument-type]
-
-    def test_safe_command_execution_validates_list_elements(self):
-        """Test that all command elements must be strings."""
-        with pytest.raises(
-            SecurityError, match="All command arguments must be strings"
+    def test_a_tool_that_is_not_installed_is_reported(self):
+        with (
+            patch("subprocess.run", side_effect=FileNotFoundError("otfccbuild")),
+            pytest.raises(SecurityError, match="Command execution failed"),
         ):
-            safe_command_execution(["echo", 123])  # ty: ignore[invalid-argument-type]
+            ShellExecutor().execute(["otfccbuild", "in.json", "-o", "out.ttf"])
 
-        with pytest.raises(
-            SecurityError, match="All command arguments must be strings"
-        ):
-            safe_command_execution(["echo", None])  # ty: ignore[invalid-argument-type]
+    def test_a_refused_command_is_not_run(self):
+        with patch("subprocess.run") as run, pytest.raises(SecurityError):
+            ShellExecutor().execute(["rm", "-rf", "/"])
 
-    def test_safe_command_execution_empty_list(self):
-        """Test that empty command lists are handled."""
-        # This should either work or raise a specific error
-        try:
-            result = safe_command_execution([])
-            # If it works, it should return a CompletedProcess
-            assert isinstance(result, subprocess.CompletedProcess)
-        except SecurityError, FileNotFoundError, subprocess.SubprocessError:
-            # These are acceptable errors for empty commands
-            pass
-
-    @patch("subprocess.run")
-    def test_safe_command_execution_calls_subprocess(self, mock_run):
-        """Test that safe_command_execution properly calls subprocess.run."""
-        mock_result = Mock(spec=subprocess.CompletedProcess)
-        mock_result.stdout = b"test output"
-        mock_result.stderr = b""
-        mock_result.returncode = 0
-        mock_run.return_value = mock_result
-
-        result = safe_command_execution(["echo", "test"])
-
-        # Verify subprocess.run was called with correct arguments
-        mock_run.assert_called_once()
-        call_args = mock_run.call_args
-        assert call_args[0][0] == ["echo", "test"]  # First positional argument
-        assert call_args[1]["shell"] is False  # Keyword argument
-        assert call_args[1]["capture_output"] is True
-        assert result == mock_result
+        run.assert_not_called()
 
 
-class TestShellExecutor:
-    """Test ShellExecutor class."""
+class TestRefusedCommands:
+    @pytest.mark.parametrize(
+        ("command", "message"),
+        [
+            ("echo hello", "String commands not allowed"),
+            (123, "Command must be a list"),
+            (None, "Command must be a list"),
+            (["echo", 123], "All command arguments must be strings"),
+            (["echo", None], "All command arguments must be strings"),
+            ([], "Command must not be empty"),
+            (["non_existent_command_12345"], "Command not in allowlist"),
+            (["rm", "-rf", "/"], "Command not in allowlist"),
+            (["echo", "hello && world"], "Dangerous shell operator '&&'"),
+            (["echo", "hello; world"], "Dangerous shell operator ';'"),
+            (["echo", "a || b"], r"Dangerous shell operator '\|\|'"),
+            (["echo", "a | b"], r"Dangerous shell operator '\|'"),
+            (["echo", "`id`"], "Dangerous shell operator '`'"),
+            (["echo", "$(id)"], r"Dangerous shell operator '\$\('"),
+            (["jq", ".glyf; rm", "font.json"], "detected in jq command"),
+            (["python", "-c", "print(1)"], "Python -c"),
+            (["python3", "-m", "http.server"], "Python module not in allowlist"),
+            (["cat", "/etc/passwd"], "Access to sensitive file not allowed"),
+            (["cat", "../../../secret"], "Access to sensitive file not allowed"),
+        ],
+    )
+    def test_refuses(self, command, message):
+        with pytest.raises(SecurityError, match=message):
+            validate_command(command)
 
-    def test_shell_executor_initialization(self):
-        """Test ShellExecutor can be initialized."""
-        executor = ShellExecutor()
-        assert executor is not None
-
-    def test_shell_executor_execute_list_command(self):
-        """Test ShellExecutor.execute with list command."""
-        executor = ShellExecutor()
-        result = executor.execute(["echo", "test"])
-        assert isinstance(result, subprocess.CompletedProcess)
-        assert b"test" in result.stdout
-
-    def test_shell_executor_execute_rejects_string(self):
-        """Test ShellExecutor.execute rejects string commands."""
-        executor = ShellExecutor()
-        with pytest.raises(SecurityError):
-            executor.execute("echo test")
-
-    def test_shell_executor_execute_validates_input(self):
-        """Test ShellExecutor.execute validates input."""
-        executor = ShellExecutor()
-
-        with pytest.raises(SecurityError):
-            executor.execute(["echo", 123])  # ty: ignore[invalid-argument-type]
-
-        with pytest.raises(SecurityError):
-            executor.execute(None)  # ty: ignore[invalid-argument-type]
-
-
-class TestSecurityValidation:
-    """Test security validation and edge cases."""
-
-    def test_command_injection_prevention(self):
-        """Test that command injection attacks are prevented."""
-        malicious_commands = [
-            "echo hello && rm -rf /",
-            "echo hello; cat /etc/passwd",
-            "echo hello | sh",
-            'echo "hello"; rm -rf /',
-            "echo hello`rm -rf /`",
-            "echo hello$(rm -rf /)",
-        ]
-
-        for malicious_cmd in malicious_commands:
-            with pytest.raises(SecurityError):
-                safe_command_execution(malicious_cmd)
-
-    def test_shell_operator_in_arguments_blocked(self):
-        """Test that shell operators in arguments are blocked for security."""
-        # The security implementation blocks shell operators even in arguments
-        with pytest.raises(SecurityError, match="Dangerous shell operator"):
-            safe_command_execution(["echo", "hello && world"])
-
-        with pytest.raises(SecurityError, match="Dangerous shell operator"):
-            safe_command_execution(["echo", "hello; world"])
-
-    def test_complex_valid_commands(self):
-        """Test complex but valid commands work."""
-        # Test command with multiple arguments
-        result = safe_command_execution(["echo", "-n", "hello world"])
-        assert b"hello world" in result.stdout
-
-        # Test command with special characters in arguments
-        result = safe_command_execution(["echo", "special!@#$%chars"])
-        assert b"special!@#$%chars" in result.stdout
-
-    def test_subprocess_error_handling(self):
-        """Test that subprocess errors are handled properly."""
-        # Test with non-existent command - should fail at allowlist validation
-        with pytest.raises(SecurityError, match="Command not in allowlist"):
-            safe_command_execution(["non_existent_command_12345"])
-
-    @patch("subprocess.run")
-    def test_subprocess_run_parameters(self, mock_run):
-        """Test that subprocess.run is called with security parameters."""
-        mock_result = Mock(spec=subprocess.CompletedProcess)
-        mock_result.stdout = b"test output"
-        mock_result.stderr = b""
-        mock_result.returncode = 0
-        mock_result.args = ["echo", "test"]
-        mock_run.return_value = mock_result
-
-        safe_command_execution(["echo", "test"])
-
-        # Verify security-critical parameters
-        call_args = mock_run.call_args
-        assert call_args[1]["shell"] is False  # Most important security parameter
-        assert call_args[1]["capture_output"] is True
+    @pytest.mark.parametrize(
+        "command",
+        [
+            ["otfccdump", "-o", "tmp/json/template.json", "--ugly", "font.ttf"],
+            ["otfccbuild", "tmp/json/font.json", "-o", "outputs/font.ttf"],
+            ["/usr/local/bin/otfccbuild", "font.json", "-o", "font.ttf"],
+            ["jq", ".glyf |= map_values( (select(1).contours |= []) // .)", "t.json"],
+            ["python", "-m", "refactored.cli.main", "-t", "han_serif"],
+            ["python3", "-m", "pytest", "tests/unit"],
+            ["echo", "special!@#%chars"],
+            ["cat", "tmp/json/template.json"],
+        ],
+    )
+    def test_allows(self, command):
+        validate_command(command)
