@@ -98,7 +98,7 @@ npm install -g markdownlint-cli cspell    # used by the pre-commit hooks
 hk install
 ```
 
-A clone that used Lefthook before: run `lefthook uninstall` first. It removes Lefthook's scripts from `.git/hooks/`, which would otherwise keep running and fail because `lefthook.yml` is gone.
+A clone that used Lefthook before: run `lefthook uninstall` first. It removes Lefthook's scripts from `.git/hooks/`. Left in place they run on every commit, find no `lefthook.yml`, say so and check nothing.
 
 The hooks are defined in [`hk.pkl`](../../hk.pkl), for [hk](https://hk.jdx.dev) 2.15 or later:
 
