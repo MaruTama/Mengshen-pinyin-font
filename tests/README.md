@@ -4,7 +4,7 @@ Run everything from the repository root with `PYTHONPATH=src`. Install the test 
 
 ## Test directories
 
-"CI" is `.github/workflows/ci-pipeline.yml`, which runs on every pull request to master. "pre-push" is the `core-tests` job in `lefthook.yml`.
+"CI" is `.github/workflows/ci-pipeline.yml`, which runs on every pull request to master. "pre-push" is the `core-tests` step in `hk.pkl`.
 
 | Directory | Covers | Run by |
 | --- | --- | --- |

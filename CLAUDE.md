@@ -33,14 +33,14 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | `overwrite.txt`・`phrases.txt`・`src/` は失敗するテストを先に書く | なし（文章のみ） |
 | 生成物（`outputs/*`、`docs/DUOYINZI_DICTIONARY.md`）は手で直さず、mapping → pattern → dictionary の順に再生成する | `tests/unit/data/test_pattern_table_consistency.py`、`tests/unit/data/test_output_order.py`（`outputs/duoyinzi_*`）、`tests/unit/tools/test_make_duoyinzi_dictionary.py`（文書）、`tests/unit/data/test_merged_mapping_table_fresh.py`（`outputs/merged-mapping-table.txt`）。`.github/workflows/ci-pipeline.yml` は `outputs/**`、`docs/DUOYINZI_DICTIONARY.md`、生成スクリプト、`res/pinyin-data` の変更でも動く |
 | `phrases.txt` は `語句: 読み/読み` の書式で、`format_phrases.py` で整形済み | `tests/unit/data/test_format_phrases.py`、`tests/unit/data/test_phrase_source.py`、`make_pattern_table.py` の検査（誤りで終了コード 1） |
-| 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。lefthook pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
-| `src/legacy/` を変えない | `scripts/check-legacy-frozen.sh`。lefthook pre-commit の `legacy-frozen`（ステージ済みの変更）と、`.github/workflows/code-quality.yml` の `legacy-frozen` ジョブ（PR の差分）が呼ぶ |
-| Python は Ruff の lint と整形に従う（`pyproject.toml` の `[tool.ruff]`。`src/legacy/` は除く） | `scripts/check-lint.sh`。lefthook pre-commit の `lint-python`（ステージ済みのファイルを直して検査）と pre-push の `lint`、`.github/workflows/code-quality.yml`、`.github/workflows/yomilint.yml` が呼ぶ |
-| Python は型の誤りが無い（`src/refactored/`、`tests/`、`tools/`、`scripts/`、`webapp/backend/`、`res/phonics/`） | `scripts/check-types.sh`（ty。版は `pyproject.toml` の dev 依存で固定。範囲と規則は `pyproject.toml` の `[tool.ty]`、yomilint は `tools/yomilint/ty.toml` で `--project tools/yomilint` を付けて呼ぶ。`Any` を狭い型として返すのを禁じる規則 `unsound-return` も有効）。lefthook pre-commit の `type-check`・`type-check-yomilint` と、`.github/workflows/code-quality.yml`・`yomilint.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する。`src/legacy/` と submodule は対象外 |
-| `src/refactored/` に bandit の指摘が無く、入れた依存に既知の脆弱性が無い | `scripts/check-security.sh`（bandit と pip-audit）。`.github/workflows/code-quality.yml` の「Security checks」が呼び、指摘があれば失敗する。lefthook pre-push の `security` は `--no-audit` で bandit だけを実行する |
-| シェルスクリプト（`*.sh`）とワークフローの `run:` は shellcheck を通る | `scripts/check-shell.sh`（lefthook pre-commit の `shell-lint` と `code-quality.yml` の `workflow-lint` ジョブ）。`run:` は `scripts/check-workflows.sh` の actionlint が shellcheck を呼ぶ。例外は該当行の上に `# shellcheck disable=SC2086` のように番号と理由を書く |
-| ワークフローと `.github/dependabot.yml` は actionlint と zizmor を通る（アクションはコミット SHA で固定、checkout は認証情報を残さない、権限は必要な分だけ） | `scripts/check-workflows.sh`。lefthook pre-commit の `workflow-lint` と、`.github/workflows/code-quality.yml` の `workflow-lint` ジョブが呼ぶ。例外は該当行に `# zizmor: ignore[規則]` と理由を書く |
-| スペルと Markdown | lefthook pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
+| 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。hk pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
+| `src/legacy/` を変えない | `scripts/check-legacy-frozen.sh`。hk pre-commit の `legacy-frozen`（ステージ済みの変更）と、`.github/workflows/code-quality.yml` の `legacy-frozen` ジョブ（PR の差分）が呼ぶ |
+| Python は Ruff の lint と整形に従う（`pyproject.toml` の `[tool.ruff]`。`src/legacy/` は除く） | `scripts/check-lint.sh`。hk pre-commit の `lint-python`（ステージ済みのファイルを直して検査）と pre-push の `lint`、`.github/workflows/code-quality.yml`、`.github/workflows/yomilint.yml` が呼ぶ |
+| Python は型の誤りが無い（`src/refactored/`、`tests/`、`tools/`、`scripts/`、`webapp/backend/`、`res/phonics/`） | `scripts/check-types.sh`（ty。版は `pyproject.toml` の dev 依存で固定。範囲と規則は `pyproject.toml` の `[tool.ty]`、yomilint は `tools/yomilint/ty.toml` で `--project tools/yomilint` を付けて呼ぶ。`Any` を狭い型として返すのを禁じる規則 `unsound-return` も有効）。hk pre-commit の `type-check`・`type-check-yomilint` と、`.github/workflows/code-quality.yml`・`yomilint.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する。`src/legacy/` と submodule は対象外 |
+| `src/refactored/` に bandit の指摘が無く、入れた依存に既知の脆弱性が無い | `scripts/check-security.sh`（bandit と pip-audit）。`.github/workflows/code-quality.yml` の「Security checks」が呼び、指摘があれば失敗する。hk pre-push の `security` は `--no-audit` で bandit だけを実行する |
+| シェルスクリプト（`*.sh`）とワークフローの `run:` は shellcheck を通る | `scripts/check-shell.sh`（hk pre-commit の `shell-lint` と `code-quality.yml` の `workflow-lint` ジョブ）。`run:` は `scripts/check-workflows.sh` の actionlint が shellcheck を呼ぶ。例外は該当行の上に `# shellcheck disable=SC2086` のように番号と理由を書く |
+| ワークフローと `.github/dependabot.yml` は actionlint と zizmor を通る（アクションはコミット SHA で固定、checkout は認証情報を残さない、権限は必要な分だけ） | `scripts/check-workflows.sh`。hk pre-commit の `workflow-lint` と、`.github/workflows/code-quality.yml` の `workflow-lint` ジョブが呼ぶ。例外は該当行に `# zizmor: ignore[規則]` と理由を書く |
+| スペルと Markdown | hk pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
 | Font Studio のバックエンドは `tests/webapp_api` が通る | `.github/workflows/ci-pipeline.yml` の test ジョブ（必須チェック「Run Tests」）が `tests/webapp_api/` を実行する |
 | 固定した依存（`uv.lock`、アクションの SHA）は Dependabot の PR で更新する | `.github/dependabot.yml`（`uv` と `github-actions`、週 1 回、公開から 7 日たった版だけ）。PR は他と同じ必須チェックを通る |
 | 依存を変えたら `uv lock` を実行し、`uv.lock` をコミットする | 各ワークフローの `uv sync --locked`（`pyproject.toml` と `uv.lock` が食い違うと失敗する）。プロジェクト自身の版は release-please が `release-please-config.json` の `extra-files` で `uv.lock` にも書く |
@@ -50,7 +50,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
 | PR の題名は `type(scope): subject` で、型は `release-please-config.json` にあるもの（題名が master のコミットになる。知らない型は変更履歴から黙って落ちる） | `scripts/check_pr_title.py`（型を `release-please-config.json` から読む）。`.github/workflows/pr-title.yml` がすべての PR で実行する。`tests/unit/scripts/test_check_pr_title.py` |
 | リリースする版でユニットテストが通ること（リリース PR には CI が走らない） | `.github/workflows/release.yml` の公開ジョブが、ビルドの前に `tests/unit` を実行する。失敗すればリリースは下書きのまま |
-| `lefthook.yml` は lefthook が読める設定であること（知らないキーは黙って捨てられる） | `.github/workflows/code-quality.yml` の `lefthook-config` ジョブ（`lefthook validate`） |
+| `hk.pkl` は hk が読める設定であること（知らないキーは誤りになる） | `.github/workflows/code-quality.yml` の `hk-config` ジョブ（固定した版の hk で `hk validate`） |
 | master に入る PR は、テストと両書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Build Font (han_serif)`、`Build Font (handwritten)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
 | PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、マージコミットは選べない。スカッシュのコミットは「PR の題名、本文なし」になる。リベースでのマージは選べる |
 | master は PR を通して変える（直接の push、強制 push、削除はしない） | master のブランチ保護（PR が必須、承認は 0 件、管理者にも適用）。必須のステータスチェックは設定していない |
@@ -86,4 +86,4 @@ python -m pytest tests/unit -q
 - Python 3.14 以上。`uv sync --all-extras`（`uv.lock` の版を `.venv` に入れる。CI と同じ版）
 - otfcc-rs（`scripts/otfcc-rs.sh` が固定したリリースを取得し、SHA-256 を照合する。Linux x64 と macOS arm64。caryll otfcc 0.10.4 は GSUB を壊す。詳細は `docs/dev/BUILD.md` の「otfcc (otfcc-rs)」）
 - jq（`make_template_jsons` と `retrieve_latin_alphabet` が使う）
-- lefthook、cspell、markdownlint-cli（`lefthook install` でフックを入れる）
+- hk、cspell、markdownlint-cli（`hk install` でフックを入れる。設定は `hk.pkl`）

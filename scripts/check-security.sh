@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Security checks: bandit on src/refactored, then pip-audit on the installed
-# dependencies. lefthook (pre-push, with --no-audit) and
+# dependencies. hk (pre-push, with --no-audit) and
 # .github/workflows/code-quality.yml both call this.
 #
 #   scripts/check-security.sh             # bandit and pip-audit

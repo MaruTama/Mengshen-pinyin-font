@@ -1,0 +1,152 @@
+// Git hooks of the Mengshen pinyin font project, run by hk (https://hk.jdx.dev).
+//
+// Setup (docs/dev/BUILD.md has the details):
+//   uv sync --all-extras                       # the Python tools, into .venv
+//   npm install -g cspell markdownlint-cli
+//   brew install hk    (or: mise use -g hk)
+//   hk install                                 # once per clone
+//
+// By hand:
+//   hk run pre-commit                  # what a commit runs, on the staged files
+//   hk run pre-commit --all            # the same on every file
+//   hk run pre-push --step core-tests  # one step
+//   hk validate                        # is this file valid
+//
+// Each step calls the script or command that CI calls, so a commit and a pull
+// request are checked the same way. Steps of one hook run in parallel; hk
+// keeps a step that fixes files apart from the steps that read the same files.
+amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
+
+// Take `python` from this project's .venv when there is one, and from PATH
+// otherwise. The scripts call `python -m <tool>`, so the tools follow.
+local function venv(command: String): String =
+  "PATH=\".venv/bin:$PATH\" \(command)"
+
+// hk prints a failed step's output and nothing else, so the advice on what to
+// do next is printed by the step itself.
+local function hinted(command: String, hint: String): String =
+  "{ \(command); } || { printf '\\n%s\\n' '\(hint)' >&2; exit 1; }"
+
+local markdownlint = "markdownlint --config .markdownlint.json"
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    // Check what is staged: unstaged changes are set aside while the steps run.
+    stash = "git"
+    steps {
+      // src/legacy/ is frozen. Stop a commit that touches it.
+      ["legacy-frozen"] {
+        glob = "src/legacy/**"
+        check = hinted(
+          "scripts/check-legacy-frozen.sh --cached",
+          "src/legacy/ は凍結されています。src/refactored/ を変更してください。"
+        )
+      }
+
+      // Ruff: apply the safe fixes and format, then stop on what is left.
+      // pyproject.toml ([tool.ruff]) decides what is excluded.
+      ["lint-python"] {
+        glob = "*.py"
+        check = hinted(
+          venv("scripts/check-lint.sh {{files}}"),
+          "Ruff が指摘を見つけました。`scripts/check-lint.sh --fix` で直せるものは直ります。"
+        )
+        fix = hinted(
+          venv("scripts/check-lint.sh --fix {{files}}"),
+          "Ruff が自動では直せない指摘を見つけました。修正してください。"
+        )
+      }
+
+      // ty over the range in pyproject.toml ([tool.ty.src]).
+      ["type-check"] {
+        glob = "*.py"
+        exclude = "tools/yomilint/**"
+        depends = "lint-python"
+        check = hinted(
+          venv("scripts/check-types.sh"),
+          "ty が型の誤りを見つけました。修正してください。"
+        )
+      }
+
+      // tools/yomilint is checked with its own ty.toml.
+      ["type-check-yomilint"] {
+        glob = "tools/yomilint/**/*.py"
+        depends = "lint-python"
+        check = hinted(
+          venv("scripts/check-types.sh --project tools/yomilint"),
+          "ty が yomilint の型の誤りを見つけました。修正してください。"
+        )
+      }
+
+      // actionlint and zizmor.
+      ["workflow-lint"] {
+        glob = List(".github/workflows/*", ".github/dependabot.yml")
+        check = hinted(
+          venv("scripts/check-workflows.sh"),
+          "actionlint（shellcheck を含む）か zizmor がワークフローの問題を見つけました。修正してください。"
+        )
+      }
+
+      // shellcheck.
+      ["shell-lint"] {
+        glob = "*.sh"
+        check = hinted(
+          venv("scripts/check-shell.sh"),
+          "shellcheck がシェルスクリプトの問題を見つけました。修正してください。"
+        )
+      }
+
+      ["spell-check"] {
+        glob = List("*.py", "*.md")
+        depends = List("lint-python", "markdown-lint")
+        check = hinted(
+          "cspell --no-progress --config cspell.json --no-must-find-files {{files}}",
+          "スペルチェックエラーが見つかりました。辞書（cspell.json）への追加または修正が必要です。"
+        )
+      }
+
+      // release-please writes CHANGELOG.md, so it is not fixed here. CI's
+      // Markdown Lint leaves it out too.
+      ["markdown-lint"] {
+        glob = "*.md"
+        exclude = "CHANGELOG.md"
+        check = hinted(
+          "\(markdownlint) {{files}}",
+          "markdownlint が指摘を見つけました。`markdownlint --fix` で直せるものは直ります。"
+        )
+        fix = hinted(
+          "\(markdownlint) --fix {{files}} && \(markdownlint) {{files}}",
+          "markdownlint が自動では直せない指摘を見つけました。修正してください。"
+        )
+      }
+    }
+  }
+
+  ["pre-push"] {
+    steps {
+      ["core-tests"] {
+        check = hinted(
+          venv("python -m pytest tests/unit/ tests/security/ -x --tb=short"),
+          "コア機能テストが失敗しました。修正してから push してください。"
+        )
+      }
+
+      // The whole repository, as in CI.
+      ["lint"] {
+        check = hinted(
+          venv("scripts/check-lint.sh"),
+          "Ruff が指摘を見つけました。`scripts/check-lint.sh --fix` で直せるものは直ります。"
+        )
+      }
+
+      // bandit only. CI also audits the dependencies.
+      ["security"] {
+        check = hinted(
+          venv("scripts/check-security.sh --no-audit"),
+          "bandit が問題を見つけました。修正してください。"
+        )
+      }
+    }
+  }
+}

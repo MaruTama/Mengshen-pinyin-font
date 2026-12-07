@@ -14,7 +14,7 @@ tools/ttf2ufo.pe
 tools/ufo2ttf.pe
 
 # Development tools
-.lefthook-local.yml
+hk.local.pkl
 .pytest_cache/
 .coverage
 htmlcov/

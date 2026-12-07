@@ -90,20 +90,22 @@ uv sync --all-extras
 
 This creates `.venv` with the versions `uv.lock` pins, the same ones CI installs (`uv sync --locked`). The extras are `dev` (test, lint and type-check tools), `webapp` (Font Studio) and `font-check` (what `scripts/check-built-fonts.sh` and `tools/yomilint` need). After changing a dependency in `pyproject.toml`, run `uv lock` and commit `uv.lock`; CI fails when the two disagree. release-please bumps the project's own version in `uv.lock` together with `pyproject.toml`.
 
-### 3. Git hooks (Lefthook)
+### 3. Git hooks (hk)
 
 ```bash
-brew install lefthook                     # macOS
+brew install hk                           # macOS; or `mise use -g hk`
 npm install -g markdownlint-cli cspell    # used by the pre-commit hooks
-lefthook install
+hk install
 ```
 
-The hooks are defined in `lefthook.yml`:
+A clone that used Lefthook before: run `lefthook uninstall` first. It removes Lefthook's scripts from `.git/hooks/`, which would otherwise keep running and fail because `lefthook.yml` is gone.
 
-- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `lint-python` (Ruff: fixes, formats and restages, then stops on what is left), `type-check` and `type-check-yomilint` (ty), `workflow-lint` (actionlint and zizmor, when a workflow is staged), `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages).
+The hooks are defined in [`hk.pkl`](../../hk.pkl), for [hk](https://hk.jdx.dev) 2.15 or later:
+
+- pre-commit, on staged files: `legacy-frozen` (stops a change to `src/legacy/`), `lint-python` (Ruff: fixes, formats and restages, then stops on what is left), `type-check` and `type-check-yomilint` (ty), `workflow-lint` (actionlint and zizmor, when a workflow is staged), `shell-lint` (shellcheck, when a `*.sh` is staged), `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages).
 - pre-push: `core-tests` (`pytest tests/unit/ tests/security/`), `lint` (Ruff on the repository) and `security` (bandit).
 
-Run a hook by hand with `lefthook run pre-commit`, or one job with `lefthook run pre-push --job core-tests`.
+Run a hook by hand with `hk run pre-commit` (add `--all` for every file, `--check` to change nothing), or one step with `hk run pre-push --step core-tests`. `HK=0 git commit` skips the hooks once; `hk validate` checks `hk.pkl`.
 
 ## Build
 

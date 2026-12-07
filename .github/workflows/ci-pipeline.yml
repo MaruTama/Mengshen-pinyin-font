@@ -9,7 +9,7 @@ on:
       - 'pyproject.toml'
       - 'uv.lock'
       - 'pytest.ini'
-      - 'lefthook.yml'
+      - 'hk.pkl'
       # Everything release.yml builds the fonts from (keep the two lists equal)
       - 'res/phonics/**'
       - 'res/fonts/**'

@@ -8,7 +8,7 @@
 # workflows are checked by scripts/check-workflows.sh, where actionlint calls
 # the same tool.
 #
-# The pre-commit hook (lefthook.yml) and CI (.github/workflows/code-quality.yml)
+# The pre-commit hook (hk.pkl) and CI (.github/workflows/code-quality.yml)
 # call this script. shellcheck is pinned in the dev extra: install with
 # `uv sync --all-extras`.
 set -euo pipefail
