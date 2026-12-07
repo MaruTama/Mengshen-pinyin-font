@@ -106,7 +106,6 @@
     "iter",
     "enum",
     // Tool names
-    "lefthook",
     "cspell",
     "pylint",
     "mtimes",

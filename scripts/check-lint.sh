@@ -5,7 +5,7 @@
 #
 # Without PATH it covers the repository. --fix applies the safe fixes and
 # formats instead of only reporting. The pre-commit and pre-push hooks
-# (lefthook.yml) and CI (.github/workflows/code-quality.yml, yomilint.yml) all
+# (hk.pkl) and CI (.github/workflows/code-quality.yml, yomilint.yml) all
 # call this script, so a commit and a pull request are checked by the same
 # command. Ruff is pinned in the dev extra: install with `uv sync --all-extras`.
 set -euo pipefail

@@ -10,7 +10,7 @@
 # needs, untrusted input in a script. An exception goes on the offending line
 # as `# zizmor: ignore[rule]` with its reason.
 #
-# The pre-commit hook (lefthook.yml) and CI (.github/workflows/code-quality.yml)
+# The pre-commit hook (hk.pkl) and CI (.github/workflows/code-quality.yml)
 # call this script. The tools are pinned in the dev extra: install with
 # `uv sync --all-extras`.
 set -euo pipefail

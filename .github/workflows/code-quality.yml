@@ -20,7 +20,7 @@ on:
       - 'bandit.yaml'
       - '.markdownlint.json'
       - 'cspell.json'
-      - 'lefthook.yml'
+      - 'hk.pkl'
       - '*.md'
       # Agent instructions: skills, project playbooks
       - '.claude/**'
@@ -35,8 +35,8 @@ permissions:
   contents: read
 
 jobs:
-  lefthook-config:
-    name: lefthook.yml is valid
+  hk-config:
+    name: hk.pkl is valid
     runs-on: ubuntu-latest
 
     steps:
@@ -45,15 +45,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # Installs the pinned hk (checksum and build provenance verified) and
+      # prints what a commit would run. The plan runs no step, so the job
+      # needs none of the linters.
+      - name: Install hk and print the pre-commit plan
+        uses: jdx/hk-action@010c88ef0d95f8abe028a35e999333363df0ac00 # v0.1.0
         with:
-          node-version: '20'
+          version: 2.15.0
+          command: run pre-commit
+          files: all
+          args: --plan
 
-      # lefthook drops a key it does not know without a word, so a mistyped
-      # or retired setting only shows here.
-      - name: Validate lefthook.yml
-        run: npx --yes lefthook@2.1.9 validate
+      # hk stops on a key it does not know, so a mistyped setting fails here.
+      - name: Validate hk.pkl
+        run: hk validate
 
   workflow-lint:
     name: Workflows are valid and safe

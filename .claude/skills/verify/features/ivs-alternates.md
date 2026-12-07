@@ -28,7 +28,7 @@ Preconditions:
 
 ## Gotchas
 
-- Run render_glyphs.py with `uv run --no-project`. Plain `uv run` creates a `.venv/` and `uv.lock` in the checkout, and lefthook then uses that `.venv` and fails.
+- Run render_glyphs.py with `uv run --no-project`. Plain `uv run` creates a `.venv/` and `uv.lock` in the checkout, and the git hooks then use that `.venv` and fail.
 - render_glyphs.py labels each cell with the selector, not the reading. Read the pinyin from the picture and match it to the table row.
 - Handwritten has no selectors for 兀 U+FA0C and 嗀 U+FA0D, so `select/ivs-order`, `select/ivs-none` and `select/aalt-covers-readings` report them there (observed at 4263601, the same on the base build).
 - Reordering a row's readings renumbers every selector for that character, which breaks documents that already chose one. `phrase_check.py`'s `standalone` list and `yomilint diff` both show the move.
