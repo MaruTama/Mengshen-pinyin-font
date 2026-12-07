@@ -111,7 +111,6 @@ class TestFontBuilder:
             ) as mock_char_cls,
             patch("refactored.generation.font_builder.MappingDataManager"),
             patch("refactored.generation.font_builder.GlyphManager"),
-            patch("refactored.generation.font_builder.FontAssembler"),
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
@@ -435,7 +434,6 @@ class TestFontBuilder:
 
         # Create mock managers
         mock_glyph_manager = Mock()
-        mock_font_assembler = Mock()
         mock_paths = Mock(spec=ProjectPaths)
         mock_paths.get_temp_json_path.return_value = temp_json_path
 
@@ -446,10 +444,6 @@ class TestFontBuilder:
             patch(
                 "refactored.generation.font_builder.GlyphManager",
                 return_value=mock_glyph_manager,
-            ),
-            patch(
-                "refactored.generation.font_builder.FontAssembler",
-                return_value=mock_font_assembler,
             ),
             patch("builtins.open", mock_open()),
             patch("orjson.loads", return_value={"cmap": {}}),
@@ -474,8 +468,7 @@ class TestFontBuilder:
             builder._add_glyph_order = Mock()
             builder._add_glyf = Mock()
             builder._add_gsub = Mock()
-            builder._set_about_size = Mock()
-            builder._set_copyright = Mock()
+            builder._set_metadata = Mock()
             builder._save_as_json = Mock()
             builder._convert_json_to_otf = Mock()
 
@@ -489,8 +482,7 @@ class TestFontBuilder:
             builder._add_glyph_order.assert_called_once()
             builder._add_glyf.assert_called_once()
             builder._add_gsub.assert_called_once()
-            builder._set_about_size.assert_called_once()
-            builder._set_copyright.assert_called_once()
+            builder._set_metadata.assert_called_once()
             builder._save_as_json.assert_called_once_with(temp_json_path)
             builder._convert_json_to_otf.assert_called_once_with(
                 temp_json_path, output_path

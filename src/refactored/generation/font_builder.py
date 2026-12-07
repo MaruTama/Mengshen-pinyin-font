@@ -2,15 +2,14 @@
 
 import subprocess
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from itertools import chain
 from pathlib import Path
-from typing import Protocol, cast
+from typing import Any, Protocol, cast
 
 import orjson
 
 from ..config import (
-    HAN_SERIF,
-    HANDWRITTEN,
     VERSION,
     FontMetadata,
     FontType,
@@ -25,17 +24,14 @@ from ..font_types import (  # StatsDict,
     CmapTable,
     FontData,
     GlyphData,
-    HeadTableData,
-    HheaTableData,
     NameTable,
-    OS2Table,
 )
+from ..tables.font_metadata import name_table_for, raise_ascent_for_pinyin, stamp_head
 from ..tables.glyf_table import build_glyf_table, check_glyph_limit
 from ..tables.gsub_table_generator import GSUBTableGenerator
 from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 from ..utils.logging_config import get_logger
 from ..utils.shell_utils import SecurityError, ShellExecutor
-from .font_assembler import FontAssembler
 from .glyph_manager import GlyphManager
 
 # Twice the default of ShellExecutor: otfccbuild writes the whole font.
@@ -125,10 +121,6 @@ class FontBuilder:
             mapping_manager=self.mapping_manager,
         )
 
-        self.font_assembler = FontAssembler(
-            font_config=self.font_config, paths=self.paths
-        )
-
         # External tool interface
         self.external_tool = external_tool
 
@@ -177,8 +169,7 @@ class FontBuilder:
             self._add_gsub()
 
             self.logger.info("Setting font metadata...")
-            self._set_about_size()
-            self._set_copyright()
+            self._set_metadata()
 
             # Save and convert
             self.logger.info("Saving and converting font...")
@@ -289,95 +280,22 @@ class FontBuilder:
 
         self.logger.info("GSUB table generation completed")
 
-    def _set_about_size(self) -> None:
-        """
-        Set font size metadata.
-
-        フォントメトリック設定の重要な知識:
-        > すべてのグリフの輪郭を含む範囲 (yMax)
-        > 原点からグリフの上端までの距離 (ascender)
-        > Windows-specific ascent metric (usWinAscent)
-
-        Updates font metrics to accommodate pinyin height.
-        """
-
+    def _set_metadata(self) -> None:
+        """Stamp the build, name the font and make room for the pinyin."""
         if self._font_data is None:
             raise ValueError("Font data not loaded")
 
-        self.font_assembler.set_font_metadata(
-            self._font_data, self.font_type, name_table=self.name_table
+        built_at = datetime.now(UTC)
+        stamp_head(cast(dict[str, Any], self._font_data["head"]), built_at)
+        self._font_data["name"] = name_table_for(self.font_type, self.name_table)
+        raise_ascent_for_pinyin(
+            self._font_data, self.glyph_manager.get_pinyin_metrics().height
         )
-
-        # Set font metrics to accommodate pinyin height
-        # This matches the legacy set_about_size() method behavior
-        pinyin_metrics = self.glyph_manager.get_pinyin_metrics()
-
-        if pinyin_metrics:
-            # レガシー互換性のための変数名保持
-            advance_added_pinyin_height = pinyin_metrics.height
-
-            # Update font metrics to accommodate pinyin height (explicit for tests)
-            if self._font_data:
-                # Update head.yMax
-                # > すべてのグリフの輪郭を含む範囲
-                head_table = cast(HeadTableData, self._font_data.get("head", {}))
-                if isinstance(head_table, dict) and "yMax" in head_table:
-                    current_ymax = head_table["yMax"]
-                    if isinstance(
-                        current_ymax, (int, float)
-                    ) and advance_added_pinyin_height > float(current_ymax):
-                        head_table["yMax"] = advance_added_pinyin_height
-
-                # Update hhea.ascender
-                # > 原点からグリフの上端までの距離
-                hhea_table = cast(HheaTableData, self._font_data.get("hhea", {}))
-                if isinstance(hhea_table, dict) and "ascender" in hhea_table:
-                    current_ascender = hhea_table["ascender"]
-                    if (
-                        isinstance(current_ascender, (int, float))
-                        and advance_added_pinyin_height > current_ascender
-                    ):
-                        hhea_table["ascender"] = advance_added_pinyin_height
-
-                # Update OS_2.usWinAscent
-                os2_table = cast(OS2Table, self._font_data.get("OS_2", {}))
-                if isinstance(os2_table, dict) and "usWinAscent" in os2_table:
-                    os2_table["usWinAscent"] = advance_added_pinyin_height
-
-        self.logger.debug("font revision set to: %s", VERSION)
-
-    def _set_copyright(self) -> None:
-        """Set font copyright and naming information."""
-
-        if self._font_data is None:
-            raise ValueError("Font data not loaded")
-
-        # Injected name table takes precedence over the presets
-        if self.name_table is not None:
-            self._font_data["name"] = self.name_table
-            self.logger.debug("name table set: injected (%s)", self.font_type.name)
-        # Set name table based on font type
-        elif self.font_type == FontType.HAN_SERIF:
-            self._font_data["name"] = cast(NameTable, HAN_SERIF)
-            self.logger.debug("name table set: HAN_SERIF")
-        elif self.font_type == FontType.HANDWRITTEN:
-            self._font_data["name"] = cast(NameTable, HANDWRITTEN)
-            self.logger.debug("name table set: HANDWRITTEN")
-        else:
-            raise ValueError(f"Unsupported font type: {self.font_type}")
-
-        name_table = self._font_data.get("name")
-        if (
-            name_table
-            and hasattr(name_table, "__len__")
-            and not isinstance(name_table, (str, int, float))
-        ):
-            try:
-                self.logger.debug("name table entries: %d", len(name_table))
-            except TypeError:
-                self.logger.debug("name table entries: unknown (not sized)")
-        else:
-            self.logger.debug("name table entries: unknown")
+        self.logger.info(
+            "Font metadata set - Version: %s, Generated: %s",
+            VERSION,
+            built_at.astimezone().strftime("%Y-%m-%d %H:%M:%S"),
+        )
 
     def _save_as_json(self, output_path: Path) -> None:
         """Save font data as JSON for otfccbuild."""

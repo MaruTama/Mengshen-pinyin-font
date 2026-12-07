@@ -10,28 +10,6 @@ GlyphContour = list[GlyphInstruction]
 GlyphData = dict[str, GlyphValue | list[GlyphInstruction] | GlyphContour]
 
 
-class HeadTableData(TypedDict, total=False):
-    """Font head table structure."""
-
-    version: float
-    fontRevision: float
-    checkSumAdjustment: int
-    magicNumber: int
-    flags: int
-    unitsPerEm: int
-    yMax: int | float
-
-
-class HheaTableData(TypedDict, total=False):
-    """Horizontal header table structure."""
-
-    version: float
-    ascent: int
-    descent: int
-    lineGap: int
-    ascender: int | float
-
-
 # Character mappings (defined early for FontTableValue)
 CmapTable = dict[str, str]  # Unicode -> CID mapping
 PinyinMappings = dict[str, list[str]]  # Character -> Pinyin list
@@ -174,7 +152,6 @@ StatsDict = dict[str, str | int | float | dict[str, int]]
 # Font table access types
 HheaTable = dict[str, str | int | float]
 HeadTable = dict[str, str | int | float]
-OS2Table = dict[str, str | int | float]
 NameTable = dict[str, str | int | list[FontNameEntry]] | list[FontNameEntry]
 
 
