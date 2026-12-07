@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import override
 
+from refactored.config.build_inputs import BuildInputs
 from refactored.config.font_config import (
     FontConstants,
     FontMetadata,
@@ -266,12 +267,14 @@ def run_build(
     builder_paths = ProjectScopedPaths(project)
     builder = FontBuilder(
         font_type=font_type,
-        template_main_path=templates["template_main"],
-        template_glyf_path=templates["template_glyf"],
-        alphabet_pinyin_path=templates["alphabet_pinyin"],
-        single_table_path=outputs_dir / "duoyinzi_single.txt",
-        multi_table_path=outputs_dir / "duoyinzi_multi.json",
-        overlap_table_path=outputs_dir / "duoyinzi_overlap.json",
+        inputs=BuildInputs(
+            template_main=templates["template_main"],
+            template_glyf=templates["template_glyf"],
+            alphabet_pinyin=templates["alphabet_pinyin"],
+            single_table=outputs_dir / "duoyinzi_single.txt",
+            multi_table=outputs_dir / "duoyinzi_multi.json",
+            overlap_table=outputs_dir / "duoyinzi_overlap.json",
+        ),
         pinyin_manager=pinyin_manager,
         paths=builder_paths,
         font_config=font_config,

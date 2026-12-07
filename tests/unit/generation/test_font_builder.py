@@ -11,7 +11,13 @@ from unittest.mock import Mock, mock_open, patch
 
 import pytest
 
-from refactored.config import FontConfig, FontConstants, FontType, ProjectPaths
+from refactored.config import (
+    BuildInputs,
+    FontConfig,
+    FontConstants,
+    FontType,
+    ProjectPaths,
+)
 from refactored.data import CharacterDataManager, MappingDataManager, PinyinDataManager
 from refactored.data.character_data import CharacterInfo
 from refactored.font_types import CmapTable, FontData, GlyphData
@@ -62,12 +68,14 @@ class TestFontBuilder:
 
         builder = FontBuilder(
             font_type=FontType.HAN_SERIF,
-            template_main_path=template_main,
-            template_glyf_path=template_glyf,
-            alphabet_pinyin_path=alphabet_pinyin,
-            single_table_path=single,
-            multi_table_path=multi,
-            overlap_table_path=overlap,
+            inputs=BuildInputs(
+                template_main=template_main,
+                template_glyf=template_glyf,
+                alphabet_pinyin=alphabet_pinyin,
+                single_table=single,
+                multi_table=multi,
+                overlap_table=overlap,
+            ),
             pinyin_manager=mock_pinyin_manager,
             character_manager=mock_character_manager,
             mapping_manager=mock_mapping_manager,
@@ -79,12 +87,12 @@ class TestFontBuilder:
         assert builder.font_type == FontType.HAN_SERIF
         assert builder.font_config == FontConfig.get_config(FontType.HAN_SERIF)
         assert builder.paths is mock_paths
-        assert builder.template_main_path == template_main
-        assert builder.template_glyf_path == template_glyf
-        assert builder.alphabet_pinyin_path == alphabet_pinyin
-        assert builder.single_table_path == single
-        assert builder.multi_table_path == multi
-        assert builder.overlap_table_path == overlap
+        assert builder.inputs.template_main == template_main
+        assert builder.inputs.template_glyf == template_glyf
+        assert builder.inputs.alphabet_pinyin == alphabet_pinyin
+        assert builder.inputs.single_table == single
+        assert builder.inputs.multi_table == multi
+        assert builder.inputs.overlap_table == overlap
         assert builder.pinyin_manager is mock_pinyin_manager
         assert builder.character_manager is mock_character_manager
         assert builder.mapping_manager is mock_mapping_manager
@@ -114,12 +122,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=template_main,
-                template_glyf_path=template_glyf,
-                alphabet_pinyin_path=alphabet_pinyin,
-                single_table_path=single,
-                multi_table_path=multi,
-                overlap_table_path=overlap,
+                inputs=BuildInputs(
+                    template_main=template_main,
+                    template_glyf=template_glyf,
+                    alphabet_pinyin=alphabet_pinyin,
+                    single_table=single,
+                    multi_table=multi,
+                    overlap_table=overlap,
+                ),
             )
 
             # Verify default instances were created
@@ -151,12 +161,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=template_main,
-                template_glyf_path=template_glyf,
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=template_main,
+                    template_glyf=template_glyf,
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
             )
 
             # Call _load_templates
@@ -183,12 +195,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=template_main,
-                template_glyf_path=template_glyf,
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=template_main,
+                    template_glyf=template_glyf,
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
             )
 
             with pytest.raises(FileNotFoundError):
@@ -209,12 +223,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=template_main,
-                template_glyf_path=template_glyf,
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=template_main,
+                    template_glyf=template_glyf,
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
             )
 
             with pytest.raises(ValueError):
@@ -240,12 +256,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=template_main,
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=template_main,
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 mapping_manager=mock_mapping_manager,
             )
 
@@ -284,12 +302,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 character_manager=mock_character_manager,
                 mapping_manager=mock_mapping_manager,
             )
@@ -334,12 +354,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 character_manager=mock_character_manager,
                 mapping_manager=mock_mapping_manager,
             )
@@ -383,12 +405,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 character_manager=mock_character_manager,
                 mapping_manager=mock_mapping_manager,
             )
@@ -451,12 +475,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 external_tool=mock_external_tool,
                 paths=mock_paths,
             )
@@ -498,12 +524,14 @@ class TestFontBuilder:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
             )
 
             # Mock _load_templates to raise exception
@@ -549,12 +577,14 @@ class TestFontBuilderIntegration:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 pinyin_manager=mock_pinyin_manager,
                 character_manager=character_manager,
                 mapping_manager=mock_mapping_manager,
@@ -592,12 +622,14 @@ class TestFontBuilderIntegration:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 pinyin_manager=mock_pinyin_manager,
             )
 
@@ -615,12 +647,14 @@ class TestFontBuilderIntegration:
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=Path("/mock/template_main.json"),
-                template_glyf_path=Path("/mock/template_glyf.json"),
-                alphabet_pinyin_path=Path("/mock/alphabet.json"),
-                single_table_path=Path("/mock/single.txt"),
-                multi_table_path=Path("/mock/multi.json"),
-                overlap_table_path=Path("/mock/exception.json"),
+                inputs=BuildInputs(
+                    template_main=Path("/mock/template_main.json"),
+                    template_glyf=Path("/mock/template_glyf.json"),
+                    alphabet_pinyin=Path("/mock/alphabet.json"),
+                    single_table=Path("/mock/single.txt"),
+                    multi_table=Path("/mock/multi.json"),
+                    overlap_table=Path("/mock/exception.json"),
+                ),
                 external_tool=mock_external_tool,
             )
 

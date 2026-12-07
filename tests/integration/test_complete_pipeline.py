@@ -10,7 +10,7 @@ from unittest.mock import patch
 import pytest
 
 from refactored.cli.main import FontGenerationCLI
-from refactored.config import FontType
+from refactored.config import BuildInputs, FontType
 
 
 class TestCompletePipeline:
@@ -204,12 +204,14 @@ class TestCompletePipeline:
         # Create FontBuilder
         builder = FontBuilder(
             font_type=FontType.HAN_SERIF,
-            template_main_path=template_main_path,
-            template_glyf_path=template_glyf_path,
-            alphabet_pinyin_path=alphabet_path,
-            single_table_path=single_table_path,
-            multi_table_path=multi_table_path,
-            overlap_table_path=overlap_table_path,
+            inputs=BuildInputs(
+                template_main=template_main_path,
+                template_glyf=template_glyf_path,
+                alphabet_pinyin=alphabet_path,
+                single_table=single_table_path,
+                multi_table=multi_table_path,
+                overlap_table=overlap_table_path,
+            ),
             pinyin_manager=pinyin_manager,
             character_manager=character_manager,
             mapping_manager=mapping_manager,
@@ -449,12 +451,14 @@ class TestPipelineErrorHandling:
         with pytest.raises(FileNotFoundError):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=non_existent_path,
-                template_glyf_path=non_existent_path,
-                alphabet_pinyin_path=non_existent_path,
-                single_table_path=non_existent_path,
-                multi_table_path=non_existent_path,
-                overlap_table_path=non_existent_path,
+                inputs=BuildInputs(
+                    template_main=non_existent_path,
+                    template_glyf=non_existent_path,
+                    alphabet_pinyin=non_existent_path,
+                    single_table=non_existent_path,
+                    multi_table=non_existent_path,
+                    overlap_table=non_existent_path,
+                ),
             )
             builder._load_templates()
 
@@ -470,12 +474,14 @@ class TestPipelineErrorHandling:
         with pytest.raises((ValueError, KeyError, RuntimeError)):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
-                template_main_path=corrupted_file,
-                template_glyf_path=corrupted_file,
-                alphabet_pinyin_path=corrupted_file,
-                single_table_path=corrupted_file,
-                multi_table_path=corrupted_file,
-                overlap_table_path=corrupted_file,
+                inputs=BuildInputs(
+                    template_main=corrupted_file,
+                    template_glyf=corrupted_file,
+                    alphabet_pinyin=corrupted_file,
+                    single_table=corrupted_file,
+                    multi_table=corrupted_file,
+                    overlap_table=corrupted_file,
+                ),
             )
             builder._load_templates()
 

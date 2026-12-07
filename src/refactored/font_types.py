@@ -1,6 +1,5 @@
 """Font-specific type definitions for the Mengshen font project."""
 
-from pathlib import Path
 from typing import TypedDict, Union
 
 # More precise font JSON structure types
@@ -141,9 +140,6 @@ GSUBTable = OTFCCGSUBTable
 
 
 # (CmapTable and PinyinMappings moved to earlier in file)
-
-# Configuration types
-FontPaths = dict[str, Path]
 
 
 # Statistics return types (flexible for various uses)
