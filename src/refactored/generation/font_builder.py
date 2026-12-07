@@ -11,6 +11,7 @@ import orjson
 
 from ..config import (
     VERSION,
+    BuildInputs,
     FontMetadata,
     FontType,
     ProjectPaths,
@@ -58,12 +59,7 @@ class FontBuilder:
     def __init__(
         self,
         font_type: FontType,
-        template_main_path: Path,
-        template_glyf_path: Path,
-        alphabet_pinyin_path: Path,
-        single_table_path: Path,
-        multi_table_path: Path,
-        overlap_table_path: Path,
+        inputs: BuildInputs,
         pinyin_manager: PinyinDataManager | None = None,
         character_manager: CharacterDataManager | None = None,
         mapping_manager: MappingDataManager | None = None,
@@ -73,16 +69,11 @@ class FontBuilder:
         font_config: FontMetadata | None = None,
         name_table: NameTable | None = None,
     ):
-        """Initialize FontBuilder with dependencies and file paths.
+        """Initialize FontBuilder with dependencies and input files.
 
         Args:
             font_type: Type of font to generate (HAN_SERIF or HANDWRITTEN)
-            template_main_path: Path to main font template JSON file
-            template_glyf_path: Path to glyf template JSON file with contour data
-            alphabet_pinyin_path: Path to pinyin alphabet glyph JSON file
-            single_table_path: Path to the single substitution table (duoyinzi_single.txt)
-            multi_table_path: Path to the multi substitution JSON (duoyinzi_multi.json)
-            overlap_table_path: Path to the overlapping phrases JSON (duoyinzi_overlap.json)
+            inputs: The templates and phrase tables the build reads
             font_config: Optional FontMetadata overriding FontConfig presets
                 (required for FontType.CUSTOM)
             name_table: Optional name table entries overriding the preset
@@ -93,13 +84,7 @@ class FontBuilder:
         self.name_table = name_table
         self.paths = paths or ProjectPaths()
 
-        # Template file paths
-        self.template_main_path = template_main_path
-        self.template_glyf_path = template_glyf_path
-        self.alphabet_pinyin_path = alphabet_pinyin_path
-        self.single_table_path = single_table_path
-        self.multi_table_path = multi_table_path
-        self.overlap_table_path = overlap_table_path
+        self.inputs = inputs
 
         # Data managers (dependency injection)
         self.pinyin_manager = pinyin_manager or PinyinDataManager()
@@ -110,7 +95,7 @@ class FontBuilder:
             self.pinyin_manager
         )
         self.mapping_manager = mapping_manager or MappingDataManager.from_template(
-            self.template_main_path
+            inputs.template_main
         )
 
         # Font processing components
@@ -193,10 +178,10 @@ class FontBuilder:
         - Main template: Font metadata, metrics, cmap table, and basic structure
         - Glyf template: Actual glyph contour data (separated due to large size)
         """
-        with open(self.template_main_path, "rb") as f:
+        with open(self.inputs.template_main, "rb") as f:
             self._font_data = orjson.loads(f.read())
 
-        with open(self.template_glyf_path, "rb") as f:
+        with open(self.inputs.template_glyf, "rb") as f:
             self._glyf_data = orjson.loads(f.read())
 
     def _initialize_managers(self) -> None:
@@ -211,7 +196,7 @@ class FontBuilder:
         self.glyph_manager.initialize(
             font_glyf_table,
             glyf_data_dict,
-            self.alphabet_pinyin_path,
+            self.inputs.alphabet_pinyin,
         )
 
     def _hanzi(self) -> Iterator[CharacterInfo]:
@@ -266,9 +251,9 @@ class FontBuilder:
 
         # Create GSUB table generator with pattern files
         gsub_generator = GSUBTableGenerator(
-            single_table_path=self.single_table_path,
-            multi_table_path=self.multi_table_path,
-            overlap_table_path=self.overlap_table_path,
+            single_table_path=self.inputs.single_table,
+            multi_table_path=self.inputs.multi_table,
+            overlap_table_path=self.inputs.overlap_table,
             character_manager=self.character_manager,
             mapping_manager=self.mapping_manager,
         )

@@ -4,8 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from ..config import FontType, ProjectPaths
-from ..font_types import FontPaths
+from ..config import BuildInputs, FontType, ProjectPaths
 from ..generation import FontBuilder
 from ..utils.logging_config import get_logger, setup_logging
 
@@ -66,8 +65,8 @@ Examples:
         }
         return type_mapping[style_str]
 
-    def _get_template_paths(self, font_type: FontType) -> FontPaths:
-        """Get template file paths for font type."""
+    def _build_inputs(self, font_type: FontType) -> BuildInputs:
+        """The files the build of this font type reads."""
         if font_type == FontType.HAN_SERIF:
             template_main_filename = "template_main_han_serif.json"
             template_glyf_filename = "template_glyf_han_serif.json"
@@ -79,14 +78,14 @@ Examples:
         else:
             raise ValueError(f"Unsupported font type: {font_type}")
 
-        return {
-            "template_main": self.paths.get_temp_json_path(template_main_filename),
-            "template_glyf": self.paths.get_temp_json_path(template_glyf_filename),
-            "alphabet_pinyin": self.paths.get_temp_json_path(alphabet_filename),
-            "single": self.paths.outputs_dir / "duoyinzi_single.txt",
-            "multi": self.paths.outputs_dir / "duoyinzi_multi.json",
-            "overlap": self.paths.outputs_dir / "duoyinzi_overlap.json",
-        }
+        return BuildInputs(
+            template_main=self.paths.get_temp_json_path(template_main_filename),
+            template_glyf=self.paths.get_temp_json_path(template_glyf_filename),
+            alphabet_pinyin=self.paths.get_temp_json_path(alphabet_filename),
+            single_table=self.paths.outputs_dir / "duoyinzi_single.txt",
+            multi_table=self.paths.outputs_dir / "duoyinzi_multi.json",
+            overlap_table=self.paths.outputs_dir / "duoyinzi_overlap.json",
+        )
 
     def _get_output_path(self, font_type: FontType, custom_output: Path | None) -> Path:
         """Get output font file path."""
@@ -101,16 +100,6 @@ Examples:
             raise ValueError(f"Unsupported font type: {font_type}")
 
         return self.paths.get_output_path(filename)
-
-    def _validate_prerequisites(self, template_paths: FontPaths) -> list[str]:
-        """Validate that all required files exist."""
-        missing_files = []
-
-        for name, path in template_paths.items():
-            if not path.exists():
-                missing_files.append(f"{name}: {path}")
-
-        return missing_files
 
     def run(self, args: list[str] | None = None) -> int:  # noqa: C901
         """Run the CLI application."""
@@ -135,8 +124,7 @@ Examples:
 
             if parsed_args.dry_run:
                 # For dry run, we still need to validate prerequisites
-                template_paths = self._get_template_paths(font_type)
-                missing_files = self._validate_prerequisites(template_paths)
+                missing_files = self._build_inputs(font_type).missing()
                 if missing_files:
                     self.logger.warning("Dry run - Missing required files:")
                     for missing_file in missing_files:
@@ -188,11 +176,11 @@ Examples:
         Returns:
             Path to generated font file
         """
-        template_paths = self._get_template_paths(font_type)
+        inputs = self._build_inputs(font_type)
         final_output_path = self._get_output_path(font_type, output_path)
 
         # Validate prerequisites
-        missing_files = self._validate_prerequisites(template_paths)
+        missing_files = inputs.missing()
         if missing_files:
             raise FileNotFoundError(f"Missing required files: {missing_files}")
 
@@ -202,12 +190,7 @@ Examples:
         # Create and run font builder
         font_builder = FontBuilder(
             font_type=font_type,
-            template_main_path=template_paths["template_main"],
-            template_glyf_path=template_paths["template_glyf"],
-            alphabet_pinyin_path=template_paths["alphabet_pinyin"],
-            single_table_path=template_paths["single"],
-            multi_table_path=template_paths["multi"],
-            overlap_table_path=template_paths["overlap"],
+            inputs=inputs,
             paths=self.paths,
         )
 

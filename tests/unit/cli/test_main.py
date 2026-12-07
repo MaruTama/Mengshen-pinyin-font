@@ -116,47 +116,45 @@ class TestFontGenerationCLI:
             cli._get_font_type("invalid")
 
     @pytest.mark.unit
-    def test_get_template_paths_han_serif(self):
+    def test_build_inputs_han_serif(self):
         """Test template paths for han serif."""
         mock_paths = Mock(spec=ProjectPaths)
         mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
         mock_paths.outputs_dir = Path("/outputs")
 
         cli = FontGenerationCLI(paths=mock_paths)
-        paths = cli._get_template_paths(FontType.HAN_SERIF)
+        paths = cli._build_inputs(FontType.HAN_SERIF)
 
-        assert paths["template_main"] == Path("/temp/template_main_han_serif.json")
-        assert paths["template_glyf"] == Path("/temp/template_glyf_han_serif.json")
-        assert paths["alphabet_pinyin"] == Path(
-            "/temp/alphabet_for_pinyin_han_serif.json"
-        )
-        assert paths["single"] == Path("/outputs/duoyinzi_single.txt")
-        assert paths["multi"] == Path("/outputs/duoyinzi_multi.json")
-        assert paths["overlap"] == Path("/outputs/duoyinzi_overlap.json")
+        assert paths.template_main == Path("/temp/template_main_han_serif.json")
+        assert paths.template_glyf == Path("/temp/template_glyf_han_serif.json")
+        assert paths.alphabet_pinyin == Path("/temp/alphabet_for_pinyin_han_serif.json")
+        assert paths.single_table == Path("/outputs/duoyinzi_single.txt")
+        assert paths.multi_table == Path("/outputs/duoyinzi_multi.json")
+        assert paths.overlap_table == Path("/outputs/duoyinzi_overlap.json")
 
     @pytest.mark.unit
-    def test_get_template_paths_handwritten(self):
+    def test_build_inputs_handwritten(self):
         """Test template paths for handwritten."""
         mock_paths = Mock(spec=ProjectPaths)
         mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
         mock_paths.outputs_dir = Path("/outputs")
 
         cli = FontGenerationCLI(paths=mock_paths)
-        paths = cli._get_template_paths(FontType.HANDWRITTEN)
+        paths = cli._build_inputs(FontType.HANDWRITTEN)
 
-        assert paths["template_main"] == Path("/temp/template_main_handwritten.json")
-        assert paths["template_glyf"] == Path("/temp/template_glyf_handwritten.json")
-        assert paths["alphabet_pinyin"] == Path(
+        assert paths.template_main == Path("/temp/template_main_handwritten.json")
+        assert paths.template_glyf == Path("/temp/template_glyf_handwritten.json")
+        assert paths.alphabet_pinyin == Path(
             "/temp/alphabet_for_pinyin_handwritten.json"
         )
 
     @pytest.mark.unit
-    def test_get_template_paths_unsupported_type(self):
+    def test_build_inputs_unsupported_type(self):
         """Test template paths with unsupported font type."""
         cli = FontGenerationCLI()
 
         with pytest.raises(ValueError, match="Unsupported font type"):
-            cli._get_template_paths("invalid_type")  # ty: ignore[invalid-argument-type]
+            cli._build_inputs("invalid_type")  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.unit
     def test_get_output_path_default(self):
@@ -193,45 +191,6 @@ class TestFontGenerationCLI:
                 "invalid_type",  # ty: ignore[invalid-argument-type]
                 None,
             )
-
-    @pytest.mark.unit
-    def test_validate_prerequisites_all_exist(self):
-        """Test prerequisite validation when all files exist."""
-        cli = FontGenerationCLI()
-
-        template_paths = {
-            "template_main": Path("/existing/file1.json"),
-            "template_glyf": Path("/existing/file2.json"),
-            "alphabet_pinyin": Path("/existing/file3.json"),
-        }
-
-        with patch("pathlib.Path.exists", return_value=True):
-            missing_files = cli._validate_prerequisites(template_paths)
-            assert missing_files == []
-
-    @pytest.mark.unit
-    def test_validate_prerequisites_some_missing(self):
-        """Test prerequisite validation when some files are missing."""
-        cli = FontGenerationCLI()
-
-        template_paths = {
-            "template_main": Path("/missing/file1.json"),
-            "template_glyf": Path("/existing/file2.json"),
-            "alphabet_pinyin": Path("/missing/file3.json"),
-        }
-
-        def mock_exists(self):
-            return str(self).startswith("/existing")
-
-        with patch("pathlib.Path.exists", mock_exists):
-            missing_files = cli._validate_prerequisites(template_paths)
-            assert len(missing_files) == 2
-            assert "template_main: /missing/file1.json" in missing_files
-            assert "alphabet_pinyin: /missing/file3.json" in missing_files
-
-
-class TestCLIRunMethod:
-    """Test CLI run method with various scenarios."""
 
     @pytest.mark.unit
     def test_run_dry_run_mode(self, capsys):
@@ -343,16 +302,16 @@ class TestCLIConfiguration:
         cli = FontGenerationCLI(paths=mock_paths)
 
         # Test han_serif mapping
-        han_serif_paths = cli._get_template_paths(FontType.HAN_SERIF)
-        assert "han_serif" in str(han_serif_paths["template_main"])
-        assert "han_serif" in str(han_serif_paths["template_glyf"])
-        assert "han_serif" in str(han_serif_paths["alphabet_pinyin"])
+        han_serif_paths = cli._build_inputs(FontType.HAN_SERIF)
+        assert "han_serif" in str(han_serif_paths.template_main)
+        assert "han_serif" in str(han_serif_paths.template_glyf)
+        assert "han_serif" in str(han_serif_paths.alphabet_pinyin)
 
         # Test handwritten mapping
-        handwritten_paths = cli._get_template_paths(FontType.HANDWRITTEN)
-        assert "handwritten" in str(handwritten_paths["template_main"])
-        assert "handwritten" in str(handwritten_paths["template_glyf"])
-        assert "handwritten" in str(handwritten_paths["alphabet_pinyin"])
+        handwritten_paths = cli._build_inputs(FontType.HANDWRITTEN)
+        assert "handwritten" in str(handwritten_paths.template_main)
+        assert "handwritten" in str(handwritten_paths.template_glyf)
+        assert "handwritten" in str(handwritten_paths.alphabet_pinyin)
 
     @pytest.mark.unit
     def test_output_path_generation(self):
@@ -462,9 +421,9 @@ class TestCLIIntegration:
         cli = FontGenerationCLI(paths=mock_paths)
 
         # Test that paths are resolved correctly
-        template_paths = cli._get_template_paths(FontType.HAN_SERIF)
+        template_paths = cli._build_inputs(FontType.HAN_SERIF)
         output_path = cli._get_output_path(FontType.HAN_SERIF, None)
 
-        assert str(template_paths["template_main"]).startswith("/project/tmp/")
+        assert str(template_paths.template_main).startswith("/project/tmp/")
         assert str(output_path).startswith("/project/outputs/")
         assert output_path.name == "Mengshen-HanSerif.ttf"

@@ -1,6 +1,7 @@
 """Configuration management module."""
 
 from . import font_name_tables
+from .build_inputs import BuildInputs
 from .font_config import (
     FontConfig,
     FontConstants,
@@ -23,6 +24,7 @@ __all__ = [
     "HANDWRITTEN",
     "HAN_SERIF",
     "VERSION",
+    "BuildInputs",
     "FontConfig",
     "FontConstants",
     "FontMetadata",
