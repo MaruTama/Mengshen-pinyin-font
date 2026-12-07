@@ -377,8 +377,7 @@ class TestFontBuilder:
         ]
         mock_character_manager.iter_multiple_pronunciation_characters.return_value = []
 
-        mock_mapping_manager = Mock(spec=MappingDataManager)
-        mock_mapping_manager.has_glyph_for_character.return_value = False  # No glyph
+        mock_mapping_manager = MappingDataManager({})  # the font has no glyph
 
         with patch(
             "refactored.generation.font_builder.MappingDataManager.from_template"
