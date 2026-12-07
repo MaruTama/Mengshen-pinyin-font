@@ -12,7 +12,6 @@ from ..config import (
     HAN_SERIF,
     HANDWRITTEN,
     VERSION,
-    FontConstants,
     FontMetadata,
     FontType,
     ProjectPaths,
@@ -31,6 +30,7 @@ from ..font_types import (  # StatsDict,
     NameTable,
     OS2Table,
 )
+from ..tables.glyf_table import build_glyf_table, check_glyph_limit
 from ..tables.gsub_table_generator import GSUBTableGenerator
 from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 from ..utils.logging_config import get_logger
@@ -254,262 +254,21 @@ class FontBuilder:
         self.logger.debug("glyph order entries: %d", len(glyph_order))
 
     def _add_glyf(self) -> None:
-        """Add pinyin-annotated glyphs.
-
-        グリフテーブルの構築は複数段階で行われます:
-        1. ベースglyf構造準備 (メインテンプレートから)
-        2. 拼音グリフ生成 (文字+発音データから)
-        3. 拼音アルファベットグリフ追加 (py_alphabet_*)
-        4. 実体グリフ追加 (輪郭データ保持)
-        5. テンプレート基本文字保持
-        6. 最終検証 (グリフ数の上限チェック)
-
-        glyf table construction process.
-        """
+        """Generate the pinyin and hanzi glyphs and lay them over the template."""
         if self._font_data is None or self._glyf_data is None:
             raise ValueError("Font data not loaded")
 
-        # Step 1: Prepare base glyf structure with template data
-        new_glyf = self._prepare_base_glyf_structure()
+        self.glyph_manager.generate_pinyin_glyphs()
+        self.glyph_manager.generate_hanzi_glyphs()
 
-        # Step 2: Generate and add pinyin glyphs
-        generated_glyphs = self._generate_pinyin_glyphs()
-
-        # Step 3: Add pinyin alphabet glyphs
-        self._add_pinyin_alphabet_glyphs(new_glyf, generated_glyphs)
-
-        # Step 4: Add substance glyphs with template contour preservation
-        self._add_substance_glyphs_with_contour_preservation(new_glyf, generated_glyphs)
-
-        # Step 5: Preserve basic character glyphs from template
-        self._preserve_template_basic_characters(new_glyf)
-
-        # Step 6: Update font data and validate
-        self._font_data["glyf"] = new_glyf
-
-        self._check_glyph_limit(len(new_glyf))
-
-        # Finalize the glyf table
-        self._finalize_glyf_table(new_glyf)
-
-    @staticmethod
-    def _check_glyph_limit(glyph_count: int) -> None:
-        """Raise when the glyf table holds more glyphs than a font can."""
-        if glyph_count > FontConstants.MAX_GLYPHS:
-            raise Exception(
-                "glyf table cannot contain more than "
-                f"{FontConstants.MAX_GLYPHS} glyphs (got {glyph_count})."
-            )
-
-    def _prepare_base_glyf_structure(self) -> dict[str, GlyphData]:
-        """
-        Prepare base glyf structure with template data.
-        """
-
-        # レガシー実装からの重要な知識（元コメントを完全保持）:
-        # > マージ先のフォントのメインjson（フォントサイズを取得するため）, ピンイン表示に使うためのglyfのjson
-        # > 管理しやすくするために、glyf table は別オブジェクトになっている
-        # メインテンプレートからベースglyfテーブルを取得（メタデータ構造用）
-        if self._font_data is None:
-            raise ValueError("Font data not loaded")
-        base_glyf_raw = self._font_data.get("glyf", {})
-        base_glyf = (
-            cast(dict[str, GlyphData], base_glyf_raw)
-            if isinstance(base_glyf_raw, dict)
-            else {}
+        glyf = build_glyf_table(
+            main_glyf=cast(dict[str, GlyphData], self._font_data.get("glyf", {})),
+            template_glyf=self._glyf_data,
+            generated=self.glyph_manager.get_all_glyphs(),
         )
-
-        # 実際の輪郭データを含むテンプレートglyf データから開始
-        # メインテンプレートのbase_glyfは空の輪郭、_glyf_dataが実際の輪郭を持つ
-        if self._glyf_data is None:
-            raise ValueError("Glyf data not loaded")
-        new_glyf = self._glyf_data.copy() if self._glyf_data else {}
-
-        # 必要に応じてbase_glyfからメタデータをマージ
-        for glyph_name, glyph_data in base_glyf.items():
-            if glyph_name not in new_glyf:
-                new_glyf[glyph_name] = glyph_data
-
-        return new_glyf
-
-    def _generate_pinyin_glyphs(self) -> dict[str, GlyphData]:
-        """Generate all pinyin-annotated glyphs."""
-        # glyph_managerを使用してすべての拼音付きグリフを生成
-        self.glyph_manager.generate_pinyin_glyphs()  # 拼音アルファベットグリフを生成
-        self.glyph_manager.generate_hanzi_glyphs()  # 漢字+拼音合成グリフを生成
-
-        # glyph_managerから生成されたすべてのグリフを取得
-        return self.glyph_manager.get_all_glyphs()
-
-    def _add_pinyin_alphabet_glyphs(
-        self, new_glyf: dict[str, GlyphData], generated_glyphs: dict[str, GlyphData]
-    ) -> None:
-        """Add pinyin alphabet glyphs to the glyf table."""
-        # 2. 拼音アルファベットグリフを追加（レガシーpy_alphabetから）
-        pinyin_alphabet_glyphs = {
-            k: v for k, v in generated_glyphs.items() if k.startswith("py_alphabet")
-        }
-        self.logger.debug(
-            " Found %d pinyin alphabet glyphs in generated_glyphs",
-            len(pinyin_alphabet_glyphs),
-        )
-        self.logger.debug(
-            " First few pinyin alphabet glyph names: %s",
-            list(pinyin_alphabet_glyphs.keys())[:5],
-        )
-        self.logger.debug(" Total generated_glyphs keys: %d", len(generated_glyphs))
-        pinyin_alphabet_count = len(
-            [k for k in generated_glyphs if k.startswith("py_alphabet")]
-        )
-        self.logger.debug(
-            " Generated pinyin alphabet glyphs: %d", pinyin_alphabet_count
-        )
-        new_glyf.update(pinyin_alphabet_glyphs)
-        self.logger.debug(
-            " new_glyf now has %d glyphs after adding pinyin alphabets", len(new_glyf)
-        )
-
-    def _add_substance_glyphs_with_contour_preservation(
-        self, new_glyf: dict[str, GlyphData], generated_glyphs: dict[str, GlyphData]
-    ) -> None:
-        """
-        Add substance glyphs with template contour preservation.
-
-        - Add substance glyphs (CRITICAL: use glyf template for contour data)
-        - This is the missing piece - we need to use _glyf_data for actual glyph contours
-        - For substance glyphs, merge with template glyf data to preserve contours
-        """
-        # 3. 実体グリフを追加（重要：輪郭データには glyf テンプレートを使用）
-        substance_glyphs = {
-            k: v for k, v in generated_glyphs.items() if not k.startswith("py_alphabet")
-        }
-
-        self.logger.debug(" Processing %d substance glyphs", len(substance_glyphs))
-
-        # 実体グリフの場合、輪郭を保持するためにテンプレート glyf データとマージ
-        for glyph_name, glyph_data in substance_glyphs.items():
-            self._process_single_substance_glyph(new_glyf, glyph_name, glyph_data)
-
-    def _process_single_substance_glyph(
-        self, new_glyf: dict[str, GlyphData], glyph_name: str, glyph_data: GlyphData
-    ) -> None:
-        """
-        Process a single substance glyph with contour preservation logic.
-        """
-        # Check if this is a base glyph that should have contour data from template
-        base_glyph_name = glyph_name.split(".")[0]  # Remove .ss## suffix
-
-        if self._glyf_data is not None and base_glyph_name in self._glyf_data:
-            template_glyph = self._glyf_data[base_glyph_name]
-
-            # Check glyph content to decide merge strategy
-            content_info = self._analyze_glyph_content(glyph_data, template_glyph)
-
-            if content_info["should_use_template_completely"]:
-                # Generated glyph is empty but template has contours - use template completely
-                new_glyf[glyph_name] = template_glyph.copy()
-                self.logger.debug(
-                    "Used template completely for empty generated glyph: %s",
-                    glyph_name,
-                )
-            elif glyph_name.endswith(".ss00"):
-                # For .ss00 glyphs (hanzi without pinyin), use template contour data
-                merged_glyph = template_glyph.copy()
-                # Update metrics from generated data while keeping contours
-                for key, value in glyph_data.items():
-                    if key not in ["contours"]:  # Preserve template contours
-                        merged_glyph[key] = value
-                new_glyf[glyph_name] = merged_glyph
-                self.logger.debug(" Preserved contours for .ss00 glyph: %s", glyph_name)
-            else:
-                # For all other glyphs (with pinyin), use generated references completely
-                # This preserves the pinyin positioning and display
-                new_glyf[glyph_name] = glyph_data
-                self.logger.debug(
-                    " Used generated data for pinyin glyph: %s", glyph_name
-                )
-        else:
-            # Use generated glyph as-is (likely a composite glyph)
-            new_glyf[glyph_name] = glyph_data
-            self.logger.debug(
-                " Used generated data for composite glyph: %s", glyph_name
-            )
-
-    def _analyze_glyph_content(
-        self, glyph_data: GlyphData, template_glyph: GlyphData
-    ) -> dict[str, bool]:
-        """
-        Analyze glyph content to determine merge strategy.
-
-        - If generated glyph has no useful content (no references/contours), use template
-        """
-        references_raw = glyph_data.get("references", [])
-        has_references = (
-            "references" in glyph_data
-            and isinstance(references_raw, list)
-            and len(references_raw) > 0
-        )
-        contours_raw = glyph_data.get("contours", [])
-        has_contours = (
-            "contours" in glyph_data
-            and isinstance(contours_raw, list)
-            and len(contours_raw) > 0
-        )
-        template_contours_raw = template_glyph.get("contours", [])
-        template_has_contours = (
-            "contours" in template_glyph
-            and isinstance(template_contours_raw, list)
-            and len(template_contours_raw) > 0
-        )
-
-        return {
-            "should_use_template_completely": not has_references
-            and not has_contours
-            and template_has_contours,
-            "has_references": has_references,
-            "has_contours": has_contours,
-            "template_has_contours": template_has_contours,
-        }
-
-    def _preserve_template_basic_characters(
-        self, new_glyf: dict[str, GlyphData]
-    ) -> None:
-        """
-        Preserve basic character glyphs from template.
-
-        - Ensure all template glyphs are included, especially basic characters
-        - This preserves hiragana, katakana, alphabet characters that are not processed by character manager
-        - Use template data completely - this preserves contours for basic characters
-        """
-        template_glyphs_added = 0
-        if self._glyf_data is not None:
-            for glyph_name, glyph_data in self._glyf_data.items():
-                if glyph_name not in new_glyf:
-                    # Use template data completely - this preserves contours for basic characters
-                    if isinstance(glyph_data, dict) and hasattr(glyph_data, "copy"):
-                        new_glyf[glyph_name] = glyph_data.copy()
-                    else:
-                        new_glyf[glyph_name] = glyph_data
-                    template_glyphs_added += 1
-
-        self.logger.debug(
-            " Added %d template glyphs to preserve basic characters",
-            template_glyphs_added,
-        )
-
-    def _finalize_glyf_table(self, new_glyf: dict[str, GlyphData]) -> None:
-        """
-        Finalize the glyf table.
-
-        - Log the final glyph count for debugging
-
-        Args:
-            new_glyf: The completed glyf table dictionary
-
-        Note:
-            Font data update and validation are now handled in _add_glyf method.
-        """
-        self.logger.debug("glyf num : %d", len(new_glyf))
+        self._font_data["glyf"] = glyf
+        check_glyph_limit(len(glyf))
+        self.logger.debug("glyf num : %d", len(glyf))
 
     def _add_gsub(self) -> None:
         """Add GSUB table for calt(contextual substitution) to support duoyinzi."""

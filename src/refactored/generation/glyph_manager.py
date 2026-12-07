@@ -739,7 +739,7 @@ class GlyphManager:
         self.logger.debug("Generated glyphs: %d", len(self._all_glyphs))
         self.logger.debug("Total glyphs: %d", total_glyphs)
 
-        # Note: Glyph count validation is performed in FontBuilder._add_glyf() after final assembly
+        # Note: Glyph count validation is performed in check_glyph_limit after the glyf table is built
 
     def get_all_glyphs(self) -> FontGlyphDict:
         """Get all generated glyphs."""
