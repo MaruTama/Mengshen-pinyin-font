@@ -1,5 +1,4 @@
 exclude_dirs:
-  - src/legacy
   - tests
   - tools
 skips:

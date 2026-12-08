@@ -10,7 +10,7 @@ authors = [{ name = "MaruTama", email = "noreply@github.com" }]
 license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = ["requests", "pypinyin", "beautifulsoup4", "orjson"]
+dependencies = ["pypinyin", "orjson"]
 
 [project.urls]
 Homepage = "https://github.com/MaruTama/Mengshen-pinyin-font"
@@ -65,8 +65,8 @@ required-version = ">=0.11.14"
 # ty type-checks the Python of this repository (scripts/check-types.sh). The
 # version is pinned because a new ty release can report new diagnostics.
 # tools/yomilint has its own ty.toml and is checked with
-# `scripts/check-types.sh --project tools/yomilint`. src/legacy is frozen and
-# res/pinyin-data is a submodule, so neither is listed.
+# `scripts/check-types.sh --project tools/yomilint`. res/pinyin-data is a
+# submodule, so it is not listed.
 [tool.ty.src]
 include = [
     "src/refactored",
@@ -76,11 +76,7 @@ include = [
     "webapp/backend",
     "res/phonics",
 ]
-exclude = [
-    "tools/yomilint",
-    # An old web scraper that only src/legacy uses; never formatted or checked.
-    "res/phonics/duo_yin_zi/scripts/pinyin_getter.py",
-]
+exclude = ["tools/yomilint"]
 
 [tool.ty.environment]
 python-version = "3.14"
@@ -98,20 +94,16 @@ missing-override-decorator = "error"
 
 # Ruff lints and formats the Python of this repository (scripts/check-lint.sh).
 # The version is pinned in the dev extra because a new release can report new
-# findings or format differently. src/legacy is frozen and res/pinyin-data is
-# a submodule. The file listed by name was never formatted; ty skips it
-# as well.
+# findings or format differently. res/pinyin-data is a submodule.
 [tool.ruff]
 line-length = 88
 target-version = "py314"
 # Also when a hook passes a file by name
 force-exclude = true
 extend-exclude = [
-    "src/legacy",
     "res/pinyin-data",
     "outputs",
     "tmp",
-    "res/phonics/duo_yin_zi/scripts/pinyin_getter.py",
 ]
 
 [tool.ruff.lint]
