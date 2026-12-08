@@ -14,6 +14,9 @@ on:
       - 'docs/**'
       - 'pyproject.toml'
       - 'uv.lock'
+      # The tool versions (.mise.toml, .python-version)
+      - '.mise.toml'
+      - '.python-version'
       - '.github/workflows/**'
       - '.github/dependabot.yml'
       - 'scripts/check-workflows.sh'
@@ -45,16 +48,16 @@ jobs:
         with:
           persist-credentials: false
 
-      # Installs the pinned hk (checksum and build provenance verified) and
-      # prints what a commit would run. The plan runs no step, so the job
-      # needs none of the linters.
-      - name: Install hk and print the pre-commit plan
-        uses: jdx/hk-action@010c88ef0d95f8abe028a35e999333363df0ac00 # v0.1.0
+      - name: Install hk (version in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2.15.0
-          command: run pre-commit
-          files: all
-          args: --plan
+          version: 2026.12.5
+          install_args: hk
+
+      # What a commit would run. The plan runs no step, so the job needs
+      # none of the linters.
+      - name: Print the pre-commit plan
+        run: hk run pre-commit --all --plan
 
       # hk stops on a key it does not know, so a mistyped setting fails here.
       - name: Validate hk.pkl
@@ -70,19 +73,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python 3.14
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Install Python and uv (versions in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          python-version: '3.14'
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          activate-environment: true
+          version: 2026.12.5
+          install_args: python uv
 
       - name: Install actionlint, zizmor and shellcheck
         # The versions uv.lock pins
-        run: uv sync --locked --no-install-project --extra dev
+        run: |
+          uv sync --locked --no-install-project --extra dev
+          # Later steps run the tools of .venv, as `uv run` would
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Lint the workflows (actionlint, zizmor)
         run: scripts/check-workflows.sh
@@ -101,20 +103,19 @@ jobs:
           persist-credentials: false
           submodules: recursive
         
-      - name: Set up Python 3.14
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Install Python and uv (versions in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          python-version: '3.14'
-          
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          activate-environment: true
+          version: 2026.12.5
+          install_args: python uv
 
       - name: Install dependencies
         # The versions uv.lock pins. The webapp extra gives ty the types the
         # backend imports.
-        run: uv sync --locked --all-extras
+        run: |
+          uv sync --locked --all-extras
+          # Later steps run the tools of .venv, as `uv run` would
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           
       - name: Lint and format check with Ruff
         run: scripts/check-lint.sh
@@ -136,14 +137,11 @@ jobs:
           persist-credentials: false
           submodules: recursive
         
-      - name: Set up Node.js for cspell
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install Node.js and cspell (versions in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version: '24'
-          
-      - name: Install cspell
-        # No package.json here: the version is pinned on this line instead
-        run: npm install -g cspell@9.2.0 # zizmor: ignore[adhoc-packages]
+          version: 2026.12.5
+          install_args: node npm:cspell
         
       - name: Run spell check
         run: |
@@ -160,14 +158,11 @@ jobs:
           persist-credentials: false
           submodules: recursive
         
-      - name: Set up Node.js for markdownlint
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install Node.js and markdownlint-cli (versions in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version: '24'
-          
-      - name: Install markdownlint-cli
-        # No package.json here: the version is pinned on this line instead
-        run: npm install -g markdownlint-cli@0.49.1 # zizmor: ignore[adhoc-packages]
+          version: 2026.12.5
+          install_args: node npm:markdownlint-cli
         
       - name: Lint Markdown files
         run: |

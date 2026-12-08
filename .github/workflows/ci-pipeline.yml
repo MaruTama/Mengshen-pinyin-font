@@ -8,6 +8,9 @@ on:
       - 'tests/**'
       - 'pyproject.toml'
       - 'uv.lock'
+      # The tool versions (.mise.toml, .python-version)
+      - '.mise.toml'
+      - '.python-version'
       - 'pytest.ini'
       - 'hk.pkl'
       # Everything release.yml builds the fonts from (keep the two lists equal)
@@ -44,19 +47,18 @@ jobs:
           persist-credentials: false
           submodules: recursive
         
-      - name: Set up Python 3.14
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Install Python and uv (versions in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          python-version: '3.14'
-          
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          activate-environment: true
+          version: 2026.12.5
+          install_args: python uv
 
       - name: Install dependencies
         # The versions uv.lock pins. The webapp extra is for tests/webapp_api.
-        run: uv sync --locked --all-extras
+        run: |
+          uv sync --locked --all-extras
+          # Later steps run the tools of .venv, as `uv run` would
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           
       - name: Run unit tests with coverage
         run: |
@@ -96,19 +98,18 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Set up Python 3.14
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Install Python and uv (versions in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          python-version: '3.14'
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          activate-environment: true
+          version: 2026.12.5
+          install_args: python uv
 
       - name: Install the build and built-font check dependencies
         # The versions uv.lock pins. font-check is for the check below.
-        run: uv sync --locked --extra font-check
+        run: |
+          uv sync --locked --extra font-check
+          # Later steps run the tools of .venv, as `uv run` would
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Build ${{ matrix.font-style }} font
         # The script release.yml builds the fonts with. It downloads the
@@ -149,18 +150,17 @@ jobs:
           persist-credentials: false
           submodules: recursive
         
-      - name: Set up Python 3.14
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Install Python and uv (versions in .mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          python-version: '3.14'
-          
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          activate-environment: true
+          version: 2026.12.5
+          install_args: python uv
 
       - name: Install dependencies
-        run: uv sync --locked --all-extras
+        run: |
+          uv sync --locked --all-extras
+          # Later steps run the tools of .venv, as `uv run` would
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           
       - name: Run performance benchmarks
         run: |

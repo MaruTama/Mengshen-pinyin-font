@@ -1,5 +1,6 @@
-# The tools of this project, at the versions CI uses. `mise install` installs
-# them; `mise run setup` then installs the Python packages and the git hooks.
+# The tools of this project. `mise install` installs them; `mise run setup`
+# then installs the Python packages and the git hooks. CI installs them from
+# this file too (jdx/mise-action), so a version changed here changes there.
 #
 # - Python: the version is in .python-version, which uv reads too.
 # - Python packages (ruff, ty, pytest, actionlint, shellcheck, zizmor, ...):
