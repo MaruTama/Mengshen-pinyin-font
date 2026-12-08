@@ -84,3 +84,20 @@ def test_a_failing_otfccdump_stops_the_template_step(temp_dir):
         TemplateJsonMaker(shell).make_template("font.ttf", "han_serif")
 
     assert [command[0] for command in shell.commands] == ["otfccdump"]
+
+
+def test_only_the_glyf_template_is_written_compact(temp_dir):
+    """Pretty-printing the glyf table took most of the template step.
+
+    The main template stays pretty: it is tracked, and read in diffs.
+    """
+    shell = RecordingShell()
+    maker = TemplateJsonMaker(shell)
+
+    maker.make_new_glyf_table_json("han_serif")
+    maker.delete_glyf_table_on_main_json("han_serif")
+
+    assert ["--compact-output" in command for command in shell.commands] == [
+        True,
+        False,
+    ]
