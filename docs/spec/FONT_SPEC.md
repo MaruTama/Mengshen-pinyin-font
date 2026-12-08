@@ -40,7 +40,7 @@ The values are set per style in `FontConfig` in [src/refactored/config/font_conf
 | `hanzi_canvas.width` | 1000 | 1000 | Expected width of the Chinese character canvas |
 | `hanzi_canvas.height` | 1000 | 1000 | Expected height of the Chinese character canvas |
 
-The values are in units of the 1000 × 1000 expected canvas. The builder scales them by the advance width and height of the base font's 一 divided by 1000 (`generate_pronunciation_glyphs` in [src/refactored/generation/glyph_manager.py](../../src/refactored/generation/glyph_manager.py)).
+The values are in units of the 1000 × 1000 expected canvas. The builder scales them by the advance width and height of the base font's 一 divided by 1000 (`generate_pronunciation_glyphs` in [src/refactored/generation/pinyin_glyphs.py](../../src/refactored/generation/pinyin_glyphs.py)).
 
 ### Componentization of the glyfs
 
