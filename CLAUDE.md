@@ -60,6 +60,9 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 リポジトリのルートで実行する。
 
 ```bash
+# 準備（新しい clone。道具は .mise.toml、Python のパッケージは uv.lock）
+mise install && mise run setup
+
 # 再生成（この順。pattern は outputs/merged-mapping-table.txt を、dictionary は outputs/duoyinzi_* を読む）
 (cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py)
 python res/phonics/duo_yin_zi/scripts/make_pattern_table.py
@@ -69,7 +72,7 @@ python res/phonics/duo_yin_zi/scripts/format_phrases.py   # phrases.txt を整�
 # フォントのビルド。CI とリリースはこのスクリプトで作る（表の再生成、template、両書体）
 scripts/build-fonts.sh                 # 1 書体なら han_serif か handwritten を付ける
 
-# 手で 1 段ずつ（template は新しい clone と、元フォントか otfcc-rs を替えたあとに作り直す）
+# 手で 1 段ずつ（make_template_jsons は、同じ元フォントと otfcc-rs のダンプが残っていれば何もしない）
 export PATH="$(scripts/otfcc-rs.sh):$PATH"
 PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style han_serif
 PYTHONPATH=src python -m mengshen.scripts.retrieve_latin_alphabet --style han_serif
@@ -83,6 +86,7 @@ python -m pytest tests/unit -q
 
 ## 外部依存
 
-- Python 3.14 以上。`uv sync --all-extras`（`uv.lock` の版を `.venv` に入れる。CI と同じ版）
+- mise 2026.12.4 以上。`mise install` が `.mise.toml` の道具（Python、uv、hk、Node.js、cspell、markdownlint-cli）を CI と同じ版で入れ、`mise run setup` が `uv sync --all-extras` と `hk install` を実行する
+- Python のパッケージは `uv.lock` が版を決める（`.venv`。CI と同じ版）
 - otfcc-rs（`scripts/otfcc-rs.sh` が固定したリリースを取得し、SHA-256 を照合する。Linux x64 と macOS arm64。caryll otfcc 0.10.4 は GSUB を壊す。詳細は `docs/dev/BUILD.md` の「otfcc (otfcc-rs)」）
-- hk、cspell、markdownlint-cli（`hk install` でフックを入れる。設定は `hk.pkl`）
+- フックの設定は `hk.pkl`

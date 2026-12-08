@@ -6,19 +6,22 @@ Run every command from the repository root unless a step says otherwise.
 
 ## Environment Requirements
 
-### Python Environment
+### Tools (mise)
 
-The Python version is managed by [uv](https://docs.astral.sh/uv/), following `.python-version` (and `pyproject.toml`'s `requires-python`).
-
-```bash
-uv python install
-```
-
-The Node.js version is managed by [mise](https://mise.jdx.dev/) (`.mise.toml`).
+[mise](https://mise.jdx.dev/) 2026.12.4 or later installs the tools at the versions CI uses, as `.mise.toml` lists them: Python (the version in `.python-version`), uv, hk, Node.js, cspell and markdownlint-cli.
 
 ```bash
 mise install
 ```
+
+Older mise releases fail to verify the GitHub attestation of the uv release, and `min_version` in `.mise.toml` stops them. Update mise first (`brew upgrade mise` or `mise self-update`).
+
+Two things stay outside mise:
+
+- Python packages, including Ruff, ty, pytest, actionlint, shellcheck and zizmor: `uv.lock` (Setup step 2).
+- otfcc-rs: `scripts/otfcc-rs.sh` (below).
+
+mise points uv at the Python it installed (`UV_PYTHON`) and activates `.venv` in this directory once it exists.
 
 ### External Tool Installation
 
@@ -60,21 +63,17 @@ git submodule update --init res/pinyin-data
 
 pinyin-data has submodules of its own (`tools/phrase-pinyin-data`, `tools/python-pinyin`). Neither the build nor the tests read them, so `--recursive` is not needed. CI checks out with `submodules: recursive`, which fetches them as well.
 
-### 2. Python dependencies
+### 2. Python dependencies and git hooks
 
 ```bash
-uv sync --all-extras
+mise run setup    # uv sync --all-extras, then hk install
 ```
 
-This creates `.venv` with the versions `uv.lock` pins, the same ones CI installs (`uv sync --locked`). The extras are `dev` (test, lint and type-check tools), `webapp` (Font Studio) and `font-check` (what `scripts/check-built-fonts.sh` and `tools/yomilint` need). After changing a dependency in `pyproject.toml`, run `uv lock` and commit `uv.lock`; CI fails when the two disagree. release-please bumps the project's own version in `uv.lock` together with `pyproject.toml`.
+`uv sync --all-extras` creates `.venv` with the versions `uv.lock` pins, the same ones CI installs (`uv sync --locked`). The extras are `dev` (test, lint and type-check tools), `webapp` (Font Studio) and `font-check` (what `scripts/check-built-fonts.sh` and `tools/yomilint` need). After changing a dependency in `pyproject.toml`, run `uv lock` and commit `uv.lock`; CI fails when the two disagree. release-please bumps the project's own version in `uv.lock` together with `pyproject.toml`.
 
 ### 3. Git hooks (hk)
 
-```bash
-brew install hk                           # macOS; or `mise use -g hk`
-npm install -g markdownlint-cli cspell    # used by the pre-commit hooks
-hk install
-```
+`hk install` (run by `mise run setup`) installs the hooks. They use hk, cspell and markdownlint-cli from mise, and the Python tools from `.venv`.
 
 A clone that used Lefthook before: run `lefthook uninstall` first. It removes Lefthook's scripts from `.git/hooks/`. Left in place they run on every commit, find no `lefthook.yml`, say so and check nothing.
 
