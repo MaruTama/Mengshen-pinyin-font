@@ -43,6 +43,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | Font Studio のバックエンドは `tests/webapp_api` が通る | `.github/workflows/ci-pipeline.yml` の test ジョブ（必須チェック「Run Tests」）が `tests/webapp_api/` を実行する |
 | 固定した依存（`uv.lock`、アクションの SHA）は Dependabot の PR で更新する | `.github/dependabot.yml`（`uv` と `github-actions`、週 1 回、公開から 7 日たった版だけ）。PR は他と同じ必須チェックを通る |
 | 依存を変えたら `uv lock` を実行し、`uv.lock` をコミットする | 各ワークフローの `uv sync --locked`（`pyproject.toml` と `uv.lock` が食い違うと失敗する）。プロジェクト自身の版は release-please が `release-please-config.json` の `extra-files` で `uv.lock` にも書く |
+| 統合テスト（`tests/integration/test_complete_pipeline.py`。実物の otfccdump を使う）が通る | `.github/workflows/ci-pipeline.yml` の Build Font ジョブが、ビルドと検査のあとに実行する。hk の pre-push には入っていない |
 | カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/mengshen --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
 | リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
 | ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
