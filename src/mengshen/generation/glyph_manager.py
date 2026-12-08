@@ -1,9 +1,11 @@
 """Runs the glyph generators and collects what they make."""
 
+from collections.abc import Mapping
 from pathlib import Path
 
-from ..config import FontConstants, FontMetadata, FontType
+from ..config import FontMetadata, FontType
 from ..data import CharacterDataManager, MappingDataManager
+from ..font_types import GlyphData
 from ..utils.logging_config import get_logger
 from .hanzi_glyphs import HanziGlyphGenerator
 from .pinyin_glyphs import (
@@ -38,21 +40,18 @@ class GlyphManager:
 
         self._all_glyphs: FontGlyphDict = {}
         self._pronunciation_glyphs: PinyinGlyphDict = {}
-        self._font_data: FontGlyphDict | None = None
-        self._glyf_data: FontGlyphDict | None = None
+        self._glyf_data: Mapping[str, GlyphData] | None = None
 
     def initialize(
         self,
-        font_data: FontGlyphDict,
-        glyf_data: FontGlyphDict,
+        glyf_data: Mapping[str, GlyphData],
         alphabet_pinyin_path: Path,
     ) -> None:
-        """Initialize with font data and templates."""
+        """Take the glyphs of the template font and the pinyin letters."""
         self.pinyin_generator.load_alphabet_glyphs(alphabet_pinyin_path)
 
         self._pronunciation_glyphs = {}
 
-        self._font_data = font_data
         self._glyf_data = glyf_data
 
     def generate_pinyin_glyphs(self) -> None:
@@ -125,8 +124,6 @@ class GlyphManager:
         """Generate all hanzi glyphs with pinyin."""
         if self._glyf_data is None:
             raise ValueError("Glyf data not loaded")
-        if self._font_data is None:
-            raise ValueError("Font data not loaded")
 
         self.hanzi_generator.set_pronunciation_glyphs_for_hanzi(
             self._pronunciation_glyphs
@@ -144,16 +141,8 @@ class GlyphManager:
         self._all_glyphs.update(single_glyphs)
         self._all_glyphs.update(multiple_glyphs)
 
-        font_glyf_table = self._font_data.get(FontConstants.GLYF_TABLE, {})
-        font_glyf_table_dict = (
-            font_glyf_table if isinstance(font_glyf_table, dict) else {}
-        )
-        total_glyphs = len(font_glyf_table_dict) + len(self._all_glyphs)
-        self.logger.debug("Base glyphs: %d", len(font_glyf_table_dict))
+        self.logger.debug("Base glyphs: %d", len(self._glyf_data))
         self.logger.debug("Generated glyphs: %d", len(self._all_glyphs))
-        self.logger.debug("Total glyphs: %d", total_glyphs)
-
-        # Note: Glyph count validation is performed in check_glyph_limit after the glyf table is built
 
     def get_all_glyphs(self) -> FontGlyphDict:
         """Get all generated glyphs."""

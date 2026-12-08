@@ -16,9 +16,9 @@ from mengshen.config.font_config import (
     HanziCanvas,
     PinyinCanvas,
 )
-from mengshen.config.paths import ProjectPaths
 from mengshen.data import PinyinDataManager
 from mengshen.generation.font_builder import FontBuilder
+from mengshen.generation.template_dir import TemplateDir
 from mengshen.scripts.make_template_jsons import TemplateJsonMaker
 from mengshen.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
 
@@ -29,6 +29,15 @@ ProgressCallback = Callable[[str, float], None]
 
 # Font-only alphabet extraction (before custom letters are merged in)
 FONT_ALPHABET_FILENAME = "alphabet_for_pinyin_font.json"
+
+# The dumped base font of a project, under its json directory
+TEMPLATE_DIRNAME = "template"
+# What prepare and build wrote before the template became a directory
+FORMER_TEMPLATE_FILENAMES = (
+    "template_main.json",
+    "template_glyf.json",
+    "template_output.json",
+)
 
 BUILTIN_FONTS = {
     "han_serif": {
@@ -94,51 +103,33 @@ def project_json_dir(project: Project) -> Path:
 
 
 def _legacy_template_paths(project: Project) -> dict[str, Path]:
-    """Pre-consolidation locations in the shared tmp/json/ directory."""
+    """The per-style files in the shared tmp/json/ directory."""
     style = style_for(project)
     json_dir = settings.JSON_TEMP_DIR
     return {
         "template_main": json_dir / f"template_main_{style}.json",
-        "template_glyf": json_dir / f"template_glyf_{style}.json",
         "alphabet_pinyin": json_dir / f"alphabet_for_pinyin_{style}.json",
     }
 
 
 def template_paths_for(project: Project) -> dict[str, Path]:
-    """Per-project template locations, falling back to legacy files."""
+    """Where the project's templates are.
+
+    `template` is the dumped base font (a TemplateDir), which only prepare
+    makes. `template_main` holds its cmap and `alphabet_pinyin` the pinyin
+    letters; until the project has its own, they are the shared per-style files.
+    """
     json_dir = project_json_dir(project)
+    template = json_dir / TEMPLATE_DIRNAME
     paths = {
-        "template_main": json_dir / "template_main.json",
-        "template_glyf": json_dir / "template_glyf.json",
+        "template_main": TemplateDir(template).font_template,
         "alphabet_pinyin": json_dir / "alphabet_for_pinyin.json",
     }
     legacy = _legacy_template_paths(project)
-    return {
+    return {"template": template} | {
         name: path if path.exists() or not legacy[name].exists() else legacy[name]
         for name, path in paths.items()
     }
-
-
-class ProjectScopedPaths(ProjectPaths):
-    """ProjectPaths whose temp JSONs live inside the project directory.
-
-    Keeps FontBuilder's intermediate template_output.json (hundreds of
-    MB) per project instead of a shared tmp/json file.
-    """
-
-    def __init__(self, project: Project):
-        super().__init__()
-        self._project_json_dir = project_json_dir(project)
-
-    @property
-    @override
-    def json_temp_dir(self) -> Path:
-        return self._project_json_dir
-
-    @override
-    def get_temp_json_path(self, filename: str) -> Path:
-        self._project_json_dir.mkdir(parents=True, exist_ok=True)
-        return self._project_json_dir / filename
 
 
 def output_path_for(project: Project) -> Path:
@@ -206,25 +197,26 @@ def run_prepare(project: Project, on_progress: ProgressCallback) -> dict[str, st
     on_progress("alphabet", 0.05)
     LatinAlphabetRetriever().retrieve_alphabet(project.pinyin_font.path, style)
 
-    # otfccdump of the base font dominates prepare time
-    on_progress("otfccdump", 0.25)
-    TemplateJsonMaker().make_template(project.base_font.path, style)
-
-    # The generator scripts write into the shared tmp/json/; consolidate
-    # everything under tmp/projects/<id>/json/ so a project is
+    # Everything goes under tmp/projects/<id>/json/ so a project is
     # self-contained (deleting it removes all its intermediates)
-    on_progress("consolidate", 0.95)
     json_dir = project_json_dir(project)
     json_dir.mkdir(parents=True, exist_ok=True)
-    legacy = _legacy_template_paths(project)
     targets = {
-        "template_main": json_dir / "template_main.json",
-        "template_glyf": json_dir / "template_glyf.json",
+        "template": json_dir / TEMPLATE_DIRNAME,
         "alphabet_pinyin": json_dir / "alphabet_for_pinyin.json",
     }
-    for name, source in legacy.items():
-        if source.exists():
-            shutil.move(str(source), str(targets[name]))
+
+    # otfccdump of the base font dominates prepare time
+    on_progress("otfccdump", 0.25)
+    TemplateJsonMaker().make_template(project.base_font.path, targets["template"])
+
+    # The alphabet script wrote into the shared tmp/json/
+    on_progress("consolidate", 0.95)
+    alphabet = _legacy_template_paths(project)["alphabet_pinyin"]
+    if alphabet.exists():
+        shutil.move(str(alphabet), str(targets["alphabet_pinyin"]))
+    for name in FORMER_TEMPLATE_FILENAMES:
+        (json_dir / name).unlink(missing_ok=True)
 
     # Fresh extraction: snapshot it as the font-only alphabet, then add
     # the project's custom (composed) letters
@@ -248,7 +240,11 @@ def run_build(
     write_merged_alphabet(project)
     templates = template_paths_for(project)
 
-    missing = [str(p) for p in templates.values() if not p.exists()]
+    needed = (
+        TemplateDir(templates["template"]).font_template,
+        templates["alphabet_pinyin"],
+    )
+    missing = [str(p) for p in needed if not p.exists()]
     if missing:
         raise FileNotFoundError(
             f"Templates not prepared (run prepare first): {missing}"
@@ -264,19 +260,16 @@ def run_build(
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     outputs_dir = settings.PATHS.outputs_dir
-    builder_paths = ProjectScopedPaths(project)
     builder = FontBuilder(
         font_type=font_type,
         inputs=BuildInputs(
-            template_main=templates["template_main"],
-            template_glyf=templates["template_glyf"],
+            template=templates["template"],
             alphabet_pinyin=templates["alphabet_pinyin"],
             single_table=outputs_dir / "duoyinzi_single.txt",
             multi_table=outputs_dir / "duoyinzi_multi.json",
             overlap_table=outputs_dir / "duoyinzi_overlap.json",
         ),
         pinyin_manager=pinyin_manager,
-        paths=builder_paths,
         font_config=font_config,
         name_table=name_table,
     )

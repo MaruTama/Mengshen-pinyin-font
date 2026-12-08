@@ -1,4 +1,4 @@
-"""The glyf table of the built font: template glyphs plus the generated ones."""
+"""The glyphs a build adds to the glyf table of the template font."""
 
 from collections.abc import Mapping
 
@@ -18,34 +18,27 @@ def check_glyph_limit(glyph_count: int) -> None:
         )
 
 
-def build_glyf_table(
-    main_glyf: Mapping[str, GlyphData],
-    template_glyf: Mapping[str, GlyphData],
-    generated: Mapping[str, GlyphData],
+def over_template(
+    template_glyf: Mapping[str, GlyphData], generated: Mapping[str, GlyphData]
 ) -> dict[str, GlyphData]:
-    """Lay the generated glyphs over the glyphs of the template font.
+    """Each generated glyph as the font stores it.
 
-    `template_glyf` holds the outlines. `main_glyf` is the glyf table of the
-    main template, whose outlines were emptied to keep that file small; it
-    only supplies a glyph the outline file lacks.
+    A pinyin letter is stored as generated. Any other glyph is laid over the
+    template glyph it derives from.
     """
-    glyf = dict(template_glyf)
-    for name, glyph in main_glyf.items():
-        glyf.setdefault(name, glyph)
-
-    letters = {n: g for n, g in generated.items() if _is_pinyin_letter(n)}
-    glyf.update(letters)
-    for name, glyph in generated.items():
-        if name not in letters:
-            glyf[name] = _over_template(name, glyph, template_glyf)
-    return glyf
+    return {
+        name: glyph
+        if _is_pinyin_letter(name)
+        else _glyph_over_template(name, glyph, template_glyf)
+        for name, glyph in generated.items()
+    }
 
 
 def _is_pinyin_letter(glyph_name: str) -> bool:
     return glyph_name.startswith(PINYIN_LETTER_PREFIX)
 
 
-def _over_template(
+def _glyph_over_template(
     name: str, generated: GlyphData, template_glyf: Mapping[str, GlyphData]
 ) -> GlyphData:
     """The glyph to store under `name`, given the template glyph it derives from."""

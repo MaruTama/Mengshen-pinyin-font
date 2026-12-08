@@ -177,7 +177,39 @@ def stale_lines(tree: Path) -> list[str]:
 def prepare_templates(
     tree: Path, py: str, env: dict, styles, cache: Path, temp_tree: bool
 ) -> None:
-    """Fresh worktrees lack the untracked tmp/json/template_glyf_*.json.
+    """Dump each style's base font where the build in `tree` reads it.
+
+    A temporary worktree links tmp/json/template_<style> to the template cache:
+    the build then writes only the glyphs that differ from the last build
+    there. make_template_jsons keeps a dump of the same font by the same
+    otfcc-rs, and dumps again otherwise.
+    """
+    if not (tree / "src" / "mengshen" / "generation" / "template_dir.py").exists():
+        prepare_split_templates(tree, py, env, styles, cache, temp_tree)
+        return
+    for st in styles:
+        dst = tree / "tmp" / "json" / f"template_{st}"
+        if temp_tree:
+            cache.mkdir(parents=True, exist_ok=True)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.is_symlink():
+                dst.unlink()
+            os.symlink((cache / dst.name).resolve(), dst)
+        rc = run(
+            [py, "-m", "mengshen.scripts.make_template_jsons", "--style", st],
+            cwd=tree,
+            env=env,
+        )
+        if rc:
+            sys.exit(f"make_template_jsons --style {st} failed")
+
+
+def prepare_split_templates(
+    tree: Path, py: str, env: dict, styles, cache: Path, temp_tree: bool
+) -> None:
+    """For a tree from before the template became a directory (TemplateDir).
+
+    Fresh worktrees lack the untracked tmp/json/template_glyf_*.json.
 
     Link a valid copy from the template cache; a stub (< 1 MB) does not count.
     A link left by an earlier run that points outside this cache is dropped: it
@@ -438,7 +470,7 @@ def main(argv=None):
         )
         p.add_argument(
             "--template-cache",
-            help="dir to keep generated template_glyf_*.json (default: <out>/../templates)",
+            help="dir to keep the dumped base fonts (default: <out>/../templates)",
         )
 
     def compare_opts(p):

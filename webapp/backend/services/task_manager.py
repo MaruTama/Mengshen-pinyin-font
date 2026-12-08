@@ -16,9 +16,9 @@ def _now() -> str:
 class TaskManager:
     """Serializes heavy pipeline jobs on a single worker thread.
 
-    otfccdump/otfccbuild jobs are memory- and CPU-heavy, and
-    TemplateJsonMaker uses a shared temp file in tmp/json, so concurrent
-    runs must not overlap.
+    otfccdump/otfccbuild jobs are memory- and CPU-heavy, the alphabet
+    script writes to a shared file in tmp/json, and a build writes into
+    the project's template directory, so concurrent runs must not overlap.
     """
 
     def __init__(self, store: ProjectStore):

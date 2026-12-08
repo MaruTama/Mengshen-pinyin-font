@@ -125,8 +125,7 @@ class TestFontGenerationCLI:
         cli = FontGenerationCLI(paths=mock_paths)
         paths = cli._build_inputs(FontType.HAN_SERIF)
 
-        assert paths.template_main == Path("/temp/template_main_han_serif.json")
-        assert paths.template_glyf == Path("/temp/template_glyf_han_serif.json")
+        assert paths.template == Path("/temp/template_han_serif")
         assert paths.alphabet_pinyin == Path("/temp/alphabet_for_pinyin_han_serif.json")
         assert paths.single_table == Path("/outputs/duoyinzi_single.txt")
         assert paths.multi_table == Path("/outputs/duoyinzi_multi.json")
@@ -142,8 +141,7 @@ class TestFontGenerationCLI:
         cli = FontGenerationCLI(paths=mock_paths)
         paths = cli._build_inputs(FontType.HANDWRITTEN)
 
-        assert paths.template_main == Path("/temp/template_main_handwritten.json")
-        assert paths.template_glyf == Path("/temp/template_glyf_handwritten.json")
+        assert paths.template == Path("/temp/template_handwritten")
         assert paths.alphabet_pinyin == Path(
             "/temp/alphabet_for_pinyin_handwritten.json"
         )
@@ -303,14 +301,12 @@ class TestCLIConfiguration:
 
         # Test han_serif mapping
         han_serif_paths = cli._build_inputs(FontType.HAN_SERIF)
-        assert "han_serif" in str(han_serif_paths.template_main)
-        assert "han_serif" in str(han_serif_paths.template_glyf)
+        assert "han_serif" in str(han_serif_paths.template)
         assert "han_serif" in str(han_serif_paths.alphabet_pinyin)
 
         # Test handwritten mapping
         handwritten_paths = cli._build_inputs(FontType.HANDWRITTEN)
-        assert "handwritten" in str(handwritten_paths.template_main)
-        assert "handwritten" in str(handwritten_paths.template_glyf)
+        assert "handwritten" in str(handwritten_paths.template)
         assert "handwritten" in str(handwritten_paths.alphabet_pinyin)
 
     @pytest.mark.unit
@@ -424,6 +420,6 @@ class TestCLIIntegration:
         template_paths = cli._build_inputs(FontType.HAN_SERIF)
         output_path = cli._get_output_path(FontType.HAN_SERIF, None)
 
-        assert str(template_paths.template_main).startswith("/project/tmp/")
+        assert str(template_paths.template).startswith("/project/tmp/")
         assert str(output_path).startswith("/project/outputs/")
         assert output_path.name == "Mengshen-HanSerif.ttf"

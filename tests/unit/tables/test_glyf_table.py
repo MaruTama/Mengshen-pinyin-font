@@ -1,11 +1,11 @@
-"""The glyf table of the built font: template glyphs plus the generated ones."""
+"""The generated glyphs as the font stores them, given the template glyphs."""
 
 from typing import Any
 
 import pytest
 
 from mengshen.config import FontConstants
-from mengshen.tables.glyf_table import build_glyf_table, check_glyph_limit
+from mengshen.tables.glyf_table import check_glyph_limit, over_template
 
 OUTLINE = [[{"x": 0, "y": 0, "on": True}]]
 HANZI: dict[str, Any] = {"advanceWidth": 1000, "contours": OUTLINE}
@@ -13,30 +13,21 @@ PINYIN_REFERENCE = {"glyph": "py_alphabet_a", "x": 0, "y": 900}
 
 
 def build(
-    generated: dict[str, Any],
-    template: dict[str, Any] | None = None,
-    main: dict[str, Any] | None = None,
+    generated: dict[str, Any], template: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    return build_glyf_table(
-        main_glyf=main or {},
+    return over_template(
         template_glyf=template if template is not None else {"uni4E00": HANZI},
         generated=generated,
     )
 
 
-def test_template_glyphs_are_kept():
+def test_only_the_generated_glyphs_are_returned():
     template = {"uni4E00": HANZI, "uni3042": {"advanceWidth": 900, "contours": OUTLINE}}
 
-    assert build({}, template=template) == template
-
-
-def test_a_glyph_only_the_main_template_lists_is_added():
-    main = {"uni4E00": {"advanceWidth": 1}, ".notdef": {"advanceWidth": 500}}
-
-    glyf = build({}, main=main)
-
-    assert glyf[".notdef"] == {"advanceWidth": 500}
-    assert glyf["uni4E00"] == HANZI
+    assert build({}, template=template) == {}
+    assert list(build({"uni4E00": {"references": [PINYIN_REFERENCE]}}, template)) == [
+        "uni4E00"
+    ]
 
 
 def test_a_hanzi_with_pinyin_is_the_generated_glyph():

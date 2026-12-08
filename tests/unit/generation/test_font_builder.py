@@ -8,7 +8,7 @@ dependency injection, template loading, and font generation orchestration.
 import subprocess
 from pathlib import Path
 from typing import cast, override
-from unittest.mock import Mock, mock_open, patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -17,12 +17,12 @@ from mengshen.config import (
     FontConfig,
     FontConstants,
     FontType,
-    ProjectPaths,
 )
 from mengshen.data import CharacterDataManager, MappingDataManager, PinyinDataManager
 from mengshen.data.character_data import CharacterInfo
-from mengshen.font_types import CmapTable, FontData, GlyphData
+from mengshen.font_types import CmapTable, FontData
 from mengshen.generation.font_builder import FontBuilder
+from mengshen.generation.template_dir import TemplateGlyphs
 from mengshen.utils.shell_utils import ShellExecutor
 
 
@@ -54,8 +54,7 @@ class RecordingShell(ShellExecutor):
 
 
 _MOCK_INPUTS = BuildInputs(
-    template_main=Path("/mock/template_main.json"),
-    template_glyf=Path("/mock/template_glyf.json"),
+    template=Path("/mock/template"),
     alphabet_pinyin=Path("/mock/alphabet.json"),
     single_table=Path("/mock/single.txt"),
     multi_table=Path("/mock/multi.json"),
@@ -70,8 +69,6 @@ class TestFontBuilder:
     def test_font_builder_initialization(self):
         """Test FontBuilder initialization."""
         # Create mock paths
-        template_main = Path("/mock/template_main.json")
-        template_glyf = Path("/mock/template_glyf.json")
         alphabet_pinyin = Path("/mock/alphabet.json")
         single = Path("/mock/single.txt")
         multi = Path("/mock/multi.json")
@@ -81,13 +78,11 @@ class TestFontBuilder:
         mock_pinyin_manager = Mock(spec=PinyinDataManager)
         mock_character_manager = Mock(spec=CharacterDataManager)
         mock_mapping_manager = Mock(spec=MappingDataManager)
-        mock_paths = Mock(spec=ProjectPaths)
 
         builder = FontBuilder(
             font_type=FontType.HAN_SERIF,
             inputs=BuildInputs(
-                template_main=template_main,
-                template_glyf=template_glyf,
+                template=Path("/mock/template"),
                 alphabet_pinyin=alphabet_pinyin,
                 single_table=single,
                 multi_table=multi,
@@ -96,15 +91,12 @@ class TestFontBuilder:
             pinyin_manager=mock_pinyin_manager,
             character_manager=mock_character_manager,
             mapping_manager=mock_mapping_manager,
-            paths=mock_paths,
         )
 
         # Test initialization
         assert builder.font_type == FontType.HAN_SERIF
         assert builder.font_config == FontConfig.get_config(FontType.HAN_SERIF)
-        assert builder.paths is mock_paths
-        assert builder.inputs.template_main == template_main
-        assert builder.inputs.template_glyf == template_glyf
+        assert builder.inputs.template == Path("/mock/template")
         assert builder.inputs.alphabet_pinyin == alphabet_pinyin
         assert builder.inputs.single_table == single
         assert builder.inputs.multi_table == multi
@@ -118,8 +110,6 @@ class TestFontBuilder:
     @pytest.mark.unit
     def test_font_builder_initialization_with_defaults(self):
         """Test FontBuilder initialization with default dependencies."""
-        template_main = Path("/mock/template_main.json")
-        template_glyf = Path("/mock/template_glyf.json")
         alphabet_pinyin = Path("/mock/alphabet.json")
         single = Path("/mock/single.txt")
         multi = Path("/mock/multi.json")
@@ -138,8 +128,7 @@ class TestFontBuilder:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=template_main,
-                    template_glyf=template_glyf,
+                    template=Path("/mock/template"),
                     alphabet_pinyin=alphabet_pinyin,
                     single_table=single,
                     multi_table=multi,
@@ -149,117 +138,16 @@ class TestFontBuilder:
 
             # Verify default instances were created
             assert builder.font_type == FontType.HAN_SERIF
-            assert isinstance(builder.paths, ProjectPaths)
             mock_pinyin_cls.assert_called_once()
             mock_char_cls.assert_called_once()
 
     @pytest.mark.unit
-    def test_load_templates(self):
-        """Test _load_templates functionality."""
-        template_main = Path("/mock/template_main.json")
-        template_glyf = Path("/mock/template_glyf.json")
-
-        # Mock JSON data
-        mock_main_data = {
-            "cmap": {"20013": "cid00001"},
-            "head": {"fontRevision": 1.0},
-            "name": {},
-        }
-        mock_glyf_data = {"cid00001": {"advanceWidth": 1000, "contours": []}}
-
-        with (
-            patch(
-                "mengshen.generation.font_builder.MappingDataManager.from_template",
-            ),
-            patch("builtins.open", mock_open()) as mock_file,
-            patch("orjson.loads", side_effect=[mock_main_data, mock_glyf_data]),
-        ):
-            builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
-                inputs=BuildInputs(
-                    template_main=template_main,
-                    template_glyf=template_glyf,
-                    alphabet_pinyin=Path("/mock/alphabet.json"),
-                    single_table=Path("/mock/single.txt"),
-                    multi_table=Path("/mock/multi.json"),
-                    overlap_table=Path("/mock/exception.json"),
-                ),
-            )
-
-            # Call _load_templates
-            builder._load_templates()
-
-            # Verify data was loaded
-            assert builder._font_data == mock_main_data
-            assert builder._glyf_data == mock_glyf_data
-
-            # Verify files were opened
-            assert mock_file.call_count == 2
-
-    @pytest.mark.unit
-    def test_load_templates_file_not_found(self):
-        """Test _load_templates with missing files."""
-        template_main = Path("/nonexistent/template_main.json")
-        template_glyf = Path("/nonexistent/template_glyf.json")
-
-        with (
-            patch(
-                "mengshen.generation.font_builder.MappingDataManager.from_template",
-            ),
-            patch("builtins.open", side_effect=FileNotFoundError("File not found")),
-        ):
-            builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
-                inputs=BuildInputs(
-                    template_main=template_main,
-                    template_glyf=template_glyf,
-                    alphabet_pinyin=Path("/mock/alphabet.json"),
-                    single_table=Path("/mock/single.txt"),
-                    multi_table=Path("/mock/multi.json"),
-                    overlap_table=Path("/mock/exception.json"),
-                ),
-            )
-
-            with pytest.raises(FileNotFoundError):
-                builder._load_templates()
-
-    @pytest.mark.unit
-    def test_load_templates_invalid_json(self):
-        """Test _load_templates with invalid JSON."""
-        template_main = Path("/mock/template_main.json")
-        template_glyf = Path("/mock/template_glyf.json")
-
-        with (
-            patch(
-                "mengshen.generation.font_builder.MappingDataManager.from_template",
-            ),
-            patch("builtins.open", mock_open()),
-            patch("orjson.loads", side_effect=ValueError("Invalid JSON")),
-        ):
-            builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
-                inputs=BuildInputs(
-                    template_main=template_main,
-                    template_glyf=template_glyf,
-                    alphabet_pinyin=Path("/mock/alphabet.json"),
-                    single_table=Path("/mock/single.txt"),
-                    multi_table=Path("/mock/multi.json"),
-                    overlap_table=Path("/mock/exception.json"),
-                ),
-            )
-
-            with pytest.raises(ValueError):
-                builder._load_templates()
-
-    @pytest.mark.unit
     def test_initialize_managers(self):
         """Test _initialize_managers functionality."""
-        template_main = Path("/mock/template_main.json")
         mock_font_data: FontData = {
             "cmap": {"20013": "cid00001"},
             "head": {"fontRevision": 1.0},
         }
-        mock_glyf_data: dict[str, GlyphData] = {"cid00001": {"advanceWidth": 1000}}
 
         # Create mock managers
         mock_glyph_manager = Mock()
@@ -272,8 +160,7 @@ class TestFontBuilder:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=template_main,
-                    template_glyf=Path("/mock/template_glyf.json"),
+                    template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
                     single_table=Path("/mock/single.txt"),
                     multi_table=Path("/mock/multi.json"),
@@ -284,7 +171,7 @@ class TestFontBuilder:
 
             # Set up font data
             builder._font_data = mock_font_data
-            builder._glyf_data = mock_glyf_data
+            builder._glyf_data = TemplateGlyphs(builder.template, {})
 
             # Call _initialize_managers
             builder._initialize_managers()
@@ -316,8 +203,7 @@ class TestFontBuilder:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
+                    template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
                     single_table=Path("/mock/single.txt"),
                     multi_table=Path("/mock/multi.json"),
@@ -366,8 +252,7 @@ class TestFontBuilder:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
+                    template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
                     single_table=Path("/mock/single.txt"),
                     multi_table=Path("/mock/multi.json"),
@@ -415,8 +300,7 @@ class TestFontBuilder:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
+                    template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
                     single_table=Path("/mock/single.txt"),
                     multi_table=Path("/mock/multi.json"),
@@ -436,91 +320,8 @@ class TestFontBuilder:
             cmap_uvs = _cmap_uvs(builder)
             assert len(cmap_uvs) == 0
 
-    # @pytest.mark.unit
-    # def test_get_build_statistics(self):
-    #     """Test get_build_statistics functionality (method commented out)."""
-    #     with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
-    #         builder = FontBuilder(
-    #             font_type=FontType.HAN_SERIF,
-    #             template_main_path=Path("/mock/template_main.json"),
-    #             template_glyf_path=Path("/mock/template_glyf.json"),
-    #             alphabet_pinyin_path=Path("/mock/alphabet.json"),
-    #             single_table_path=Path("/mock/single.txt"),
-    #             multi_table_path=Path("/mock/multi.json"),
-    #             overlap_table_path=Path("/mock/exception.json"),
-    #         )
-
-    #         stats = builder.get_build_statistics()
-
-    #         # Currently returns placeholder
-    #         assert isinstance(stats, dict)
-    #         assert "status" in stats
-
     @pytest.mark.unit
-    def test_build_success_flow(self):
-        """Test successful build flow."""
-        output_path = Path("/mock/output.ttf")
-        temp_json_path = Path("/mock/temp_output.json")
-
-        # Create mock managers
-        mock_glyph_manager = Mock()
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.return_value = temp_json_path
-
-        with (
-            patch(
-                "mengshen.generation.font_builder.MappingDataManager.from_template",
-            ),
-            patch(
-                "mengshen.generation.font_builder.GlyphManager",
-                return_value=mock_glyph_manager,
-            ),
-            patch("builtins.open", mock_open()),
-            patch("orjson.loads", return_value={"cmap": {}}),
-            patch("orjson.dumps", return_value=b'{"test": "data"}'),
-        ):
-            builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
-                inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
-                    alphabet_pinyin=Path("/mock/alphabet.json"),
-                    single_table=Path("/mock/single.txt"),
-                    multi_table=Path("/mock/multi.json"),
-                    overlap_table=Path("/mock/exception.json"),
-                ),
-                paths=mock_paths,
-            )
-
-            # Mock the build methods
-            builder._load_templates = Mock()
-            builder._initialize_managers = Mock()
-            builder._add_cmap_uvs = Mock()
-            builder._add_glyph_order = Mock()
-            builder._add_glyf = Mock()
-            builder._add_gsub = Mock()
-            builder._set_metadata = Mock()
-            builder._save_as_json = Mock()
-            builder._convert_json_to_otf = Mock()
-
-            # Call build
-            builder.build(output_path)
-
-            # Verify all methods were called
-            builder._load_templates.assert_called_once()
-            builder._initialize_managers.assert_called_once()
-            builder._add_cmap_uvs.assert_called_once()
-            builder._add_glyph_order.assert_called_once()
-            builder._add_glyf.assert_called_once()
-            builder._add_gsub.assert_called_once()
-            builder._set_metadata.assert_called_once()
-            builder._save_as_json.assert_called_once_with(temp_json_path)
-            builder._convert_json_to_otf.assert_called_once_with(
-                temp_json_path, output_path
-            )
-
-    @pytest.mark.unit
-    def test_build_failure_handling(self):
+    def test_build_failure_handling(self, tmp_path):
         """Test build failure handling."""
         output_path = Path("/mock/output.ttf")
 
@@ -528,8 +329,7 @@ class TestFontBuilder:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
+                    template=tmp_path / "template",
                     alphabet_pinyin=Path("/mock/alphabet.json"),
                     single_table=Path("/mock/single.txt"),
                     multi_table=Path("/mock/multi.json"),
@@ -579,8 +379,7 @@ class TestFontBuilderIntegration:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
+                    template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
                     single_table=Path("/mock/single.txt"),
                     multi_table=Path("/mock/multi.json"),
@@ -622,8 +421,7 @@ class TestFontBuilderIntegration:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
+                    template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
                     single_table=Path("/mock/single.txt"),
                     multi_table=Path("/mock/multi.json"),
@@ -642,10 +440,10 @@ class TestFontBuilderIntegration:
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
 
-        builder._convert_json_to_otf(Path("/mock/in.json"), Path("/mock/out.ttf"))
+        builder._convert_json_to_otf(Path("/mock/template"), Path("/mock/out.ttf"))
 
         assert shell.calls == [
-            (["otfccbuild", "/mock/in.json", "-o", "/mock/out.ttf"], 600)
+            (["otfccbuild", "/mock/template", "-o", "/mock/out.ttf"], 600)
         ]
 
     @pytest.mark.unit
@@ -655,6 +453,6 @@ class TestFontBuilderIntegration:
             builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
 
         with pytest.raises(subprocess.CalledProcessError) as raised:
-            builder._convert_json_to_otf(Path("/mock/in.json"), Path("/mock/out.ttf"))
+            builder._convert_json_to_otf(Path("/mock/template"), Path("/mock/out.ttf"))
 
         assert raised.value.stderr == "bad glyph"

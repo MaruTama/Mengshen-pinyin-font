@@ -6,10 +6,12 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class BuildInputs:
-    """Paths of the templates and the phrase tables of one build."""
+    """Paths of the template and the phrase tables of one build.
 
-    template_main: Path
-    template_glyf: Path
+    `template` is the directory of the dumped base font (TemplateDir).
+    """
+
+    template: Path
     alphabet_pinyin: Path
     single_table: Path
     multi_table: Path
