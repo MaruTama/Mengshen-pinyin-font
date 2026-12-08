@@ -5,20 +5,11 @@
 # 通用规范汉字表 と Big5-2003 から必要な文字コードを生成する
 
 import os
-import urllib.error
 
-# Reference
-# [PythonでUnicodeコードポイントと文字を相互変換（chr, ord, \x, \u, \U）](https://note.nkmk.me/python-chr-ord-unicode-code-point/)
-# [[python] JSONファイルのフォーマットを整えてDumpする](https://qiita.com/Hyperion13fleet/items/7129623ab32bdcc6e203)
-import urllib.request
-
-# マッピングテーブルを取得する
-# 簡体字
-SIMPLIFIED_FILE_URL = "http://hanzidb.org/TGSCC-Unicode.txt"
-SIMPLIFIED_FILE_NAME = os.path.basename(SIMPLIFIED_FILE_URL)
-# 繁体字
-TRADITIONAL_FILE_URL = "https://moztw.org/docs/big5/table/big5_2003-u2b.txt"
-TRADITIONAL_FILE_NAME = os.path.basename(TRADITIONAL_FILE_URL)
+# 通用规范汉字表 (http://hanzidb.org/TGSCC-Unicode.txt) と
+# Big5-2003 (https://moztw.org/docs/big5/table/big5_2003-u2b.txt) の写し
+SIMPLIFIED_FILE_NAME = "TGSCC-Unicode.txt"
+TRADITIONAL_FILE_NAME = "big5_2003-u2b.txt"
 DIR_MT = "../../download_unicode_tables"
 
 # table の名前
@@ -88,41 +79,6 @@ def get_pinyin_from_txt(character):
         _pinyin_data = load_pinyin_data()
 
     return _pinyin_data.get(character, [])
-
-
-# テーブルをダウンロードする
-def download_table_texts():
-    # 簡体字
-    try:
-        with urllib.request.urlopen(url=SIMPLIFIED_FILE_URL) as res:
-            data = res.read().decode("utf-8")
-            with open(
-                os.path.join(DIR_MT, SIMPLIFIED_FILE_NAME), mode="w", encoding="utf-8"
-            ) as file_:
-                file_.write(data)
-
-    except urllib.error.HTTPError as e:
-        print("in get_simplified_chinese_mapping_tables()")
-        if e.code >= 400:
-            print(e.reason)
-        else:
-            raise e
-
-    # 繁体字
-    try:
-        with urllib.request.urlopen(url=TRADITIONAL_FILE_URL) as res:
-            data = res.read().decode("utf-8")
-            with open(
-                os.path.join(DIR_MT, TRADITIONAL_FILE_NAME), mode="w", encoding="utf-8"
-            ) as file_:
-                file_.write(data)
-
-    except urllib.error.HTTPError as e:
-        print("in get_traditional_chinese_mapping_tables()")
-        if e.code >= 400:
-            print(e.reason)
-        else:
-            raise e
 
 
 # 簡体字の情報取得する
@@ -290,7 +246,6 @@ def overwrite_pinyin():
 
 # 漢字以外のコードを消すのと足りないpinyinを追加
 def create_unicode_pinyin_table():
-    # download_table_texts()
     get_simplified_chinese_mapping_tables()
     get_traditional_chinese_mapping_tables()
     marge_mapping_table()
