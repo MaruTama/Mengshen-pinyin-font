@@ -150,11 +150,11 @@ python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
   --base origin/master --head . --work <scratchpad>/pc --otfcc-bin <otfcc-rs の target/release> --chars 似尽
 ```
 
-- `build <ref|dir> --out DIR`（ref なら一時 worktree を作って消す。`template_glyf_*.json` はメインの checkout からリンク）、`compare --base DIR --head DIR`、`all`（両方 build して compare）。
+- `build <ref|dir> --out DIR`（ref なら一時 worktree を作って消す。ベースフォントのダンプ `tmp/json/template_<style>` は `--template-cache` のディレクトリへリンクし、ビルドは前回と違うグリフだけを書く）、`compare --base DIR --head DIR`、`all`（両方 build して compare）。
 - otfcc-rs が必須（caryll otfcc 0.10.4 は aalt を壊す）。`--otfcc-bin` か `OTFCC_BIN`。
 - 比較内容: numGlyphs と残り、银行サニティ（银行 → 行 háng）、既定/集合が変わった字と `--chars` の単独表示、base+head の `phrases.txt`（この表より前の ref では `phrase_of_pattern_one/two.txt` と `phrase_of_exceptional_pattern.txt`）（+ `--extra`）全語。newly broken（base OK・head NG）があるか numGlyphs が変わると exit 1（意図した増減は `--allow-glyph-change`）。base でも head でも期待と違う語句は `failing in both` として一覧に出す（exit には影響しない）。
 - uharfbuzz が 0.53.2〜0.56.2（HarfBuzz 12.3.0〜14.5.0）で、グリフが 32768 個を超えるフォントを `compare` すると、理由と入れ直しの手順を出して止まる（yomilint を import せず、同じ判定を持っている）。
-- 1 スタイルの build は otfcc-rs で約 10 秒（初回は handwritten の template 生成が加わる）。スタイルは順番に作る（同時に作ると中間ファイルが混ざる）。
+- 1 スタイルの build は otfcc-rs で約 10 秒（初回はベースフォントのダンプが約 4 秒加わる）。同じダンプを使う build は 1 つずつ進む（2 つ目は待つ）。
 
 ### yomilint — ビルドしたフォントの検査と差分（`tools/yomilint`）
 
@@ -181,7 +181,7 @@ python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
 - [ ] 再生成の後の `git status` で `outputs/` の 4 ファイル（`duoyinzi_single.txt`、`duoyinzi_multi.json`、`duoyinzi_overlap.json`、`merged-mapping-table.txt`）の差分が意図どおり
 - [ ] `sim_regress.py` の REGRESSED を確認し、一级・二级の語はパターン追加で直すか残課題として記録
 - [ ] `python -m pytest tests/unit/data -q` と `python -m pytest tests/ -q`
-- [ ] integration テスト後に `git status` を見て、書き換わった `tmp/json/alphabet_for_pinyin_han_serif.json` / `tmp/json/template_main_handwritten.json` を `git checkout --` で戻す
+- [ ] integration テスト後に `git status` を見て、`tmp/json/alphabet_for_pinyin_han_serif.json` が書き換わっていたら `git checkout --` で戻す
 - [ ] 本家採用待ちの一時行（順序・集合の修正）は #81 の upstream 候補表に追記し、PR 本文にも書く
 - [ ] 台湾 国语 の読みは overwrite に入れず MaruTama/pinyin-data#1 に記録
 - [ ] 読みのデータを変えるコミットの件名は `data(scope): ...` にする（次のリリースの変更履歴に載る）。PR 本文に検証結果を書く

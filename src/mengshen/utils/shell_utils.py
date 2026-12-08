@@ -1,4 +1,4 @@
-"""Run the external tools of the build (otfcc, jq) without a shell."""
+"""Run the external tools of the build (otfcc) without a shell."""
 
 import subprocess
 from typing import override
@@ -9,9 +9,7 @@ class SecurityError(Exception):
 
 
 # Checked in this order, so `a || b` is reported as `||` and not as `|`.
-SHELL_OPERATORS = (";", "&&", "||", "`", "$(")
-# A jq filter may contain a pipe. No other command may.
-PIPE = "|"
+SHELL_OPERATORS = (";", "&&", "||", "`", "$(", "|")
 
 # A command is allowed when its file name starts with one of these.
 ALLOWED_COMMANDS = (
@@ -19,7 +17,6 @@ ALLOWED_COMMANDS = (
     "otfccdump",
     "otfcc-build",
     "otfcc-dump",
-    "jq",
     "python",
     # The tests run these.
     "echo",
@@ -76,14 +73,11 @@ def validate_command(command: object) -> None:
 
 
 def _reject_shell_operators(command: list[str]) -> None:
-    is_jq = command[0].split("/")[-1] == "jq"
-    operators = SHELL_OPERATORS if is_jq else (*SHELL_OPERATORS, PIPE)
-    where = "in jq command: " if is_jq else "in: "
     for arg in command:
-        for operator in operators:
+        for operator in SHELL_OPERATORS:
             if operator in arg:
                 raise SecurityError(
-                    f"Dangerous shell operator '{operator}' detected {where}{arg}"
+                    f"Dangerous shell operator '{operator}' detected in: {arg}"
                 )
 
 

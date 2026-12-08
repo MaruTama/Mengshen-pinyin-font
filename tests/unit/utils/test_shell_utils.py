@@ -34,15 +34,15 @@ class TestRunning:
         assert str(raised.value).startswith("false exited with status ")
 
     def test_the_error_of_run_carries_what_the_command_wrote_to_stderr(self):
-        failed = subprocess.CompletedProcess(["jq", "."], 2, b"", b"parse error\n")
+        failed = subprocess.CompletedProcess(["otfccdump"], 2, b"", b"parse error\n")
         with (
             patch("subprocess.run", return_value=failed),
             pytest.raises(CommandFailedError) as raised,
         ):
-            ShellExecutor().run(["jq", "."])
+            ShellExecutor().run(["otfccdump"])
 
         assert raised.value.stderr == "parse error"
-        assert str(raised.value) == "jq exited with status 2: parse error"
+        assert str(raised.value) == "otfccdump exited with status 2: parse error"
 
     def test_runs_without_a_shell(self):
         completed = subprocess.CompletedProcess(["echo", "test"], 0, b"", b"")
@@ -99,7 +99,7 @@ class TestRefusedCommands:
             (["echo", "a | b"], r"Dangerous shell operator '\|'"),
             (["echo", "`id`"], "Dangerous shell operator '`'"),
             (["echo", "$(id)"], r"Dangerous shell operator '\$\('"),
-            (["jq", ".glyf; rm", "font.json"], "detected in jq command"),
+            (["jq", ".glyf", "font.json"], "Command not in allowlist"),
             (["python", "-c", "print(1)"], "Python -c"),
             (["python3", "-m", "http.server"], "Python module not in allowlist"),
             (["cat", "/etc/passwd"], "Access to sensitive file not allowed"),
@@ -116,7 +116,7 @@ class TestRefusedCommands:
             ["otfccdump", "-o", "tmp/json/template.json", "--ugly", "font.ttf"],
             ["otfccbuild", "tmp/json/font.json", "-o", "outputs/font.ttf"],
             ["/usr/local/bin/otfccbuild", "font.json", "-o", "font.ttf"],
-            ["jq", ".glyf |= map_values( (select(1).contours |= []) // .)", "t.json"],
+            ["otfccdump", "--format", "v2", "-o", "tmp/json/template", "font.ttf"],
             ["python", "-m", "mengshen.cli.main", "-t", "han_serif"],
             ["python3", "-m", "pytest", "tests/unit"],
             ["echo", "special!@#%chars"],

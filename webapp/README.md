@@ -12,7 +12,6 @@ A local web app that runs the pinyin font build pipeline from a browser.
 - Python 3.14+ ([uv](https://docs.astral.sh/uv/) recommended: `uv sync --all-extras`)
 - Node.js 24+ (managed with [mise](https://mise.jdx.dev/). The frontend's `vite ^8.3.5` requires `node ^20.19.0 || >=22.12.0`, so it cannot be built with Node 18)
 - `otfccdump` / `otfccbuild` (font conversion. Put the pinned [otfcc-rs](https://github.com/MaruTama/otfcc-rs) release first on PATH: `export PATH="$(scripts/otfcc-rs.sh):$PATH"`. See "otfcc (otfcc-rs)" in the [Build Guide](../docs/dev/BUILD.md).)
-- `jq` (`brew install jq`)
 
 ## Starting
 
@@ -57,15 +56,15 @@ Each project is saved, self-contained, under `tmp/projects/<id>/` (ignored by gi
 | --- | --- |
 | `tmp/projects/<id>/project.json` | Project state (font selection, license agreement, canvas, reading changes, tasks) |
 | `tmp/projects/<id>/fonts/` | Uploaded / normalized fonts |
-| `tmp/projects/<id>/json/` | Intermediate files (template JSON, template_output.json from the build) |
+| `tmp/projects/<id>/json/` | Intermediate files (the pinyin letters, and `template/`: the dumped base font, which the build writes its glyphs into) |
 | `tmp/projects/<id>/glyph_index.json` | Index cache for the glyph list |
 | `outputs/webapp/<id>/<family>.ttf` | Build output |
 
 The プロジェクトの保存データ (Project data) card on the build screen lists the files and their sizes.
 Deleting a project deletes all of them (the build output included).
-When the project has no templates of its own, the per-style files in the shared `tmp/json/`
-(`template_main_<style>.json`, `template_glyf_<style>.json`, `alphabet_for_pinyin_<style>.json`) are read.
-prepare moves these files, which the generator scripts wrote to `tmp/json/`, into the project.
+prepare dumps the base font into the project's `template/` and moves the pinyin letters there from the shared `tmp/json/`.
+Until a project has been prepared, the screens that only need the character map or the letters read the per-style files in the shared `tmp/json/`
+(`template_main_<style>.json`, `alphabet_for_pinyin_<style>.json`). A build needs prepare.
 
 ## Statuses on the GSUB 検証 (Verify) tab
 

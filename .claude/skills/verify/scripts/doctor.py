@@ -5,7 +5,7 @@ fonts in DIR worth shaping?
     python .claude/skills/verify/scripts/doctor.py [--otfcc-bin DIR] [--fonts DIR ...]
 
 Checks the toolchain (Python, HarfBuzz safe for fonts over 32,768 glyphs,
-fontTools, jq, otfcc-rs), whether outputs/merged-mapping-table.txt is current
+fontTools, otfcc-rs), whether outputs/merged-mapping-table.txt is current
 with overwrite.txt, and for each --fonts DIR (a phrase_check.py build dir):
 which commit it was built from, numGlyphs within the 65,535 a maxp can hold,
 GSUB parses in fontTools, and 银行 shapes to háng. Prints one PASS/FAIL/INFO
@@ -17,7 +17,6 @@ line per check; exits 1 if any FAIL. Run from the repo root. Writes nothing.
 import argparse
 import json
 import os
-import shutil
 import subprocess  # nosec B404 - fixed argv lists, no shell
 import sys
 from pathlib import Path
@@ -68,8 +67,6 @@ def check_toolchain(otfcc_bin: str | None, build_needed: bool) -> None:
         report("PASS", "fonttools", fontTools.version)
     except ImportError as e:
         report("FAIL", "fonttools", str(e))
-    jq = shutil.which("jq")
-    report("PASS" if jq else "FAIL", "jq", jq or "not on PATH")
 
     d = otfcc_bin or os.environ.get("OTFCC_BIN")
     if not d:

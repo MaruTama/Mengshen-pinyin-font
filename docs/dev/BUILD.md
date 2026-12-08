@@ -48,28 +48,6 @@ export OTFCC_BIN="$HOME/otfcc-rs/target/release"
 
 Homebrew's `otfcc-mac64` is caryll otfcc v0.10.4: do not build the fonts with it.
 
-#### jq
-
-[jq](https://stedolan.github.io/jq/) is used by `make_template_jsons` to split the dumped font JSON.
-
-##### macOS
-
-```shell
-# Install Xcode by mas-cli
-$ mas install 497799835
-# Note: Xcode initially gets an error because the [Command line Tools:] list box is blank.
-# The following solutions will fix this problem.
-# Refer to [エラー：xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance](https://qiita.com/eytyet/items/59c5bad1c167d5addc68)
-
-$ brew install jq
-```
-
-##### debian/ubuntu
-
-```shell
-sudo apt -y install jq
-```
-
 ## Setup
 
 ### 1. Readings submodule
@@ -118,7 +96,7 @@ scripts/build-fonts.sh                # both styles
 scripts/build-fonts.sh han_serif      # one style (or handwritten)
 ```
 
-It rewrites the tracked `tmp/json/template_main_<style>.json`. Run `git checkout -- tmp/json` afterwards unless you mean to commit them.
+The dump of each base font is kept in `tmp/json/template_<style>/` (ignored by git, about 300 MB). The next build of the same font skips the dump and writes only the glyphs that changed. Delete the directory to start from a new dump.
 
 ### Step by step
 
@@ -141,7 +119,7 @@ After editing `phrases.txt`, also run `python res/phonics/duo_yin_zi/scripts/for
 
 #### 2. Dump the base fonts to JSON
 
-Needed once in a new clone, and again after a change to the base fonts or to the otfcc-rs release. The glyf table is written to its own file under `tmp/json/`, apart from the other tables.
+Dumps each base font into `tmp/json/template_<style>/` with `otfccdump --format v2`: one JSON for the font and one file per glyph. It does nothing while the directory holds a dump of the same font by the same otfccdump, so it is safe to run before every build.
 
 ```bash
 PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style han_serif
@@ -179,7 +157,7 @@ PYTHONPATH=src python -m pytest tests/security/ -v
 
 Changes to `overwrite.txt`, `phrases.txt` and `src/` start with a test that fails.
 
-`tests/integration` can rewrite the tracked `tmp/json/*.json`. After running it (or a bare `pytest`, which includes it), run `git status` and restore them with `git checkout -- tmp/json`.
+`tests/integration` writes the tracked `tmp/json/alphabet_for_pinyin_han_serif.json` again. After running it (or a bare `pytest`, which includes it), run `git status` and, if it changed, restore it with `git checkout -- tmp/json`.
 
 ## Code quality
 

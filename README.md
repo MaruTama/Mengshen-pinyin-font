@@ -98,7 +98,7 @@ If a character shows a wrong reading, please report it in [Issues](https://githu
 
 ## Building the fonts
 
-`scripts/build-fonts.sh` builds both styles into `outputs/`. It needs Python with the project's dependencies (`uv sync`) and jq, and downloads the otfcc-rs tools it uses (Linux x64 and macOS arm64).
+`scripts/build-fonts.sh` builds both styles into `outputs/`. It needs Python with the project's dependencies (`uv sync`), and downloads the otfcc-rs tools it uses (Linux x64 and macOS arm64).
 
 ```bash
 git submodule update --init res/pinyin-data

@@ -98,7 +98,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ## 构建字体
 
-`scripts/build-fonts.sh` 会把两种风格的字体生成到 `outputs/`。需要安装了项目依赖的 Python（`uv sync`）和 jq。脚本会自动下载所需的 otfcc-rs 工具（Linux x64 和 macOS arm64）。
+`scripts/build-fonts.sh` 会把两种风格的字体生成到 `outputs/`。需要安装了项目依赖的 Python（`uv sync`）。脚本会自动下载所需的 otfcc-rs 工具（Linux x64 和 macOS arm64）。
 
 ```bash
 git submodule update --init res/pinyin-data

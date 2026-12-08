@@ -17,12 +17,15 @@
 
 ## 新しい clone や worktree ではそのままビルドできない
 
-- `tmp/json/template_glyf_<style>.json` は git 管理外なので、
+- ベースフォントのダンプ `tmp/json/template_<style>/` は git 管理外なので、
   `mengshen.cli.main` は `Missing required files: ...` で止まる。
-  根拠: `.gitignore:9-10`、`src/mengshen/cli/main.py:203`
-- `PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style <style>` で作る。
-  このとき追跡中の `tmp/json/template_main_<style>.json` も書き換わるので、`git checkout --` で戻す。
-  根拠: `.claude/skills/reading-triage/scripts/phrase_check.py:189-195`
+  根拠: `.gitignore`、`src/mengshen/cli/main.py` の `generate_font`
+- `PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style <style>` で作る
+  （`otfccdump --format v2`。グリフごとに 1 ファイル）。同じフォントと同じ otfccdump のダンプが残っていれば何もしない。
+  ビルドはこのディレクトリにグリフを書き、次のビルドは変わったグリフだけを書く。
+  根拠: `src/mengshen/generation/template_dir.py`、`src/mengshen/scripts/make_template_jsons.py`
+- 追跡中の `tmp/json/template_main_<style>.json` はビルドでは使わない。テストが cmap を読む。
+  根拠: `tests/unit/generation/test_compat_ideograph_glyphs.py`、`tests/unit/generation/test_no_pinyin_glyph_advance.py`
 - otfccdump の JSON は厳密な UTF-8 でないことがあるので、読み込みは latin-1 に落とす。
   根拠: `src/mengshen/scripts/make_template_jsons.py:21`
 
