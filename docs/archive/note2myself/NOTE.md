@@ -33,6 +33,8 @@ gid は glyph_order の添字
 
 `find_circular_reference_gid.py` スクリプトを実行すると該当するグリフを探し出す。
 
+> 追記: このスクリプトは削除した。今は `tools/yomilint` の `format/no-circular-reference` が、ビルド済みのフォントで同じことを調べる。以下は当時の記録。
+
 ```bash
 $ cd tools
 $ python find_circular_reference_gid.py

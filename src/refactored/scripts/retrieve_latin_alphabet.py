@@ -42,7 +42,7 @@ class LatinAlphabetRetriever:
         """Convert OpenType font to JSON format."""
         cmd = ["otfccdump", "-o", output_json, "--pretty", source_font_name]
         try:
-            self.shell.execute(cmd)
+            self.shell.run(cmd)
         except (OSError, RuntimeError) as e:
             logger = get_logger("mengshen.scripts.retrieve_alphabet")
             logger.error("Error converting font to JSON: %s", e)

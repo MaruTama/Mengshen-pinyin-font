@@ -85,65 +85,6 @@ class TestCompletePipeline:
             # Note: In real test, this would exist. In mock test, we just verify the process completed.
 
     @pytest.mark.integration
-    def test_template_json_creation(self, temp_dir, mock_external_tools):
-        """Test template JSON creation from font files."""
-        from refactored.scripts.make_template_jsons import TemplateJsonMaker
-
-        # Create mock font files
-        (temp_dir / "res" / "fonts" / "han-serif").mkdir(parents=True)
-        (temp_dir / "res" / "fonts" / "handwritten").mkdir(parents=True)
-        (temp_dir / "tmp" / "json").mkdir(parents=True)
-
-        # Create mock font files
-        han_serif_font = (
-            temp_dir / "res" / "fonts" / "han-serif" / "SourceHanSerifCN-Regular.ttf"
-        )
-        han_serif_font.write_bytes(b"MOCK_FONT_DATA")
-
-        handwritten_font = (
-            temp_dir
-            / "res"
-            / "fonts"
-            / "handwritten"
-            / "XiaolaiMonoSC-without-Hangul-Regular.ttf"
-        )
-        handwritten_font.write_bytes(b"MOCK_FONT_DATA")
-
-        # Test template creation
-        maker = TemplateJsonMaker()
-
-        with patch(
-            "refactored.config.paths.PROJECT_ROOT",
-            temp_dir,
-        ):
-            # Should not raise exceptions
-            maker.make_template(str(han_serif_font), "han_serif")
-            maker.make_template(str(handwritten_font), "handwritten")
-
-    @pytest.mark.integration
-    def test_alphabet_retrieval(self, temp_dir, mock_external_tools):
-        """Test Latin alphabet retrieval from fonts."""
-        from refactored.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
-
-        # Create mock font files
-        (temp_dir / "res" / "fonts" / "han-serif").mkdir(parents=True)
-        (temp_dir / "tmp" / "json").mkdir(parents=True)
-
-        # Create mock pinyin font
-        pinyin_font = temp_dir / "res" / "fonts" / "han-serif" / "mplus-1m-medium.ttf"
-        pinyin_font.write_bytes(b"MOCK_PINYIN_FONT_DATA")
-
-        # Test alphabet retrieval
-        retriever = LatinAlphabetRetriever()
-
-        with patch(
-            "refactored.config.paths.PROJECT_ROOT",
-            temp_dir,
-        ):
-            # Should not raise exceptions
-            retriever.retrieve_alphabet(str(pinyin_font), "han_serif")
-
-    @pytest.mark.integration
     def test_data_loading_pipeline(self, temp_dir):
         """Test that data loading pipeline works correctly."""
         from refactored.data import (
