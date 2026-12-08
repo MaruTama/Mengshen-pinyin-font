@@ -78,8 +78,7 @@ include = [
 ]
 exclude = [
     "tools/yomilint",
-    # Old web scrapers that only src/legacy uses; never formatted or checked.
-    "tools/createduoyinziJson.py",
+    # An old web scraper that only src/legacy uses; never formatted or checked.
     "res/phonics/duo_yin_zi/scripts/pinyin_getter.py",
 ]
 
@@ -100,8 +99,8 @@ missing-override-decorator = "error"
 # Ruff lints and formats the Python of this repository (scripts/check-lint.sh).
 # The version is pinned in the dev extra because a new release can report new
 # findings or format differently. src/legacy is frozen and res/pinyin-data is
-# a submodule. The two files listed by name were never formatted; ty skips
-# them as well.
+# a submodule. The file listed by name was never formatted; ty skips it
+# as well.
 [tool.ruff]
 line-length = 88
 target-version = "py314"
@@ -112,7 +111,6 @@ extend-exclude = [
     "res/pinyin-data",
     "outputs",
     "tmp",
-    "tools/createduoyinziJson.py",
     "res/phonics/duo_yin_zi/scripts/pinyin_getter.py",
 ]
 
