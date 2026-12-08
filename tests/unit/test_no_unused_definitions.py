@@ -18,8 +18,7 @@ NOT_PRODUCT = (
     "res/pinyin-data/",
     "tests/",
     "tools/yomilint/tests/",
-    # Old web scrapers that only src/legacy uses.
-    "tools/createduoyinziJson.py",
+    # An old web scraper that only src/legacy uses.
     "res/phonics/duo_yin_zi/scripts/pinyin_getter.py",
 )
 
