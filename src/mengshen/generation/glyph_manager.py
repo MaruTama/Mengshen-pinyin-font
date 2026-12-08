@@ -38,7 +38,6 @@ class GlyphManager:
 
         self._all_glyphs: FontGlyphDict = {}
         self._pronunciation_glyphs: PinyinGlyphDict = {}
-        self._alphabet_glyphs: FontGlyphDict = {}
         self._font_data: FontGlyphDict | None = None
         self._glyf_data: FontGlyphDict | None = None
 
@@ -52,7 +51,6 @@ class GlyphManager:
         self.pinyin_generator.load_alphabet_glyphs(alphabet_pinyin_path)
 
         self._pronunciation_glyphs = {}
-        self._alphabet_glyphs = {}
 
         self._font_data = font_data
         self._glyf_data = glyf_data
@@ -166,50 +164,5 @@ class GlyphManager:
         return self.pinyin_generator.get_glyph_names()
 
     def get_pinyin_metrics(self) -> PinyinMetrics:
-        """Get pinyin glyph metrics."""
-        if hasattr(self, "_pronunciation_glyphs") and self._pronunciation_glyphs:
-            try:
-                sample_pronunciation = next(iter(self._pronunciation_glyphs.keys()))
-                sample_glyph = self._pronunciation_glyphs[sample_pronunciation]
-                width_raw = sample_glyph["advanceWidth"]
-                height_raw = sample_glyph["advanceHeight"]
-                origin_raw = sample_glyph["verticalOrigin"]
-
-                advance_width = (
-                    float(width_raw) if isinstance(width_raw, (int, float)) else 1000.0
-                )
-                advance_height = (
-                    float(height_raw)
-                    if isinstance(height_raw, (int, float))
-                    else 1000.0
-                )
-                vertical_origin = (
-                    float(origin_raw) if isinstance(origin_raw, (int, float)) else 880.0
-                )
-
-                self.logger.debug(
-                    "Pinyin metrics from %s - width: %f, height: %f, vertical_origin: %f",
-                    sample_pronunciation,
-                    advance_width,
-                    advance_height,
-                    vertical_origin,
-                )
-                return PinyinMetrics(
-                    width=advance_width,
-                    height=advance_height,
-                    vertical_origin=vertical_origin,
-                )
-
-            except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
-                self.logger.warning(
-                    "Could not get pinyin metrics from pronunciation glyphs: %s", e
-                )
-
-        fallback = self.pinyin_generator.get_metrics()
-        self.logger.debug(
-            "Fallback pinyin metrics - width: %f, height: %f, vertical_origin: %f",
-            fallback.width,
-            fallback.height,
-            fallback.vertical_origin,
-        )
-        return fallback
+        """The size of the pronunciation glyphs, known once they are generated."""
+        return self.pinyin_generator.get_metrics()

@@ -26,7 +26,7 @@ HEIGHT_RATE_OF_MONOSPACE = 1.4
 
 @dataclass(frozen=True)
 class PinyinMetrics:
-    """Metrics for pinyin glyphs."""
+    """The advance and vertical origin every pronunciation glyph has."""
 
     width: float
     height: float
@@ -43,6 +43,7 @@ class PinyinGlyphGenerator:
         self._pinyin_alphabets: FontGlyphDict | None = None
         self.logger = get_logger("mengshen.glyph_manager")
         self._pronunciation_glyphs: PinyinGlyphDict | None = None
+        self._metrics: PinyinMetrics | None = None
         self._warned_missing_letters: set[str] = set()
 
     def set_alphabet_glyphs(self, alphabet_glyphs: FontGlyphDict) -> None:
@@ -97,6 +98,11 @@ class PinyinGlyphGenerator:
         base_line = pinyin_canvas_base_line * height_scale
         tracking = self.font_config.pinyin_canvas.tracking * width_scale
         advance_height = hanzi_advance_height + canvas_height
+        self._metrics = PinyinMetrics(
+            width=hanzi_advance_width,
+            height=advance_height,
+            vertical_origin=advance_height * VERTICAL_ORIGIN_PER_HEIGHT,
+        )
 
         letter_width, letter_height = self._letter_size()
         scale = canvas_height / letter_height
@@ -130,9 +136,9 @@ class PinyinGlyphGenerator:
                 if letter_glyph
             ]
             glyphs[name] = {
-                "advanceWidth": hanzi_advance_width,
-                "advanceHeight": advance_height,
-                "verticalOrigin": advance_height * VERTICAL_ORIGIN_PER_HEIGHT,
+                "advanceWidth": self._metrics.width,
+                "advanceHeight": self._metrics.height,
+                "verticalOrigin": self._metrics.vertical_origin,
                 "references": references,
             }
 
@@ -235,20 +241,9 @@ class PinyinGlyphGenerator:
         return names
 
     def get_metrics(self) -> PinyinMetrics:
-        """Get pinyin glyph metrics."""
-        if self._pronunciation_glyphs is None:
-            return PinyinMetrics(width=1000.0, height=1000.0, vertical_origin=880.0)
-
-        sample_glyph = next(iter(self._pronunciation_glyphs.values()))
-
-        width_raw = sample_glyph.get("advanceWidth", 0)
-        height_raw = sample_glyph.get("advanceHeight", 0)
-        origin_raw = sample_glyph.get("verticalOrigin", 0)
-
-        return PinyinMetrics(
-            width=float(width_raw) if isinstance(width_raw, (int, float)) else 0.0,
-            height=float(height_raw) if isinstance(height_raw, (int, float)) else 0.0,
-            vertical_origin=(
-                float(origin_raw) if isinstance(origin_raw, (int, float)) else 0.0
-            ),
-        )
+        """The size of the pronunciation glyphs, known once they are generated."""
+        if self._metrics is None:
+            raise RuntimeError(
+                "Pinyin metrics not known. Call generate_pronunciation_glyphs first."
+            )
+        return self._metrics
