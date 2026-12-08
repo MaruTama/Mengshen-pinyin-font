@@ -1,6 +1,7 @@
 """The glyphs of a hanzi: without pinyin, and with each of its readings."""
 
 import copy
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from ..config import FontConstants, FontMetadata
@@ -70,7 +71,7 @@ class HanziGlyphGenerator:
         self._pronunciation_glyphs_for_hanzi = pronunciation_glyphs
 
     def _get_hanzi_metrics(
-        self, sample_cid: str, glyf_data: FontGlyphDict
+        self, sample_cid: str, glyf_data: Mapping[str, GlyphData]
     ) -> tuple[float, float]:
         """Get hanzi glyph metrics from sample character."""
         if sample_cid not in glyf_data:
@@ -171,7 +172,7 @@ class HanziGlyphGenerator:
         return glyph
 
     def generate_single_pronunciation_glyphs(
-        self, glyf_data: FontGlyphDict, pinyin_metrics: PinyinMetrics
+        self, glyf_data: Mapping[str, GlyphData], pinyin_metrics: PinyinMetrics
     ) -> FontGlyphDict:
         """Generate glyphs for characters with single pronunciation."""
         generated_glyphs = {}
@@ -213,7 +214,7 @@ class HanziGlyphGenerator:
         return generated_glyphs
 
     def generate_multiple_pronunciation_glyphs(
-        self, glyf_data: FontGlyphDict, pinyin_metrics: PinyinMetrics
+        self, glyf_data: Mapping[str, GlyphData], pinyin_metrics: PinyinMetrics
     ) -> FontGlyphDict:
         """Generate glyphs for characters with multiple pronunciations."""
         generated_glyphs = {}

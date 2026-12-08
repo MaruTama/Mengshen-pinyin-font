@@ -174,54 +174,55 @@ def sample_path_traversal_attacks():
     ]
 
 
+SQUARE = [
+    [
+        {"x": 100, "y": 100, "on": True},
+        {"x": 900, "y": 100, "on": True},
+        {"x": 900, "y": 900, "on": True},
+        {"x": 100, "y": 900, "on": True},
+    ]
+]
+
+
+def write_template_dir(directory, cmap, extra=None):
+    """Write a base font as `otfccdump --format v2` dumps it: one file per glyph."""
+    import json
+
+    (directory / "glyf").mkdir(parents=True)
+    names = sorted(set(cmap.values()))
+    for name in names:
+        glyph = {"advanceWidth": 1000, "advanceHeight": 1000, "contours": SQUARE}
+        (directory / "glyf" / f"{name}.json").write_text(
+            json.dumps(glyph), encoding="utf-8"
+        )
+    font = {
+        "cmap": cmap,
+        "glyf": {name: f"glyf/{name}.json" for name in names},
+        "head": {"fontRevision": 1.0},
+        "hhea": {"ascender": 880},
+        "OS_2": {"usWinAscent": 880},
+        **(extra or {}),
+    }
+    (directory / "font.template.json").write_text(json.dumps(font), encoding="utf-8")
+    return directory
+
+
+@pytest.fixture
+def write_template():
+    """The function that writes a small dumped base font (write_template_dir)."""
+    return write_template_dir
+
+
 @pytest.fixture
 def create_test_files(temp_dir):
     """Create test files for integration testing."""
     test_files = {}
 
-    # Create sample template main JSON
-    template_main = {
-        "cmap": {
-            "20013": "cid00001",
-            "22269": "cid00002",
-        },
-        "glyf": {
-            "cid00001": {"advanceWidth": 1000, "advanceHeight": 1000, "contours": []}
-        },
-        "head": {"fontRevision": 1.0},
-        "hhea": {"ascender": 880},
-        "OS_2": {"usWinAscent": 880},
-    }
-
-    template_main_path = temp_dir / "template_main_test.json"
-    with open(template_main_path, "w", encoding="utf-8") as f:
-        import json
-
-        json.dump(template_main, f, indent=2)
-    test_files["template_main"] = template_main_path
-
-    # Create sample glyf JSON
-    glyf_data = {
-        "cid00001": {
-            "advanceWidth": 1000,
-            "advanceHeight": 1000,
-            "contours": [
-                [
-                    {"x": 100, "y": 100, "on": True},
-                    {"x": 900, "y": 100, "on": True},
-                    {"x": 900, "y": 900, "on": True},
-                    {"x": 100, "y": 900, "on": True},
-                ]
-            ],
-        }
-    }
-
-    glyf_path = temp_dir / "template_glyf_test.json"
-    with open(glyf_path, "w", encoding="utf-8") as f:
-        import json
-
-        json.dump(glyf_data, f, indent=2)
-    test_files["glyf"] = glyf_path
+    template = write_template_dir(
+        temp_dir / "template_test", {"20013": "cid00001", "22269": "cid00002"}
+    )
+    test_files["template"] = template
+    test_files["template_main"] = template / "font.template.json"
 
     # Create sample alphabet JSON
     alphabet_data = {

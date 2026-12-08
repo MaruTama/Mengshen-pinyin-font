@@ -18,14 +18,16 @@ class TestCompletePipeline:
 
     @pytest.mark.integration
     @pytest.mark.slow
-    def test_han_serif_font_generation(self, temp_dir, mock_external_tools):
+    def test_han_serif_font_generation(
+        self, temp_dir, mock_external_tools, write_template
+    ):
         """Test complete HAN_SERIF font generation pipeline."""
         # Create necessary directories
         (temp_dir / "tmp" / "json").mkdir(parents=True)
         (temp_dir / "outputs").mkdir(parents=True)
 
         # Create mock template files
-        self._create_mock_template_files(temp_dir)
+        self._create_mock_template_files(temp_dir, write_template)
 
         # Create mock data files (including merged-mapping-table.txt)
         self._create_mock_data_files(temp_dir)
@@ -52,14 +54,16 @@ class TestCompletePipeline:
 
     @pytest.mark.integration
     @pytest.mark.slow
-    def test_handwritten_font_generation(self, temp_dir, mock_external_tools):
+    def test_handwritten_font_generation(
+        self, temp_dir, mock_external_tools, write_template
+    ):
         """Test complete HANDWRITTEN font generation pipeline."""
         # Create necessary directories
         (temp_dir / "tmp" / "json").mkdir(parents=True)
         (temp_dir / "outputs").mkdir(parents=True)
 
         # Create mock template files
-        self._create_mock_template_files(temp_dir)
+        self._create_mock_template_files(temp_dir, write_template)
 
         # Create mock data files (including merged-mapping-table.txt)
         self._create_mock_data_files(temp_dir)
@@ -125,7 +129,6 @@ class TestCompletePipeline:
 
         # Use test files created by fixture
         template_main_path = create_test_files["template_main"]
-        template_glyf_path = create_test_files["glyf"]
         alphabet_path = create_test_files["alphabet"]
 
         # Create mock pattern files
@@ -146,8 +149,7 @@ class TestCompletePipeline:
         builder = FontBuilder(
             font_type=FontType.HAN_SERIF,
             inputs=BuildInputs(
-                template_main=template_main_path,
-                template_glyf=template_glyf_path,
+                template=create_test_files["template"],
                 alphabet_pinyin=alphabet_path,
                 single_table=single_table_path,
                 multi_table=multi_table_path,
@@ -230,73 +232,14 @@ class TestCompletePipeline:
         # Test alphabet retrieval
         retrieve_alphabet_main(["--style", "han_serif"])
 
-    def _create_mock_template_files(self, temp_dir):
+    def _create_mock_template_files(self, temp_dir, write_template):
         """Create mock template files for testing."""
-        # Create template main JSON
-        template_main = {
-            "cmap": {
-                "20013": "cid00001",  # 中
-                "22269": "cid00002",  # 国
-            },
-            "glyf": {
-                "cid00001": {
-                    "advanceWidth": 1000,
-                    "advanceHeight": 1000,
-                    "contours": [],
-                },
-                "cid00002": {
-                    "advanceWidth": 1000,
-                    "advanceHeight": 1000,
-                    "contours": [],
-                },
-            },
-            "head": {"fontRevision": 1.0},
-            "hhea": {"ascender": 880},
-            "OS_2": {"usWinAscent": 880},
-            "name": {},
-        }
-
-        template_main_path = temp_dir / "tmp" / "json" / "template_main_han_serif.json"
-        with open(template_main_path, "w", encoding="utf-8") as f:
-            import json
-
-            json.dump(template_main, f, indent=2)
-
-        # Create handwritten template as well
-        template_main_handwritten_path = (
-            temp_dir / "tmp" / "json" / "template_main_handwritten.json"
-        )
-        with open(template_main_handwritten_path, "w", encoding="utf-8") as f:
-            json.dump(template_main, f, indent=2)
-
-        # Create template glyf JSON
-        glyf_data = {
-            "cid00001": {
-                "advanceWidth": 1000,
-                "advanceHeight": 1000,
-                "contours": [
-                    [
-                        {"x": 100, "y": 100, "on": True},
-                        {"x": 900, "y": 100, "on": True},
-                        {"x": 900, "y": 900, "on": True},
-                        {"x": 100, "y": 900, "on": True},
-                    ]
-                ],
-            }
-        }
-
-        glyf_path = temp_dir / "tmp" / "json" / "template_glyf_han_serif.json"
-        with open(glyf_path, "w", encoding="utf-8") as f:
-            import json
-
-            json.dump(glyf_data, f, indent=2)
-
-        # Create handwritten glyf as well
-        glyf_handwritten_path = (
-            temp_dir / "tmp" / "json" / "template_glyf_handwritten.json"
-        )
-        with open(glyf_handwritten_path, "w", encoding="utf-8") as f:
-            json.dump(glyf_data, f, indent=2)
+        for style in ("han_serif", "handwritten"):
+            write_template(
+                temp_dir / "tmp" / "json" / f"template_{style}",
+                {"20013": "cid00001", "22269": "cid00002"},  # 中 国
+                extra={"name": {}},
+            )
 
         # Create alphabet JSON
         alphabet_data = {
@@ -394,8 +337,7 @@ class TestPipelineErrorHandling:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=non_existent_path,
-                    template_glyf=non_existent_path,
+                    template=non_existent_path,
                     alphabet_pinyin=non_existent_path,
                     single_table=non_existent_path,
                     multi_table=non_existent_path,
@@ -410,6 +352,9 @@ class TestPipelineErrorHandling:
         # Create corrupted JSON file
         corrupted_file = temp_dir / "corrupted.json"
         corrupted_file.write_text("{ invalid json content }")
+        template = temp_dir / "template"
+        template.mkdir()
+        (template / "font.template.json").write_text("{ invalid json content }")
 
         from mengshen.generation.font_builder import FontBuilder
 
@@ -417,8 +362,7 @@ class TestPipelineErrorHandling:
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
-                    template_main=corrupted_file,
-                    template_glyf=corrupted_file,
+                    template=template,
                     alphabet_pinyin=corrupted_file,
                     single_table=corrupted_file,
                     multi_table=corrupted_file,

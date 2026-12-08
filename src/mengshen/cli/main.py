@@ -68,20 +68,17 @@ Examples:
     def _build_inputs(self, font_type: FontType) -> BuildInputs:
         """The files the build of this font type reads."""
         if font_type == FontType.HAN_SERIF:
-            template_main_filename = "template_main_han_serif.json"
-            template_glyf_filename = "template_glyf_han_serif.json"
-            alphabet_filename = "alphabet_for_pinyin_han_serif.json"  # M+ font style
+            style = "han_serif"  # the pinyin letters come from M+
         elif font_type == FontType.HANDWRITTEN:
-            template_main_filename = "template_main_handwritten.json"
-            template_glyf_filename = "template_glyf_handwritten.json"
-            alphabet_filename = "alphabet_for_pinyin_handwritten.json"  # SetoFont style
+            style = "handwritten"  # the pinyin letters come from SetoFont
         else:
             raise ValueError(f"Unsupported font type: {font_type}")
 
         return BuildInputs(
-            template_main=self.paths.get_temp_json_path(template_main_filename),
-            template_glyf=self.paths.get_temp_json_path(template_glyf_filename),
-            alphabet_pinyin=self.paths.get_temp_json_path(alphabet_filename),
+            template=self.paths.get_temp_json_path(f"template_{style}"),
+            alphabet_pinyin=self.paths.get_temp_json_path(
+                f"alphabet_for_pinyin_{style}.json"
+            ),
             single_table=self.paths.outputs_dir / "duoyinzi_single.txt",
             multi_table=self.paths.outputs_dir / "duoyinzi_multi.json",
             overlap_table=self.paths.outputs_dir / "duoyinzi_overlap.json",
@@ -182,11 +179,7 @@ Examples:
 
         final_output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        font_builder = FontBuilder(
-            font_type=font_type,
-            inputs=inputs,
-            paths=self.paths,
-        )
+        font_builder = FontBuilder(font_type=font_type, inputs=inputs)
 
         font_builder.build(final_output_path)
         return final_output_path

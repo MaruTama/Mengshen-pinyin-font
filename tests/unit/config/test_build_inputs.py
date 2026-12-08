@@ -11,8 +11,7 @@ from mengshen.generation.font_builder import FontBuilder
 
 def _inputs(directory: Path) -> BuildInputs:
     return BuildInputs(
-        template_main=directory / "template_main.json",
-        template_glyf=directory / "template_glyf.json",
+        template=directory / "template",
         alphabet_pinyin=directory / "alphabet.json",
         single_table=directory / "duoyinzi_single.txt",
         multi_table=directory / "duoyinzi_multi.json",
@@ -34,11 +33,11 @@ def test_missing_names_each_absent_file(tmp_path):
     inputs = _inputs(tmp_path)
     for field in fields(inputs):
         getattr(inputs, field.name).write_text("")
-    inputs.template_glyf.unlink()
+    inputs.template.unlink()
     inputs.overlap_table.unlink()
 
     assert inputs.missing() == [
-        f"template_glyf: {inputs.template_glyf}",
+        f"template: {inputs.template}",
         f"overlap_table: {inputs.overlap_table}",
     ]
 
@@ -46,7 +45,10 @@ def test_missing_names_each_absent_file(tmp_path):
 @pytest.mark.unit
 def test_font_builder_reads_the_template_cmap_from_its_inputs(tmp_path):
     inputs = _inputs(tmp_path)
-    inputs.template_main.write_text('{"cmap": {"19968": "cid00001"}}')
+    inputs.template.mkdir()
+    (inputs.template / "font.template.json").write_text(
+        '{"cmap": {"19968": "cid00001"}}', encoding="utf-8"
+    )
 
     builder = FontBuilder(FontType.HAN_SERIF, inputs)
 

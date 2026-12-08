@@ -20,7 +20,7 @@ from ..schemas import (
     TaskState,
 )
 from ..services import font_inspector
-from ..services.pipeline import BUILTIN_FONTS
+from ..services.pipeline import BUILTIN_FONTS, TEMPLATE_DIRNAME
 from ..services.project_store import default_canvas
 from .deps import get_project_or_404, store
 
@@ -76,13 +76,18 @@ def project_storage(project_id: str) -> dict:
         rows = []
         for path in sorted(paths):
             if path.is_file():
-                rows.append(
-                    {
-                        "name": path.name,
-                        "path": str(path.relative_to(root)),
-                        "size": path.stat().st_size,
-                    }
-                )
+                size = path.stat().st_size
+            elif path.is_dir():
+                size = sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+            else:
+                continue
+            rows.append(
+                {
+                    "name": path.name,
+                    "path": str(path.relative_to(root)),
+                    "size": size,
+                }
+            )
         return rows
 
     project_dir = store.project_dir(project_id)
@@ -91,6 +96,7 @@ def project_storage(project_id: str) -> dict:
         "fonts": entries(list(store.fonts_dir(project_id).glob("*"))),
         "intermediate": entries(
             list(store.json_dir(project_id).glob("*.json"))  # noqa: RUF005 (the comment sits between the parts)
+            + [store.json_dir(project_id) / TEMPLATE_DIRNAME]
             + [project_dir / "glyph_index.json"]
             # Templates from before per-project consolidation
             + list(settings.JSON_TEMP_DIR.glob(f"*_proj_{project_id}.json"))

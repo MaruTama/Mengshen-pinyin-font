@@ -6,13 +6,15 @@
 # CI and the release workflow build the fonts with this script, so a local
 # build takes the same steps:
 #   1. regenerate outputs/merged-mapping-table.txt and outputs/duoyinzi_*,
-#   2. for each style, dump the base font to tmp/json/ (make_template_jsons,
-#      retrieve_latin_alphabet) and build outputs/Mengshen-<Style>.ttf.
+#   2. for each style, dump the base font to tmp/json/template_<style>/
+#      (make_template_jsons), take the pinyin letters (retrieve_latin_alphabet)
+#      and build outputs/Mengshen-<Style>.ttf.
 #
-# It needs python with the project's dependencies (uv sync) and jq on PATH
-# (override python with PYTHON=...). otfcc-rs comes from scripts/otfcc-rs.sh.
-# The template step rewrites the tracked tmp/json/template_main_<style>.json:
-# run `git checkout -- tmp/json` afterwards unless you mean to commit them.
+# The dump is kept: the next build of the same base font skips it and writes
+# only the glyphs that changed. Delete tmp/json/template_<style> to start over.
+#
+# It needs python with the project's dependencies (uv sync; override python
+# with PYTHON=...). otfcc-rs comes from scripts/otfcc-rs.sh.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,7 +29,6 @@ for arg in "$@"; do
 done
 [ ${#styles[@]} -gt 0 ] || styles=(han_serif handwritten)
 
-command -v jq >/dev/null 2>&1 || { echo "jq is not on PATH (docs/dev/BUILD.md)" >&2; exit 1; }
 [ -f "$root/res/pinyin-data/pinyin.txt" ] || {
   echo "res/pinyin-data is empty: run git submodule update --init res/pinyin-data" >&2
   exit 1

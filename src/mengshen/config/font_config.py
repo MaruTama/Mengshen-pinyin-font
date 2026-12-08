@@ -74,9 +74,6 @@ class FontConstants:
     # maxp.numGlyphs is a uint16
     MAX_GLYPHS = 65535
 
-    # Font table names
-    GLYF_TABLE = "glyf"
-
     # Performance settings
     LRU_CACHE_SIZE_LARGE = 1024
 

@@ -7,14 +7,11 @@ from itertools import chain
 from pathlib import Path
 from typing import Any, cast
 
-import orjson
-
 from ..config import (
     VERSION,
     BuildInputs,
     FontMetadata,
     FontType,
-    ProjectPaths,
 )
 from ..config.font_config import FontConfig
 from ..data import (
@@ -27,16 +24,16 @@ from ..data.character_data import CharacterInfo
 from ..font_types import (  # StatsDict,
     CmapTable,
     FontData,
-    GlyphData,
     NameTable,
 )
 from ..tables.font_metadata import name_table_for, raise_ascent_for_pinyin, stamp_head
-from ..tables.glyf_table import build_glyf_table, check_glyph_limit
+from ..tables.glyf_table import check_glyph_limit, over_template
 from ..tables.gsub_table_generator import GSUBTableGenerator
 from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 from ..utils.logging_config import get_logger
 from ..utils.shell_utils import CommandFailedError, SecurityError, ShellExecutor
 from .glyph_manager import GlyphManager
+from .template_dir import TemplateDir, TemplateGlyphs, glyph_paths
 
 # Twice the default of ShellExecutor: otfccbuild writes the whole font.
 OTFCCBUILD_TIMEOUT_SECONDS = 600
@@ -46,7 +43,7 @@ class FontBuilder:
     """Main font builder for pinyin-annotated Chinese fonts.
 
     FontBuilder coordinates the complete font generation process:
-    - Font template processing (main + glyf)
+    - Font template processing (the dumped base font, a TemplateDir)
     - Pinyin integration with hanzi characters
     - OpenType feature generation (IVS, GSUB)
     - Font assembly and output via otfccbuild
@@ -60,7 +57,6 @@ class FontBuilder:
         character_manager: CharacterDataManager | None = None,
         mapping_manager: MappingDataManager | None = None,
         shell: ShellExecutor | None = None,
-        paths: ProjectPaths | None = None,
         *,
         font_config: FontMetadata | None = None,
         name_table: NameTable | None = None,
@@ -69,7 +65,7 @@ class FontBuilder:
 
         Args:
             font_type: Type of font to generate (HAN_SERIF or HANDWRITTEN)
-            inputs: The templates and phrase tables the build reads
+            inputs: The template and phrase tables the build reads
             font_config: Optional FontMetadata overriding FontConfig presets
                 (required for FontType.CUSTOM)
             name_table: Optional name table entries overriding the preset
@@ -78,8 +74,6 @@ class FontBuilder:
         self.font_type = font_type
         self.font_config = font_config or FontConfig.get_config(font_type)
         self.name_table = name_table
-        self.paths = paths or ProjectPaths()
-
         self.inputs = inputs
 
         self.pinyin_manager = pinyin_manager or PinyinDataManager()
@@ -88,8 +82,9 @@ class FontBuilder:
         self.character_manager = character_manager or CharacterDataManager(
             self.pinyin_manager
         )
+        self.template = TemplateDir(inputs.template)
         self.mapping_manager = mapping_manager or MappingDataManager.from_template(
-            inputs.template_main
+            self.template.font_template
         )
 
         self.glyph_manager = GlyphManager(
@@ -102,10 +97,12 @@ class FontBuilder:
         self.shell = shell or ShellExecutor()
 
         self._font_data: FontData | None = None
-        self._glyf_data: dict[str, GlyphData] | None = None
+        self._glyf_data: TemplateGlyphs | None = None
 
     def build(self, output_path: Path) -> None:
         """Build the complete font.
+
+        One build at a time uses the template directory; another waits.
 
         Processing steps:
         1. Load font templates
@@ -123,31 +120,8 @@ class FontBuilder:
         try:
             self.logger.info("Starting font build for %s...", self.font_type.name)
 
-            self.logger.info("Loading font templates...")
-            self._load_templates()
-
-            self.logger.info("Initializing managers...")
-            self._initialize_managers()
-
-            self.logger.info("Adding cmap_uvs table...")
-            self._add_cmap_uvs()
-
-            self.logger.info("Adding glyph_order table...")
-            self._add_glyph_order()
-
-            self.logger.info("Adding glyf table...")
-            self._add_glyf()
-
-            self.logger.info("Adding GSUB table...")
-            self._add_gsub()
-
-            self.logger.info("Setting font metadata...")
-            self._set_metadata()
-
-            self.logger.info("Saving and converting font...")
-            temp_json_path = self.paths.get_temp_json_path("template_output.json")
-            self._save_as_json(temp_json_path)
-            self._convert_json_to_otf(temp_json_path, output_path)
+            with self.template.locked():
+                self._build_in_template(output_path)
 
             self.logger.info("Font build completed successfully: %s", output_path)
 
@@ -158,32 +132,44 @@ class FontBuilder:
             self.logger.error("Unexpected font build error: %s", e)
             raise
 
+    def _build_in_template(self, output_path: Path) -> None:
+        """The steps that read and write the template directory."""
+        self.logger.info("Loading font templates...")
+        self._load_templates()
+
+        self.logger.info("Initializing managers...")
+        self._initialize_managers()
+
+        self.logger.info("Adding cmap_uvs table...")
+        self._add_cmap_uvs()
+
+        self.logger.info("Adding glyph_order table...")
+        self._add_glyph_order()
+
+        self.logger.info("Adding glyf table...")
+        self._add_glyf()
+
+        self.logger.info("Adding GSUB table...")
+        self._add_gsub()
+
+        self.logger.info("Setting font metadata...")
+        self._set_metadata()
+
+        self.logger.info("Saving and converting font...")
+        self.template.write_font(self._font_data or {})
+        self._convert_json_to_otf(self.template.root, output_path)
+
     def _load_templates(self) -> None:
-        """Load font template files (main + glyf data).
-
-        Template structure:
-        - Main template: Font metadata, metrics, cmap table, and basic structure
-        - Glyf template: Actual glyph contour data (separated due to large size)
-        """
-        with open(self.inputs.template_main, "rb") as f:
-            self._font_data = orjson.loads(f.read())
-
-        with open(self.inputs.template_glyf, "rb") as f:
-            self._glyf_data = orjson.loads(f.read())
+        """Read the dumped font. Its glyphs are read when they are asked for."""
+        self._font_data = self.template.read_font()
+        self._glyf_data = TemplateGlyphs(self.template, glyph_paths(self._font_data))
 
     def _initialize_managers(self) -> None:
-        """Hand the loaded templates and the pinyin letters to the glyph manager."""
-        if self._font_data is None or self._glyf_data is None:
+        """Hand the template glyphs and the pinyin letters to the glyph manager."""
+        if self._glyf_data is None:
             raise ValueError("Font data not loaded")
 
-        font_glyf_table = cast(dict[str, GlyphData], self._font_data.get("glyf", {}))
-        glyf_data_dict = self._glyf_data or {}
-
-        self.glyph_manager.initialize(
-            font_glyf_table,
-            glyf_data_dict,
-            self.inputs.alphabet_pinyin,
-        )
+        self.glyph_manager.initialize(self._glyf_data, self.inputs.alphabet_pinyin)
 
     def _hanzi(self) -> Iterator[CharacterInfo]:
         """Every hanzi of the reading data: one reading first, then several."""
@@ -216,20 +202,18 @@ class FontBuilder:
         self.logger.debug("glyph order entries: %d", len(glyph_order))
 
     def _add_glyf(self) -> None:
-        """Generate the pinyin and hanzi glyphs and lay them over the template."""
+        """Generate the pinyin and hanzi glyphs and write them into the template."""
         if self._font_data is None or self._glyf_data is None:
             raise ValueError("Font data not loaded")
 
         self.glyph_manager.generate_pinyin_glyphs()
         self.glyph_manager.generate_hanzi_glyphs()
 
-        glyf = build_glyf_table(
-            main_glyf=cast(dict[str, GlyphData], self._font_data.get("glyf", {})),
-            template_glyf=self._glyf_data,
-            generated=self.glyph_manager.get_all_glyphs(),
-        )
-        self._font_data["glyf"] = glyf
-        check_glyph_limit(len(glyf))
+        generated = over_template(self._glyf_data, self.glyph_manager.get_all_glyphs())
+        base = glyph_paths(self._font_data)
+        check_glyph_limit(len(base.keys() | generated.keys()))
+        glyf = self.template.write_glyphs(base, generated)
+        self._font_data["glyf"] = cast(Any, glyf)
         self.logger.debug("glyf num : %d", len(glyf))
 
     def _add_gsub(self) -> None:
@@ -268,16 +252,11 @@ class FontBuilder:
             built_at.astimezone().strftime("%Y-%m-%d %H:%M:%S"),
         )
 
-    def _save_as_json(self, output_path: Path) -> None:
-        """Save font data as JSON for otfccbuild."""
-        with open(output_path, "wb") as f:
-            f.write(orjson.dumps(self._font_data, option=orjson.OPT_INDENT_2))
-
-    def _convert_json_to_otf(self, json_path: Path, output_path: Path) -> None:
-        """Write the font with otfccbuild."""
+    def _convert_json_to_otf(self, source: Path, output_path: Path) -> None:
+        """Write the font with otfccbuild from the template directory."""
         try:
             self.shell.run(
-                ["otfccbuild", str(json_path), "-o", str(output_path)],
+                ["otfccbuild", str(source), "-o", str(output_path)],
                 timeout=OTFCCBUILD_TIMEOUT_SECONDS,
             )
         except CommandFailedError as e:
