@@ -62,7 +62,6 @@ class FontConstants:
 
     # Pronunciation indices
     NORMAL_PRONUNCIATION = 0
-    VARIATIONAL_PRONUNCIATION = 1
 
     # Stylistic set indices
     SS_NORMAL_PRONUNCIATION = 1
@@ -75,30 +74,11 @@ class FontConstants:
     # maxp.numGlyphs is a uint16
     MAX_GLYPHS = 65535
 
-    # External tool timeout for font conversion (in seconds)
-    CONVERSION_TIMEOUT_SECONDS = 600
-
-    # File extensions
-    TTF_EXTENSION = ".ttf"
-    JSON_EXTENSION = ".json"
-    TXT_EXTENSION = ".txt"
-
     # Font table names
-    CMAP_TABLE = "cmap"
-    CMAP_UVS_TABLE = "cmap_uvs"
     GLYF_TABLE = "glyf"
-    GSUB_TABLE = "GSUB"
-    HEAD_TABLE = "head"
-    HHEA_TABLE = "hhea"
-    OS2_TABLE = "OS_2"
-    NAME_TABLE = "name"
-    GLYPH_ORDER = "glyph_order"
 
     # Performance settings
-    LRU_CACHE_SIZE_SMALL = 128
-    LRU_CACHE_SIZE_MEDIUM = 512
     LRU_CACHE_SIZE_LARGE = 1024
-    LRU_CACHE_SIZE_XLARGE = 2048
 
 
 class FontConfig:
