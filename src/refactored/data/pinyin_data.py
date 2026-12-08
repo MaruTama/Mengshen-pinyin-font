@@ -54,7 +54,6 @@ class MergedMappingPinyinDataSource:
                 int_unicode = int(str_unicode[2:], 16)
                 hanzi = chr(int_unicode)
 
-                # Extract pinyin part (before comment if any)
                 pinyin_part = parts[1].split("#")[0].strip()
                 if pinyin_part:
                     pinyins = [p.strip() for p in pinyin_part.split(",") if p.strip()]

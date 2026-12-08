@@ -106,7 +106,6 @@ Examples:
         parser = self._create_argument_parser()
         parsed_args = parser.parse_args(args)
 
-        # Setup logging based on CLI arguments
         setup_logging(
             level="DEBUG" if parsed_args.verbose else "INFO",
             verbose=parsed_args.verbose,
@@ -114,7 +113,6 @@ Examples:
         )
 
         try:
-            # Get configuration
             font_type = self._get_font_type(parsed_args.style)
             output_path = self._get_output_path(font_type, parsed_args.output)
 
@@ -137,7 +135,6 @@ Examples:
                     self.logger.info("  Output: %s", output_path)
                 return 0
 
-            # Use the generate_font method for actual generation
             final_output_path = self.generate_font(font_type, output_path)
 
             if parsed_args.verbose:
@@ -179,15 +176,12 @@ Examples:
         inputs = self._build_inputs(font_type)
         final_output_path = self._get_output_path(font_type, output_path)
 
-        # Validate prerequisites
         missing_files = inputs.missing()
         if missing_files:
             raise FileNotFoundError(f"Missing required files: {missing_files}")
 
-        # Ensure output directory exists
         final_output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # Create and run font builder
         font_builder = FontBuilder(
             font_type=font_type,
             inputs=inputs,

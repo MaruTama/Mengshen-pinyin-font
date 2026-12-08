@@ -157,7 +157,6 @@ class GSUBTableGenerator:
                 "subtables": [{}],
             }
 
-        # Generate substitution rules for lookup_rclt_0 (single substitution)
         rclt_0_subtables = cast(
             list[ChainingRule], lookups["lookup_rclt_0"]["subtables"]
         )

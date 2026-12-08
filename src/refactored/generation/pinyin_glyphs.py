@@ -13,7 +13,6 @@ from ..font_types import (
 from ..utils.logging_config import get_logger
 from ..utils.pinyin_utils import simplification_pronunciation, split_pinyin_letters
 
-# Font data types using font_types.py definitions
 FontGlyphDict = dict[str, GlyphData]
 PinyinGlyphDict = dict[str, GlyphData]
 
@@ -60,7 +59,6 @@ class PinyinGlyphGenerator:
         with open(alphabet_path, "rb") as f:
             alphabet_data = orjson.loads(f.read())
 
-        # Convert alphabet glyphs to py_alphabet_{} naming convention
         self._pinyin_alphabets = {}
 
         # Keys are pinyin letters (one grapheme, possibly multi-code-point
@@ -239,10 +237,8 @@ class PinyinGlyphGenerator:
     def get_metrics(self) -> PinyinMetrics:
         """Get pinyin glyph metrics."""
         if self._pronunciation_glyphs is None:
-            # Return default metrics if not loaded
             return PinyinMetrics(width=1000.0, height=1000.0, vertical_origin=880.0)
 
-        # Use a sample pronunciation to get metrics
         sample_glyph = next(iter(self._pronunciation_glyphs.values()))
 
         width_raw = sample_glyph.get("advanceWidth", 0)
