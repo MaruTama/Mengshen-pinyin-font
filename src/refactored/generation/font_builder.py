@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from itertools import chain
 from pathlib import Path
-from typing import Any, Protocol, cast
+from typing import Any, cast
 
 import orjson
 
@@ -39,13 +39,6 @@ from .glyph_manager import GlyphManager
 OTFCCBUILD_TIMEOUT_SECONDS = 600
 
 
-class ExternalToolInterface(Protocol):
-    """Protocol for external tool execution (testing/mocking)."""
-
-    def convert_json_to_otf(self, json_path: Path, output_path: Path) -> None:
-        """Convert JSON font description to OTF font file."""
-
-
 class FontBuilder:
     """Main font builder for pinyin-annotated Chinese fonts.
 
@@ -63,7 +56,7 @@ class FontBuilder:
         pinyin_manager: PinyinDataManager | None = None,
         character_manager: CharacterDataManager | None = None,
         mapping_manager: MappingDataManager | None = None,
-        external_tool: ExternalToolInterface | None = None,
+        shell: ShellExecutor | None = None,
         paths: ProjectPaths | None = None,
         *,
         font_config: FontMetadata | None = None,
@@ -106,8 +99,7 @@ class FontBuilder:
             mapping_manager=self.mapping_manager,
         )
 
-        # External tool interface
-        self.external_tool = external_tool
+        self.shell = shell or ShellExecutor()
 
         # Font data with FontData typing
         self._font_data: FontData | None = None
@@ -288,19 +280,9 @@ class FontBuilder:
             f.write(orjson.dumps(self._font_data, option=orjson.OPT_INDENT_2))
 
     def _convert_json_to_otf(self, json_path: Path, output_path: Path) -> None:
-        """Convert JSON font description to OTF using otfccbuild."""
-        # Use external tool if provided (primarily for testing)
-        if self.external_tool:
-            self.external_tool.convert_json_to_otf(json_path, output_path)
-            return
-
-        # Execute otfccbuild directly
-        self._execute_otfccbuild_command(json_path, output_path)
-
-    def _execute_otfccbuild_command(self, json_path: Path, output_path: Path) -> None:
-        """Execute otfccbuild command with proper security and error handling."""
+        """Write the font with otfccbuild."""
         try:
-            result = ShellExecutor().execute(
+            result = self.shell.execute(
                 ["otfccbuild", str(json_path), "-o", str(output_path)],
                 timeout=OTFCCBUILD_TIMEOUT_SECONDS,
             )

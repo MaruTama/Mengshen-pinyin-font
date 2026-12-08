@@ -5,8 +5,9 @@ These tests verify that the FontBuilder works correctly with proper
 dependency injection, template loading, and font generation orchestration.
 """
 
+import subprocess
 from pathlib import Path
-from typing import cast
+from typing import cast, override
 from unittest.mock import Mock, mock_open, patch
 
 import pytest
@@ -21,7 +22,8 @@ from refactored.config import (
 from refactored.data import CharacterDataManager, MappingDataManager, PinyinDataManager
 from refactored.data.character_data import CharacterInfo
 from refactored.font_types import CmapTable, FontData, GlyphData
-from refactored.generation.font_builder import ExternalToolInterface, FontBuilder
+from refactored.generation.font_builder import FontBuilder
+from refactored.utils.shell_utils import ShellExecutor
 
 
 def _cmap_uvs(builder: FontBuilder) -> CmapTable:
@@ -34,15 +36,31 @@ def _cmap_uvs(builder: FontBuilder) -> CmapTable:
     return cast(CmapTable, cmap_uvs)
 
 
-class MockExternalTool:
-    """Mock external tool for testing."""
+class RecordingShell(ShellExecutor):
+    """Records each command instead of running it."""
 
-    def __init__(self):
-        self.converted_files = []
+    def __init__(self, returncode: int = 0, stderr: bytes = b""):
+        super().__init__()
+        self.returncode = returncode
+        self.stderr = stderr
+        self.calls = []
 
-    def convert_json_to_otf(self, json_path: Path, output_path: Path) -> None:
-        """Mock conversion function."""
-        self.converted_files.append((json_path, output_path))
+    @override
+    def execute(self, command, timeout=None):
+        self.calls.append((command, timeout))
+        return subprocess.CompletedProcess(
+            command, self.returncode, stdout=b"", stderr=self.stderr
+        )
+
+
+_MOCK_INPUTS = BuildInputs(
+    template_main=Path("/mock/template_main.json"),
+    template_glyf=Path("/mock/template_glyf.json"),
+    alphabet_pinyin=Path("/mock/alphabet.json"),
+    single_table=Path("/mock/single.txt"),
+    multi_table=Path("/mock/multi.json"),
+    overlap_table=Path("/mock/exception.json"),
+)
 
 
 class TestFontBuilder:
@@ -63,7 +81,6 @@ class TestFontBuilder:
         mock_pinyin_manager = Mock(spec=PinyinDataManager)
         mock_character_manager = Mock(spec=CharacterDataManager)
         mock_mapping_manager = Mock(spec=MappingDataManager)
-        mock_external_tool = Mock(spec=ExternalToolInterface)
         mock_paths = Mock(spec=ProjectPaths)
 
         builder = FontBuilder(
@@ -79,7 +96,6 @@ class TestFontBuilder:
             pinyin_manager=mock_pinyin_manager,
             character_manager=mock_character_manager,
             mapping_manager=mock_mapping_manager,
-            external_tool=mock_external_tool,
             paths=mock_paths,
         )
 
@@ -96,7 +112,6 @@ class TestFontBuilder:
         assert builder.pinyin_manager is mock_pinyin_manager
         assert builder.character_manager is mock_character_manager
         assert builder.mapping_manager is mock_mapping_manager
-        assert builder.external_tool is mock_external_tool
         assert builder._font_data is None
         assert builder._glyf_data is None
 
@@ -453,9 +468,6 @@ class TestFontBuilder:
         output_path = Path("/mock/output.ttf")
         temp_json_path = Path("/mock/temp_output.json")
 
-        # Create mock external tool
-        mock_external_tool = MockExternalTool()
-
         # Create mock managers
         mock_glyph_manager = Mock()
         mock_paths = Mock(spec=ProjectPaths)
@@ -483,7 +495,6 @@ class TestFontBuilder:
                     multi_table=Path("/mock/multi.json"),
                     overlap_table=Path("/mock/exception.json"),
                 ),
-                external_tool=mock_external_tool,
                 paths=mock_paths,
             )
 
@@ -638,35 +649,28 @@ class TestFontBuilderIntegration:
             assert builder.pinyin_manager is mock_pinyin_manager
 
     @pytest.mark.unit
-    def test_font_builder_external_tool_integration(self):
-        """Test FontBuilder integration with external tools."""
-        mock_external_tool = MockExternalTool()
-
+    def test_the_font_is_written_by_otfccbuild(self):
+        shell = RecordingShell()
         with patch(
             "refactored.generation.font_builder.MappingDataManager.from_template"
         ):
-            builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
-                inputs=BuildInputs(
-                    template_main=Path("/mock/template_main.json"),
-                    template_glyf=Path("/mock/template_glyf.json"),
-                    alphabet_pinyin=Path("/mock/alphabet.json"),
-                    single_table=Path("/mock/single.txt"),
-                    multi_table=Path("/mock/multi.json"),
-                    overlap_table=Path("/mock/exception.json"),
-                ),
-                external_tool=mock_external_tool,
-            )
+            builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
 
-            # Test that external tool is properly integrated
-            assert builder.external_tool is mock_external_tool
+        builder._convert_json_to_otf(Path("/mock/in.json"), Path("/mock/out.ttf"))
 
-            # Test conversion method
-            json_path = Path("/mock/input.json")
-            output_path = Path("/mock/output.ttf")
+        assert shell.calls == [
+            (["otfccbuild", "/mock/in.json", "-o", "/mock/out.ttf"], 600)
+        ]
 
-            builder._convert_json_to_otf(json_path, output_path)
+    @pytest.mark.unit
+    def test_a_failing_otfccbuild_stops_the_build(self):
+        shell = RecordingShell(returncode=1, stderr=b"bad glyph")
+        with patch(
+            "refactored.generation.font_builder.MappingDataManager.from_template"
+        ):
+            builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
 
-            # Verify external tool was called
-            assert len(mock_external_tool.converted_files) == 1
-            assert mock_external_tool.converted_files[0] == (json_path, output_path)
+        with pytest.raises(subprocess.CalledProcessError) as raised:
+            builder._convert_json_to_otf(Path("/mock/in.json"), Path("/mock/out.ttf"))
+
+        assert raised.value.stderr == "bad glyph"
