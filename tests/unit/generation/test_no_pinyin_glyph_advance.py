@@ -11,7 +11,8 @@ import pytest
 
 from refactored.config import FontConfig, FontType, ProjectPaths
 from refactored.data import CharacterDataManager, MappingDataManager
-from refactored.generation.glyph_manager import HanziGlyphGenerator, PinyinMetrics
+from refactored.generation.hanzi_glyphs import HanziGlyphGenerator
+from refactored.generation.pinyin_glyphs import PinyinMetrics
 
 SOURCE_WIDTH = 999
 FONT_WIDTH = 1000

@@ -12,11 +12,8 @@ import pytest
 
 from refactored.config import FontConfig, FontType, ProjectPaths
 from refactored.data import CharacterDataManager, MappingDataManager
-from refactored.generation.glyph_manager import (
-    FontGlyphDict,
-    HanziGlyphGenerator,
-    PinyinMetrics,
-)
+from refactored.generation.hanzi_glyphs import HanziGlyphGenerator
+from refactored.generation.pinyin_glyphs import FontGlyphDict, PinyinMetrics
 from refactored.utils.pinyin_utils import simplification_pronunciation
 
 TEMPLATE_MAIN = {

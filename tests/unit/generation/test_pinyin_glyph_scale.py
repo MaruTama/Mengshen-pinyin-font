@@ -12,8 +12,8 @@ import orjson
 import pytest
 
 from refactored.config import FontMetadata, FontType
-from refactored.generation import glyph_manager
-from refactored.generation.glyph_manager import PinyinGlyphGenerator
+from refactored.generation import pinyin_glyphs
+from refactored.generation.pinyin_glyphs import PinyinGlyphGenerator
 
 
 def _font_config(avoid_overlapping: bool = False) -> FontMetadata:
@@ -65,4 +65,4 @@ def test_pinyin_letters_are_scaled_uniformly(generator):
 
 
 def test_no_reflection_delta_offset_constant():
-    assert not hasattr(glyph_manager, "DELTA_4_REFLECTION")
+    assert not hasattr(pinyin_glyphs, "DELTA_4_REFLECTION")

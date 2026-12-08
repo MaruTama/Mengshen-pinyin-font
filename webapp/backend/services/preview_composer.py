@@ -15,7 +15,7 @@ from fontTools.ttLib import TTFont
 
 from refactored.config.font_config import FontType
 from refactored.data import PinyinDataManager
-from refactored.generation.glyph_manager import PinyinGlyphGenerator
+from refactored.generation.pinyin_glyphs import PinyinGlyphGenerator
 from refactored.scripts.retrieve_latin_alphabet import ALPHABET
 from refactored.utils.pinyin_utils import simplification_pronunciation
 
