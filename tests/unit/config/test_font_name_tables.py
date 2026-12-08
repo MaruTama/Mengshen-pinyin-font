@@ -7,6 +7,7 @@ from refactored.config.font_name_tables import HAN_SERIF, HANDWRITTEN
 MACINTOSH = 1
 MAC_ROMAN = 0
 WINDOWS = 3
+WINDOWS_UNICODE_BMP = 1
 
 
 @pytest.mark.parametrize(
@@ -37,3 +38,17 @@ def test_windows_copyright_keeps_the_project_name_in_hanzi(table):
 
     assert copyrights
     assert all("萌神" in text for text in copyrights)
+
+
+@pytest.mark.parametrize(
+    "table", [HAN_SERIF, HANDWRITTEN], ids=["han_serif", "handwritten"]
+)
+def test_windows_records_use_the_unicode_encoding(table):
+    """Encoding 0 is for symbol fonts: a reader that picks the Unicode records skips it."""
+    other = {
+        (entry["nameID"], entry["languageID"]): entry["encodingID"]
+        for entry in table
+        if entry["platformID"] == WINDOWS and entry["encodingID"] != WINDOWS_UNICODE_BMP
+    }
+
+    assert other == {}

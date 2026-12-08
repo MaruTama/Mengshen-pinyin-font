@@ -49,8 +49,6 @@ Platform = tuple[int, int, int]
 MAC_ENGLISH: Platform = (1, 0, 0)
 WINDOWS_ENGLISH: Platform = (3, 1, 1033)
 WINDOWS_JAPANESE: Platform = (3, 1, 1041)
-# The handwritten font has shipped its vendor URL with the symbol encoding.
-WINDOWS_SYMBOL_ENGLISH: Platform = (3, 0, 1033)
 
 
 def _records(platform: Platform, names: dict[NameID, str]) -> list[FontNameEntry]:
@@ -142,11 +140,6 @@ HANDWRITTEN: list[FontNameEntry] = [
             NameID.POSTSCRIPT_NAME: "Mengshen-Handwritten-SC",
             NameID.TRADEMARK: "萌神 手写体 SC",
             NameID.DESIGNER: "Nozomi Seto 瀬戸のぞみ \n[mengshen project] Yuya Maruyama 丸山裕也",
-        },
-    ),
-    *_records(
-        WINDOWS_SYMBOL_ENGLISH,
-        {
             NameID.VENDOR_URL: "http://www.mengshen-project.com/",
         },
     ),
