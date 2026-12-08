@@ -24,7 +24,7 @@ def test_mengshen_font_points_at_a_callable() -> None:
 
 
 def test_mengshen_font_is_the_cli_main() -> None:
-    from refactored.cli.main import main
+    from mengshen.cli.main import main
 
     module_name, _, attribute = console_scripts()["mengshen-font"].partition(":")
 

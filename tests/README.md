@@ -26,7 +26,7 @@ Run everything from the repository root with `PYTHONPATH=src`. Install the test 
 PYTHONPATH=src python -m pytest tests/unit -q
 
 # Unit tests with coverage, as CI runs them
-PYTHONPATH=src python -m pytest tests/unit/ --cov=src/refactored --cov-fail-under=62
+PYTHONPATH=src python -m pytest tests/unit/ --cov=src/mengshen --cov-fail-under=62
 
 # One file, or one test by name
 PYTHONPATH=src python -m pytest tests/unit/cli/test_main.py -q

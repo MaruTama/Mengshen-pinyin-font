@@ -3,7 +3,7 @@
 萌神（Mengshen）拼音フォントは、中国語の漢字の上に拼音を表示するフォントを作るプロジェクト。
 読みのデータ（`res/phonics/unicode_mapping_table/overwrite.txt` と submodule `res/pinyin-data`）と
 多音字の語句表（`res/phonics/duo_yin_zi/phrases.txt`）から、GSUB の `rclt` で文脈に応じて読みを替え、
-IVS で読みを選べる TTF を 2 書体（`han_serif`、`handwritten`）作る。ビルドの本体は `src/refactored/`。
+IVS で読みを選べる TTF を 2 書体（`han_serif`、`handwritten`）作る。ビルドの本体は `src/mengshen/`。
 
 ## 作業の進め方
 
@@ -35,15 +35,15 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | `phrases.txt` は `語句: 読み/読み` の書式で、`format_phrases.py` で整形済み | `tests/unit/data/test_format_phrases.py`、`tests/unit/data/test_phrase_source.py`、`make_pattern_table.py` の検査（誤りで終了コード 1） |
 | 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。hk pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
 | Python は Ruff の lint と整形に従う（`pyproject.toml` の `[tool.ruff]`） | `scripts/check-lint.sh`。hk pre-commit の `lint-python`（ステージ済みのファイルを直して検査）と pre-push の `lint`、`.github/workflows/code-quality.yml`、`.github/workflows/yomilint.yml` が呼ぶ |
-| Python は型の誤りが無い（`src/refactored/`、`tests/`、`tools/`、`scripts/`、`webapp/backend/`、`res/phonics/`） | `scripts/check-types.sh`（ty。版は `pyproject.toml` の dev 依存で固定。範囲と規則は `pyproject.toml` の `[tool.ty]`、yomilint は `tools/yomilint/ty.toml` で `--project tools/yomilint` を付けて呼ぶ。`Any` を狭い型として返すのを禁じる規則 `unsound-return` も有効）。hk pre-commit の `type-check`・`type-check-yomilint` と、`.github/workflows/code-quality.yml`・`yomilint.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する。submodule は対象外 |
-| `src/refactored/` に bandit の指摘が無く、入れた依存に既知の脆弱性が無い | `scripts/check-security.sh`（bandit と pip-audit）。`.github/workflows/code-quality.yml` の「Security checks」が呼び、指摘があれば失敗する。hk pre-push の `security` は `--no-audit` で bandit だけを実行する |
+| Python は型の誤りが無い（`src/mengshen/`、`tests/`、`tools/`、`scripts/`、`webapp/backend/`、`res/phonics/`） | `scripts/check-types.sh`（ty。版は `pyproject.toml` の dev 依存で固定。範囲と規則は `pyproject.toml` の `[tool.ty]`、yomilint は `tools/yomilint/ty.toml` で `--project tools/yomilint` を付けて呼ぶ。`Any` を狭い型として返すのを禁じる規則 `unsound-return` も有効）。hk pre-commit の `type-check`・`type-check-yomilint` と、`.github/workflows/code-quality.yml`・`yomilint.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する。submodule は対象外 |
+| `src/mengshen/` に bandit の指摘が無く、入れた依存に既知の脆弱性が無い | `scripts/check-security.sh`（bandit と pip-audit）。`.github/workflows/code-quality.yml` の「Security checks」が呼び、指摘があれば失敗する。hk pre-push の `security` は `--no-audit` で bandit だけを実行する |
 | シェルスクリプト（`*.sh`）とワークフローの `run:` は shellcheck を通る | `scripts/check-shell.sh`（hk pre-commit の `shell-lint` と `code-quality.yml` の `workflow-lint` ジョブ）。`run:` は `scripts/check-workflows.sh` の actionlint が shellcheck を呼ぶ。例外は該当行の上に `# shellcheck disable=SC2086` のように番号と理由を書く |
 | ワークフローと `.github/dependabot.yml` は actionlint と zizmor を通る（アクションはコミット SHA で固定、checkout は認証情報を残さない、権限は必要な分だけ） | `scripts/check-workflows.sh`。hk pre-commit の `workflow-lint` と、`.github/workflows/code-quality.yml` の `workflow-lint` ジョブが呼ぶ。例外は該当行に `# zizmor: ignore[規則]` と理由を書く |
 | スペルと Markdown | hk pre-commit（`spell-check`、`markdown-lint`）、`.github/workflows/code-quality.yml`（`.claude/` と `.agents/` の Markdown も対象）。語は `cspell.json` に足す |
 | Font Studio のバックエンドは `tests/webapp_api` が通る | `.github/workflows/ci-pipeline.yml` の test ジョブ（必須チェック「Run Tests」）が `tests/webapp_api/` を実行する |
 | 固定した依存（`uv.lock`、アクションの SHA）は Dependabot の PR で更新する | `.github/dependabot.yml`（`uv` と `github-actions`、週 1 回、公開から 7 日たった版だけ）。PR は他と同じ必須チェックを通る |
 | 依存を変えたら `uv lock` を実行し、`uv.lock` をコミットする | 各ワークフローの `uv sync --locked`（`pyproject.toml` と `uv.lock` が食い違うと失敗する）。プロジェクト自身の版は release-please が `release-please-config.json` の `extra-files` で `uv.lock` にも書く |
-| カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/refactored --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
+| カバレッジ | `.github/workflows/ci-pipeline.yml` の test ジョブが `--cov=src/mengshen --cov-fail-under=62` で実行する（ローカルの `pytest.ini` には入れない） |
 | リリースはリリース PR をマージしたときだけ出る | `.github/workflows/release.yml`（release-please が `release-please-config.json` と `.release-please-manifest.json` を読み、リリース PR を更新する。マージされると `vX.Y.Z` のタグと下書きのリリースを作り、フォントをビルドして検査に通ったら公開する）。検査で止まった下書きは、同じワークフローを手動でタグを指定して実行し直す |
 | ビルド済みフォントは、すべての読みが表示され、GSUB が読めること | `scripts/check-built-fonts.sh`（GSUB のテスト `tests/integration/test_built_font_gsub.py` と、ベースライン付きの `yomilint check`）。`.github/workflows/ci-pipeline.yml`（PR で書体ごとにビルドして実行）と `.github/workflows/release.yml`（公開の前に実行し、失敗すればタグもリリースも作らない）が呼ぶ |
 | マージは ユーザー の指示があったときだけ | なし（文章のみ） |
@@ -70,9 +70,9 @@ scripts/build-fonts.sh                 # 1 書体なら han_serif か handwritte
 
 # 手で 1 段ずつ（template は新しい clone と、元フォントか otfcc-rs を替えたあとに作り直す）
 export PATH="$(scripts/otfcc-rs.sh):$PATH"
-PYTHONPATH=src python -m refactored.scripts.make_template_jsons --style han_serif
-PYTHONPATH=src python -m refactored.scripts.retrieve_latin_alphabet --style han_serif
-PYTHONPATH=src python -m refactored.cli.main -t han_serif    # handwritten も同様
+PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style han_serif
+PYTHONPATH=src python -m mengshen.scripts.retrieve_latin_alphabet --style han_serif
+PYTHONPATH=src python -m mengshen.cli.main -t han_serif    # handwritten も同様
 
 # テスト
 python -m pytest tests/unit -q

@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
-from refactored.utils.shell_utils import (
+from mengshen.utils.shell_utils import (
     CommandFailedError,
     SecurityError,
     ShellExecutor,
@@ -117,7 +117,7 @@ class TestRefusedCommands:
             ["otfccbuild", "tmp/json/font.json", "-o", "outputs/font.ttf"],
             ["/usr/local/bin/otfccbuild", "font.json", "-o", "font.ttf"],
             ["jq", ".glyf |= map_values( (select(1).contours |= []) // .)", "t.json"],
-            ["python", "-m", "refactored.cli.main", "-t", "han_serif"],
+            ["python", "-m", "mengshen.cli.main", "-t", "han_serif"],
             ["python3", "-m", "pytest", "tests/unit"],
             ["echo", "special!@#%chars"],
             ["cat", "tmp/json/template.json"],

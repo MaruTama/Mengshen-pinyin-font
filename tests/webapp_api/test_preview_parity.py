@@ -4,12 +4,12 @@ from typing import cast
 
 import pytest
 
-from refactored.config.font_config import FontConfig, FontType
-from refactored.generation.pinyin_glyphs import (
+from mengshen.config.font_config import FontConfig, FontType
+from mengshen.generation.pinyin_glyphs import (
     FontGlyphDict,
     PinyinGlyphGenerator,
 )
-from refactored.utils.pinyin_utils import simplification_pronunciation
+from mengshen.utils.pinyin_utils import simplification_pronunciation
 from webapp.backend.schemas import (
     CanvasModel,
     HanziCanvasModel,

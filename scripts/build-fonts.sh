@@ -45,9 +45,9 @@ echo "== tables"
 
 for style in "${styles[@]}"; do
   echo "== $style"
-  "$python_bin" -m refactored.scripts.make_template_jsons --style "$style"
-  "$python_bin" -m refactored.scripts.retrieve_latin_alphabet --style "$style"
-  "$python_bin" -m refactored.cli.main -t "$style"
+  "$python_bin" -m mengshen.scripts.make_template_jsons --style "$style"
+  "$python_bin" -m mengshen.scripts.retrieve_latin_alphabet --style "$style"
+  "$python_bin" -m mengshen.cli.main -t "$style"
 done
 
 ls -l outputs/*.ttf

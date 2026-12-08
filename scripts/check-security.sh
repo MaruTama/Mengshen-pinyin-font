@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Security checks: bandit on src/refactored, then pip-audit on the installed
+# Security checks: bandit on src/mengshen, then pip-audit on the installed
 # dependencies. hk (pre-push, with --no-audit) and
 # .github/workflows/code-quality.yml both call this.
 #
@@ -9,7 +9,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-python -m bandit -r src/refactored/ -c bandit.yaml -q
+python -m bandit -r src/mengshen/ -c bandit.yaml -q
 
 if [ "${1:-}" != "--no-audit" ]; then
   # The project itself is an editable install and is not on PyPI.

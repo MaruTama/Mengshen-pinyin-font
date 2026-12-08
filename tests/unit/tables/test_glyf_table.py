@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from refactored.config import FontConstants
-from refactored.tables.glyf_table import build_glyf_table, check_glyph_limit
+from mengshen.config import FontConstants
+from mengshen.tables.glyf_table import build_glyf_table, check_glyph_limit
 
 OUTLINE = [[{"x": 0, "y": 0, "on": True}]]
 HANZI: dict[str, Any] = {"advanceWidth": 1000, "contours": OUTLINE}

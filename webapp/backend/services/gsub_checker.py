@@ -35,7 +35,7 @@ _cmap_cache: dict[str, tuple[float, dict[str, str], dict[str, str]]] = {}
 
 def char_glyph_maps(project: Project) -> tuple[dict[str, str], dict[str, str]]:
     """(char -> glyph name, glyph name -> char) from the project template."""
-    from refactored.data import MappingDataManager
+    from mengshen.data import MappingDataManager
 
     from .pipeline import template_paths_for
 

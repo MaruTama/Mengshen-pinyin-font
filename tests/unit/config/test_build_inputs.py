@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from refactored.config import BuildInputs, FontType
-from refactored.generation.font_builder import FontBuilder
+from mengshen.config import BuildInputs, FontType
+from mengshen.generation.font_builder import FontBuilder
 
 
 def _inputs(directory: Path) -> BuildInputs:

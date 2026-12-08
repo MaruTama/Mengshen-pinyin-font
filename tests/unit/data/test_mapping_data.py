@@ -3,7 +3,7 @@
 import orjson
 import pytest
 
-from refactored.data import MappingDataManager
+from mengshen.data import MappingDataManager
 
 CMAP = {"19968": "uni4E00", "34892": "uni884C"}
 

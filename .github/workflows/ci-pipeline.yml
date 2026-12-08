@@ -60,10 +60,10 @@ jobs:
           
       - name: Run unit tests with coverage
         run: |
-          # Floor: the measured total (62.61% on src/refactored) rounded down.
+          # Floor: the measured total (62.61% on src/mengshen) rounded down.
           # Raise it when coverage rises; it is not in pytest.ini so a quick
           # local run of one test file does not fail on coverage.
-          PYTHONPATH=src python -m pytest tests/unit/ --cov=src/refactored --cov-fail-under=62 --cov-report=xml --cov-report=html -v
+          PYTHONPATH=src python -m pytest tests/unit/ --cov=src/mengshen --cov-fail-under=62 --cov-report=xml --cov-report=html -v
 
       - name: Run webapp API tests
         run: |

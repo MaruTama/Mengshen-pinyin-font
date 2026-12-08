@@ -12,8 +12,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
 
-from refactored.utils import bundled_glyphs
-from refactored.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
+from mengshen.utils import bundled_glyphs
+from mengshen.utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
 
 from ..schemas import CustomGlyph, CustomGlyphRecipe, Project
 from . import glyph_composer
@@ -144,7 +144,7 @@ def bundled_letter_glyphs(project: Project | None) -> dict[str, Glyph]:
 
     Bundled fill glyphs plus overrides (letters the font has but whose
     shape is replaced, e.g. single-story a). See
-    src/refactored/utils/bundled_glyphs.py; the core pipeline merges the
+    src/mengshen/utils/bundled_glyphs.py; the core pipeline merges the
     same glyphs during alphabet extraction.
     """
     fills, overrides = _bundle(project)

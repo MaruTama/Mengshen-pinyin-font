@@ -1,4 +1,4 @@
-"""Every name src/refactored defines is used by code that is not a test.
+"""Every name src/mengshen defines is used by code that is not a test.
 
 A definition that only its own tests call is dead weight: it reads as part of
 the build, and the next change has to keep it working. A re-export from a
@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = "src/refactored/"
+PACKAGE = "src/mengshen/"
 NOT_PRODUCT = (
     "res/pinyin-data/",
     "tests/",

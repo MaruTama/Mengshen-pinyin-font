@@ -76,7 +76,7 @@ tools/yomilint/
   `src/` (nor does that code import it). This lets it move to a separate repository as it is when it is
   split out.
 - Its tests also live in `tools/yomilint/tests/` and run with their own `tools/yomilint/pytest.ini`.
-  They are kept apart from the `pytest.ini` at the repository root and from the coverage condition of CI (`--cov=src/refactored --cov-fail-under=62`).
+  They are kept apart from the `pytest.ini` at the repository root and from the coverage condition of CI (`--cov=src/mengshen --cov-fail-under=62`).
 - At the publishing stage, a thin layer is added so that fontbakery can call it as an external profile.
 
 ## 3. Spec file (`yomilint.toml`)

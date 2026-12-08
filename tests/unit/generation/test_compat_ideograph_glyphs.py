@@ -10,11 +10,11 @@ from typing import override
 
 import pytest
 
-from refactored.config import FontConfig, FontType, ProjectPaths
-from refactored.data import CharacterDataManager, MappingDataManager
-from refactored.generation.hanzi_glyphs import HanziGlyphGenerator
-from refactored.generation.pinyin_glyphs import FontGlyphDict, PinyinMetrics
-from refactored.utils.pinyin_utils import simplification_pronunciation
+from mengshen.config import FontConfig, FontType, ProjectPaths
+from mengshen.data import CharacterDataManager, MappingDataManager
+from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
+from mengshen.generation.pinyin_glyphs import FontGlyphDict, PinyinMetrics
+from mengshen.utils.pinyin_utils import simplification_pronunciation
 
 TEMPLATE_MAIN = {
     FontType.HAN_SERIF: "template_main_han_serif.json",

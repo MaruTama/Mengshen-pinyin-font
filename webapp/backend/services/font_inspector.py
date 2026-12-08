@@ -8,7 +8,7 @@ from fontTools.ttLib import TTFont
 from ..errors import FontValidationError
 from ..schemas import FontRef, LicenseEntry
 
-# nameID semantics follow src/refactored/config/font_name_tables.py
+# nameID semantics follow src/mengshen/config/font_name_tables.py
 NAME_ID_LABELS = {
     0: "Copyright",
     1: "Font Family",

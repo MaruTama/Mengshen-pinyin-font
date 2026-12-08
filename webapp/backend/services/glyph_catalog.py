@@ -10,7 +10,7 @@ import json
 import threading
 from pathlib import Path
 
-from refactored.scripts.retrieve_latin_alphabet import ALPHABET
+from mengshen.scripts.retrieve_latin_alphabet import ALPHABET
 
 from .. import settings
 from ..schemas import Project
@@ -378,7 +378,7 @@ def ivs_sequences(readings: list[str]) -> list[dict]:
     base+U+E01E0 -> ss00 (pinyin-less); homographs additionally get
     U+E01E0+i -> ss{i:02d} forcing reading i (GSUB bypassed).
     """
-    from refactored.config.font_config import FontConstants
+    from mengshen.config.font_config import FontConstants
 
     if not readings:
         return []

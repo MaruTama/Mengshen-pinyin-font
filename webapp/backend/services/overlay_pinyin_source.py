@@ -1,10 +1,10 @@
 """PinyinDataSource that merges project reading overrides into the base data.
 
-Implements the PinyinDataSource protocol (src/refactored/data/pinyin_data.py)
+Implements the PinyinDataSource protocol (src/mengshen/data/pinyin_data.py)
 so a per-project PinyinDataManager can be injected into FontBuilder.
 """
 
-from refactored.data.pinyin_data import MergedMappingPinyinDataSource
+from mengshen.data.pinyin_data import MergedMappingPinyinDataSource
 
 from ..schemas import Project
 

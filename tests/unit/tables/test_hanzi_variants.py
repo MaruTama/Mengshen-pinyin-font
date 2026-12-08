@@ -1,8 +1,8 @@
 """The variant glyphs of a hanzi, the selectors that pick them, and the glyph order."""
 
-from refactored.data import MappingDataManager
-from refactored.data.character_data import CharacterInfo
-from refactored.tables.hanzi_variants import (
+from mengshen.data import MappingDataManager
+from mengshen.data.character_data import CharacterInfo
+from mengshen.tables.hanzi_variants import (
     build_cmap_uvs,
     build_glyph_order,
     variant_glyph_names,

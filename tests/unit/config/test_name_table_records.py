@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from refactored.config import HAN_SERIF, HANDWRITTEN, VERSION
+from mengshen.config import HAN_SERIF, HANDWRITTEN, VERSION
 
 EXPECTED = json.loads(
     (Path(__file__).parent / "name_tables.json").read_text(encoding="utf-8")

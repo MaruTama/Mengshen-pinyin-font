@@ -33,8 +33,8 @@ ALLOWED_COMMANDS = (
 
 PYTHON_COMMANDS = ("python", "python3")
 ALLOWED_PYTHON_MODULES = (
-    "refactored.cli.main",
-    "refactored.scripts",
+    "mengshen.cli.main",
+    "mengshen.scripts",
     "module",
     "pytest",
 )

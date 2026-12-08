@@ -1,12 +1,12 @@
 """Name table construction for custom (uploaded) font builds.
 
-Mirrors the entry shape of src/refactored/config/font_name_tables.py:
+Mirrors the entry shape of src/mengshen/config/font_name_tables.py:
 nameIDs 0-6, 13, 14 on platforms (1,0,0) and (3,1,1033). Copyright and
 license strings are composed from both source fonts' own name entries so
 the generated font carries its upstream attribution.
 """
 
-from refactored.config.font_name_tables import VERSION, FontNameEntry
+from mengshen.config.font_name_tables import VERSION, FontNameEntry
 
 from ..schemas import LicenseInfo, Project
 from .pipeline import sanitize_family_name

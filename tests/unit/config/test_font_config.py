@@ -7,7 +7,7 @@ and provides the expected values for different font types.
 
 import pytest
 
-from refactored.config import (
+from mengshen.config import (
     FontConfig,
     FontMetadata,
     FontType,

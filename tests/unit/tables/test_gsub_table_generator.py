@@ -12,10 +12,10 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from refactored.config import FontConstants
-from refactored.data import CharacterDataManager, MappingDataManager, PhraseTables
-from refactored.font_types import MultiData, OverlapData, SingleEntry
-from refactored.tables.gsub_table_generator import GSUBTableGenerator
+from mengshen.config import FontConstants
+from mengshen.data import CharacterDataManager, MappingDataManager, PhraseTables
+from mengshen.font_types import MultiData, OverlapData, SingleEntry
+from mengshen.tables.gsub_table_generator import GSUBTableGenerator
 
 
 def _write_tables(tmp_path, multi="{}", overlap="{}", single=""):

@@ -9,8 +9,8 @@ from unittest.mock import patch
 
 import pytest
 
-from refactored.cli.main import FontGenerationCLI
-from refactored.config import BuildInputs, FontType
+from mengshen.cli.main import FontGenerationCLI
+from mengshen.config import BuildInputs, FontType
 
 
 class TestCompletePipeline:
@@ -34,7 +34,7 @@ class TestCompletePipeline:
         with (
             patch("os.getcwd", return_value=str(temp_dir)),
             patch(
-                "refactored.config.paths.PROJECT_ROOT",
+                "mengshen.config.paths.PROJECT_ROOT",
                 temp_dir,
             ),
         ):
@@ -68,7 +68,7 @@ class TestCompletePipeline:
         with (
             patch("os.getcwd", return_value=str(temp_dir)),
             patch(
-                "refactored.config.paths.PROJECT_ROOT",
+                "mengshen.config.paths.PROJECT_ROOT",
                 temp_dir,
             ),
         ):
@@ -87,7 +87,7 @@ class TestCompletePipeline:
     @pytest.mark.integration
     def test_data_loading_pipeline(self, temp_dir):
         """Test that data loading pipeline works correctly."""
-        from refactored.data import (
+        from mengshen.data import (
             CharacterDataManager,
             PinyinDataManager,
         )
@@ -116,12 +116,12 @@ class TestCompletePipeline:
     @pytest.mark.integration
     def test_font_builder_integration(self, temp_dir, create_test_files):
         """Test FontBuilder integration with real data."""
-        from refactored.data import (
+        from mengshen.data import (
             CharacterDataManager,
             MappingDataManager,
             PinyinDataManager,
         )
-        from refactored.generation.font_builder import FontBuilder
+        from mengshen.generation.font_builder import FontBuilder
 
         # Use test files created by fixture
         template_main_path = create_test_files["template_main"]
@@ -170,13 +170,13 @@ class TestCompletePipeline:
     @pytest.mark.integration
     def test_gsub_table_generation(self, temp_dir, create_test_files):
         """Test GSUB table generation in isolation."""
-        from refactored.data import (
+        from mengshen.data import (
             CharacterDataManager,
             MappingDataManager,
             PhraseTables,
             PinyinDataManager,
         )
-        from refactored.tables.gsub_table_generator import GSUBTableGenerator
+        from mengshen.tables.gsub_table_generator import GSUBTableGenerator
 
         # Create mock pattern files
         single_table_path = temp_dir / "single.txt"
@@ -221,8 +221,8 @@ class TestCompletePipeline:
         # Skip if tools are not available
 
         # If tools are available, test actual script execution
-        from refactored.scripts.make_template_jsons import make_template_main
-        from refactored.scripts.retrieve_latin_alphabet import retrieve_alphabet_main
+        from mengshen.scripts.make_template_jsons import make_template_main
+        from mengshen.scripts.retrieve_latin_alphabet import retrieve_alphabet_main
 
         # Test template creation
         make_template_main(["--style", "han_serif"])
@@ -385,7 +385,7 @@ class TestPipelineErrorHandling:
     @pytest.mark.integration
     def test_missing_template_files(self, temp_dir):
         """Test behavior when template files are missing."""
-        from refactored.generation.font_builder import FontBuilder
+        from mengshen.generation.font_builder import FontBuilder
 
         # Create FontBuilder with non-existent files
         non_existent_path = temp_dir / "non_existent.json"
@@ -411,7 +411,7 @@ class TestPipelineErrorHandling:
         corrupted_file = temp_dir / "corrupted.json"
         corrupted_file.write_text("{ invalid json content }")
 
-        from refactored.generation.font_builder import FontBuilder
+        from mengshen.generation.font_builder import FontBuilder
 
         with pytest.raises((ValueError, KeyError, RuntimeError)):
             builder = FontBuilder(
@@ -461,7 +461,7 @@ class TestPipelineErrorHandling:
     @pytest.mark.integration
     def test_external_tool_failure(self, temp_dir):
         """Test behavior when external tools fail."""
-        from refactored.utils.shell_utils import SecurityError, ShellExecutor
+        from mengshen.utils.shell_utils import SecurityError, ShellExecutor
 
         executor = ShellExecutor()
 

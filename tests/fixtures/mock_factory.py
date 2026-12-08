@@ -3,8 +3,8 @@
 from typing import Any
 from unittest.mock import MagicMock, Mock
 
-from refactored.config import FontType
-from refactored.utils.shell_utils import ShellExecutor
+from mengshen.config import FontType
+from mengshen.utils.shell_utils import ShellExecutor
 
 
 class MockFactory:

@@ -4,7 +4,7 @@ A local web app that runs the pinyin font build pipeline from a browser.
 
 ## Layout
 
-- `backend/` — FastAPI. Reuses the existing `src/refactored` pipeline
+- `backend/` — FastAPI. Reuses the existing `src/mengshen` pipeline
 - `frontend/` — Vite + React 19 + TypeScript + Tailwind CSS (dark theme)
 
 ## Requirements

@@ -34,7 +34,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 | GSUB の lookup | `lookup_rclt_0` | `lookup_rclt_1` | `lookup_rclt_2` |
 | 異読にする lookup | `lookup_single_{order}`（`order` ごとに 1 つの `gsub_single`。字 → `字.ss{order}`） | `lookup_multi_{N}`（`N` = 読みの添字 − 1） | `lookup_overlap_{K}`（字ごとに使う ss 番号を小さい順に並べた K 番目） |
 
-- 3 つの lookup は `rclt` feature に `lookup_rclt_0` → `lookup_rclt_1` → `lookup_rclt_2` の順で入る（`src/refactored/tables/gsub_table_generator.py` の `features` と `_make_lookup_order`）。前の lookup が書き換えた並びに、次の lookup がかかる。規則の入力は置き換える 1 字だけで、元の字のグリフにだけ一致する（IVS で選んだ読みは置き換えない）。文脈の字は、元のグリフと、その語句がその字に与える読みのグリフに一致する。だから前の規則が同じ読みに変えた字は文脈として数え、別の読みに変えた字には一致しない（`_phrase_rules`。実フォントでの確認は `.claude/skills/phrase-interference/SKILL.md`）。
+- 3 つの lookup は `rclt` feature に `lookup_rclt_0` → `lookup_rclt_1` → `lookup_rclt_2` の順で入る（`src/mengshen/tables/gsub_table_generator.py` の `features` と `_make_lookup_order`）。前の lookup が書き換えた並びに、次の lookup がかかる。規則の入力は置き換える 1 字だけで、元の字のグリフにだけ一致する（IVS で選んだ読みは置き換えない）。文脈の字は、元のグリフと、その語句がその字に与える読みのグリフに一致する。だから前の規則が同じ読みに変えた字は文脈として数え、別の読みに変えた字には一致しない（`_phrase_rules`。実フォントでの確認は `.claude/skills/phrase-interference/SKILL.md`）。
 - 1 字置換は 1 つのパターン（`~` が置き換える位置、ほかは文脈）が 1 つの規則になり、`lookup_rclt_0` に入る。`order` が 2 以上の行だけが規則になる（`_load_pattern_data` が `order == 1` を読み飛ばす）。`order` は読みの添字 + 1 で、`ss` の番号と同じ。`order` が 12 以上の行があると `ValueError`（`_make_rclt0_feature` の `max_num_patterns > 10`）。
 - 複数字置換は、語句の置き換わる字ごとに 1 つの規則（その 1 字だけが入力、語句の残りが前後の文脈）。規則が 1 字しか飲み込まないので、重なる語句の規則が隠れない。規則の順は、語が長い順（同じ長さは文字コード順）で、語句表の行の順には依らない。
 - 重なり語句は規則の順に試され、ある位置で最初に一致した規則だけが働く。順と `ignore` は生成スクリプトが決める（下の「重なり語句」）。
@@ -162,7 +162,7 @@ python tools/make_duoyinzi_dictionary.py
 
 - 振り分けと `order` の説明: `res/phonics/duo_yin_zi/README.md`
 - 振り分けの実装: `res/phonics/duo_yin_zi/scripts/phrase_source.py`（`where.py`、`tools/make_duoyinzi_dictionary.py`、webapp の gsub_checker も同じものを読み込む）
-- フォントへの変換: `src/refactored/tables/gsub_table_generator.py`（`_make_rclt0_feature` / `_make_rclt1_feature` / `_make_rclt2_feature`）
+- フォントへの変換: `src/mengshen/tables/gsub_table_generator.py`（`_make_rclt0_feature` / `_make_rclt1_feature` / `_make_rclt2_feature`）
 - テスト: `tests/unit/data/test_phrase_source.py`、`tests/unit/data/test_validate_phrase.py`、`tests/unit/data/test_pattern_table_consistency.py`
 - 読みの修正の行き先、ビルドと比較（`phrase_check.py`）、yomilint: `.claude/skills/reading-triage/SKILL.md`
 - yomilint の詳細: `tools/yomilint/README.md`

@@ -12,18 +12,18 @@ from unittest.mock import Mock, mock_open, patch
 
 import pytest
 
-from refactored.config import (
+from mengshen.config import (
     BuildInputs,
     FontConfig,
     FontConstants,
     FontType,
     ProjectPaths,
 )
-from refactored.data import CharacterDataManager, MappingDataManager, PinyinDataManager
-from refactored.data.character_data import CharacterInfo
-from refactored.font_types import CmapTable, FontData, GlyphData
-from refactored.generation.font_builder import FontBuilder
-from refactored.utils.shell_utils import ShellExecutor
+from mengshen.data import CharacterDataManager, MappingDataManager, PinyinDataManager
+from mengshen.data.character_data import CharacterInfo
+from mengshen.font_types import CmapTable, FontData, GlyphData
+from mengshen.generation.font_builder import FontBuilder
+from mengshen.utils.shell_utils import ShellExecutor
 
 
 def _cmap_uvs(builder: FontBuilder) -> CmapTable:
@@ -127,13 +127,13 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.generation.font_builder.PinyinDataManager"
+                "mengshen.generation.font_builder.PinyinDataManager"
             ) as mock_pinyin_cls,
             patch(
-                "refactored.generation.font_builder.CharacterDataManager"
+                "mengshen.generation.font_builder.CharacterDataManager"
             ) as mock_char_cls,
-            patch("refactored.generation.font_builder.MappingDataManager"),
-            patch("refactored.generation.font_builder.GlyphManager"),
+            patch("mengshen.generation.font_builder.MappingDataManager"),
+            patch("mengshen.generation.font_builder.GlyphManager"),
         ):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
@@ -169,7 +169,7 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.generation.font_builder.MappingDataManager.from_template",
+                "mengshen.generation.font_builder.MappingDataManager.from_template",
             ),
             patch("builtins.open", mock_open()) as mock_file,
             patch("orjson.loads", side_effect=[mock_main_data, mock_glyf_data]),
@@ -204,7 +204,7 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.generation.font_builder.MappingDataManager.from_template",
+                "mengshen.generation.font_builder.MappingDataManager.from_template",
             ),
             patch("builtins.open", side_effect=FileNotFoundError("File not found")),
         ):
@@ -231,7 +231,7 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.generation.font_builder.MappingDataManager.from_template",
+                "mengshen.generation.font_builder.MappingDataManager.from_template",
             ),
             patch("builtins.open", mock_open()),
             patch("orjson.loads", side_effect=ValueError("Invalid JSON")),
@@ -266,7 +266,7 @@ class TestFontBuilder:
         mock_mapping_manager = Mock(spec=MappingDataManager)
 
         with patch(
-            "refactored.generation.font_builder.GlyphManager",
+            "mengshen.generation.font_builder.GlyphManager",
             return_value=mock_glyph_manager,
         ):
             builder = FontBuilder(
@@ -312,9 +312,7 @@ class TestFontBuilder:
         mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
@@ -364,9 +362,7 @@ class TestFontBuilder:
         mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
@@ -415,9 +411,7 @@ class TestFontBuilder:
 
         mock_mapping_manager = MappingDataManager({})  # the font has no glyph
 
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
@@ -445,7 +439,7 @@ class TestFontBuilder:
     # @pytest.mark.unit
     # def test_get_build_statistics(self):
     #     """Test get_build_statistics functionality (method commented out)."""
-    #     with patch("refactored.generation.font_builder.MappingDataManager.from_template"):
+    #     with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
     #         builder = FontBuilder(
     #             font_type=FontType.HAN_SERIF,
     #             template_main_path=Path("/mock/template_main.json"),
@@ -475,10 +469,10 @@ class TestFontBuilder:
 
         with (
             patch(
-                "refactored.generation.font_builder.MappingDataManager.from_template",
+                "mengshen.generation.font_builder.MappingDataManager.from_template",
             ),
             patch(
-                "refactored.generation.font_builder.GlyphManager",
+                "mengshen.generation.font_builder.GlyphManager",
                 return_value=mock_glyph_manager,
             ),
             patch("builtins.open", mock_open()),
@@ -530,9 +524,7 @@ class TestFontBuilder:
         """Test build failure handling."""
         output_path = Path("/mock/output.ttf")
 
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
@@ -574,7 +566,7 @@ class TestFontBuilderIntegration:
         mock_pinyin_manager.get_pinyin.side_effect = mock_get_pinyin
 
         # Create real character manager
-        from refactored.data.character_data import CharacterDataManager
+        from mengshen.data.character_data import CharacterDataManager
 
         character_manager = CharacterDataManager(pinyin_manager=mock_pinyin_manager)
 
@@ -583,9 +575,7 @@ class TestFontBuilderIntegration:
         mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
@@ -628,9 +618,7 @@ class TestFontBuilderIntegration:
         mock_pinyin_manager = Mock(spec=PinyinDataManager)
         mock_pinyin_manager.get_all_mappings.return_value = large_character_set
 
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
                 font_type=FontType.HAN_SERIF,
                 inputs=BuildInputs(
@@ -651,9 +639,7 @@ class TestFontBuilderIntegration:
     @pytest.mark.unit
     def test_the_font_is_written_by_otfccbuild(self):
         shell = RecordingShell()
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
 
         builder._convert_json_to_otf(Path("/mock/in.json"), Path("/mock/out.ttf"))
@@ -665,9 +651,7 @@ class TestFontBuilderIntegration:
     @pytest.mark.unit
     def test_a_failing_otfccbuild_stops_the_build(self):
         shell = RecordingShell(returncode=1, stderr=b"bad glyph")
-        with patch(
-            "refactored.generation.font_builder.MappingDataManager.from_template"
-        ):
+        with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
 
         with pytest.raises(subprocess.CalledProcessError) as raised:

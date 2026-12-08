@@ -12,13 +12,13 @@ import threading
 
 import orjson
 
-from refactored.data import (
+from mengshen.data import (
     CharacterDataManager,
     MappingDataManager,
     PhraseTables,
     PinyinDataManager,
 )
-from refactored.tables.gsub_table_generator import GSUBTableGenerator
+from mengshen.tables.gsub_table_generator import GSUBTableGenerator
 
 from .. import settings
 from ..schemas import Project

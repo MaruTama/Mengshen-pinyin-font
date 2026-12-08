@@ -2,8 +2,8 @@
 
 import pytest
 
-from refactored.config.paths import ProjectPaths
-from refactored.utils.shell_utils import SecurityError, ShellExecutor
+from mengshen.config.paths import ProjectPaths
+from mengshen.utils.shell_utils import SecurityError, ShellExecutor
 
 
 class TestSecurityConsolidated:
@@ -53,7 +53,7 @@ class TestSecurityConsolidated:
 
         # Safe paths within project
         safe_paths = [
-            "src/refactored/cli/main.py",
+            "src/mengshen/cli/main.py",
             "tests/test_file.py",
             "outputs/font.ttf",
             "tmp/temp_file.json",

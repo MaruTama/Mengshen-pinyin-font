@@ -1,6 +1,6 @@
 ---
 name: phrase-interference
-description: Exhaustive check that the phrases in res/phonics/duo_yin_zi/phrases.txt keep their readings when two of them overlap in a running text (处分 + 分外 in 处分外), shaped with HarfBuzz on the built fonts. Use after a change to phrases.txt, the default reading of a character that appears in a phrase, phrase_source.py, make_pattern_table.py, or the rclt code in src/refactored/tables/gsub_table_generator.py, and when asked whether one phrase rule can break another, why a word reads wrong inside a sentence but right alone, or to check phrase interference.
+description: Exhaustive check that the phrases in res/phonics/duo_yin_zi/phrases.txt keep their readings when two of them overlap in a running text (处分 + 分外 in 处分外), shaped with HarfBuzz on the built fonts. Use after a change to phrases.txt, the default reading of a character that appears in a phrase, phrase_source.py, make_pattern_table.py, or the rclt code in src/mengshen/tables/gsub_table_generator.py, and when asked whether one phrase rule can break another, why a word reads wrong inside a sentence but right alone, or to check phrase interference.
 ---
 
 <!-- cspell:words rclt uharfbuzz otfcc oneline worktrees -->
@@ -97,13 +97,13 @@ Sync commit: `83f572f` (master, 2026-12-06). At this commit the check and this f
 | `res/phonics/duo_yin_zi/phrases.txt`, `outputs/merged-mapping-table.txt` | the phrases, their readings, and each character's default reading (data; changes move the counts and the known findings) |
 | `res/phonics/duo_yin_zi/scripts/phrase_source.py`: `classify`, `containment_pairs`, `rule_order`, `derive_overlap`, `_rule_for`, `_inner_marks` | a nested phrase whose reading disagrees is overruled by the longer one; rules are ordered longest first; every position a nested phrase changes is one the longer phrase changes or marks `ignore`; a nested phrase that agrees forms no family and relies on context that matches the reading glyph |
 | `res/phonics/duo_yin_zi/scripts/make_pattern_table.py`: `make_single_table`, `compress_single_table`, `make_multi_table`, `make_overlap_table` | one rule per phrase with a non-default reading |
-| `src/refactored/tables/gsub_table_generator.py`: `_make_rclt0_feature`, `_make_rclt1_feature`, `_make_rclt2_feature`, `_phrase_rules`, `_make_lookup_order` | one-glyph inputs that match only the original glyph; context that also matches the phrase's reading glyph; the order `lookup_rclt_0`, `_1`, `_2` |
+| `src/mengshen/tables/gsub_table_generator.py`: `_make_rclt0_feature`, `_make_rclt1_feature`, `_make_rclt2_feature`, `_phrase_rules`, `_make_lookup_order` | one-glyph inputs that match only the original glyph; context that also matches the phrase's reading glyph; the order `lookup_rclt_0`, `_1`, `_2` |
 | `.claude/skills/reading-triage/scripts/phrase_check.py`: `Shaper`, `build` | building the fonts and decoding a shaped glyph to a reading |
 
 See what changed since the sync commit:
 
 ```bash
-git log --oneline 83f572f..HEAD -- res/phonics/duo_yin_zi/scripts src/refactored/tables/gsub_table_generator.py .claude/skills/reading-triage/scripts/phrase_check.py
+git log --oneline 83f572f..HEAD -- res/phonics/duo_yin_zi/scripts src/mengshen/tables/gsub_table_generator.py .claude/skills/reading-triage/scripts/phrase_check.py
 ```
 
 - Data-only changes (`phrases.txt`, readings) need a run, not a sync.

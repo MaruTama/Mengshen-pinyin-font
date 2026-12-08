@@ -17,7 +17,7 @@ Homepage = "https://github.com/MaruTama/Mengshen-pinyin-font"
 Repository = "https://github.com/MaruTama/Mengshen-pinyin-font"
 
 [project.scripts]
-mengshen-font = "refactored.cli.main:main"
+mengshen-font = "mengshen.cli.main:main"
 
 [project.optional-dependencies]
 webapp = [
@@ -69,7 +69,7 @@ required-version = ">=0.11.14"
 # submodule, so it is not listed.
 [tool.ty.src]
 include = [
-    "src/refactored",
+    "src/mengshen",
     "tests",
     "tools",
     "scripts",
@@ -143,12 +143,12 @@ max-complexity = 10
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "__future__.annotations".msg = "Python 3.14 evaluates annotations lazily. Delete this import."
-# `src.refactored.x` and `refactored.x` are two module objects for one file, so
+# `src.mengshen.x` and `mengshen.x` are two module objects for one file, so
 # a class imported one way is not the class imported the other way.
-"src.refactored".msg = "Import the build package as `refactored`."
+"src.mengshen".msg = "Import the build package as `mengshen`."
 
 [tool.ruff.lint.isort]
-known-first-party = ["refactored", "mengshen_font"]
+known-first-party = ["mengshen", "mengshen_font"]
 
 [tool.bandit]
 exclude_dirs = ["tests", "tmp", "outputs"]

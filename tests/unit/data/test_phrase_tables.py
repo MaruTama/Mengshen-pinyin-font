@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from refactored.data import PhraseTables
+from mengshen.data import PhraseTables
 
 EMPTY_JSON = '{"lookup_table": {}, "patterns": {}}'
 

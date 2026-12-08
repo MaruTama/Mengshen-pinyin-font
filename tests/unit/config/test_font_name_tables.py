@@ -2,7 +2,7 @@
 
 import pytest
 
-from refactored.config.font_name_tables import HAN_SERIF, HANDWRITTEN
+from mengshen.config.font_name_tables import HAN_SERIF, HANDWRITTEN
 
 MACINTOSH = 1
 MAC_ROMAN = 0
