@@ -139,9 +139,6 @@ class OTFCCGSUBTable(TypedDict):
 GSUBTable = OTFCCGSUBTable
 
 
-# (CmapTable and PinyinMappings moved to earlier in file)
-
-
 # Statistics return types (flexible for various uses)
 StatsDict = dict[str, str | int | float | dict[str, int]]
 

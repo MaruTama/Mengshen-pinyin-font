@@ -61,7 +61,6 @@ class HanziGlyphGenerator:
         self.pinyin_generator = pinyin_generator
         self.logger = get_logger("mengshen.glyph_manager")
 
-        # External pronunciation glyphs (set externally)
         self._pronunciation_glyphs_for_hanzi: PinyinGlyphDict | None = None
 
     def set_pronunciation_glyphs_for_hanzi(
@@ -86,7 +85,6 @@ class HanziGlyphGenerator:
             else 1000.0
         )
 
-        # Ensure advanceHeight exists
         if "advanceHeight" not in glyph:
             glyph["advanceHeight"] = advance_width
 
@@ -108,15 +106,12 @@ class HanziGlyphGenerator:
         """Create hanzi glyph with pinyin annotation."""
         simplified_pronunciation = simplification_pronunciation(pronunciation)
 
-        # Use external pronunciation glyphs if available
         if self._pronunciation_glyphs_for_hanzi is not None:
             pronunciation_glyphs = self._pronunciation_glyphs_for_hanzi
         else:
-            # Only use pinyin_generator
             try:
                 pronunciation_glyphs = self.pinyin_generator.get_pronunciation_glyphs()
             except RuntimeError:
-                # Fallback to empty if pronunciation glyphs not available
                 pronunciation_glyphs = {}
 
         if simplified_pronunciation not in pronunciation_glyphs:
@@ -124,7 +119,6 @@ class HanziGlyphGenerator:
                 f"Pronunciation glyph not found: {simplified_pronunciation}"
             )
 
-        # Get pinyin glyph data and copy references
         pinyin_glyph_data = pronunciation_glyphs[simplified_pronunciation]
         refs_raw = pinyin_glyph_data.get("references", [])
         references: list[GlyphInstruction] = (
@@ -182,7 +176,6 @@ class HanziGlyphGenerator:
         """Generate glyphs for characters with single pronunciation."""
         generated_glyphs = {}
 
-        # Get sample hanzi metrics
         sample_char = "一"  # Use "一" as reference
         sample_cid = self.mapping_manager.convert_hanzi_to_cid(sample_char)
         if sample_cid:
@@ -209,7 +202,6 @@ class HanziGlyphGenerator:
                 glyf_data[cid], advance_width
             )
 
-            # Create main glyph (hanzi with pinyin)
             pronunciation = char_info.pronunciations[FontConstants.NORMAL_PRONUNCIATION]
             hanzi_with_pinyin = self._create_hanzi_with_pinyin_glyph(
                 cid, pronunciation, advance_width, pinyin_metrics
@@ -226,7 +218,6 @@ class HanziGlyphGenerator:
         """Generate glyphs for characters with multiple pronunciations."""
         generated_glyphs = {}
 
-        # Get sample hanzi metrics
         sample_char = "一"
         sample_cid = self.mapping_manager.convert_hanzi_to_cid(sample_char)
         if sample_cid:

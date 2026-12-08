@@ -49,10 +49,8 @@ class GlyphManager:
         alphabet_pinyin_path: Path,
     ) -> None:
         """Initialize with font data and templates."""
-        # Use refactored pinyin generator
         self.pinyin_generator.load_alphabet_glyphs(alphabet_pinyin_path)
 
-        # Reset instance variables (already initialized in __init__)
         self._pronunciation_glyphs = {}
         self._alphabet_glyphs = {}
 
@@ -104,7 +102,6 @@ class GlyphManager:
             hanzi_advance_height,
         )
 
-        # Generate pronunciation glyphs with proper parameters
         self.pinyin_generator.generate_pronunciation_glyphs(
             hanzi_advance_width=hanzi_advance_width,
             hanzi_advance_height=hanzi_advance_height,
@@ -114,7 +111,6 @@ class GlyphManager:
             all_pronunciations=all_pronunciations,
         )
 
-        # Add all generated glyphs to the collection
         pinyin_alphabets = self.pinyin_generator.get_pinyin_alphabets()
         pronunciation_glyphs = self.pinyin_generator.get_pronunciation_glyphs()
 
@@ -125,7 +121,6 @@ class GlyphManager:
         )
 
         self._all_glyphs.update(pinyin_alphabets)
-        # Store pronunciation glyphs separately for hanzi generator
         self._pronunciation_glyphs = pronunciation_glyphs
 
     def generate_hanzi_glyphs(self) -> None:
@@ -135,12 +130,10 @@ class GlyphManager:
         if self._font_data is None:
             raise ValueError("Font data not loaded")
 
-        # Set the pronunciation glyphs in the hanzi generator
         self.hanzi_generator.set_pronunciation_glyphs_for_hanzi(
             self._pronunciation_glyphs
         )
 
-        # Get correct pinyin metrics
         pinyin_metrics = self.get_pinyin_metrics()
 
         single_glyphs = self.hanzi_generator.generate_single_pronunciation_glyphs(
@@ -153,7 +146,6 @@ class GlyphManager:
         self._all_glyphs.update(single_glyphs)
         self._all_glyphs.update(multiple_glyphs)
 
-        # Validate glyph count (temporarily disabled for debugging)
         font_glyf_table = self._font_data.get(FontConstants.GLYF_TABLE, {})
         font_glyf_table_dict = (
             font_glyf_table if isinstance(font_glyf_table, dict) else {}
@@ -175,10 +167,8 @@ class GlyphManager:
 
     def get_pinyin_metrics(self) -> PinyinMetrics:
         """Get pinyin glyph metrics."""
-        # Try to get metrics from generated pronunciation glyphs first
         if hasattr(self, "_pronunciation_glyphs") and self._pronunciation_glyphs:
             try:
-                # Use a sample pronunciation to get metrics
                 sample_pronunciation = next(iter(self._pronunciation_glyphs.keys()))
                 sample_glyph = self._pronunciation_glyphs[sample_pronunciation]
                 width_raw = sample_glyph["advanceWidth"]
@@ -215,7 +205,6 @@ class GlyphManager:
                     "Could not get pinyin metrics from pronunciation glyphs: %s", e
                 )
 
-        # Fallback to pinyin generator metrics
         fallback = self.pinyin_generator.get_metrics()
         self.logger.debug(
             "Fallback pinyin metrics - width: %f, height: %f, vertical_origin: %f",

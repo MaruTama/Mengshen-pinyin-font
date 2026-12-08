@@ -1,6 +1,3 @@
-# !/usr/bin/env python
-
-
 import argparse
 import concurrent.futures
 import os
@@ -64,7 +61,6 @@ class TemplateJsonMaker:
             glyf_future.result()
             main_future.result()
 
-        # Clean up temporary file
         template_temp_json_path = os.path.join(DIR_TEMP, TEMPLATE_TEMP_JSON)
         if os.path.exists(template_temp_json_path):
             os.remove(template_temp_json_path)
@@ -86,21 +82,17 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
 
 def make_template_main(args: list[str] | None = None) -> None:
     """Main function for template creation."""
-    # Setup logging
     setup_logging(level="INFO", verbose=False, quiet=False)
 
     options = parse_args(args)
 
-    # Get font config based on style
     if options.style == "han_serif":
         font_type = FontType.HAN_SERIF
     else:
         font_type = FontType.HANDWRITTEN
 
-    # Get font path from configuration
     source_font = str(FontConfig.get_font_path(font_type))
 
-    # Create template maker and process
     maker = TemplateJsonMaker()
     maker.make_template(source_font, options.style)
 

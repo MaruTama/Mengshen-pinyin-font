@@ -24,8 +24,6 @@ from ..data import (
     PinyinDataManager,
 )
 from ..data.character_data import CharacterInfo
-
-# Import comprehensive type definitions
 from ..font_types import (  # StatsDict,
     CmapTable,
     FontData,
@@ -84,10 +82,8 @@ class FontBuilder:
 
         self.inputs = inputs
 
-        # Data managers (dependency injection)
         self.pinyin_manager = pinyin_manager or PinyinDataManager()
 
-        # Logging
         self.logger = get_logger("mengshen.font_builder")
         self.character_manager = character_manager or CharacterDataManager(
             self.pinyin_manager
@@ -96,7 +92,6 @@ class FontBuilder:
             inputs.template_main
         )
 
-        # Font processing components
         self.glyph_manager = GlyphManager(
             font_type=font_type,
             font_config=self.font_config,
@@ -106,7 +101,6 @@ class FontBuilder:
 
         self.shell = shell or ShellExecutor()
 
-        # Font data with FontData typing
         self._font_data: FontData | None = None
         self._glyf_data: dict[str, GlyphData] | None = None
 
@@ -129,15 +123,12 @@ class FontBuilder:
         try:
             self.logger.info("Starting font build for %s...", self.font_type.name)
 
-            # Load font templates
             self.logger.info("Loading font templates...")
             self._load_templates()
 
-            # Initialize managers
             self.logger.info("Initializing managers...")
             self._initialize_managers()
 
-            # Build font components
             self.logger.info("Adding cmap_uvs table...")
             self._add_cmap_uvs()
 
@@ -153,7 +144,6 @@ class FontBuilder:
             self.logger.info("Setting font metadata...")
             self._set_metadata()
 
-            # Save and convert
             self.logger.info("Saving and converting font...")
             temp_json_path = self.paths.get_temp_json_path("template_output.json")
             self._save_as_json(temp_json_path)
@@ -186,7 +176,6 @@ class FontBuilder:
         if self._font_data is None or self._glyf_data is None:
             raise ValueError("Font data not loaded")
 
-        # Cast to proper types for the glyph manager
         font_glyf_table = cast(dict[str, GlyphData], self._font_data.get("glyf", {}))
         glyf_data_dict = self._glyf_data or {}
 
@@ -246,7 +235,6 @@ class FontBuilder:
     def _add_gsub(self) -> None:
         """Add GSUB table for calt(contextual substitution) to support duoyinzi."""
 
-        # Create GSUB table generator with pattern files
         gsub_generator = GSUBTableGenerator(
             tables=PhraseTables.load(
                 self.inputs.single_table,
@@ -257,7 +245,6 @@ class FontBuilder:
             mapping_manager=self.mapping_manager,
         )
 
-        # Generate and add GSUB table
         gsub_table = gsub_generator.generate_gsub_table()
         if self._font_data is not None:
             self._font_data["GSUB"] = gsub_table

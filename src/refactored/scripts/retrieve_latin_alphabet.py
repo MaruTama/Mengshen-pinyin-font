@@ -1,6 +1,3 @@
-# !/usr/bin/env python
-
-
 import argparse
 import json
 import os
@@ -14,7 +11,6 @@ from ..utils.logging_config import get_logger, setup_logging
 from ..utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
 from ..utils.shell_utils import ShellExecutor
 
-# Font glyph data types - using font_types.py definitions
 FontTable = dict[str, GlyphData]
 
 
@@ -52,7 +48,6 @@ class LatinAlphabetRetriever:
 
     def get_cmap_table(self, source_font_json: str) -> dict[str, str]:
         """Extract cmap table from font JSON."""
-        # Use jq to extract cmap table
         cmd = ["jq", ".cmap", source_font_json]
         try:
             result = self.shell.execute(cmd)
@@ -83,7 +78,6 @@ class LatinAlphabetRetriever:
 
     def get_glyf_table(self, source_font_json: str) -> FontTable:
         """Extract glyf table from font JSON."""
-        # Use jq to extract glyf table
         cmd = ["jq", ".glyf", source_font_json]
         try:
             result = self.shell.execute(cmd)
@@ -152,23 +146,18 @@ class LatinAlphabetRetriever:
 
     def retrieve_alphabet(self, source_font_name: str, style: str) -> None:
         """Main process to retrieve alphabet glyphs."""
-        # Setup file paths
         temp_font_json = os.path.join(DIR_TEMP, f"temp_font_{style}.json")
         output_json_path = os.path.join(DIR_TEMP, f"alphabet_for_pinyin_{style}.json")
 
         try:
-            # Convert font to JSON
             self.convert_otf2json(source_font_name, temp_font_json)
 
-            # Extract tables
             cmap_table = self.get_cmap_table(temp_font_json)
             glyf_table = self.get_glyf_table(temp_font_json)
 
-            # Filter alphabet glyphs
             alphabet_glyphs = self.filter_alphabet_glyphs(cmap_table, glyf_table)
             alphabet_glyphs = self.add_bundled_glyphs(alphabet_glyphs, source_font_name)
 
-            # Save result
             self.save_alphabet_json(alphabet_glyphs, output_json_path)
 
             logger = get_logger("mengshen.scripts.retrieve_alphabet")
@@ -179,7 +168,6 @@ class LatinAlphabetRetriever:
             )
 
         finally:
-            # Clean up temporary file
             if os.path.exists(temp_font_json):
                 os.remove(temp_font_json)
 
@@ -200,21 +188,17 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
 
 def retrieve_alphabet_main(args: list[str] | None = None) -> None:
     """Main function for alphabet retrieval."""
-    # Setup logging
     setup_logging(level="INFO", verbose=False, quiet=False)
 
     options = parse_args(args)
 
-    # Get font config based on style
     if options.style == "han_serif":
         font_type = FontType.HAN_SERIF
     else:
         font_type = FontType.HANDWRITTEN
 
-    # Get alphabet font path from configuration
     source_font = str(FontConfig.get_alphabet_font_path(font_type))
 
-    # Create retriever and process
     retriever = LatinAlphabetRetriever()
     retriever.retrieve_alphabet(source_font, options.style)
 

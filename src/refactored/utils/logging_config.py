@@ -19,7 +19,6 @@ def setup_logging(
         verbose: Enable verbose output (DEBUG level)
         quiet: Minimize output (WARNING+ only)
     """
-    # Determine effective log level
     if quiet:
         effective_level = logging.WARNING
     elif verbose:
@@ -27,15 +26,12 @@ def setup_logging(
     else:
         effective_level = getattr(logging, level.upper(), logging.INFO)
 
-    # Simple formatter
     formatter = logging.Formatter(fmt="%(levelname)s: %(message)s")
 
-    # Console handler
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(effective_level)
     console_handler.setFormatter(formatter)
 
-    # File handler (if specified)
     handlers: list[logging.Handler] = [console_handler]
     if log_file:
         log_file.parent.mkdir(parents=True, exist_ok=True)
@@ -49,7 +45,6 @@ def setup_logging(
         )
         handlers.append(file_handler)
 
-    # Configure root logger
     logging.basicConfig(
         level=logging.DEBUG,
         handlers=handlers,

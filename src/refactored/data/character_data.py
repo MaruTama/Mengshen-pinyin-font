@@ -96,5 +96,4 @@ class CharacterDataManager:
     @lru_cache(maxsize=1)  # noqa: B019 (the object lives for the whole build)
     def get_single_pronunciation_characters(self) -> list[CharacterInfo]:
         """Get all characters with single pronunciation (cached)."""
-        # ピンインが一つだけの漢字をすべて取得する
         return list(self.iter_single_pronunciation_characters())
