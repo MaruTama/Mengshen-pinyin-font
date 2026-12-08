@@ -21,8 +21,10 @@ idiomatic_version_file_enable_tools = ["python"]
 python.uv_venv_auto = "source"
 
 [env]
-# uv uses the Python mise installed, not one it downloads itself
-UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
+# uv uses the Python on PATH (the one mise installed), not one it downloads.
+# Not UV_PYTHON = "{{ tools.python.path }}": that template fails every mise
+# command while Python is not installed, as in a CI job that needs only hk.
+UV_PYTHON_PREFERENCE = "only-system"
 
 [tasks.setup]
 description = "Install the Python packages (uv.lock) and the git hooks (hk.pkl)"
