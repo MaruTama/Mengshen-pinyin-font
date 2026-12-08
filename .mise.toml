@@ -1,4 +1,37 @@
+# The tools of this project, at the versions CI uses. `mise install` installs
+# them; `mise run setup` then installs the Python packages and the git hooks.
+#
+# - Python: the version is in .python-version, which uv reads too.
+# - Python packages (ruff, ty, pytest, actionlint, shellcheck, zizmor, ...):
+#   uv.lock. mise does not resolve them.
+# - otfcc-rs: scripts/otfcc-rs.sh, which checks the release's SHA-256.
+min_version = "2026.12.4"
+
 [tools]
-# Python is managed by uv (see .python-version / pyproject.toml `requires-python`), not mise.
-# Matches webapp/frontend's vite ^8.1.1 requirement (node ^20.19.0 || >=22.12.0); pinned to current Active LTS
+uv = "0.13.13"
+hk = "2.15.0"
+# webapp/frontend's vite needs node ^20.19.0 || >=22.12.0; 24 is the Active LTS
 node = "24"
+"npm:cspell" = "9.2.0"
+"npm:markdownlint-cli" = "0.49.1"
+
+[settings]
+idiomatic_version_file_enable_tools = ["python"]
+# Activate the .venv that `uv sync` makes next to uv.lock
+python.uv_venv_auto = "source"
+
+[env]
+# uv uses the Python mise installed, not one it downloads itself
+UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
+
+[tasks.setup]
+description = "Install the Python packages (uv.lock) and the git hooks (hk.pkl)"
+run = ["uv sync --all-extras", "hk install"]
+
+[tasks.build]
+description = "Build both fonts into outputs/ (or the styles given)"
+run = "scripts/build-fonts.sh"
+
+[tasks.test]
+description = "Run the unit tests"
+run = "python -m pytest tests/unit -q"
