@@ -22,10 +22,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python 3.14
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Install Python (version in .python-version)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          python-version: '3.14'
+          version: 2026.12.5
+          install_args: python
 
       # The title goes through the environment, never into the script text
       - name: Check the title

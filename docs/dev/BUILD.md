@@ -8,7 +8,7 @@ Run every command from the repository root unless a step says otherwise.
 
 ### Tools (mise)
 
-[mise](https://mise.jdx.dev/) 2026.12.4 or later installs the tools at the versions CI uses, as `.mise.toml` lists them: Python (the version in `.python-version`), uv, hk, Node.js, cspell and markdownlint-cli.
+[mise](https://mise.jdx.dev/) 2026.12.4 or later installs the tools `.mise.toml` lists: Python (the version in `.python-version`), uv, hk, Node.js, cspell and markdownlint-cli. CI installs the same versions from the same file with [jdx/mise-action](https://github.com/jdx/mise-action).
 
 ```bash
 mise install
