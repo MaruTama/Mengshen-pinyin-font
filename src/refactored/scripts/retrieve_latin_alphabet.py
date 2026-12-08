@@ -3,6 +3,8 @@ import json
 import os
 from typing import cast
 
+import orjson
+
 from ..config.font_config import FontConfig, FontType
 from ..config.paths import DIR_TEMP
 from ..font_types import GlyphData
@@ -46,65 +48,15 @@ class LatinAlphabetRetriever:
             logger.error("Error converting font to JSON: %s", e)
             raise
 
-    def get_cmap_table(self, source_font_json: str) -> dict[str, str]:
-        """Extract cmap table from font JSON."""
-        cmd = ["jq", ".cmap", source_font_json]
-        try:
-            result = self.shell.execute(cmd)
-            # Handle both direct output and MockResult objects
-            output_str: str
-            if hasattr(result, "stdout"):
-                output_raw = result.stdout
-                if isinstance(output_raw, bytes):
-                    output_str = output_raw.decode("utf-8")
-                elif isinstance(output_raw, str):
-                    output_str = output_raw
-                else:
-                    raise ValueError(f"Unexpected output type: {type(output_raw)}")
-            else:
-                if isinstance(result, str):
-                    output_str = result
-                else:
-                    raise ValueError(f"Unexpected result type: {type(result)}")
-            result_dict = json.loads(output_str)
-            if isinstance(result_dict, dict):
-                # Return the original dict since type conversion is handled elsewhere
-                return cast(dict[str, str], result_dict)
-            return {}
-        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
-            logger.error("Error extracting cmap table: %s", e)
-            return {}
+    def read_tables(self, source_font_json: str) -> tuple[dict[str, str], FontTable]:
+        """Read the cmap and glyf tables of the font otfccdump dumped.
 
-    def get_glyf_table(self, source_font_json: str) -> FontTable:
-        """Extract glyf table from font JSON."""
-        cmd = ["jq", ".glyf", source_font_json]
-        try:
-            result = self.shell.execute(cmd)
-            # Handle both direct output and MockResult objects
-            output_str: str
-            if hasattr(result, "stdout"):
-                output_raw = result.stdout
-                if isinstance(output_raw, bytes):
-                    output_str = output_raw.decode("utf-8")
-                elif isinstance(output_raw, str):
-                    output_str = output_raw
-                else:
-                    raise ValueError(f"Unexpected output type: {type(output_raw)}")
-            else:
-                if isinstance(result, str):
-                    output_str = result
-                else:
-                    raise ValueError(f"Unexpected result type: {type(result)}")
-            result_dict = json.loads(output_str)
-            if isinstance(result_dict, dict):
-                # Return the original dict since type conversion is handled elsewhere
-                return cast(FontTable, result_dict)
-            return {}
-        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
-            logger.error("Error extracting glyf table: %s", e)
-            return {}
+        A dump without them raises: an empty table would write an alphabet
+        with no letters.
+        """
+        with open(source_font_json, "rb") as f:
+            font = orjson.loads(f.read())
+        return cast(dict[str, str], font["cmap"]), cast(FontTable, font["glyf"])
 
     def filter_alphabet_glyphs(
         self, cmap_table: dict[str, str], glyf_table: FontTable
@@ -152,8 +104,7 @@ class LatinAlphabetRetriever:
         try:
             self.convert_otf2json(source_font_name, temp_font_json)
 
-            cmap_table = self.get_cmap_table(temp_font_json)
-            glyf_table = self.get_glyf_table(temp_font_json)
+            cmap_table, glyf_table = self.read_tables(temp_font_json)
 
             alphabet_glyphs = self.filter_alphabet_glyphs(cmap_table, glyf_table)
             alphabet_glyphs = self.add_bundled_glyphs(alphabet_glyphs, source_font_name)
