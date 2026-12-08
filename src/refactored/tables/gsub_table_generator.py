@@ -5,8 +5,6 @@ from typing import cast
 
 from ..config import FontConstants
 from ..data import CharacterDataManager, MappingDataManager, PhraseTables
-
-# Import pattern data types from font_types
 from ..font_types import (
     ChainingRule,
     ChainingRuleApply,
@@ -16,8 +14,6 @@ from ..font_types import (
     SingleData,
 )
 from ..utils.logging_config import get_logger
-
-# Import utility functions
 
 
 class GSUBTableGenerator:
@@ -39,29 +35,13 @@ class GSUBTableGenerator:
         self.multi: MultiData = tables.multi
         self.overlap: OverlapData = tables.overlap
 
-        # レガシーコードコメント:
-        # > calt も rclt も feature の数が多いと有効にならない。 feature には上限がある？ので、今は初期化して使う
-        # > rclt は calt と似ていて、かつ無効にできないタグ
-
-        # レガシーコードコメント:
-        # > feature ごとに使用する lookup table を指定する
-        # > rclt_00000/rclt_00001 は lookup_rclt_0, lookup_rclt_1, lookup_rclt_2 を使用
         self.gsub_data: GSUBTable = {
-            # レガシーコードコメント:
-            # > 文字体系 ごとに使用する feature を指定する
             "languages": {
                 "DFLT_DFLT": {"features": ["aalt_00000", "rclt_00000"]},
-                # レガシーコードコメント:
-                # > 'hani' = CJK (中国語/日本語/韓国語)
                 "hani_DFLT": {"features": ["aalt_00001", "rclt_00001"]},
             },
-            # feature ごとに使用する lookup table を指定する
-            #
-            # NOTE: lookup_aalt_1 (gsub_alternate, 数千エントリ規模) は
-            # caryll otfcc 0.10.4 では壊れた Alternate Substitution を生成して
-            # GSUB 全体が無効化されていた (PR #39 で一時削除)。ビルドは
-            # MaruTama/otfcc-rs (PR #58, otfcc-rs PR #5 で修正済み) に移行済み
-            # なので復活させている (issue #40)。caryll otfcc でビルドしないこと。
+            # caryll otfcc 0.10.4 writes lookup_aalt_1 broken, which disables
+            # the whole table. Build with otfcc-rs (docs/dev/BUILD.md).
             "features": {
                 "aalt_00000": ["lookup_aalt_0", "lookup_aalt_1"],
                 "aalt_00001": ["lookup_aalt_0", "lookup_aalt_1"],
@@ -69,13 +49,13 @@ class GSUBTableGenerator:
                 "rclt_00001": ["lookup_rclt_0", "lookup_rclt_1", "lookup_rclt_2"],
             },
             "lookups": {
-                # aalt_0 は拼音が一つのみの漢字 + 記号とか。置き換え対象が一つのみのとき
+                # Characters with one reading: to .ss00
                 "lookup_aalt_0": {
                     "type": "gsub_single",
                     "flags": {},
                     "subtables": [{}],
                 },
-                # aalt_1 は拼音が複数の漢字
+                # Characters with several readings: to .ss00 .. .ssNN
                 "lookup_aalt_1": {
                     "type": "gsub_alternate",
                     "flags": {},
@@ -111,51 +91,17 @@ class GSUBTableGenerator:
 
     def generate_gsub_table(self) -> GSUBTable:
         """Generate complete GSUB table."""
-        # Generate features
         self._make_aalt_feature()
         self._make_rclt0_feature()  # Single substitution -> updates lookup_rclt_0
         self._make_rclt1_feature()  # Multi substitution -> updates lookup_rclt_1
         self._make_rclt2_feature()  # Overlapping phrases -> updates lookup_rclt_2
 
-        # Set final lookup order
         self._make_lookup_order()
 
         return self.gsub_data
 
     def _make_aalt_feature(self) -> None:
         """Generate aalt feature."""
-
-        # レガシーコードコメント:
-        # > e.g.:
-        # > "lookups": {
-        # >     "lookup_aalt_0": {
-        # >         "type": "gsub_single",
-        # >         "flags": {},
-        # >         "subtables": [
-        # >             {
-        # >                 ...
-        # >                 "uni4E01": "uni4E01.ss00",
-        # >                 "uni4E03": "uni4E03.ss00",
-        # >                 "uni4E08": "uni4E08.ss00",
-        # >                 ...
-        # >             }
-        # >         ]
-        # >     },
-        # >     "lookup_aalt_1": {
-        # >         "type": "gsub_alternate",
-        # >         "flags": {},
-        # >         "subtables": [
-        # >             {
-        # >                 "uni4E00": [
-        # >                     "uni4E00.ss00",
-        # >                     "uni4E00.ss01",
-        # >                     "uni4E00.ss02"
-        # >                 ],
-        # >                 ...
-        # >             }
-        # >         ]
-        # >     }
-        # > }
 
         aalt_0_subtables = cast(
             dict[str, str], self.gsub_data["lookups"]["lookup_aalt_0"]["subtables"][0]
@@ -183,7 +129,7 @@ class GSUBTableGenerator:
             cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
             if not cid:
                 continue
-            # ss00 はピンインのないグリフ、ss01..ss{N} が各読みのグリフ
+            # .ss00 has no pinyin; .ss01 .. .ssNN are the readings in order
             aalt_1_subtables[cid] = [
                 f"{cid}.ss{i:02d}" for i in range(len(char_info.pronunciations) + 1)
             ]
@@ -195,44 +141,7 @@ class GSUBTableGenerator:
     def _make_rclt0_feature(self) -> None:
         """Generate single substitution -> creates lookup_single_* tables."""
 
-        # レガシーコードコメント:
-        # > self.single の中身
-        # > e.g.:
-        # > [
-        # >     {
-        # >         "行":{
-        # >             "variational_pronunciation":"háng",
-        # >             "patterns":"[~当|~家|~间|~列|~情|~业|发~|同~|外~|银~|~话|~会|~距]"
-        # >         },
-        # >         "作":{
-        # >             "variational_pronunciation":"zuō",
-        # >             "patterns":"[~坊|~弄|~揖]"
-        # >         }
-        # >     },
-        # >     {
-        # >         "行":{
-        # >             "variational_pronunciation":"hàng",
-        # >             "patterns":"[树~子]"
-        # >         },
-        # >         "作":{
-        # >             "variational_pronunciation":"zuó",
-        # >             "patterns":"[~料]"
-        # >         }
-        # >     },
-        # >     {
-        # >         "行":{
-        # >             "variational_pronunciation":"héng",
-        # >             "patterns":"[道~]"
-        # >         },
-        # >         "作":{
-        # >             "variational_pronunciation":"zuo",
-        # >             "patterns":"[做~]"
-        # >         }
-        # >     }
-        # > ]
         max_num_patterns = len(self.single)
-        # レガシーコードコメント:
-        # > ピンインは10通りまでしか対応していません
         if max_num_patterns > 10:
             raise ValueError("Maximum 10 pronunciation patterns supported")
 
@@ -384,7 +293,7 @@ class GSUBTableGenerator:
             ((char, lookup_name),) = entry.items()
             cid = self.mapping_manager.convert_hanzi_to_cid(char)
             if not cid:
-                # 1 文字でも cmap に無ければ語句の規則ごと捨てる
+                # A character the font does not have: no rule for the phrase
                 return []
             match.append([cid])
             if lookup_name:

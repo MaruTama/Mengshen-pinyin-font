@@ -19,11 +19,10 @@ FontGlyphDict = dict[str, GlyphData]
 PinyinGlyphDict = dict[str, GlyphData]
 
 
-# レガシーコードコメント:
-# > advanceHeight に対する advanceHeight の割合 (適当に決めてるから調整)
+# verticalOrigin as a share of advanceHeight. Chosen by eye.
 VERTICAL_ORIGIN_PER_HEIGHT = 0.88
-# レガシーコードコメント:
-# > ピンインの advanceHeight が無いときは決め打ちで advanceWidth の 1.4 倍にする
+# A pinyin letter glyph without advanceHeight is taken to be this many times
+# as tall as it is wide.
 HEIGHT_RATE_OF_MONOSPACE = 1.4
 
 
@@ -107,10 +106,8 @@ class PinyinGlyphGenerator:
         if self._pinyin_alphabets is None:
             raise ValueError("Alphabet glyphs not loaded")
 
-        # レガシーコードコメント:
-        # > ピンインがキャンバスに収まる scale を求める.
-        # > 等幅フォントであれば大きさは同じなのでどんな文字でも同じだと思うが、一応最も背の高い文字を指定する (多分 ǘ ǚ ǜ)
-        # Add the special v3 glyph used for height calculations (using highest character)
+        # The scale that fits the pinyin on its canvas is measured on ǚ, one of
+        # the tallest letters. The letters are fixed-width, so any would do.
         py_alphabet_v3_glyf = self._pinyin_alphabets["py_alphabet_v3"]
         advance_width_raw = py_alphabet_v3_glyf.get("advanceWidth", 1000.0)
         advance_width = (
@@ -150,8 +147,7 @@ class PinyinGlyphGenerator:
                 )
                 pinyin_width = width_value * pinyin_scale
 
-                # レガシーコードコメント:
-                # > ピンイン表示部(target_pinyin_canvas_width)に収まるように等間隔に配置する
+                # Spread the letters evenly over the width of the pinyin canvas
                 width_positions = self._get_pinyin_position_on_canvas(
                     letters,
                     pinyin_width,
@@ -183,16 +179,8 @@ class PinyinGlyphGenerator:
 
                         y_scale = round(pinyin_scale, 3)
 
-                        # レガシーコードコメント:
-                        # > a-d ってなんだ？
-                        # > > The transformation entries determine the values of an affine transformation applied to
-                        # > the component prior to its being incorporated into the parent glyph.
-                        # >
-                        # > Given the component matrix [a b c d e f], the transformation applied to the component is:
-                        # > [The 'glyf' table](https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6glyf.html)
-                        # > [FontConfigの​matrix​フォント​プロパティを​利用して​字体を​変化させる​方法](http://ie.pcgw.pgw.jp/2015/10/17/fontconfig-matrix.html)
-
-                        # Create reference
+                        # a and d scale the letter, x and y move it
+                        # (docs/spec/FONT_SPEC.md, Componentization of the glyfs)
                         reference = {
                             "glyph": alphabet_glyph_name,
                             "x": width_positions[i],
