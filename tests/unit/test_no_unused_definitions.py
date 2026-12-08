@@ -35,24 +35,29 @@ def _tracked_python() -> list[str]:
     return [f for f in out.stdout.split() if not f.startswith(NOT_PRODUCT)]
 
 
+def _assigned_names(node: ast.stmt) -> list[str]:
+    if isinstance(node, ast.Assign):
+        return [t.id for t in node.targets if isinstance(t, ast.Name)]
+    if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+        return [node.target.id]
+    return []
+
+
 def _defined_names(tree: ast.Module) -> list[str]:
+    """Module-level names, and the methods, constants and fields of classes."""
     names: list[str] = []
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             names.append(node.name)
-            names += [
-                m.name
-                for m in node.body
-                if isinstance(m, ast.FunctionDef | ast.AsyncFunctionDef)
-            ]
+            for member in node.body:
+                if isinstance(member, ast.FunctionDef | ast.AsyncFunctionDef):
+                    names.append(member.name)
+                names += _assigned_names(member)
         elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             names.append(node.name)
-        elif isinstance(node, ast.Assign):
-            names += [t.id for t in node.targets if isinstance(t, ast.Name)]
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            names.append(node.target.id)
         elif isinstance(node, ast.TypeAlias):
             names.append(node.name.id)
+        names += _assigned_names(node)
     return [n for n in names if not (n.startswith("__") and n.endswith("__"))]
 
 
