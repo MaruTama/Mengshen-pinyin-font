@@ -104,6 +104,50 @@ The GSUB table has two features, `aalt` and `rclt` ([src/refactored/tables/gsub_
 
 `rclt` switches readings by context (chaining contextual substitution): `lookup_rclt_0` for single substitution, `lookup_rclt_1` for multi substitution and `lookup_rclt_2` for overlapping phrases. The three phrase groups, their output files and the per-character lookups they call are described in [res/phonics/duo_yin_zi/README.md](../../res/phonics/duo_yin_zi/README.md).
 
+Both features are registered for two scripts, the default (`DFLT`) and `hani` (CJK ideographs), as `aalt_00000` / `rclt_00000` and `aalt_00001` / `rclt_00001`. The two of a kind call the same lookups. In early development `calt` and `rclt` stopped taking effect when the font had many features. The notes suspected a limit on the number of features and did not confirm one; the generator keeps to these four.
+
+The table that the generator hands to otfccbuild has this shape (`lookupOrder` lists `lookup_aalt_*`, then `lookup_single_*`, then `lookup_rclt_*`):
+
+```text
+"GSUB": {
+  "languages": {
+    "DFLT_DFLT": { "features": ["aalt_00000", "rclt_00000"] },
+    "hani_DFLT": { "features": ["aalt_00001", "rclt_00001"] }
+  },
+  "features": {
+    "aalt_00000": ["lookup_aalt_0", "lookup_aalt_1"],
+    "rclt_00000": ["lookup_rclt_0", "lookup_rclt_1", "lookup_rclt_2"],
+    ...
+  },
+  "lookups": {
+    "lookup_aalt_0": {
+      "type": "gsub_single",
+      "subtables": [{ "uni4E01": "uni4E01.ss00", "uni4E03": "uni4E03.ss00", ... }]
+    },
+    "lookup_aalt_1": {
+      "type": "gsub_alternate",
+      "subtables": [{ "uni4E00": ["uni4E00.ss00", "uni4E00.ss01", "uni4E00.ss02"], ... }]
+    },
+    "lookup_single_2": {
+      "type": "gsub_single",
+      "subtables": [{ "uni884C": "uni884C.ss02", ... }]
+    },
+    "lookup_rclt_0": {
+      "type": "gsub_chaining",
+      "subtables": [
+        { "match": [["uni94F6"], ["uni884C"]], "apply": [{ "at": 1, "lookup": "lookup_single_2" }], "inputBegins": 1, "inputEnds": 2 },
+        ...
+      ]
+    },
+    ...
+  }
+}
+```
+
+`lookup_single_N` holds the N-th reading of each character in `outputs/duoyinzi_single.txt`. For example, 行 has háng as its second reading with the patterns `[~当|发~|银~|…]`, so `lookup_single_2` maps 行 to `.ss02` and `lookup_rclt_0` gets one rule per pattern, with `~` as the changed position. The glyph names here are for illustration; han_serif names its glyphs `cidNNNNN`.
+
+`lookup_aalt_1` has thousands of entries. caryll otfcc 0.10.4 wrote it broken, which disabled the whole GSUB table; the build uses otfcc-rs for that reason ([docs/dev/BUILD.md](../dev/BUILD.md)).
+
 ## Specifications (Constraints)
 
 - This font assumes horizontal writing only

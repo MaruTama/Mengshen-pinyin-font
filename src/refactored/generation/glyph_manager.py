@@ -79,11 +79,8 @@ class GlyphManager:
 
         self.logger.debug("Found %d unique pronunciations", len(all_pronunciations))
 
-        # Get hanzi metrics for pronunciation glyph generation
-        # レガシーコードコメント:
-        # > マージ先のフォントの漢字サイズを返す
-        # > なんでもいいが、とりあえず漢字の「一」でサイズを取得する
-        sample_char = "一"  # Use "一" as reference
+        # The size of a hanzi in the base font is read from 一; any would do.
+        sample_char = "一"
         sample_cid = self.mapping_manager.convert_hanzi_to_cid(sample_char)
         if sample_cid and self._glyf_data and sample_cid in self._glyf_data:
             glyph = self._glyf_data[sample_cid]
