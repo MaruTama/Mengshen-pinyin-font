@@ -120,6 +120,13 @@ jobs:
       - name: Check the built font
         run: scripts/check-built-fonts.sh ${{ matrix.font-style }}
 
+      - name: Run the pipeline integration tests
+        # Here and not in the test job: they run the real otfccdump, which
+        # the build step above has just downloaded. After the check, because
+        # they rewrite tmp/json.
+        run: |
+          PATH="$(scripts/otfcc-rs.sh):$PATH" PYTHONPATH=src python -m pytest tests/integration/test_complete_pipeline.py -q
+
       - name: Upload built font
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
