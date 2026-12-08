@@ -14,6 +14,7 @@ import pytest
 
 from refactored.config import FontConstants
 from refactored.data import CharacterDataManager, MappingDataManager, PhraseTables
+from refactored.font_types import MultiData, OverlapData, SingleEntry
 from refactored.tables.gsub_table_generator import GSUBTableGenerator
 
 
@@ -56,7 +57,6 @@ class TestGSUBTableGeneratorInitialization:
         # Verify initialization
         assert generator.character_manager is character_manager
         assert generator.mapping_manager.get_cmap_table() is cmap_table
-        assert generator.lookup_order == set()
         assert generator.single == [{}]
         assert generator.multi == {}
         assert generator.overlap == {}
@@ -183,9 +183,6 @@ class TestGSUBTableGeneratorAALTFeature:
         assert "uni4E00" in aalt_0_subtables  # 一
         assert aalt_0_subtables["uni4E00"] == "uni4E00.ss00"
 
-        # Verify lookup order tracking
-        assert "lookup_aalt_0" in generator.lookup_order
-
     @pytest.mark.unit
     def test_make_aalt_feature_multiple_pronunciation(self):
         """Multi-pronunciation characters populate lookup_aalt_1 (gsub_alternate).
@@ -213,9 +210,6 @@ class TestGSUBTableGeneratorAALTFeature:
 
         # Single-pronunciation characters stay in lookup_aalt_0 only
         assert "uni4E00" not in aalt_1_subtables
-
-        # Verify lookup order tracking
-        assert "lookup_aalt_1" in generator.lookup_order
 
     @pytest.mark.unit
     def test_make_aalt_feature_multiple_pronunciation_missing_cmap(self):
@@ -325,10 +319,6 @@ class TestGSUBTableGeneratorRCLT0Feature:
         assert lookups["lookup_single_2"]["type"] == "gsub_single"
         assert isinstance(lookups["lookup_single_2"]["subtables"], list)
         assert len(lookups["lookup_single_2"]["subtables"]) == 1
-
-        # Verify lookup order tracking
-        assert "lookup_single_2" in generator.lookup_order
-        assert "lookup_single_3" in generator.lookup_order
 
     @pytest.mark.unit
     def test_make_rclt0_feature_substitution_rules(self):
@@ -542,10 +532,6 @@ class TestGSUBTableGeneratorRCLT1Feature:
         assert isinstance(lookups["lookup_pt2_0"]["subtables"], list)
         assert len(lookups["lookup_pt2_0"]["subtables"]) == 1
 
-        # Verify lookup order tracking
-        assert "lookup_pt2_0" in generator.lookup_order
-        assert "lookup_pt2_1" in generator.lookup_order
-
     @pytest.mark.unit
     def test_make_rclt1_feature_substitution_rules(self):
         """Test RCLT1 substitution rules from lookup table."""
@@ -664,9 +650,6 @@ class TestGSUBTableGeneratorRCLT2Feature:
         assert "lookup_exception_0" in lookups
         assert lookups["lookup_exception_0"]["type"] == "gsub_single"
 
-        # Verify lookup order tracking
-        assert "lookup_exception_0" in generator.lookup_order
-
     @pytest.mark.unit
     def test_make_rclt2_feature_substitution_rules(self):
         """Test RCLT2 substitution rules from exception lookup table."""
@@ -751,29 +734,26 @@ class TestGSUBTableGeneratorRCLT2Feature:
 
 
 class TestGSUBTableGeneratorLookupOrder:
-    """Test lookup order generation."""
+    """The order the lookups are written in."""
+
+    @staticmethod
+    def _lookup_order(tables: PhraseTables) -> list[str]:
+        character_manager = Mock(spec=CharacterDataManager)
+        character_manager.get_single_pronunciation_characters.return_value = []
+        character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
+        generator = GSUBTableGenerator(
+            tables=tables,
+            character_manager=character_manager,
+            mapping_manager=MappingDataManager({"20013": "uni4E2D"}),
+        )
+        return generator.generate_gsub_table()["lookupOrder"]
 
     @pytest.mark.unit
-    def test_make_lookup_order_basic(self):
-        """Test basic lookup order generation."""
-        character_manager = Mock(spec=CharacterDataManager)
-        cmap_table = {}
+    def test_aalt_then_single_then_rclt(self):
+        entry: SingleEntry = {"variational_pronunciation": "zhòng", "patterns": "[~心]"}
+        tables = PhraseTables(single=[{"中": entry}, {"中": entry}])
 
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            character_manager=character_manager,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        # Add some lookups to track
-        generator.lookup_order.add("lookup_aalt_1")
-        generator.lookup_order.add("lookup_single_2")
-        generator.lookup_order.add("lookup_single_3")
-
-        with patch("builtins.print"):  # Suppress debug output
-            generator._make_lookup_order()
-
-        expected_order = [
+        assert self._lookup_order(tables) == [
             "lookup_aalt_0",
             "lookup_aalt_1",
             "lookup_single_2",
@@ -783,64 +763,46 @@ class TestGSUBTableGeneratorLookupOrder:
             "lookup_rclt_2",
         ]
 
-        assert generator.gsub_data["lookupOrder"] == expected_order
-
     @pytest.mark.unit
-    def test_make_lookup_order_no_aalt_1(self):
-        """Test lookup order when aalt_1 is not present."""
-        character_manager = Mock(spec=CharacterDataManager)
-        cmap_table = {}
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            character_manager=character_manager,
-            mapping_manager=MappingDataManager(cmap_table),
+    def test_phrase_lookups_are_not_listed(self):
+        """Only the rules of rclt call them, so their place does not matter."""
+        tables = PhraseTables(
+            multi=cast(
+                MultiData,
+                {
+                    "lookup_table": {"lookup_11_0": {"中": "中.ss02"}},
+                    "patterns": {"中": [{"中": "lookup_11_0"}]},
+                },
+            ),
+            overlap=cast(
+                OverlapData,
+                {
+                    "lookup_table": {"lookup_exc_0": {"中": "中.ss03"}},
+                    "patterns": {
+                        "中": {"ignore": None, "pattern": [{"中": "lookup_exc_0"}]}
+                    },
+                },
+            ),
         )
 
-        generator.lookup_order.add("lookup_single_2")
-
-        with patch("builtins.print"):  # Suppress debug output
-            generator._make_lookup_order()
-
-        expected_order = [
+        assert self._lookup_order(tables) == [
             "lookup_aalt_0",
+            "lookup_aalt_1",
             "lookup_single_2",
             "lookup_rclt_0",
             "lookup_rclt_1",
             "lookup_rclt_2",
         ]
 
-        assert generator.gsub_data["lookupOrder"] == expected_order
-
     @pytest.mark.unit
-    def test_make_lookup_order_filters_non_strings(self):
-        """Test that lookup order filters out non-string values."""
-        character_manager = Mock(spec=CharacterDataManager)
-        cmap_table = {}
+    def test_single_lookups_are_listed_in_name_order(self):
+        """Ten readings: lookup_single_10 and _11 sort before lookup_single_2."""
+        tables = PhraseTables(single=[{} for _ in range(10)])
 
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            character_manager=character_manager,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
+        order = self._lookup_order(tables)
 
-        # Add mixed types to lookup_order
-        generator.lookup_order.add(123)  # ty: ignore[invalid-argument-type]
-        generator.lookup_order.add("lookup_single_2")
-        generator.lookup_order.add(None)  # ty: ignore[invalid-argument-type]
-
-        with patch("builtins.print"):  # Suppress debug output
-            generator._make_lookup_order()
-
-        expected_order = [
-            "lookup_aalt_0",
-            "lookup_single_2",
-            "lookup_rclt_0",
-            "lookup_rclt_1",
-            "lookup_rclt_2",
-        ]
-
-        assert generator.gsub_data["lookupOrder"] == expected_order
+        assert order[2:5] == ["lookup_single_10", "lookup_single_11", "lookup_single_2"]
+        assert order[-4] == "lookup_single_9"
 
 
 class TestGSUBTableGeneratorIntegration:
