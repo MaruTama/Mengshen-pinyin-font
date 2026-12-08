@@ -27,7 +27,10 @@ class TemplateJsonMaker:
         """Extract glyf table to separate JSON file."""
         template_temp_json_path = os.path.join(DIR_TEMP, TEMPLATE_TEMP_JSON)
         template_glyf_json_path = os.path.join(DIR_TEMP, f"template_glyf_{style}.json")
-        self._write_jq_output(".glyf", template_temp_json_path, template_glyf_json_path)
+        # Compact: pretty-printing 380 MB took twice as long as the rest
+        self._write_jq_output(
+            ".glyf", template_temp_json_path, template_glyf_json_path, compact=True
+        )
 
     def delete_glyf_table_on_main_json(self, style: str) -> None:
         """Create main template JSON with glyf contours removed."""
@@ -40,10 +43,11 @@ class TemplateJsonMaker:
         )
 
     def _write_jq_output(
-        self, jq_filter: str, temp_path: str, output_path: str
+        self, jq_filter: str, temp_path: str, output_path: str, compact: bool = False
     ) -> None:
         """Run a jq filter on the dumped font and write what it prints."""
-        result = self.shell.run(["jq", jq_filter, temp_path])
+        options = ["--compact-output"] if compact else []
+        result = self.shell.run(["jq", jq_filter, *options, temp_path])
 
         with open(output_path, "w", encoding="utf-8") as f:
             if isinstance(result.stdout, bytes):
