@@ -10,7 +10,6 @@ on:
       - 'tools/**'
       - 'scripts/**'
       - 'webapp/backend/**'
-      - 'res/phonics/**'
       - 'docs/**'
       - 'pyproject.toml'
       - 'uv.lock'

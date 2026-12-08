@@ -7,17 +7,15 @@
 - duoyinzi_overlap.json の ss 番号も現行読み順に一致しなければならない
 """
 
-import importlib
 import json
-import os
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
+from mengshen.phonics import make_pattern_table
+
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-SCRIPTS_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "scripts"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 
 
@@ -40,23 +38,14 @@ def mapping_table():
 
 @pytest.fixture(scope="module")
 def make_pattern_table_module():
-    """スクリプトを import する（相対パス依存のため cwd を切り替える）。"""
-    old_cwd = os.getcwd()
-    os.chdir(SCRIPTS_DIR)
-    sys.path.insert(0, str(SCRIPTS_DIR))
-    try:
-        module = importlib.import_module("make_pattern_table")
-        yield module
-    finally:
-        sys.path.remove(str(SCRIPTS_DIR))
-        os.chdir(old_cwd)
+    return make_pattern_table
 
 
-class TestExportSingleTable:
-    """export_single_table の order 番号付けの単体テスト。"""
+class TestRenderSingleTable:
+    """render_single_table の order 番号付けの単体テスト。"""
 
     def test_order_uses_true_reading_index(
-        self, make_pattern_table_module, monkeypatch, tmp_path
+        self, make_pattern_table_module, monkeypatch
     ):
         """パターンの無い読みを飛ばしても order は読みの index + 1 になる。
 
@@ -78,10 +67,7 @@ class TestExportSingleTable:
                 },
             }
         }
-        out_file = tmp_path / "single.txt"
-        mpt.export_single_table(pattern_table, str(out_file))
-
-        lines = out_file.read_text(encoding="utf-8").splitlines()
+        lines = mpt.render_single_table(pattern_table).splitlines()
         orders = {}
         for line in lines:
             order, _hanzi, pinyin, _ = line.split(", ", 3)

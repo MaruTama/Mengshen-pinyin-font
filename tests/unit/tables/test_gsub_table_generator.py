@@ -988,7 +988,7 @@ def _shape(gsub, glyphs: list[str]) -> list[str]:
 class TestRcltPhrasesInRunningText:
     """Readings that overlapping listed phrases agree on all show.
 
-    The tables are the shape make_pattern_table.py writes, for phrases of
+    The tables are the shape mengshen.phonics.make_pattern_table writes, for phrases of
     phrases.txt: 分外 fèn/wài (single), 处分 chǔ/fèn, 乐曲 yuè/qǔ and
     曲子 qǔ/zi (multi), 着手 zhuó/shǒu inside 背着手 bèi/zhe/shǒu (overlap).
     Each variant reading is the character's .ss02 glyph, 着 zhuó is .ss05.

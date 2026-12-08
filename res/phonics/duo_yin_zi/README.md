@@ -129,20 +129,20 @@ flowchart TD
     dictionary --> doc
 ```
 
-It uses the default readings in `merged-mapping-table.txt`, so run `res/phonics/unicode_mapping_table/make_unicode_pinyin_map_table.py` first (only when readings changed).
+It uses the default readings in `merged-mapping-table.txt`, so run `src/mengshen/phonics/make_unicode_pinyin_map_table.py` first (only when readings changed).
 
 ```sh
 # Rearrange phrases.txt by character (after adding phrases; --check only reports)
-$ python format_phrases.py
+$ python -m mengshen.phonics.format_phrases
 
 # Only check and print the classification (optional)
-$ python validate_phrase.py
+$ python -m mengshen.phonics.validate_phrase
 
 # Generate pattern tables (also checks)
-$ python make_pattern_table.py
+$ python -m mengshen.phonics.make_pattern_table
 ```
 
-All three use paths relative to the script file, so they can be run from any directory (`--source` and `--mapping` change the inputs; `--out-dir` of `make_pattern_table.py` changes the output folder).
+The code is in `src/mengshen/phonics/`. Its default paths are from the repository root, so the commands can be run from any directory (`--source` and `--mapping` change the inputs; `--out-dir` of `make_pattern_table` changes the output folder).
 When a check fails, the script prints `Error:` with the reasons and exits with status 1, without rewriting any output.
 
 After changing the phrase table, run `make_pattern_table.py` first (the order matters), then run `python tools/make_duoyinzi_dictionary.py` from the repository root to regenerate `docs/DUOYINZI_DICTIONARY.md` (`--check` only reports whether it is stale).

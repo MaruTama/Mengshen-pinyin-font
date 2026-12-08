@@ -21,7 +21,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 - 1 行に 1 語句、`語句: 読み/読み/...`（コロンの後に空白 1 つ、音節は `/` で区切る、字数と同じ数）
 - 空行と `#` で始まる行（見出し・注釈）は読み飛ばす
-- 語はどこに足してもよい。足したら `python res/phonics/duo_yin_zi/scripts/format_phrases.py` で字ごとに並べ直す（見出しはツールが作る。`--check` で整形済みか調べられる。テスト `tests/unit/data/test_format_phrases.py` も整形済みか調べる）
+- 語はどこに足してもよい。足したら `python -m mengshen.phonics.format_phrases` で字ごとに並べ直す（見出しはツールが作る。`--check` で整形済みか調べられる。テスト `tests/unit/data/test_format_phrases.py` も整形済みか調べる）
 - 並びは字ごと: 節の字（語の中で既定でない読みの字のうち最も左。全部既定の読みの語は、読みを 2 つ以上持つ字のうち最も左。無ければ先頭の字）の既定の読みの拼音順 → 節の中は節の字の読みごと（既定が先） → 語が短い順（同じ長さは文字コード順）
 - 並びは生成物に影響しない。`make_pattern_table.py` が single / multi を「語が長い順、同じ長さは文字コード順」に、重なり語句の族を「族の最長の語」の同じ順に並べ直す
 
@@ -85,7 +85,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 ## 作業別の手順
 
-どの作業でも、先に `where.py` で入る表と含み合いを見て、最後に「再生成と検証チェックリスト」を通す。`validate_phrase.py` と `make_pattern_table.py` はファイルからの相対パスを使うので、どこから実行してもよい（標準ライブラリだけで動く）。
+どの作業でも、先に `where.py` で入る表と含み合いを見て、最後に「再生成と検証チェックリスト」を通す。`validate_phrase` と `make_pattern_table`（`src/mengshen/phonics/`）は既定のパスをリポジトリのルートから決めるので、どこから実行してもよい。
 
 ### 語句を足す
 
@@ -138,9 +138,9 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 ## 再生成と検証チェックリスト
 
 ```bash
-python res/phonics/duo_yin_zi/scripts/format_phrases.py       # phrases.txt を字ごとに並べ直す（語を足したとき。--check は書かずに調べる）
-python res/phonics/duo_yin_zi/scripts/validate_phrase.py      # 検査と振り分けの表示だけ（省略可能）
-python res/phonics/duo_yin_zi/scripts/make_pattern_table.py   # 最後が「success!」と 3 つの「Output ...」。止まると終了コード 1
+python -m mengshen.phonics.format_phrases       # phrases.txt を字ごとに並べ直す（語を足したとき。--check は書かずに調べる）
+python -m mengshen.phonics.validate_phrase      # 検査と振り分けの表示だけ（省略可能）
+python -m mengshen.phonics.make_pattern_table   # 最後が「success!」と 3 つの「Output ...」。止まると終了コード 1
 python tools/make_duoyinzi_dictionary.py
 ```
 
@@ -161,7 +161,7 @@ python tools/make_duoyinzi_dictionary.py
 ## 参照
 
 - 振り分けと `order` の説明: `res/phonics/duo_yin_zi/README.md`
-- 振り分けの実装: `res/phonics/duo_yin_zi/scripts/phrase_source.py`（`where.py`、`tools/make_duoyinzi_dictionary.py`、webapp の gsub_checker も同じものを読み込む）
+- 振り分けの実装: `src/mengshen/phonics/phrase_source.py`（`where.py`、`tools/make_duoyinzi_dictionary.py`、webapp の gsub_checker も同じものを読み込む）
 - フォントへの変換: `src/mengshen/tables/gsub_table_generator.py`（`_make_rclt0_feature` / `_make_rclt1_feature` / `_make_rclt2_feature`）
 - テスト: `tests/unit/data/test_phrase_source.py`、`tests/unit/data/test_validate_phrase.py`、`tests/unit/data/test_pattern_table_consistency.py`
 - 読みの修正の行き先、ビルドと比較（`phrase_check.py`）、yomilint: `.claude/skills/reading-triage/SKILL.md`

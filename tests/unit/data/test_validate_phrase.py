@@ -8,13 +8,13 @@ test_phrase_source.py が合成した読みの表で確かめる。
 phrases.txt と outputs/merged-mapping-table.txt を読む（書き換えない）。
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 
+from mengshen.phonics import validate_phrase
+
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-SCRIPTS_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "scripts"
 SOURCE_FILE = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "phrases.txt"
 
 # 小さな合成の読みの表（--mapping に渡す。先頭の読みが既定）
@@ -29,13 +29,7 @@ MAPPING = (
 
 @pytest.fixture(scope="module")
 def vp():
-    sys.path.insert(0, str(SCRIPTS_DIR))
-    try:
-        import validate_phrase
-
-        yield validate_phrase
-    finally:
-        sys.path.remove(str(SCRIPTS_DIR))
+    return validate_phrase
 
 
 @pytest.fixture

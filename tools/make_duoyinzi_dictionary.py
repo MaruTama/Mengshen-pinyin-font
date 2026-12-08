@@ -17,23 +17,21 @@
 1 字置換は outputs/duoyinzi_single.txt の行をそのまま並べる（字と読みは
 出力の順、語句は ~ を字に戻したもの）。出力に無い語句（compress_single_table が
 外したもの）は、別表で出す（長い語句が先、同じ長さは文字コード順）。複数字置換・重なり語句への振り分けは
-make_pattern_table.py と同じ res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。
+make_pattern_table と同じ mengshen.phonics.phrase_source で決める。
 """
 
 import argparse
-import importlib.util
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+
+from mengshen.phonics import phrase_source
 
 DOC_PATH = Path("docs/DUOYINZI_DICTIONARY.md")
 OUTPUT_SINGLE_PATH = Path("outputs/duoyinzi_single.txt")
 MAPPING_PATH = Path("outputs/merged-mapping-table.txt")
 PHRASE_DIR = Path("res/phonics/duo_yin_zi")
 SOURCE_PATH = PHRASE_DIR / "phrases.txt"
-PHRASE_SOURCE_MODULE = (
-    Path(__file__).resolve().parent.parent / PHRASE_DIR / "scripts" / "phrase_source.py"
-)
 COMMAND = "python tools/make_duoyinzi_dictionary.py"
 
 Phrase = tuple[str, str]  # (語句, 読み)
@@ -60,15 +58,6 @@ def load_output_single(path: Path) -> list[tuple[str, str, list[str]]]:
     return rows
 
 
-def _phrase_source():
-    spec = importlib.util.spec_from_file_location("phrase_source", PHRASE_SOURCE_MODULE)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def load_sections(
     root: Path,
 ) -> tuple[list[Phrase], list[Phrase], list[list[Phrase]]]:
@@ -78,11 +67,10 @@ def load_sections(
     （影響を受ける語句）、続けてそれを含む語句を、どちらも長い語句が先、同じ長さは
     文字コード順に並べる（語句表の行の順には依らない）。
     """
-    ps = _phrase_source()
-    phrases = ps.load_phrases(root / SOURCE_PATH)
-    table = ps.load_reading_table(root / MAPPING_PATH)
-    result = ps.classify(phrases, table)
-    _, conflicting = ps.containment_pairs(phrases)
+    phrases = phrase_source.load_phrases(root / SOURCE_PATH)
+    table = phrase_source.load_reading_table(root / MAPPING_PATH)
+    result = phrase_source.classify(phrases, table)
+    _, conflicting = phrase_source.containment_pairs(phrases)
     inner = {a.text for a, _ in conflicting}
 
     def pair(p) -> Phrase:

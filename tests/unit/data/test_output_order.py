@@ -9,13 +9,13 @@
 """
 
 import random
-import sys
 from pathlib import Path
 
 import pytest
 
+from mengshen.phonics import make_pattern_table, phrase_source
+
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-SCRIPTS_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "scripts"
 SOURCE_FILE = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "phrases.txt"
 MAPPING_FILE = PROJECT_ROOT / "outputs" / "merged-mapping-table.txt"
 
@@ -53,24 +53,12 @@ LINES = [
 
 @pytest.fixture(scope="module")
 def ps():
-    sys.path.insert(0, str(SCRIPTS_DIR))
-    try:
-        import phrase_source
-
-        yield phrase_source
-    finally:
-        sys.path.remove(str(SCRIPTS_DIR))
+    return phrase_source
 
 
 @pytest.fixture(scope="module")
 def mpt(ps):
-    sys.path.insert(0, str(SCRIPTS_DIR))
-    try:
-        import make_pattern_table
-
-        yield make_pattern_table
-    finally:
-        sys.path.remove(str(SCRIPTS_DIR))
+    return make_pattern_table
 
 
 def texts(items):

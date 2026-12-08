@@ -14,7 +14,7 @@ SCRIPT = PROJECT_ROOT / "tools" / "make_duoyinzi_dictionary.py"
 DOC = PROJECT_ROOT / "docs" / "DUOYINZI_DICTIONARY.md"
 PHRASE_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi"
 
-# make_pattern_table.py の出力（order, 字, 読み, [パターン]）
+# mengshen.phonics.make_pattern_table の出力（order, 字, 読み, [パターン]）
 OUTPUT_SINGLE = (
     "1, 阿, ā, [~托品]\n"
     "2, 阿, ē, [~谀]\n"

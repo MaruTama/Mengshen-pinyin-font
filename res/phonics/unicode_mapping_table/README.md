@@ -1,14 +1,14 @@
 # About Pinyin table
 
-Run the script from this folder (its paths are relative to the working directory):
+The script is `src/mengshen/phonics/make_unicode_pinyin_map_table.py`. Its paths are from the repository root, so it can be run from any directory:
 
 ```bash
-python make_unicode_pinyin_map_table.py
+python -m mengshen.phonics.make_unicode_pinyin_map_table
 ```
 
 ## Creation procedure of Pinyin table
 
-1. Read the code points of the target characters from the two tables in `res/download_unicode_tables/`: [Simplified Chinese](http://hanzidb.org/TGSCC-Unicode.txt) (`TGSCC-Unicode.txt`) and [Traditional Chinese](https://moztw.org/docs/big5/table/big5_2003-u2b.txt) (`big5_2003-u2b.txt`). The script has a function that downloads them, but the call is commented out, so it uses the committed copies
+1. Read the code points of the target characters from the two tables in `res/download_unicode_tables/`: [Simplified Chinese](http://hanzidb.org/TGSCC-Unicode.txt) (`TGSCC-Unicode.txt`) and [Traditional Chinese](https://moztw.org/docs/big5/table/big5_2003-u2b.txt) (`big5_2003-u2b.txt`). The script uses these committed copies; it does not download them
 2. Look up the readings of each character in `res/pinyin-data/pinyin.txt` and write `TGSCC-mapping-table.txt` and `BIG5-mapping-table.txt`. A character pinyin.txt does not have gets `unknown`. Big5 code points in U+00A7–U+33D5, U+E000–U+F6B0 and U+FE30–U+FFE5 (letters, symbols, kana, private use, vertical, half-width and full-width forms) are dropped
 3. Merge the two into [outputs/merged-mapping-table.txt](../../../outputs/merged-mapping-table.txt)
 4. Overwrite lines of `outputs/merged-mapping-table.txt` with the lines of [overwrite.txt](overwrite.txt) (a line replaces the whole line of the same code point; a code point the table does not have is added, as U+8BF6 is)

@@ -2,7 +2,7 @@
 # 空行と `#` で始まる行は読み飛ばす。
 #
 # 語はどこに足してもよい。足したら format_phrases.py を実行する
-# （python res/phonics/duo_yin_zi/scripts/format_phrases.py）。見出しと並びは
+# （python -m mengshen.phonics.format_phrases）。見出しと並びは
 # このスクリプトが作り直すので、手で整えなくてよい。`--check` で整形済みかを調べる。
 #
 # 並べ方（語と読みは変えない）:

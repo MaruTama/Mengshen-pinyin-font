@@ -7,15 +7,14 @@ moved submodule pointer) without a regeneration fails here.
 """
 
 import difflib
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
+from mengshen.phonics.make_unicode_pinyin_map_table import create_unicode_pinyin_table
+
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT_DIR = ROOT / "res" / "phonics" / "unicode_mapping_table"
-SCRIPT = SCRIPT_DIR / "make_unicode_pinyin_map_table.py"
 DOWNLOADS = ROOT / "res" / "download_unicode_tables"
 PINYIN_TXT = ROOT / "res" / "pinyin-data" / "pinyin.txt"
 COMMITTED = ROOT / "outputs" / "merged-mapping-table.txt"
@@ -27,11 +26,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def _regenerate(tmp_path: Path) -> str:
-    """Run the generator against a copy of the tree layout it expects.
-
-    The script resolves every path relative to its working directory, so a temp
-    tree with the same shape keeps the real outputs/ untouched.
-    """
+    """Run the generator on a temp project root, so the real outputs/ stay untouched."""
     work = tmp_path / "res" / "phonics" / "unicode_mapping_table"
     work.mkdir(parents=True)
     (work / "overwrite.txt").write_bytes((SCRIPT_DIR / "overwrite.txt").read_bytes())
@@ -39,13 +34,7 @@ def _regenerate(tmp_path: Path) -> str:
     (tmp_path / "res" / "download_unicode_tables").symlink_to(DOWNLOADS)
     (tmp_path / "res" / "pinyin-data").symlink_to(PINYIN_TXT.parent)
 
-    subprocess.run(
-        [sys.executable, str(SCRIPT)],
-        cwd=work,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    create_unicode_pinyin_table(tmp_path)
     return (tmp_path / "outputs" / "merged-mapping-table.txt").read_text(
         encoding="utf-8"
     )
@@ -67,7 +56,7 @@ def test_committed_merged_mapping_table_matches_generator(tmp_path):
         )
         pytest.fail(
             "outputs/merged-mapping-table.txt is stale. Regenerate with "
-            "`(cd res/phonics/unicode_mapping_table && "
-            "python make_unicode_pinyin_map_table.py)`, then make_pattern_table.py "
-            "and tools/make_duoyinzi_dictionary.py.\n" + "\n".join(diff[:20])
+            "`python -m mengshen.phonics.make_unicode_pinyin_map_table`, then "
+            "`python -m mengshen.phonics.make_pattern_table` and "
+            "tools/make_duoyinzi_dictionary.py.\n" + "\n".join(diff[:20])
         )

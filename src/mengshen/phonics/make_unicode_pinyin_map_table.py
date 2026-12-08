@@ -1,38 +1,48 @@
-#!/usr/bin/env python
+"""通用规范汉字表 と Big5-2003 の字に pinyin-data の読みを付け、overwrite.txt で上書きする。
 
-# python3 make_unicode_pinyin_map_table.py
+    python -m mengshen.phonics.make_unicode_pinyin_map_table
 
-# 通用规范汉字表 と Big5-2003 から必要な文字コードを生成する
+outputs/merged-mapping-table.txt と、途中の TGSCC-mapping-table.txt・
+BIG5-mapping-table.txt（res/phonics/unicode_mapping_table/）を書く。
+"""
 
 import os
+from pathlib import Path
+
+from ..config.paths import PROJECT_ROOT
 
 # 通用规范汉字表 (http://hanzidb.org/TGSCC-Unicode.txt) と
 # Big5-2003 (https://moztw.org/docs/big5/table/big5_2003-u2b.txt) の写し
 SIMPLIFIED_FILE_NAME = "TGSCC-Unicode.txt"
 TRADITIONAL_FILE_NAME = "big5_2003-u2b.txt"
-DIR_MT = "../../download_unicode_tables"
 
 # table の名前
 TGSCC_MAPPING_TABLE = "TGSCC-mapping-table.txt"
 BIG5_MAPPING_TABLE = "BIG5-mapping-table.txt"
 OVERWRITE_MAPPING_TABLE = "overwrite.txt"
 MERGED_MAPPING_TABLE = "merged-mapping-table.txt"
-DIR_OT = "../../../outputs"
 
-# pinyin.txt ファイルの場所
-PINYIN_DATA_FILE = "../../pinyin-data/pinyin.txt"
+
+class TablePaths:
+    """The files the generator reads and writes, under one project root."""
+
+    def __init__(self, root: Path = PROJECT_ROOT):
+        self.downloads = root / "res" / "download_unicode_tables"
+        self.tables = root / "res" / "phonics" / "unicode_mapping_table"
+        self.merged = root / "outputs" / MERGED_MAPPING_TABLE
+        self.pinyin_txt = root / "res" / "pinyin-data" / "pinyin.txt"
 
 
 # pinyin.txtからデータを読み込む
-def load_pinyin_data():
+def load_pinyin_data(pinyin_txt: Path) -> dict[str, list[str]]:
     """Load pinyin mappings from pinyin.txt file."""
     pinyin_data = {}
 
-    if not os.path.exists(PINYIN_DATA_FILE):
-        print(f"Warning: pinyin.txt not found at {PINYIN_DATA_FILE}")
+    if not os.path.exists(pinyin_txt):
+        print(f"Warning: pinyin.txt not found at {pinyin_txt}")
         return pinyin_data
 
-    with open(PINYIN_DATA_FILE, encoding="utf-8") as f:
+    with open(pinyin_txt, encoding="utf-8") as f:
         for line_num, line in enumerate(f, 1):
             line = line.strip()
             if not line or line.startswith("#"):
@@ -68,21 +78,8 @@ def load_pinyin_data():
     return pinyin_data
 
 
-# Global pinyin data
-_pinyin_data = None
-
-
-def get_pinyin_from_txt(character):
-    """Get pinyin pronunciations for a character from pinyin.txt."""
-    global _pinyin_data
-    if _pinyin_data is None:
-        _pinyin_data = load_pinyin_data()
-
-    return _pinyin_data.get(character, [])
-
-
 # 簡体字の情報取得する
-def get_simplified_chinese_mapping_tables():
+def get_simplified_chinese_mapping_tables(paths: TablePaths, pinyin_data):
     unicode_table = []
     # 中身こんな感じ
     """
@@ -94,9 +91,7 @@ def get_simplified_chinese_mapping_tables():
     8105	U+883C
     """
     # 通用规范汉字表　三行目から開始
-    with open(
-        os.path.join(DIR_MT, SIMPLIFIED_FILE_NAME), encoding="utf-8"
-    ) as read_file:
+    with open(paths.downloads / SIMPLIFIED_FILE_NAME, encoding="utf-8") as read_file:
         # 二行分読み飛ばす
         for _i in range(2):
             next(read_file)
@@ -106,11 +101,13 @@ def get_simplified_chinese_mapping_tables():
             unicode_table.append(int_unicode)
 
     unicode_table.sort()
-    with open(TGSCC_MAPPING_TABLE, mode="w", encoding="utf-8") as write_file:
+    with open(
+        paths.tables / TGSCC_MAPPING_TABLE, mode="w", encoding="utf-8"
+    ) as write_file:
         for _unicode in unicode_table:
             character = chr(_unicode)
             str_pinyins = ""
-            pinyin_list = get_pinyin_from_txt(character)
+            pinyin_list = pinyin_data.get(character, [])
             if pinyin_list:
                 for p in pinyin_list:
                     str_pinyins += f"{p}," if p != pinyin_list[-1] else p
@@ -120,7 +117,7 @@ def get_simplified_chinese_mapping_tables():
 
 
 # 繁体字の情報取得する
-def get_traditional_chinese_mapping_tables():
+def get_traditional_chinese_mapping_tables(paths: TablePaths, pinyin_data):
     unicode_table = []
     # 中身こんな感じ
     """
@@ -131,9 +128,7 @@ def get_traditional_chinese_mapping_tables():
     0xA244 0xFFE5
     """
     # Big5-2003 二行目から開始
-    with open(
-        os.path.join(DIR_MT, TRADITIONAL_FILE_NAME), encoding="utf-8"
-    ) as read_file:
+    with open(paths.downloads / TRADITIONAL_FILE_NAME, encoding="utf-8") as read_file:
         # 一行分読み飛ばす
         next(read_file)
         for line in read_file:
@@ -143,11 +138,13 @@ def get_traditional_chinese_mapping_tables():
     unicode_table.sort()
     unicode_table = deleteWithoutHunzi4big5(unicode_table)
 
-    with open(BIG5_MAPPING_TABLE, mode="w", encoding="utf-8") as write_file:
+    with open(
+        paths.tables / BIG5_MAPPING_TABLE, mode="w", encoding="utf-8"
+    ) as write_file:
         for _unicode in unicode_table:
             character = chr(_unicode)
             str_pinyins = ""
-            pinyin_list = get_pinyin_from_txt(character)
+            pinyin_list = pinyin_data.get(character, [])
             if pinyin_list:
                 for p in pinyin_list:
                     str_pinyins += f"{p}," if p != pinyin_list[-1] else p
@@ -176,12 +173,12 @@ def deleteWithoutHunzi4big5(unicode_table):
 
 
 # TGSCC-mapping-table.txt と BIG5-mapping-table.txt を統合する
-def marge_mapping_table():
+def marge_mapping_table(paths: TablePaths):
     marged_mapping_table = {}
     unicode_list_for_sort = []
 
     # 簡体字
-    with open(TGSCC_MAPPING_TABLE, encoding="utf-8") as read_file:
+    with open(paths.tables / TGSCC_MAPPING_TABLE, encoding="utf-8") as read_file:
         for line in read_file:
             # "U+4ECD" -> "4ECD" -> 20173　ソートのために文字列から数値にする
             str_unicode = line.rstrip("\n").split(":")[0]
@@ -189,7 +186,7 @@ def marge_mapping_table():
             unicode_list_for_sort.append(int_unicode)
             marged_mapping_table.update({int_unicode: line})
     # 繁体字
-    with open(BIG5_MAPPING_TABLE, encoding="utf-8") as read_file:
+    with open(paths.tables / BIG5_MAPPING_TABLE, encoding="utf-8") as read_file:
         for line in read_file:
             str_unicode = line.rstrip("\n").split(":")[0]
             int_unicode = int(str_unicode[2:], 16)
@@ -200,22 +197,18 @@ def marge_mapping_table():
     unicode_list_for_sort = list(set(unicode_list_for_sort))
     unicode_list_for_sort.sort()
 
-    with open(
-        os.path.join(DIR_OT, MERGED_MAPPING_TABLE), mode="w", encoding="utf-8"
-    ) as write_file:
+    with open(paths.merged, mode="w", encoding="utf-8") as write_file:
         for int_unicode in unicode_list_for_sort:
             write_file.write(marged_mapping_table[int_unicode])
 
 
 # pinyin を上書きする（pinyin.txt で変換できなかったもの誤っているものの修正）
-def overwrite_pinyin():
+def overwrite_pinyin(paths: TablePaths):
     marged_mapping_table = {}
     unicode_list_for_sort = []
     header = ""
 
-    with open(
-        os.path.join(DIR_OT, MERGED_MAPPING_TABLE), encoding="utf-8"
-    ) as read_file:
+    with open(paths.merged, encoding="utf-8") as read_file:
         for line in read_file:
             # "U+4ECD" -> "4ECD" -> 20173　ソートのために文字列から数値にする
             str_unicode = line.rstrip("\n").split(":")[0]
@@ -223,7 +216,7 @@ def overwrite_pinyin():
             unicode_list_for_sort.append(int_unicode)
             marged_mapping_table.update({int_unicode: line})
 
-    with open(OVERWRITE_MAPPING_TABLE, encoding="utf-8") as read_file:
+    with open(paths.tables / OVERWRITE_MAPPING_TABLE, encoding="utf-8") as read_file:
         # 3行分読み飛ばす
         for _i in range(3):
             header += read_file.readline()
@@ -237,19 +230,19 @@ def overwrite_pinyin():
     unicode_list_for_sort = list(set(unicode_list_for_sort))
     unicode_list_for_sort.sort()
 
-    with open(
-        os.path.join(DIR_OT, MERGED_MAPPING_TABLE), mode="w", encoding="utf-8"
-    ) as write_file:
+    with open(paths.merged, mode="w", encoding="utf-8") as write_file:
         for int_unicode in unicode_list_for_sort:
             write_file.write(marged_mapping_table[int_unicode])
 
 
 # 漢字以外のコードを消すのと足りないpinyinを追加
-def create_unicode_pinyin_table():
-    get_simplified_chinese_mapping_tables()
-    get_traditional_chinese_mapping_tables()
-    marge_mapping_table()
-    overwrite_pinyin()
+def create_unicode_pinyin_table(root: Path = PROJECT_ROOT):
+    paths = TablePaths(root)
+    pinyin_data = load_pinyin_data(paths.pinyin_txt)
+    get_simplified_chinese_mapping_tables(paths, pinyin_data)
+    get_traditional_chinese_mapping_tables(paths, pinyin_data)
+    marge_mapping_table(paths)
+    overwrite_pinyin(paths)
 
 
 if __name__ == "__main__":

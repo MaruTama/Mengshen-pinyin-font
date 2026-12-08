@@ -36,11 +36,11 @@ from typing import NamedTuple
 
 SKILL = Path(__file__).resolve().parents[1]
 ROOT = SKILL.parents[2]
-sys.path.insert(0, str(ROOT / "res" / "phonics" / "duo_yin_zi" / "scripts"))
 sys.path.insert(0, str(SKILL.parent / "reading-triage" / "scripts"))
 
-import phrase_source
 from phrase_check import Shaper
+
+from mengshen.phonics import phrase_source
 
 STYLES = ("han_serif", "handwritten")
 KNOWN = SKILL / "known-findings.tsv"

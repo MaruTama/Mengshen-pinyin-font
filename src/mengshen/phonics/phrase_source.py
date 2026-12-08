@@ -1,8 +1,6 @@
 """多音字の語句表 phrases.txt を読み、1 字置換・複数字置換・重なり語句に振り分ける。
 
-標準ライブラリだけを使う（tools/make_duoyinzi_dictionary.py、webapp、skill の
-スクリプトからも読み込む）。パスはこのファイルからの相対で決めるので、どこから
-実行してもよい。
+tools/make_duoyinzi_dictionary.py、webapp、skill のスクリプトからも読み込む。
 
 phrases.txt の書式: 1 行に 1 語句、`語句: 読み/読み/...`（字ごとに 1 音節）。
 空行と `#` で始まる行は読み飛ばす。
@@ -23,9 +21,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple, Union
 
-SCRIPTS_DIR = Path(__file__).resolve().parent
-SOURCE_FILE = SCRIPTS_DIR.parent / "phrases.txt"
-MAPPING_TABLE_FILE = SCRIPTS_DIR.parents[3] / "outputs" / "merged-mapping-table.txt"
+from ..config.paths import OUTPUTS_DIR, RES_DIR
+
+SOURCE_FILE = RES_DIR / "phonics" / "duo_yin_zi" / "phrases.txt"
+MAPPING_TABLE_FILE = OUTPUTS_DIR / "merged-mapping-table.txt"
 
 DEFAULT_READING = 0
 # グリフの名前: 字.ssNN は readings[NN-1] の読み（ss01 = 既定の読み）

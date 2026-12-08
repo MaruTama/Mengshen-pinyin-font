@@ -14,12 +14,13 @@ changed (e.g. 着手 must substitute to the zhuó variant, and the ignore
 rule must keep 背着手 from triggering it).
 """
 
-import importlib.util
 import re
 import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import cast
+
+from mengshen.phonics import phrase_source
 
 from .. import settings
 from ..schemas import Project
@@ -233,30 +234,18 @@ def parse_expected_phrases() -> list[dict]:
     if not source_file.exists():
         return cases
     # The source label (single / multi / overlap) is derived
-    # the same way make_pattern_table.py derives it.
-    ps = _phrase_source()
-    phrases = ps.load_phrases(source_file)
-    table = ps.load_reading_table(
+    # the same way mengshen.phonics.make_pattern_table derives it.
+    phrases = phrase_source.load_phrases(source_file)
+    table = phrase_source.load_reading_table(
         settings.PATHS.outputs_dir / "merged-mapping-table.txt"
     )
-    result = ps.classify(phrases, table)
+    result = phrase_source.classify(phrases, table)
     label = {p.text: "single" for p in result.single}
     label.update({p.text: "multi" for p in result.multi})
     label.update({p.text: "overlap" for family in result.overlap for p in family})
     for phrase in phrases:
         add(phrase.text, "/".join(phrase.readings), label[phrase.text])
     return cases
-
-
-def _phrase_source():
-    """res/phonics/duo_yin_zi/scripts/phrase_source.py (stdlib only)."""
-    path = _phrase_dir() / "scripts" / "phrase_source.py"
-    spec = importlib.util.spec_from_file_location("phrase_source", path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 # ---- verification ----

@@ -1,17 +1,17 @@
-"""res/phonics/duo_yin_zi/scripts/phrase_source.py のテスト。
+"""src/mengshen/phonics/phrase_source.py のテスト。
 
 phrases.txt（手で書く唯一の語句表）を読み、語句を 1 字置換・複数字置換・
 重なり語句へ振り分け、重なり語句の規則（lookup の名前と .ssNN）を
 merged-mapping-table.txt の読みの並びから作る。
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 
+from mengshen.phonics import phrase_source
+
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-SCRIPTS_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "scripts"
 SOURCE_FILE = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "phrases.txt"
 MAPPING_FILE = PROJECT_ROOT / "outputs" / "merged-mapping-table.txt"
 
@@ -40,13 +40,7 @@ TABLE = {
 
 @pytest.fixture(scope="module")
 def ps():
-    sys.path.insert(0, str(SCRIPTS_DIR))
-    try:
-        import phrase_source
-
-        yield phrase_source
-    finally:
-        sys.path.remove(str(SCRIPTS_DIR))
+    return phrase_source
 
 
 def phrases(ps, *lines):

@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """語句がどの種類の表に入るか（と、今どの表にあるか）を出す。
 
-標準ライブラリのみ。リポジトリのルートから実行する（--root で変えられる）。
-表の振り分け（1 字置換・複数字置換・重なり語句）は make_pattern_table.py と同じ
-res/phonics/duo_yin_zi/scripts/phrase_source.py で決める。読むもの:
+リポジトリのルートから実行する（--root で変えられる）。表の振り分け（1 字置換・
+複数字置換・重なり語句）は make_pattern_table と同じ mengshen.phonics.phrase_source
+で決める。読むもの:
 
 - outputs/merged-mapping-table.txt  各字の読みの並び（先頭が既定の読み）
 - res/phonics/duo_yin_zi/phrases.txt  語句表（1 つだけ）
@@ -22,15 +22,15 @@ order で出ていることを確かめる。違いがあれば終了コード 1
 """
 
 import argparse
-import importlib.util
 import sys
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mengshen.phonics import phrase_source
+
 PHRASE_DIR = Path("res/phonics/duo_yin_zi")
 SOURCE_FILE = PHRASE_DIR / "phrases.txt"
-PHRASE_SOURCE_MODULE = PHRASE_DIR / "scripts" / "phrase_source.py"
 MAPPING_FILE = Path("outputs/merged-mapping-table.txt")
 OUTPUT_SINGLE_FILE = Path("outputs/duoyinzi_single.txt")
 
@@ -73,15 +73,9 @@ def load_mapping(path: Path) -> Mapping:
 
 def load_tables(root: Path) -> dict[str, Table]:
     """phrases.txt を、生成と同じ規則で 1 字置換・複数字置換・重なり語句の表に分ける。"""
-    spec = importlib.util.spec_from_file_location(
-        "phrase_source", root / PHRASE_SOURCE_MODULE
-    )
-    assert spec is not None
-    assert spec.loader is not None
-    ps = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ps)
-    phrases = ps.load_phrases(root / SOURCE_FILE)
-    result = ps.classify(phrases, ps.load_reading_table(root / MAPPING_FILE))
+    phrases = phrase_source.load_phrases(root / SOURCE_FILE)
+    table = phrase_source.load_reading_table(root / MAPPING_FILE)
+    result = phrase_source.classify(phrases, table)
 
     def table(items) -> Table:
         return {p.text: "/".join(p.readings) for p in items}

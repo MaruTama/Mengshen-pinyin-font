@@ -106,15 +106,15 @@ These are the steps the script runs. Put otfcc-rs on `PATH` first (`export PATH=
 `outputs/merged-mapping-table.txt`, the three `outputs/duoyinzi_*` tables and `docs/DUOYINZI_DICTIONARY.md` are generated and committed. Regenerate them after changing `overwrite.txt`, `phrases.txt` or `res/pinyin-data`, in this order (each step reads the output of the one before it):
 
 ```bash
-# Readings: outputs/merged-mapping-table.txt (runs from its own folder)
-(cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py)
+# Readings: outputs/merged-mapping-table.txt
+python -m mengshen.phonics.make_unicode_pinyin_map_table
 # Phrase tables: outputs/duoyinzi_single.txt, duoyinzi_multi.json, duoyinzi_overlap.json
-python res/phonics/duo_yin_zi/scripts/make_pattern_table.py
+python -m mengshen.phonics.make_pattern_table
 # docs/DUOYINZI_DICTIONARY.md (--check only reports whether it is stale)
 python tools/make_duoyinzi_dictionary.py
 ```
 
-After editing `phrases.txt`, also run `python res/phonics/duo_yin_zi/scripts/format_phrases.py` (`--check` only reports). The unit tests fail when a committed output is stale or `phrases.txt` is not formatted. Details: [unicode_mapping_table](../../res/phonics/unicode_mapping_table/README.md), [duo_yin_zi](../../res/phonics/duo_yin_zi/README.md).
+After editing `phrases.txt`, also run `python -m mengshen.phonics.format_phrases` (`--check` only reports). The unit tests fail when a committed output is stale or `phrases.txt` is not formatted. Details: [unicode_mapping_table](../../res/phonics/unicode_mapping_table/README.md), [duo_yin_zi](../../res/phonics/duo_yin_zi/README.md).
 
 #### 2. Dump the base fonts to JSON
 

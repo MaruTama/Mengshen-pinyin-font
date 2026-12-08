@@ -74,14 +74,12 @@ include = [
     "tools",
     "scripts",
     "webapp/backend",
-    "res/phonics",
 ]
 exclude = ["tools/yomilint"]
 
 [tool.ty.environment]
 python-version = "3.14"
-# The tests import the phrase scripts by adding their folder to sys.path.
-extra-paths = ["src", "res/phonics/duo_yin_zi/scripts"]
+extra-paths = ["src"]
 
 [tool.ty.rules]
 # Off by default: a function must not return Any (or a value partly made of

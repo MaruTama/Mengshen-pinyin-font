@@ -271,7 +271,7 @@ def cmd_build(args) -> Path:  # noqa: C901
     if stale and not args.force:
         sys.exit(
             f"{len(stale)} overwrite.txt lines differ from {MERGED}: regenerate first "
-            f"(make_unicode_pinyin_map_table.py then make_pattern_table.py) or pass --force: {''.join(stale[:20])}"
+            f"(python -m mengshen.phonics.make_unicode_pinyin_map_table, then python -m mengshen.phonics.make_pattern_table) or pass --force: {''.join(stale[:20])}"
         )
     env = dict(
         os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}", PYTHONPATH="src"

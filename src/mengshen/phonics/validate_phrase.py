@@ -1,7 +1,6 @@
-#!/usr/bin/env python
 """phrases.txt を検査し、語句の振り分けを表示する（outputs は書かない）。
 
-    python validate_phrase.py [--source PATH] [--mapping PATH]
+    python -m mengshen.phonics.validate_phrase [--source PATH] [--mapping PATH]
 
 止める誤り（終了コード 1）:
 
@@ -21,7 +20,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-import phrase_source
+from . import phrase_source
 
 
 def main(argv: Sequence[str] | None = None) -> int:

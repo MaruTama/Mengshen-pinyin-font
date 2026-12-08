@@ -1,10 +1,8 @@
-#!/usr/bin/env python
-
 """phrases.txt から多音字の 3 つの表を作る。
 
-    python3 make_pattern_table.py [--source PATH] [--mapping PATH] [--out-dir DIR]
+    python -m mengshen.phonics.make_pattern_table [--source PATH] [--mapping PATH] [--out-dir DIR]
 
-読むもの（既定はこのファイルからの相対パス）:
+読むもの（既定はリポジトリのルートからのパス）:
 
 - res/phonics/duo_yin_zi/phrases.txt        手で書く唯一の語句表
 - outputs/merged-mapping-table.txt          各字の読みの並び（先頭が既定の読み）
@@ -29,10 +27,11 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-import phrase_source
+from ..config.paths import OUTPUTS_DIR
+from . import phrase_source
 
 PINYIN_MAPPING_TABLE = phrase_source.load_reading_table()
-OUTPUT_DIR = phrase_source.SCRIPTS_DIR.parents[3] / "outputs"
+OUTPUT_DIR = OUTPUTS_DIR
 OUTPUT_SINGLE_TABLE = "duoyinzi_single.txt"
 OUTPUT_MULTI_TABLE = "duoyinzi_multi.json"
 OUTPUT_OVERLAP_TABLE = "duoyinzi_overlap.json"
@@ -45,7 +44,6 @@ NORMAL_PRONUNCIATION = 0
 # uni4E0D.ss00　ピンインの無い漢字グリフ。設定を変更するだけで拼音を変更できる
 # uni4E0D.ss01　標準の読みの拼音（uni4E0D と重複しているが GSUB の置換（多音字のパターン）を無効にして強制的に置き換えるため）
 # uni4E0D.ss02　以降、異読
-SS_WITHOUT_PRONUNCIATION = 0
 SS_NORMAL_PRONUNCIATION = 1
 SS_VARIATIONAL_PRONUNCIATION = 2
 
@@ -172,11 +170,6 @@ def render_single_table(pattern_table):
                 )
                 lines.append(f"{order}, {character}, {pinyin}, [{str_patterns}]\n")
     return "".join(lines)
-
-
-def export_single_table(pattern_table, SINGLE_TABLE_FILE):
-    with open(SINGLE_TABLE_FILE, mode="w", encoding="utf-8") as write_file:
-        write_file.write(render_single_table(pattern_table))
 
 
 # 単語中に含まれる標準的でないピンインの数と、その字（位置, 字）を返す
