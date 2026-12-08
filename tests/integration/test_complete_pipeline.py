@@ -232,6 +232,7 @@ class TestCompletePipeline:
         from refactored.data import (
             CharacterDataManager,
             MappingDataManager,
+            PhraseTables,
             PinyinDataManager,
         )
         from refactored.tables.gsub_table_generator import GSUBTableGenerator
@@ -254,9 +255,9 @@ class TestCompletePipeline:
 
         # Create GSUB generator
         generator = GSUBTableGenerator(
-            single_table_path=single_table_path,
-            multi_table_path=multi_table_path,
-            overlap_table_path=overlap_table_path,
+            tables=PhraseTables.load(
+                single_table_path, multi_table_path, overlap_table_path
+            ),
             character_manager=character_manager,
             mapping_manager=mapping_manager,
         )

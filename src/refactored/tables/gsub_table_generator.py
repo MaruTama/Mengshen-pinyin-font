@@ -1,13 +1,10 @@
 """GSUB table generation."""
 
 from collections.abc import Mapping, Sequence
-from pathlib import Path
 from typing import cast
 
-import orjson
-
 from ..config import FontConstants
-from ..data import CharacterDataManager, MappingDataManager
+from ..data import CharacterDataManager, MappingDataManager, PhraseTables
 
 # Import pattern data types from font_types
 from ..font_types import (
@@ -28,16 +25,11 @@ class GSUBTableGenerator:
 
     def __init__(
         self,
-        single_table_path: Path,
-        multi_table_path: Path,
-        overlap_table_path: Path,
+        tables: PhraseTables,
         character_manager: CharacterDataManager,
         mapping_manager: MappingDataManager,
     ):
-        """Initialize with pattern files and data managers."""
-        self.single_table_path = single_table_path
-        self.multi_table_path = multi_table_path
-        self.overlap_table_path = overlap_table_path
+        """Initialize with the phrase tables and data managers."""
         self.character_manager = character_manager
         self.mapping_manager = mapping_manager
         self.logger = get_logger("mengshen.gsub_table")
@@ -45,12 +37,10 @@ class GSUBTableGenerator:
         # Track dynamically created lookups
         self.lookup_order: set[str] = set()
 
-        # Pattern data with proper structure
-        self.single: SingleData = [
-            {}
-        ]  # [index][hanzi] = {"variational_pronunciation": str, "patterns": str}
-        self.multi: MultiData = {}
-        self.overlap: OverlapData = {}
+        # single[index][hanzi] = {"variational_pronunciation": str, "patterns": str}
+        self.single: SingleData = tables.single
+        self.multi: MultiData = tables.multi
+        self.overlap: OverlapData = tables.overlap
 
         # レガシーコードコメント:
         # > calt も rclt も feature の数が多いと有効にならない。 feature には上限がある？ので、今は初期化して使う
@@ -124,9 +114,6 @@ class GSUBTableGenerator:
 
     def generate_gsub_table(self) -> GSUBTable:
         """Generate complete GSUB table."""
-        # Load pattern files
-        self._load_pattern_data()
-
         # Generate features
         self._make_aalt_feature()
         self._make_rclt0_feature()  # Single substitution -> updates lookup_rclt_0
@@ -137,63 +124,6 @@ class GSUBTableGenerator:
         self._make_lookup_order()
 
         return self.gsub_data
-
-    def _require_table(self, path: Path) -> None:
-        """Fail the build when a generated polyphone table is missing.
-
-        Silently skipping a table would ship a font without the contextual
-        readings of that group, so a missing file is an error.
-        """
-        if not path.exists():
-            raise FileNotFoundError(
-                f"Polyphone table not found: {path}. "
-                "Generate it with: "
-                "python res/phonics/duo_yin_zi/scripts/make_pattern_table.py"
-            )
-
-    def _load_pattern_data(self) -> None:
-        """Load pattern files."""
-        for table_path in (
-            self.single_table_path,
-            self.multi_table_path,
-            self.overlap_table_path,
-        ):
-            self._require_table(table_path)
-
-        # Single substitution (single character patterns)
-        self.single = [{}]
-        with open(self.single_table_path, encoding="utf-8") as f:
-            for line in f:
-                parts = line.rstrip("\n").split(", ")
-                if len(parts) >= 4:
-                    str_order, hanzi, pinyin, patterns = parts
-                    order = int(str_order)
-
-                    # Skip order 1 (standard pronunciation)
-                    # レガシーコードコメント:
-                    # > duoyinzi_single.txt の order = 1 は標準的なピンインなので無視する
-                    if order == 1:
-                        continue
-
-                    # Order 2+ -> index 0+
-                    # レガシーコードコメント:
-                    # > 2 から異読のピンイン。添字に使うために -2 して 0 にする。
-                    idx = order - 2
-                    while len(self.single) <= idx:
-                        self.single.append({})
-
-                    self.single[idx][hanzi] = {
-                        "variational_pronunciation": pinyin,
-                        "patterns": patterns,
-                    }
-
-        # Multi substitution (multiple character patterns)
-        with open(self.multi_table_path, "rb") as f:
-            self.multi = orjson.loads(f.read())
-
-        # Overlapping phrases
-        with open(self.overlap_table_path, "rb") as f:
-            self.overlap = orjson.loads(f.read())
 
     def _make_aalt_feature(self) -> None:
         """Generate aalt feature."""

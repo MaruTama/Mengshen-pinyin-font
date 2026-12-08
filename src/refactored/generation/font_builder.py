@@ -17,7 +17,12 @@ from ..config import (
     ProjectPaths,
 )
 from ..config.font_config import FontConfig
-from ..data import CharacterDataManager, MappingDataManager, PinyinDataManager
+from ..data import (
+    CharacterDataManager,
+    MappingDataManager,
+    PhraseTables,
+    PinyinDataManager,
+)
 from ..data.character_data import CharacterInfo
 
 # Import comprehensive type definitions
@@ -243,9 +248,11 @@ class FontBuilder:
 
         # Create GSUB table generator with pattern files
         gsub_generator = GSUBTableGenerator(
-            single_table_path=self.inputs.single_table,
-            multi_table_path=self.inputs.multi_table,
-            overlap_table_path=self.inputs.overlap_table,
+            tables=PhraseTables.load(
+                self.inputs.single_table,
+                self.inputs.multi_table,
+                self.inputs.overlap_table,
+            ),
             character_manager=self.character_manager,
             mapping_manager=self.mapping_manager,
         )
