@@ -15,6 +15,7 @@ import orjson
 from refactored.data import (
     CharacterDataManager,
     MappingDataManager,
+    PhraseTables,
     PinyinDataManager,
 )
 from refactored.tables.gsub_table_generator import GSUBTableGenerator
@@ -166,9 +167,11 @@ def _generate_gsub(project: Project) -> dict:
     character_manager = CharacterDataManager(pinyin_manager)
     mapping_manager = MappingDataManager.from_template(template_main)
     generator = GSUBTableGenerator(
-        single_table_path=outputs_dir / "duoyinzi_single.txt",
-        multi_table_path=outputs_dir / "duoyinzi_multi.json",
-        overlap_table_path=outputs_dir / "duoyinzi_overlap.json",
+        tables=PhraseTables.load(
+            outputs_dir / "duoyinzi_single.txt",
+            outputs_dir / "duoyinzi_multi.json",
+            outputs_dir / "duoyinzi_overlap.json",
+        ),
         character_manager=character_manager,
         mapping_manager=mapping_manager,
     )
