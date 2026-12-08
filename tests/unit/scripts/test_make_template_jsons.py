@@ -6,9 +6,9 @@ from typing import override
 
 import pytest
 
-from refactored.scripts import make_template_jsons
-from refactored.scripts.make_template_jsons import TEMPLATE_TEMP_JSON, TemplateJsonMaker
-from refactored.utils.shell_utils import CommandFailedError, ShellExecutor
+from mengshen.scripts import make_template_jsons
+from mengshen.scripts.make_template_jsons import TEMPLATE_TEMP_JSON, TemplateJsonMaker
+from mengshen.utils.shell_utils import CommandFailedError, ShellExecutor
 
 DUMPED_FONT = {
     "head": {"unitsPerEm": 1000},

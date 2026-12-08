@@ -29,7 +29,7 @@ And remove Hangul characters(a960 #ꥠ ~ d7fb #ퟻ) from this font to reduce gly
 
 ![Pinyin display area size configuration diagram](../../imgs/outline.png)
 
-The values are set per style in `FontConfig` in [src/refactored/config/font_config.py](../../src/refactored/config/font_config.py):
+The values are set per style in `FontConfig` in [src/mengshen/config/font_config.py](../../src/mengshen/config/font_config.py):
 
 | Value | han_serif | handwritten | Meaning |
 | --- | ---: | ---: | --- |
@@ -40,7 +40,7 @@ The values are set per style in `FontConfig` in [src/refactored/config/font_conf
 | `hanzi_canvas.width` | 1000 | 1000 | Expected width of the Chinese character canvas |
 | `hanzi_canvas.height` | 1000 | 1000 | Expected height of the Chinese character canvas |
 
-The values are in units of the 1000 × 1000 expected canvas. The builder scales them by the advance width and height of the base font's 一 divided by 1000 (`generate_pronunciation_glyphs` in [src/refactored/generation/pinyin_glyphs.py](../../src/refactored/generation/pinyin_glyphs.py)).
+The values are in units of the 1000 × 1000 expected canvas. The builder scales them by the advance width and height of the base font's 一 divided by 1000 (`generate_pronunciation_glyphs` in [src/mengshen/generation/pinyin_glyphs.py](../../src/mengshen/generation/pinyin_glyphs.py)).
 
 ### Componentization of the glyfs
 
@@ -95,7 +95,7 @@ Matrix can calculate the scale, rotation, and shift at one time by raising the d
 
 ### feature tag
 
-The GSUB table has two features, `aalt` and `rclt` ([src/refactored/tables/gsub_table_generator.py](../../src/refactored/tables/gsub_table_generator.py)).
+The GSUB table has two features, `aalt` and `rclt` ([src/mengshen/tables/gsub_table_generator.py](../../src/mengshen/tables/gsub_table_generator.py)).
 
 `aalt` lists the alternate glyphs of a character:
 
@@ -159,7 +159,7 @@ The table that the generator hands to otfccbuild has this shape (`lookupOrder` l
     Refer to [Choosing a faster JSON library for Python](https://pythonspeed.com/articles/faster-json-library/),
     [PythonのJSONパーサのメモリ使用量と処理時間を比較してみる](https://postd.cc/memory-use-and-speed-of-json-parsers/)
 - `.ssNN` is a glyph-name suffix, not an OpenType `ss01`–`ss20` feature: the font registers only `aalt` and `rclt`. NN runs from 00 to the number of readings. The most readings in `outputs/merged-mapping-table.txt` is 10 (誒 U+8A92), so the highest is `.ss10`. The builder accepts at most 10 variant-reading slots in `outputs/duoyinzi_single.txt` (`_make_rclt0_feature`)
-- A pinyin letter glyph is named by the letter without its tone mark plus the tone number (ī → `py_alphabet_i1`; `simplification_pronunciation` in `src/refactored/utils/pinyin_utils.py`)
+- A pinyin letter glyph is named by the letter without its tone mark plus the tone number (ī → `py_alphabet_i1`; `simplification_pronunciation` in `src/mengshen/utils/pinyin_utils.py`)
 - Pinyin letters without a precomposed Unicode code point (e.g. 呣 m̀, 嘸 m̄, 欸 ê̄) are included in the readings. Letters the pinyin font lacks come from the bundled composed glyphs in [res/fonts/custom_pinyin_glyphs/](/res/fonts/custom_pinyin_glyphs) (regenerate with `python tools/make_bundled_pinyin_glyphs.py`)
 - The pinyin letter a is always the single-story ɑ, as taught in Chinese schools (a ā á ǎ à, both styles). The `overrides` section of the same bundles replaces the fonts' own double-story glyphs: han_serif uses mplus's ɑ plus its tone marks; handwritten uses the body of the Seto font's ǎ plus the other tone marks
 
@@ -169,7 +169,7 @@ The table that the generator hands to otfccbuild has this shape (`lookupOrder` l
     3. Add the pronunciation of the "儿" as "r"
     4. Add light tone(轻声), Integrate pronounce of the duplicate Chinese characters
 
-- IVS responds as follows (`_add_cmap_uvs` in `src/refactored/generation/font_builder.py`):
+- IVS responds as follows (`_add_cmap_uvs` in `src/mengshen/generation/font_builder.py`):
 
 | code | Pinyin glyf |
 | ---: | :--- |
@@ -259,7 +259,7 @@ The dump is [tmp/json/Sawarabi_GSUB.json](../../tmp/json/Sawarabi_GSUB.json). So
 | `sub [A B C] A' lookup lookup_1 D' A' lookup lookup_2;` | 1, 3 | 1 | 4 |
 | `ignore sub uni80CC uni7740' uni624B;` | none | 1 | 2 |
 
-The generator in [src/refactored/tables/gsub_table_generator.py](../../src/refactored/tables/gsub_table_generator.py) writes only rules whose input is one glyph: `inputBegins` is the changed position and `inputEnds` is that position + 1. A single-substitution rule changes its one character. A multi-substitution or overlapping phrase gets one rule per character it changes (`_phrase_rules`), with the rest of the phrase as backtrack and lookahead. A context position of such a rule matches the original glyph and the glyph of the reading the phrase gives that character, so a character that an agreeing phrase already changed still counts as context. The input matches only the original glyph, so a reading chosen with an IVS selector is never replaced. An `ignore` rule sets the marked position and position + 1 with an empty `apply`. With one-glyph inputs a rule never hides a rule that starts on a later character, which a rule with a longer input does (`sub A' lookup lookup_1 A' lookup lookup_2 F;` consumes both `A`).
+The generator in [src/mengshen/tables/gsub_table_generator.py](../../src/mengshen/tables/gsub_table_generator.py) writes only rules whose input is one glyph: `inputBegins` is the changed position and `inputEnds` is that position + 1. A single-substitution rule changes its one character. A multi-substitution or overlapping phrase gets one rule per character it changes (`_phrase_rules`), with the rest of the phrase as backtrack and lookahead. A context position of such a rule matches the original glyph and the glyph of the reading the phrase gives that character, so a character that an agreeing phrase already changed still counts as context. The input matches only the original glyph, so a reading chosen with an IVS selector is never replaced. An `ignore` rule sets the marked position and position + 1 with an empty `apply`. With one-glyph inputs a rule never hides a rule that starts on a later character, which a rule with a longer input does (`sub A' lookup lookup_1 A' lookup lookup_2 F;` consumes both `A`).
 
 ### Font names under the OFL
 

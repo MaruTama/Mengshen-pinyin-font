@@ -10,7 +10,7 @@ class TestDynamicVersionLoading:
 
     def test_version_loads_from_pyproject_toml(self) -> None:
         """Test that version is loaded from pyproject.toml."""
-        from refactored import __version__
+        from mengshen import __version__
 
         # The version should be loaded from pyproject.toml
         root = Path(__file__).resolve().parents[2]
@@ -21,11 +21,11 @@ class TestDynamicVersionLoading:
         """Test that version fallback works when pyproject.toml is not accessible."""
         # Mock the get_project_version function to test fallback
         with patch(
-            "refactored.utils.version_utils.get_project_version"
+            "mengshen.utils.version_utils.get_project_version"
         ) as mock_get_version:
             mock_get_version.return_value = "2.0.0"
 
-            from refactored.utils.version_utils import get_project_version
+            from mengshen.utils.version_utils import get_project_version
 
             version = get_project_version()
 
@@ -46,7 +46,7 @@ description = "Test project"
 
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
-                from refactored.utils.version_utils import get_project_version
+                from mengshen.utils.version_utils import get_project_version
 
                 version = get_project_version()
 
@@ -70,7 +70,7 @@ name = "test"
 """
             with patch("pathlib.Path.exists", return_value=True):
                 with patch("pathlib.Path.read_text", return_value=mock_content):
-                    from refactored.utils.version_utils import get_project_version
+                    from mengshen.utils.version_utils import get_project_version
 
                     version = get_project_version()
 
@@ -81,11 +81,11 @@ name = "test"
         with (
             patch("pathlib.Path.exists", return_value=False),
             patch(
-                "refactored.utils.version_utils.version",
+                "mengshen.utils.version_utils.version",
                 side_effect=ModuleNotFoundError("Not installed"),
             ),
         ):
-            from refactored.utils.version_utils import get_project_version
+            from mengshen.utils.version_utils import get_project_version
 
             version = get_project_version()
 
@@ -104,10 +104,10 @@ name = "test"
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
                 with patch(
-                    "refactored.utils.version_utils.version",
+                    "mengshen.utils.version_utils.version",
                     side_effect=ModuleNotFoundError("Not installed"),
                 ):
-                    from refactored.utils.version_utils import get_project_version
+                    from mengshen.utils.version_utils import get_project_version
 
                     version = get_project_version()
 
@@ -116,15 +116,15 @@ name = "test"
 
     def test_version_is_accessible_from_package_init(self) -> None:
         """Test that version is accessible from package __init__."""
-        import refactored
+        import mengshen
 
-        assert hasattr(refactored, "__version__")
-        assert isinstance(refactored.__version__, str)
-        assert len(refactored.__version__) > 0
+        assert hasattr(mengshen, "__version__")
+        assert isinstance(mengshen.__version__, str)
+        assert len(mengshen.__version__) > 0
 
     def test_version_consistency_across_imports(self) -> None:
         """Test that version is consistent across different import patterns."""
-        import refactored
-        from refactored import __version__ as version1
+        import mengshen
+        from mengshen import __version__ as version1
 
-        assert version1 == refactored.__version__
+        assert version1 == mengshen.__version__

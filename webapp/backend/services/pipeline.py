@@ -8,19 +8,19 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import override
 
-from refactored.config.build_inputs import BuildInputs
-from refactored.config.font_config import (
+from mengshen.config.build_inputs import BuildInputs
+from mengshen.config.font_config import (
     FontConstants,
     FontMetadata,
     FontType,
     HanziCanvas,
     PinyinCanvas,
 )
-from refactored.config.paths import ProjectPaths
-from refactored.data import PinyinDataManager
-from refactored.generation.font_builder import FontBuilder
-from refactored.scripts.make_template_jsons import TemplateJsonMaker
-from refactored.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
+from mengshen.config.paths import ProjectPaths
+from mengshen.data import PinyinDataManager
+from mengshen.generation.font_builder import FontBuilder
+from mengshen.scripts.make_template_jsons import TemplateJsonMaker
+from mengshen.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
 
 from .. import settings
 from ..schemas import Project

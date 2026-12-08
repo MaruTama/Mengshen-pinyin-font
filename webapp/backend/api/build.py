@@ -86,7 +86,7 @@ def start_build(project_id: str) -> TaskState:
             current.glyph_overrides.readings
             or current.glyph_overrides.excluded_characters
         ):
-            from refactored.data import PinyinDataManager
+            from mengshen.data import PinyinDataManager
 
             from ..services.overlay_pinyin_source import OverlayPinyinDataSource
 

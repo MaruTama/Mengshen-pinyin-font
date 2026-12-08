@@ -11,9 +11,9 @@ from typing import cast
 import orjson
 import pytest
 
-from refactored.config import FontMetadata, FontType
-from refactored.generation import pinyin_glyphs
-from refactored.generation.pinyin_glyphs import PinyinGlyphGenerator
+from mengshen.config import FontMetadata, FontType
+from mengshen.generation import pinyin_glyphs
+from mengshen.generation.pinyin_glyphs import PinyinGlyphGenerator
 
 
 def _font_config(avoid_overlapping: bool = False) -> FontMetadata:

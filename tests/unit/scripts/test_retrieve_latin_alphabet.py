@@ -8,9 +8,9 @@ from typing import override
 
 import pytest
 
-from refactored.scripts import retrieve_latin_alphabet
-from refactored.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
-from refactored.utils.shell_utils import CommandFailedError, ShellExecutor
+from mengshen.scripts import retrieve_latin_alphabet
+from mengshen.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
+from mengshen.utils.shell_utils import CommandFailedError, ShellExecutor
 
 A_GLYPH = {"advanceWidth": 500, "contours": [[{"x": 0, "y": 0, "on": True}]]}
 

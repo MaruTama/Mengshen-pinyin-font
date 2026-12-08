@@ -4,7 +4,7 @@ import unicodedata
 
 from fastapi import APIRouter
 
-from refactored.utils.pinyin_utils import (
+from mengshen.utils.pinyin_utils import (
     PINYIN_TONE_TO_NUMERIC,
     simplification_pronunciation,
     split_pinyin_letters,

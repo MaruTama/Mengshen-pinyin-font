@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from refactored.utils.pinyin_utils import (
+from mengshen.utils.pinyin_utils import (
     PINYIN_TONE_TO_NUMERIC,
     split_pinyin_letters,
 )

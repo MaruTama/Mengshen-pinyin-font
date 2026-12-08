@@ -3,7 +3,7 @@
 import shutil
 from pathlib import Path
 
-from refactored.config.paths import ProjectPaths
+from mengshen.config.paths import ProjectPaths
 
 PATHS = ProjectPaths()
 

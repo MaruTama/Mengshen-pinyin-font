@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from refactored.utils import bundled_glyphs as bg
+from mengshen.utils import bundled_glyphs as bg
 
 E_MACRON_CIRCUMFLEX = "ê̄"
 
@@ -110,7 +110,7 @@ class TestMerge:
 
 class TestRetrieverIntegration:
     def test_filter_then_bundle(self, font_and_bundle, monkeypatch):
-        from refactored.scripts.retrieve_latin_alphabet import (
+        from mengshen.scripts.retrieve_latin_alphabet import (
             LatinAlphabetRetriever,
         )
 
@@ -147,7 +147,7 @@ class TestRealBundles:
         ],
     )
     def test_builtin_bundle_letters(self, style, letters):
-        from refactored.config.font_config import FontConfig, FontType
+        from mengshen.config.font_config import FontConfig, FontType
 
         font_path = FontConfig.get_alphabet_font_path(FontType(style))
         glyphs = bg.bundled_glyphs_for_font(font_path)
@@ -167,7 +167,7 @@ class TestRealBundles:
     )
     def test_builtin_single_story_a_overrides(self, style, letters):
         """Issue #15: pinyin a is the single-story ɑ, consistently."""
-        from refactored.config.font_config import FontConfig, FontType
+        from mengshen.config.font_config import FontConfig, FontType
 
         font_path = FontConfig.get_alphabet_font_path(FontType(style))
         overrides = bg.bundled_overrides_for_font(font_path)

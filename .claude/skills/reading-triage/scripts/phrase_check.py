@@ -202,7 +202,7 @@ def prepare_templates(
             continue
         print(f"  generating {dst.name} (make_template_jsons --style {st})")
         rc = run(
-            [py, "-m", "refactored.scripts.make_template_jsons", "--style", st],
+            [py, "-m", "mengshen.scripts.make_template_jsons", "--style", st],
             cwd=tree,
             env=env,
         )
@@ -261,7 +261,7 @@ def cmd_build(args) -> Path:  # noqa: C901
             t0 = time.time()
             ttf = out / f"{st}.ttf"
             rc = run(
-                [py, "-m", "refactored.cli.main", "-t", st, "-o", str(ttf)],
+                [py, "-m", "mengshen.cli.main", "-t", st, "-o", str(ttf)],
                 cwd=tree,
                 env=env,
                 log=out / f"build_{st}.log",

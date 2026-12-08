@@ -12,7 +12,7 @@ import pytest
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from refactored.config import FontType, ProjectPaths
+from mengshen.config import FontType, ProjectPaths
 
 
 @pytest.fixture

@@ -11,8 +11,8 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from refactored.cli.main import FontGenerationCLI, main
-from refactored.config import FontType, ProjectPaths
+from mengshen.cli.main import FontGenerationCLI, main
+from mengshen.config import FontType, ProjectPaths
 
 
 class TestFontGenerationCLI:

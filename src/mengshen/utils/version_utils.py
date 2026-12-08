@@ -16,7 +16,7 @@ def get_project_version() -> str:
         >>> get_project_version()  # doctest: +SKIP
         "2.0.0"
     """
-    # utils -> refactored -> src -> project_root
+    # utils -> mengshen -> src -> project_root
     pyproject_path = Path(__file__).parent.parent.parent.parent / "pyproject.toml"
     try:
         if pyproject_path.exists():

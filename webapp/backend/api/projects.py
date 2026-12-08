@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from refactored.scripts.retrieve_latin_alphabet import ALPHABET, REQUIRED_ALPHABET
+from mengshen.scripts.retrieve_latin_alphabet import ALPHABET, REQUIRED_ALPHABET
 
 from ..errors import FontValidationError, problem
 from ..schemas import (

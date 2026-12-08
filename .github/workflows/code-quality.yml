@@ -147,7 +147,7 @@ jobs:
         
       - name: Run spell check
         run: |
-          cspell "src/refactored/**/*.py" "tests/**/*.py" "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config cspell.json
+          cspell "src/mengshen/**/*.py" "tests/**/*.py" "*.md" "docs/**/*.md" ".claude/**/*.md" ".agents/**/*.md" --config cspell.json
 
   markdown-lint:
     name: Markdown Lint

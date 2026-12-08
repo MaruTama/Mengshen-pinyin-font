@@ -7,7 +7,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
-from refactored.config.font_config import FontConfig, FontType
+from mengshen.config.font_config import FontConfig, FontType
 
 from .. import settings
 from ..schemas import (

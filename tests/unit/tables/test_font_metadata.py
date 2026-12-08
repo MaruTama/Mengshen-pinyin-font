@@ -5,8 +5,8 @@ from typing import Any
 
 import pytest
 
-from refactored.config import FONT_REVISION, HAN_SERIF, HANDWRITTEN, FontType
-from refactored.tables.font_metadata import (
+from mengshen.config import FONT_REVISION, HAN_SERIF, HANDWRITTEN, FontType
+from mengshen.tables.font_metadata import (
     font_timestamp,
     name_table_for,
     raise_ascent_for_pinyin,

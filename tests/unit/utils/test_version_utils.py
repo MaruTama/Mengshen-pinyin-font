@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from refactored.utils.version_utils import (
+from mengshen.utils.version_utils import (
     font_revision,
     font_version,
     get_project_version,
@@ -30,7 +30,7 @@ class TestGetProjectVersion:
 
     def test_checkout_version_wins_over_installed_metadata(self) -> None:
         """A release bumps pyproject.toml; an older editable install must not hide it."""
-        with patch("refactored.utils.version_utils.version", return_value="0.0.1"):
+        with patch("mengshen.utils.version_utils.version", return_value="0.0.1"):
             assert get_project_version() == _pyproject_version()
 
     def test_get_project_version_with_mock_content(self) -> None:
@@ -52,7 +52,7 @@ description = "Test project"
         with (
             patch("pathlib.Path.exists", return_value=False),
             patch(
-                "refactored.utils.version_utils.version",
+                "mengshen.utils.version_utils.version",
                 side_effect=ModuleNotFoundError("Not installed"),
             ),
         ):
@@ -70,7 +70,7 @@ name = "test"
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
                 with patch(
-                    "refactored.utils.version_utils.version",
+                    "mengshen.utils.version_utils.version",
                     side_effect=ModuleNotFoundError("Not installed"),
                 ):
                     version = get_project_version()
@@ -115,7 +115,7 @@ class TestFontCarriesTheProjectVersion:
     """Both styles name the version of pyproject.toml."""
 
     def test_name_tables_show_the_font_version(self) -> None:
-        from refactored.config.font_name_tables import HAN_SERIF, HANDWRITTEN
+        from mengshen.config.font_name_tables import HAN_SERIF, HANDWRITTEN
 
         expected = font_version(_pyproject_version())
         for table in (HAN_SERIF, HANDWRITTEN):
