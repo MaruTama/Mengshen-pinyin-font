@@ -277,7 +277,7 @@ export const zh: Resources = {
     subtitle: '为一万六千多个汉字排布拼音，并生成带 GSUB（多音字切换）的 TTF。',
     checklist: '检查清单',
     check: {
-      tools: 'otfccdump / otfccbuild / jq 可用',
+      tools: 'otfccdump / otfccbuild 可用',
       fonts: '已选择字体',
       licenses: '两种字体的许可均已确认',
       prepare: '模板已准备',

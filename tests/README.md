@@ -44,7 +44,7 @@ The coverage floor is set only in CI, not in `pytest.ini`, so a run of one file 
 ## Integration tests
 
 `pytest.ini` points pytest at the whole `tests` folder, so a bare `python -m pytest` also runs `tests/integration`.
-`tests/integration` can rewrite the tracked `tmp/json/*.json` files. Run `git status` afterwards and restore them with `git checkout -- tmp/json`.
+`tests/integration` writes the tracked `tmp/json/alphabet_for_pinyin_han_serif.json` again. Run `git status` afterwards and, if it changed, restore it with `git checkout -- tmp/json`.
 
 `tests/integration/test_built_font_gsub.py` needs built fonts in `outputs/` (or `MENGSHEN_FONT_DIR`) and skips without them.
 Run it through `scripts/check-built-fonts.sh [han_serif|handwritten]`, which treats a missing font or a skipped test as a failure and also runs yomilint.

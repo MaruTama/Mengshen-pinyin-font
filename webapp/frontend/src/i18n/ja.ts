@@ -280,7 +280,7 @@ export const ja = {
       '全 16,000 字超へ拼音を合成し、GSUB（多音字切替）を組み込んだ TTF を生成します。',
     checklist: 'チェックリスト',
     check: {
-      tools: 'otfccdump / otfccbuild / jq が利用可能',
+      tools: 'otfccdump / otfccbuild が利用可能',
       fonts: 'フォント選択済み',
       licenses: '両フォントのライセンス承認済み',
       prepare: 'テンプレート準備完了',

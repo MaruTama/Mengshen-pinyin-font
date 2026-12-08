@@ -14,7 +14,7 @@ OUTPUTS_DIR = PATHS.outputs_dir / "webapp"
 
 FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
 
-REQUIRED_TOOLS = ["otfccdump", "otfccbuild", "jq"]
+REQUIRED_TOOLS = ["otfccdump", "otfccbuild"]
 
 
 def ensure_directories() -> None:

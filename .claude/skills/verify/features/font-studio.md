@@ -33,7 +33,7 @@ Preconditions:
 ## Gotchas
 
 - The backend mounts the frontend only if `webapp/frontend/dist` exists when it starts. Build first, or `/` returns 404 until a restart.
-- `/api/health` checks only that `otfccdump`, `otfccbuild` and `jq` are on `PATH`. Homebrew's caryll otfcc passes it. Prepend `OTFCC_BIN` so a build from the UI uses otfcc-rs.
+- `/api/health` checks only that `otfccdump` and `otfccbuild` are on `PATH`. Homebrew's caryll otfcc passes it. Prepend `OTFCC_BIN` so a build from the UI uses otfcc-rs.
 - The project list reads `tmp/projects/` of the checkout the server runs in. Another worktree's projects do not show.
 - The language choice persists in `localStorage` key `lang` for the origin, so a later run on the same port starts in that language.
 - `.claude/launch.json`'s `font-studio` entry runs `.venv/bin/uvicorn` on port 8000. A worktree has no `.venv`, and 8000 is the user's instance. Use port 8765 as above.

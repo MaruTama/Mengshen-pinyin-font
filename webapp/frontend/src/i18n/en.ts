@@ -284,7 +284,7 @@ export const en: Resources = {
       'Composes pinyin onto 16,000+ characters and builds a TTF with GSUB (homograph switching).',
     checklist: 'Checklist',
     check: {
-      tools: 'otfccdump / otfccbuild / jq available',
+      tools: 'otfccdump / otfccbuild available',
       fonts: 'Fonts selected',
       licenses: 'Both font licenses acknowledged',
       prepare: 'Templates prepared',

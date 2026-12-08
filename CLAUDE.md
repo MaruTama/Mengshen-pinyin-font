@@ -79,11 +79,10 @@ PYTHONPATH=src python -m mengshen.cli.main -t han_serif    # handwritten も同�
 python -m pytest tests/unit -q
 ```
 
-`scripts/build-fonts.sh` と `tests/integration` は追跡中の `tmp/json/*.json` を書き換えることがある。実行後に `git status` を見て `git checkout -- tmp/json` で戻す。
+`scripts/build-fonts.sh` と `tests/integration` は追跡中の `tmp/json/alphabet_for_pinyin_<style>.json` を書き直す（otfcc-rs が同じなら中身は変わらない）。実行後に `git status` を見て、変わっていたら `git checkout -- tmp/json` で戻す。ベースフォントのダンプ `tmp/json/template_<style>/` は git 管理外で、次のビルドが使い回す。
 
 ## 外部依存
 
 - Python 3.14 以上。`uv sync --all-extras`（`uv.lock` の版を `.venv` に入れる。CI と同じ版）
 - otfcc-rs（`scripts/otfcc-rs.sh` が固定したリリースを取得し、SHA-256 を照合する。Linux x64 と macOS arm64。caryll otfcc 0.10.4 は GSUB を壊す。詳細は `docs/dev/BUILD.md` の「otfcc (otfcc-rs)」）
-- jq（`make_template_jsons` が使う）
 - hk、cspell、markdownlint-cli（`hk install` でフックを入れる。設定は `hk.pkl`）

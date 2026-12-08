@@ -41,7 +41,7 @@ Font Studio: see [`features/font-studio.md`](features/font-studio.md). It starts
 python .claude/skills/verify/scripts/doctor.py --fonts "$RUN/build/head" --fonts "$RUN/build/base"
 ```
 
-Read-only. One line per check, `RESULT: OK` with exit 0 when the run is worth driving. It checks Python 3.14 or later, that HarfBuzz is not 12.3.0 to 14.5.0 (those mis-shape fonts over 32,768 glyphs, MaruTama/Mengshen-pinyin-font#93; the fix is printed), fontTools, jq, `OTFCC_BIN`, that `outputs/merged-mapping-table.txt` matches `overwrite.txt`, and for each build dir: the commit it was built from (`info.json`), glyph count against 65,535, that fontTools parses GSUB, and that 银行 shapes to yín/háng. Without `--fonts` it checks only the toolchain, and a missing `OTFCC_BIN` is a FAIL.
+Read-only. One line per check, `RESULT: OK` with exit 0 when the run is worth driving. It checks Python 3.14 or later, that HarfBuzz is not 12.3.0 to 14.5.0 (those mis-shape fonts over 32,768 glyphs, MaruTama/Mengshen-pinyin-font#93; the fix is printed), fontTools, `OTFCC_BIN`, that `outputs/merged-mapping-table.txt` matches `overwrite.txt`, and for each build dir: the commit it was built from (`info.json`), glyph count against 65,535, that fontTools parses GSUB, and that 银行 shapes to yín/háng. Without `--fonts` it checks only the toolchain, and a missing `OTFCC_BIN` is a FAIL.
 
 ## Drive
 
@@ -91,9 +91,9 @@ ls "$RUN/evidence"
 ```
 
 - A build that crashed can leave `$RUN/build/*/wt` registered. Remove it with `git worktree remove --force <that path>` (the path from `git worktree list`).
-- The fonts are scratch (35 MB per build). The template cache under `~/.cache/mengshen-verify/` is shared on purpose; leave it.
-- `phrase_check.py` builds base and head with the same otfcc-rs and the same templates, so it shows no difference for a change of the otfcc-rs release. For that change, build each side with `scripts/build-fonts.sh` (it dumps the templates again), or compare the `font-<style>` artifacts of the two CI runs.
-- `phrase_check.py build .` can rewrite tracked `tmp/json/template_main_<style>.json` when it has to generate a template. It prints `NOTE tracked tmp/json changed`.
+- The fonts are scratch (35 MB per build). The template cache under `~/.cache/mengshen-verify/` is shared on purpose; leave it. It holds the dumped base fonts, and each build writes its glyphs into them: one build at a time uses a dump, and a second one waits for it.
+- `phrase_check.py` builds base and head with the same otfcc-rs and the same templates, so it shows no difference for a change of the otfcc-rs release. For that change, build each side with `scripts/build-fonts.sh` (it dumps the base font again when the otfcc-rs release differs), or compare the `font-<style>` artifacts of the two CI runs.
+- `phrase_check.py build .` dumps the base fonts into `tmp/json/template_<style>/` of the checkout (ignored by git, about 300 MB per style) when they are not there.
 - Kill only the PID this run wrote. Never `pkill uvicorn`: the user may be running Font Studio on port 8000.
 - The last command must list the evidence files.
 
