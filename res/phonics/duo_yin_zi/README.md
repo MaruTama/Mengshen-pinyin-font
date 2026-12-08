@@ -83,7 +83,6 @@ happened before; see the commit
     ├── format_phrases.py             <- Rearranges phrases.txt by character (writes the headings; has --check)
     ├── make_pattern_table.py         <- Builds the three tables in outputs from phrases.txt
     ├── phrase_source.py              <- Reading, checking and classifying phrases, overlapping-phrase rules (standard library only)
-    ├── pinyin_getter.py              <- Old helper that looks readings up on Baidu, zdic and pypinyin (nothing imports it; src/legacy has its own copy)
     └── validate_phrase.py            <- Only checks and prints the classification (writes no outputs)
 ```
 

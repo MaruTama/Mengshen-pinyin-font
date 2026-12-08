@@ -509,7 +509,6 @@
     "CHANGELOG.md",
     "tmp/**",
     "tools/**",
-    "src/legacy/**",
     "*.ttf",
     "*.otf",
     "*.woff",

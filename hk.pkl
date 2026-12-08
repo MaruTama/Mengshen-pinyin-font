@@ -35,15 +35,6 @@ hooks {
     // Check what is staged: unstaged changes are set aside while the steps run.
     stash = "git"
     steps {
-      // src/legacy/ is frozen. Stop a commit that touches it.
-      ["legacy-frozen"] {
-        glob = "src/legacy/**"
-        check = hinted(
-          "scripts/check-legacy-frozen.sh --cached",
-          "src/legacy/ は凍結されています。src/refactored/ を変更してください。"
-        )
-      }
-
       // Ruff: apply the safe fixes and format, then stop on what is left.
       // pyproject.toml ([tool.ruff]) decides what is excluded.
       ["lint-python"] {

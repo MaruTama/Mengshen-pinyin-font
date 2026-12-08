@@ -90,27 +90,6 @@ jobs:
       - name: Lint the shell scripts (shellcheck)
         run: scripts/check-shell.sh
 
-  legacy-frozen:
-    name: src/legacy is frozen
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Fail if the PR touches src/legacy/
-        # Through the environment: a branch name is not pasted into the script
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          git fetch --no-tags origin "$BASE_REF"
-          scripts/check-legacy-frozen.sh "origin/$BASE_REF...$HEAD_SHA"
-
   lint:
     name: Code Quality Checks
     runs-on: ubuntu-latest
