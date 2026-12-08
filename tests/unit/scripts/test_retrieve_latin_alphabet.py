@@ -10,7 +10,7 @@ import pytest
 
 from refactored.scripts import retrieve_latin_alphabet
 from refactored.scripts.retrieve_latin_alphabet import LatinAlphabetRetriever
-from refactored.utils.shell_utils import ShellExecutor
+from refactored.utils.shell_utils import CommandFailedError, ShellExecutor
 
 A_GLYPH = {"advanceWidth": 500, "contours": [[{"x": 0, "y": 0, "on": True}]]}
 
@@ -58,3 +58,16 @@ def test_a_dump_without_the_tables_stops_instead_of_writing_no_letters(temp_dir)
         retriever.retrieve_alphabet("font.ttf", "test")
 
     assert not (temp_dir / "alphabet_for_pinyin_test.json").exists()
+
+
+@pytest.mark.unit
+def test_a_failing_otfccdump_is_reported_as_such(temp_dir):
+    class FailingShell(ShellExecutor):
+        @override
+        def execute(self, command, timeout=None):
+            return subprocess.CompletedProcess(command, 1, stdout=b"", stderr=b"boom")
+
+    retriever = LatinAlphabetRetriever(FailingShell())
+
+    with pytest.raises(CommandFailedError, match="otfccdump exited with status 1"):
+        retriever.retrieve_alphabet("font.ttf", "test")

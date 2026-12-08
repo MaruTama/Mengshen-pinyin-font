@@ -5,7 +5,12 @@ from unittest.mock import patch
 
 import pytest
 
-from refactored.utils.shell_utils import SecurityError, ShellExecutor, validate_command
+from refactored.utils.shell_utils import (
+    CommandFailedError,
+    SecurityError,
+    ShellExecutor,
+    validate_command,
+)
 
 
 class TestRunning:
@@ -17,6 +22,27 @@ class TestRunning:
 
     def test_a_failing_command_is_returned_not_raised(self):
         assert ShellExecutor().execute(["false"]).returncode != 0
+
+    def test_run_returns_the_result_of_a_command_that_succeeds(self):
+        assert ShellExecutor().run(["echo", "-n", "hello"]).stdout == b"hello"
+
+    def test_run_raises_when_the_command_fails(self):
+        with pytest.raises(CommandFailedError) as raised:
+            ShellExecutor().run(["false"])
+
+        assert raised.value.returncode != 0
+        assert str(raised.value).startswith("false exited with status ")
+
+    def test_the_error_of_run_carries_what_the_command_wrote_to_stderr(self):
+        failed = subprocess.CompletedProcess(["jq", "."], 2, b"", b"parse error\n")
+        with (
+            patch("subprocess.run", return_value=failed),
+            pytest.raises(CommandFailedError) as raised,
+        ):
+            ShellExecutor().run(["jq", "."])
+
+        assert raised.value.stderr == "parse error"
+        assert str(raised.value) == "jq exited with status 2: parse error"
 
     def test_runs_without_a_shell(self):
         completed = subprocess.CompletedProcess(["echo", "test"], 0, b"", b"")

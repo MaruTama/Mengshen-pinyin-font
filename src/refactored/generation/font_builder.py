@@ -35,7 +35,7 @@ from ..tables.glyf_table import build_glyf_table, check_glyph_limit
 from ..tables.gsub_table_generator import GSUBTableGenerator
 from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 from ..utils.logging_config import get_logger
-from ..utils.shell_utils import SecurityError, ShellExecutor
+from ..utils.shell_utils import CommandFailedError, SecurityError, ShellExecutor
 from .glyph_manager import GlyphManager
 
 # Twice the default of ShellExecutor: otfccbuild writes the whole font.
@@ -276,22 +276,13 @@ class FontBuilder:
     def _convert_json_to_otf(self, json_path: Path, output_path: Path) -> None:
         """Write the font with otfccbuild."""
         try:
-            result = self.shell.execute(
+            self.shell.run(
                 ["otfccbuild", str(json_path), "-o", str(output_path)],
                 timeout=OTFCCBUILD_TIMEOUT_SECONDS,
             )
-
-            if result.returncode != 0:
-                error_msg = (
-                    result.stderr.decode("utf-8", "ignore")
-                    if result.stderr
-                    else "Unknown error"
-                )
-                self.logger.error("Error during otfccbuild: %s", error_msg)
-                raise subprocess.CalledProcessError(
-                    result.returncode, result.args, stderr=error_msg
-                )
-
+        except CommandFailedError as e:
+            self.logger.error("Error during otfccbuild: %s", e.stderr)
+            raise
         except SecurityError as e:
             self.logger.error("Security error during otfccbuild: %s", e)
             raise

@@ -21,7 +21,7 @@ class TemplateJsonMaker:
         template_temp_json_path = os.path.join(DIR_TEMP, TEMPLATE_TEMP_JSON)
         # Use --ugly for faster processing, prettify later only if needed
         cmd = ["otfccdump", "-o", template_temp_json_path, "--ugly", source_font_name]
-        self.shell.execute(cmd)
+        self.shell.run(cmd)
 
     def make_new_glyf_table_json(self, style: str) -> None:
         """Extract glyf table to separate JSON file."""
@@ -43,7 +43,7 @@ class TemplateJsonMaker:
         self, jq_filter: str, temp_path: str, output_path: str
     ) -> None:
         """Run a jq filter on the dumped font and write what it prints."""
-        result = self.shell.execute(["jq", jq_filter, temp_path])
+        result = self.shell.run(["jq", jq_filter, temp_path])
 
         with open(output_path, "w", encoding="utf-8") as f:
             if isinstance(result.stdout, bytes):

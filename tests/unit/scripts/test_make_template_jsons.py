@@ -8,7 +8,7 @@ import pytest
 
 from refactored.scripts import make_template_jsons
 from refactored.scripts.make_template_jsons import TEMPLATE_TEMP_JSON, TemplateJsonMaker
-from refactored.utils.shell_utils import ShellExecutor
+from refactored.utils.shell_utils import CommandFailedError, ShellExecutor
 
 DUMPED_FONT = {
     "head": {"unitsPerEm": 1000},
@@ -19,13 +19,16 @@ DUMPED_FONT = {
 class RecordingShell(ShellExecutor):
     """Stands in for the tools: records each command and answers jq with fixed text."""
 
-    def __init__(self):
+    def __init__(self, failing: str | None = None):
         super().__init__()
         self.commands = []
+        self.failing = failing
 
     @override
     def execute(self, command, timeout=None):
         self.commands.append(command)
+        if command[0] == self.failing:
+            return subprocess.CompletedProcess(command, 1, stdout=b"", stderr=b"boom")
         return subprocess.CompletedProcess(
             command, 0, stdout=f"output of {command[1]}", stderr=""
         )
@@ -63,3 +66,21 @@ def test_templates_are_split_with_jq_wherever_the_build_runs(
         .read_text(encoding="utf-8")
         .startswith("output of .glyf |=")
     )
+
+
+def test_a_failing_jq_stops_instead_of_writing_an_empty_template(temp_dir):
+    maker = TemplateJsonMaker(RecordingShell(failing="jq"))
+
+    with pytest.raises(CommandFailedError, match="jq exited with status 1: boom"):
+        maker.make_new_glyf_table_json("han_serif")
+
+    assert not (temp_dir / "template_glyf_han_serif.json").exists()
+
+
+def test_a_failing_otfccdump_stops_the_template_step(temp_dir):
+    shell = RecordingShell(failing="otfccdump")
+
+    with pytest.raises(CommandFailedError, match="otfccdump exited with status 1"):
+        TemplateJsonMaker(shell).make_template("font.ttf", "han_serif")
+
+    assert [command[0] for command in shell.commands] == ["otfccdump"]
