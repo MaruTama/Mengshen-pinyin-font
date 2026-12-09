@@ -147,10 +147,11 @@ class TestStyleMetadata:
         """Test that FontType enum has expected values."""
         assert FontType.SERIF.value == "serif"
         assert FontType.HANDWRITTEN.value == "handwritten"
+        assert FontType.SANS.value == "sans"
         assert FontType.CUSTOM.value == "custom"
 
         # Preset types have configs; CUSTOM requires explicit injection
-        for font_type in [FontType.SERIF, FontType.HANDWRITTEN]:
+        for font_type in [FontType.SERIF, FontType.HANDWRITTEN, FontType.SANS]:
             config = style_of(font_type).metadata
             assert isinstance(config, FontMetadata)
 
