@@ -362,7 +362,7 @@ and the parts that can be shared are grown in the otfcc-rs repository.
 
 ```bash
 cd tools/yomilint
-python -m yomilint check ../../outputs/Mengshen-HanSerif.ttf --spec mengshen.toml
+python -m yomilint check ../../outputs/Mengshen-Serif.ttf --spec mengshen.toml
 python -m yomilint check FONT --spec SPEC --format json > report.json
 python -m yomilint check FONT --spec SPEC --format html > report.html
 python -m yomilint check FONT --spec SPEC --select context/ --fail-on warn

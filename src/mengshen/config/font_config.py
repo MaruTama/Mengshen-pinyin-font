@@ -7,7 +7,7 @@ from enum import Enum
 class FontType(Enum):
     """Font type enumeration for type safety."""
 
-    HAN_SERIF = "han_serif"
+    SERIF = "serif"
     HANDWRITTEN = "handwritten"
     # A Font Studio project's own fonts: it passes its FontMetadata and name
     # table, since there is no built-in style for it

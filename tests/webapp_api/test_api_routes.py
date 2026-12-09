@@ -73,11 +73,11 @@ class TestProjectRoutes:
         project = client.post("/api/projects", json={"name": "Test"}).json()
         client.put(
             f"/api/projects/{project['id']}/fonts/base/builtin",
-            json={"style": "han_serif"},
+            json={"style": "serif"},
         )
         client.put(
             f"/api/projects/{project['id']}/fonts/pinyin/builtin",
-            json={"style": "han_serif"},
+            json={"style": "serif"},
         )
         result = client.post(f"/api/projects/{project['id']}/build")
         assert result.status_code == 409
@@ -92,7 +92,7 @@ class TestBuildInvalidation:
         project = client.post("/api/projects", json={"name": "Test"}).json()
         client.put(
             f"/api/projects/{project['id']}/fonts/base/builtin",
-            json={"style": "han_serif"},
+            json={"style": "serif"},
         )
         # Simulate a completed build directly in the store
         saved = store.get(project["id"])

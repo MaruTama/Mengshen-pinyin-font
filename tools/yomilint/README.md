@@ -16,7 +16,7 @@ installed, the `format/ots` check also runs.
 
 ```bash
 cd tools/yomilint
-python -m yomilint check ../../outputs/Mengshen-HanSerif.ttf --spec mengshen.toml
+python -m yomilint check ../../outputs/Mengshen-Serif.ttf --spec mengshen.toml
 python -m yomilint check FONT --spec SPEC --format json
 python -m yomilint check FONT --spec SPEC --select context/
 python -m yomilint check FONT --spec SPEC --fail-on warn
@@ -50,7 +50,7 @@ warnings / known). Below it are the findings of each check. For a phrase that fa
 
 The drawings are outline `<path>` elements made with fontTools' `SVGPathPen`. Each glyph is
 defined once in `<defs>` and reused with `<use>`, so the file stays small even for a font of
-62,000 glyphs (about 600 KB for 58 phrases drawn from HanSerif), and the font is not embedded.
+62,000 glyphs (about 600 KB for 58 phrases drawn from Serif), and the font is not embedded.
 A glyph whose outline cannot be read is not drawn; only its text is shown. All strings from
 the font and the dictionary go through `html.escape`, and glyph names are not used as ids
 (glyph numbers are).
@@ -110,7 +110,7 @@ python -m yomilint baseline FONT --spec SPEC \
 
 The Mengshen releases register three kinds of findings in `baselines/`: `geometry/centered`
 (letter placement beyond the 0.01 em tolerance), `geometry/line-gap` (the gap to characters that
-hardly ever appear in horizontal body text: U+3031 in HanSerif, U+0326 in Handwritten), and
+hardly ever appear in horizontal body text: U+3031 in Serif, U+0326 in Handwritten), and
 `geometry/no-overlap` (4 characters in Handwritten (謗・谤・轰・𬒈) where the box around the bottom
 of the pinyin overlaps the box of a tall character; the strokes do not touch). None of these is a
 defect that keeps a reading from showing, so they are registered. Missing readings (`coverage/`),
@@ -119,7 +119,7 @@ phrases (`context/`), GSUB that cannot be read (`format/`), and advance width mi
 The two typefaces share one spec file, so the baseline is passed with `--baseline`, not `[ignore] path`.
 
 ```bash
-python -m yomilint check FONT --spec mengshen.toml --baseline baselines/Mengshen-HanSerif.json
+python -m yomilint check FONT --spec mengshen.toml --baseline baselines/Mengshen-Serif.json
 python -m yomilint check FONT --spec mengshen.toml --baseline baselines/Mengshen-Handwritten.json
 ```
 

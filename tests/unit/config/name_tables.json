@@ -1,102 +1,18 @@
 {
- "han_serif": [
+ "serif": [
   {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 0,
-   "nameString": "Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.\n[Mengshen PROJECT] Copyright(c) 2020 mengshen project"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 1028,
    "nameID": 1,
-   "nameString": "Mengshen-HanSerif"
+   "nameString": "萌神宋體"
   },
   {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 2,
-   "nameString": "Regular"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 3,
-   "nameString": "{VERSION};MENGSHEN;Mengshen-HanSerif"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 1028,
    "nameID": 4,
-   "nameString": "Mengshen-HanSerif"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 5,
-   "nameString": "Version {VERSION}"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 6,
-   "nameString": "Mengshen-HanSerif-CN"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 7,
-   "nameString": "Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries."
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 8,
-   "nameString": "Adobe Systems Incorporated"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 9,
-   "nameString": "[Source Han Sans]\nRyoko NISHIZUKA  (kana & ideographs); Frank Grießhammer (Latin, Greek & Cyrillic); Wenlong ZHANG  (bopomofo); Sandoll Communications , Soohyun PARK , Yejin WE  & Donghoon HAN  (hangul elements, letters & syllables)\n[mengshen project] Yuya Maruyama"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 10,
-   "nameString": "Dr. Ken Lunde (project architect, glyph set definition & overall production); Masataka HATTORI  (production & ideograph elements)"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 11,
-   "nameString": "http://www.mengshen-project.com/"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 13,
-   "nameString": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software."
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 14,
-   "nameString": "http://scripts.sil.org/OFL"
+   "nameString": "萌神宋體"
   },
   {
    "platformID": 3,
@@ -110,7 +26,7 @@
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 1,
-   "nameString": "Mengshen-Regular"
+   "nameString": "Mengshen Serif"
   },
   {
    "platformID": 3,
@@ -124,14 +40,14 @@
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 3,
-   "nameString": "{VERSION};MENGSHEN;Mengshen-HanSerif"
+   "nameString": "{VERSION};MENGSHEN;MengshenSerif-Regular"
   },
   {
    "platformID": 3,
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 4,
-   "nameString": "Mengshen-HanSerif"
+   "nameString": "Mengshen Serif"
   },
   {
    "platformID": 3,
@@ -145,7 +61,7 @@
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 6,
-   "nameString": "Mengshen-HanSerif-CN"
+   "nameString": "MengshenSerif-Regular"
   },
   {
    "platformID": 3,
@@ -153,6 +69,13 @@
    "languageID": 1033,
    "nameID": 7,
    "nameString": "Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries."
+  },
+  {
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 1033,
+   "nameID": 8,
+   "nameString": "Adobe Systems Incorporated"
   },
   {
    "platformID": 3,
@@ -194,86 +117,44 @@
    "encodingID": 1,
    "languageID": 1041,
    "nameID": 1,
-   "nameString": "萌神 明朝体 CN"
+   "nameString": "萌神明朝体"
   },
   {
    "platformID": 3,
    "encodingID": 1,
    "languageID": 1041,
    "nameID": 4,
-   "nameString": "萌神 明朝体 CN"
+   "nameString": "萌神明朝体"
+  },
+  {
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 2052,
+   "nameID": 1,
+   "nameString": "萌神宋体"
+  },
+  {
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 2052,
+   "nameID": 4,
+   "nameString": "萌神宋体"
   }
  ],
  "handwritten": [
   {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 0,
-   "nameString": "[Mengshen PROJECT] Copyright(c) 2020 mengshen project with Copyright © 2020 LXGW"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 1028,
    "nameID": 1,
-   "nameString": "Mengshen-Handwritten"
+   "nameString": "萌神手寫體"
   },
   {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 2,
-   "nameString": "Regular"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 3,
-   "nameString": "{VERSION};MENGSHEN;Mengshen-Handwritten"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 1028,
    "nameID": 4,
-   "nameString": "Mengshen-Handwritten"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 5,
-   "nameString": "Version {VERSION}"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 6,
-   "nameString": "Mengshen-Handwritten-SC"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 7,
-   "nameString": "Mengshen Handwritten SC"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 9,
-   "nameString": "Nozomi Seto \n Yuya Maruyama"
-  },
-  {
-   "platformID": 1,
-   "encodingID": 0,
-   "languageID": 0,
-   "nameID": 11,
-   "nameString": "http://www.mengshen-project.com/"
+   "nameString": "萌神手寫體"
   },
   {
    "platformID": 3,
@@ -287,7 +168,7 @@
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 1,
-   "nameString": "Mengshen-Handwritten"
+   "nameString": "Mengshen Handwritten"
   },
   {
    "platformID": 3,
@@ -301,14 +182,14 @@
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 3,
-   "nameString": "{VERSION};MENGSHEN;Mengshen-Handwritten"
+   "nameString": "{VERSION};MENGSHEN;MengshenHandwritten-Regular"
   },
   {
    "platformID": 3,
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 4,
-   "nameString": "Mengshen-Handwritten"
+   "nameString": "Mengshen Handwritten"
   },
   {
    "platformID": 3,
@@ -322,14 +203,7 @@
    "encodingID": 1,
    "languageID": 1033,
    "nameID": 6,
-   "nameString": "Mengshen-Handwritten-SC"
-  },
-  {
-   "platformID": 3,
-   "encodingID": 1,
-   "languageID": 1033,
-   "nameID": 7,
-   "nameString": "萌神 手写体 SC"
+   "nameString": "MengshenHandwritten-Regular"
   },
   {
    "platformID": 3,
@@ -350,14 +224,28 @@
    "encodingID": 1,
    "languageID": 1041,
    "nameID": 1,
-   "nameString": "萌神 手写体 CN"
+   "nameString": "萌神手書き体"
   },
   {
    "platformID": 3,
    "encodingID": 1,
    "languageID": 1041,
    "nameID": 4,
-   "nameString": "萌神 手写体 CN"
+   "nameString": "萌神手書き体"
+  },
+  {
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 2052,
+   "nameID": 1,
+   "nameString": "萌神手写体"
+  },
+  {
+   "platformID": 3,
+   "encodingID": 1,
+   "languageID": 2052,
+   "nameID": 4,
+   "nameString": "萌神手写体"
   }
  ]
 }

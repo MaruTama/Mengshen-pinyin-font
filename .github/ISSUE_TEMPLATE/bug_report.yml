@@ -22,7 +22,7 @@ body:
     attributes:
       label: Font style / 字体风格
       options:
-        - HanSerif
+        - Serif
         - Handwritten
         - Both / 两者
     validations:

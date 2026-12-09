@@ -10,14 +10,14 @@ description: Mengshen 拼音フォントのグリフを PNG にして目視確�
 ## 手順
 
 1. 対象を決める（$ARGUMENTS に無ければ既定を使う）
-   - フォント: 既定は `outputs/Mengshen-HanSerif.ttf` と `outputs/Mengshen-Handwritten.ttf`（存在するもの）。作業ツリーで作業中ならその作業ツリーの `outputs/`。
+   - フォント: 既定は `outputs/Mengshen-Serif.ttf` と `outputs/Mengshen-Handwritten.ttf`（存在するもの）。作業ツリーで作業中ならその作業ツリーの `outputs/`。
    - 文字: `--chars` に漢字を並べる（1 文字 = 1 行。既定の読み + 全 IVS の読み）。
    - 文字列: `--text` で任意の文字列を 1 行描画（文脈置換 GSUB は Pillow の basic layout では効かない点に注意。既定の読みのみ）。
 2. 実行する。出力はスクラッチパッド（無ければ `.claude/tmp/`）に置く。
 
 ```bash
 uv run --with pillow --with fonttools python .claude/skills/font-glyph-view/render_glyphs.py \
-  outputs/Mengshen-HanSerif.ttf outputs/Mengshen-Handwritten.ttf \
+  outputs/Mengshen-Serif.ttf outputs/Mengshen-Handwritten.ttf \
   --chars 欸誒呣嗯 --text "你好中国" --out <scratchpad>/glyph_sheet.png
 ```
 

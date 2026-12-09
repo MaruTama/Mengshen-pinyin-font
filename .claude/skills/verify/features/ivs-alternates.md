@@ -21,10 +21,10 @@ Preconditions:
 - Baseline preconditions in `README.md` hold.
 - `grep '^U+884C:' outputs/merged-mapping-table.txt` prints `xíng,háng,héng,xìng,hàng`. If the row changed, renumber the expectations below from it.
 
-- **Each selector.** Run `python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/han_serif.ttf" --font "$RUN/build/head/handwritten.ttf" --expect "行{U+E01E0}=-" --expect "行{U+E01E1}=xíng" --expect "行{U+E01E2}=háng" --expect "行{U+E01E5}=hàng" --expect "行{U+E01E6}=xíng" --expect "银行{U+E01E1}=yín/xíng" --out "$RUN/evidence/ivs.json" 2> "$RUN/evidence/ivs.txt"`. Exit 0 and twelve `PASS` lines. `-` means the glyph shows no pinyin (`reading: null` in the JSON).
-- **Selected glyph.** In `ivs.json`, the `行{U+E01E2}` row's `glyphs` is a single `.ss02` glyph (`cid37503.ss02` in han_serif at 4263601), so the selector is consumed, not drawn.
-- **Picture.** Run `uv run --no-project --with pillow --with fonttools python .claude/skills/font-glyph-view/render_glyphs.py "$RUN/build/head/han_serif.ttf" "$RUN/build/head/handwritten.ttf" --chars 行着 --out "$RUN/evidence/ivs-sheet.png"`, then read the PNG. Each row shows the default, a bare character for `U+E01E0`, then one pinyin per selector in table order.
-- **Whole font.** Run `(cd tools/yomilint && python -m yomilint check "$RUN/build/head/han_serif.ttf" --spec mengshen.toml --select select/)`. It prints `0 errors, 0 warnings` for han_serif. For handwritten see Gotchas.
+- **Each selector.** Run `python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/serif.ttf" --font "$RUN/build/head/handwritten.ttf" --expect "行{U+E01E0}=-" --expect "行{U+E01E1}=xíng" --expect "行{U+E01E2}=háng" --expect "行{U+E01E5}=hàng" --expect "行{U+E01E6}=xíng" --expect "银行{U+E01E1}=yín/xíng" --out "$RUN/evidence/ivs.json" 2> "$RUN/evidence/ivs.txt"`. Exit 0 and twelve `PASS` lines. `-` means the glyph shows no pinyin (`reading: null` in the JSON).
+- **Selected glyph.** In `ivs.json`, the `行{U+E01E2}` row's `glyphs` is a single `.ss02` glyph (`cid37503.ss02` in serif at 4263601), so the selector is consumed, not drawn.
+- **Picture.** Run `uv run --no-project --with pillow --with fonttools python .claude/skills/font-glyph-view/render_glyphs.py "$RUN/build/head/serif.ttf" "$RUN/build/head/handwritten.ttf" --chars 行着 --out "$RUN/evidence/ivs-sheet.png"`, then read the PNG. Each row shows the default, a bare character for `U+E01E0`, then one pinyin per selector in table order.
+- **Whole font.** Run `(cd tools/yomilint && python -m yomilint check "$RUN/build/head/serif.ttf" --spec mengshen.toml --select select/)`. It prints `0 errors, 0 warnings` for serif. For handwritten see Gotchas.
 
 ## Gotchas
 

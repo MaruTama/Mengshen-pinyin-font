@@ -50,7 +50,7 @@ def test_font_builder_reads_the_template_cmap_from_its_inputs(tmp_path):
         '{"cmap": {"19968": "cid00001"}}', encoding="utf-8"
     )
 
-    builder = FontBuilder(FontType.HAN_SERIF, inputs)
+    builder = FontBuilder(FontType.SERIF, inputs)
 
     assert builder.inputs is inputs
     assert builder.mapping_manager.convert_hanzi_to_cid("一") == "cid00001"

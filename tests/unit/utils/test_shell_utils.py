@@ -117,7 +117,7 @@ class TestRefusedCommands:
             ["otfccbuild", "tmp/json/font.json", "-o", "outputs/font.ttf"],
             ["/usr/local/bin/otfccbuild", "font.json", "-o", "font.ttf"],
             ["otfccdump", "--format", "v2", "-o", "tmp/json/template", "font.ttf"],
-            ["python", "-m", "mengshen.cli.main", "-t", "han_serif"],
+            ["python", "-m", "mengshen.cli.main", "-t", "serif"],
             ["python3", "-m", "pytest", "tests/unit"],
             ["echo", "special!@#%chars"],
             ["cat", "tmp/json/template.json"],

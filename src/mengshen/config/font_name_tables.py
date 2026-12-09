@@ -1,7 +1,8 @@
 """The name records of the two fonts (the OpenType `name` table).
 
-A record is a string for one name ID on one platform. The Macintosh records
-are in English; the Windows records carry the names in Chinese and Japanese.
+Every record is a Windows Unicode record: current macOS reads them too. The
+English records describe the font; the family and full name are also given in
+Simplified Chinese, Traditional Chinese and Japanese.
 """
 
 from enum import IntEnum
@@ -44,110 +45,88 @@ class NameID(IntEnum):
     LICENSE_URL = 14
 
 
-# (platformID, encodingID, languageID)
-Platform = tuple[int, int, int]
-MAC_ENGLISH: Platform = (1, 0, 0)
-WINDOWS_ENGLISH: Platform = (3, 1, 1033)
-WINDOWS_JAPANESE: Platform = (3, 1, 1041)
+class Language(IntEnum):
+    """Windows language IDs."""
+
+    ENGLISH = 1033
+    SIMPLIFIED_CHINESE = 2052
+    TRADITIONAL_CHINESE = 1028
+    JAPANESE = 1041
 
 
-def _records(platform: Platform, names: dict[NameID, str]) -> list[FontNameEntry]:
-    platform_id, encoding_id, language_id = platform
+WINDOWS = 3
+WINDOWS_UNICODE_BMP = 1
+
+LICENSE = (
+    "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
+    'This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR '
+    "CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font "
+    "License for the specific language, permissions and limitations governing your "
+    "use of this Font Software."
+)
+VENDOR_URL = "http://www.mengshen-project.com/"
+
+
+def name_table(
+    family: dict[Language, str], about: dict[NameID, str]
+) -> list[FontNameEntry]:
+    """The records of one font: its family name in each language and `about` in English.
+
+    The full name is the family name, since each font has only a Regular weight.
+    """
+    english = family[Language.ENGLISH]
+    postscript = english.replace(" ", "") + "-Regular"
+    names: dict[tuple[Language, NameID], str] = {
+        (Language.ENGLISH, NameID.SUBFAMILY): "Regular",
+        (Language.ENGLISH, NameID.UNIQUE_ID): f"{VERSION};MENGSHEN;{postscript}",
+        (Language.ENGLISH, NameID.VERSION): f"Version {VERSION}",
+        (Language.ENGLISH, NameID.POSTSCRIPT_NAME): postscript,
+        (Language.ENGLISH, NameID.VENDOR_URL): VENDOR_URL,
+    }
+    for name_id, text in about.items():
+        names[Language.ENGLISH, name_id] = text
+    for language, text in family.items():
+        names[language, NameID.FAMILY] = text
+        names[language, NameID.FULL_NAME] = text
     return [
         {
-            "platformID": platform_id,
-            "encodingID": encoding_id,
-            "languageID": language_id,
+            "platformID": WINDOWS,
+            "encodingID": WINDOWS_UNICODE_BMP,
+            "languageID": int(language),
             "nameID": int(name_id),
             "nameString": text,
         }
-        for name_id, text in names.items()
+        for (language, name_id), text in sorted(names.items())
     ]
 
 
-HAN_SERIF: list[FontNameEntry] = [
-    *_records(
-        MAC_ENGLISH,
-        {
-            NameID.COPYRIGHT: "Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.\n[Mengshen PROJECT] Copyright(c) 2020 mengshen project",
-            NameID.FAMILY: "Mengshen-HanSerif",
-            NameID.SUBFAMILY: "Regular",
-            NameID.UNIQUE_ID: f"{VERSION};MENGSHEN;Mengshen-HanSerif",
-            NameID.FULL_NAME: "Mengshen-HanSerif",
-            NameID.VERSION: f"Version {VERSION}",
-            NameID.POSTSCRIPT_NAME: "Mengshen-HanSerif-CN",
-            NameID.TRADEMARK: "Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.",
-            NameID.MANUFACTURER: "Adobe Systems Incorporated",
-            NameID.DESIGNER: "[Source Han Sans]\nRyoko NISHIZUKA  (kana & ideographs); Frank Grießhammer (Latin, Greek & Cyrillic); Wenlong ZHANG  (bopomofo); Sandoll Communications , Soohyun PARK , Yejin WE  & Donghoon HAN  (hangul elements, letters & syllables)\n[mengshen project] Yuya Maruyama",
-            NameID.DESCRIPTION: "Dr. Ken Lunde (project architect, glyph set definition & overall production); Masataka HATTORI  (production & ideograph elements)",
-            NameID.VENDOR_URL: "http://www.mengshen-project.com/",
-            NameID.LICENSE: 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.',
-            NameID.LICENSE_URL: "http://scripts.sil.org/OFL",
-        },
-    ),
-    *_records(
-        WINDOWS_ENGLISH,
-        {
-            NameID.COPYRIGHT: "Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.\n[萌神PROJECT] Copyright(c) 2020 mengshen project",
-            NameID.FAMILY: "Mengshen-Regular",
-            NameID.SUBFAMILY: "Regular",
-            NameID.UNIQUE_ID: f"{VERSION};MENGSHEN;Mengshen-HanSerif",
-            NameID.FULL_NAME: "Mengshen-HanSerif",
-            NameID.VERSION: f"Version {VERSION}",
-            NameID.POSTSCRIPT_NAME: "Mengshen-HanSerif-CN",
-            NameID.TRADEMARK: "Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.",
-            NameID.DESIGNER: "[Source Han Sans]\nRyoko NISHIZUKA 西塚涼子 (kana & ideographs); Paul D. Hunt (Latin, Greek & Cyrillic); Wenlong ZHANG 张文龙 (bopomofo); Sandoll Communication 산돌커뮤니케이션, Soo-young JANG 장수영 & Joo-yeon KANG 강주연 (hangul elements, letters & syllables)\n[mengshen project] Yuya Maruyama 丸山裕也 (Tama)",
-            NameID.DESCRIPTION: "Dr. Ken Lunde (project architect, glyph set definition & overall production); Masataka HATTORI 服部正貴 (production & ideograph elements)",
-            NameID.VENDOR_URL: "http://www.mengshen-project.com/",
-            NameID.LICENSE: 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.',
-            NameID.LICENSE_URL: "http://scripts.sil.org/OFL",
-        },
-    ),
-    *_records(
-        WINDOWS_JAPANESE,
-        {
-            NameID.FAMILY: "萌神 明朝体 CN",
-            NameID.FULL_NAME: "萌神 明朝体 CN",
-        },
-    ),
-]
+SERIF = name_table(
+    {
+        Language.ENGLISH: "Mengshen Serif",
+        Language.SIMPLIFIED_CHINESE: "萌神宋体",
+        Language.TRADITIONAL_CHINESE: "萌神宋體",
+        Language.JAPANESE: "萌神明朝体",
+    },
+    {
+        NameID.COPYRIGHT: "Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.\n[萌神PROJECT] Copyright(c) 2020 mengshen project",
+        NameID.TRADEMARK: "Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.",
+        NameID.MANUFACTURER: "Adobe Systems Incorporated",
+        NameID.DESIGNER: "[Source Han Sans]\nRyoko NISHIZUKA 西塚涼子 (kana & ideographs); Paul D. Hunt (Latin, Greek & Cyrillic); Wenlong ZHANG 张文龙 (bopomofo); Sandoll Communication 산돌커뮤니케이션, Soo-young JANG 장수영 & Joo-yeon KANG 강주연 (hangul elements, letters & syllables)\n[mengshen project] Yuya Maruyama 丸山裕也 (Tama)",
+        NameID.DESCRIPTION: "Dr. Ken Lunde (project architect, glyph set definition & overall production); Masataka HATTORI 服部正貴 (production & ideograph elements)",
+        NameID.LICENSE: LICENSE,
+        NameID.LICENSE_URL: "http://scripts.sil.org/OFL",
+    },
+)
 
-HANDWRITTEN: list[FontNameEntry] = [
-    *_records(
-        MAC_ENGLISH,
-        {
-            NameID.COPYRIGHT: "[Mengshen PROJECT] Copyright(c) 2020 mengshen project with Copyright © 2020 LXGW",
-            NameID.FAMILY: "Mengshen-Handwritten",
-            NameID.SUBFAMILY: "Regular",
-            NameID.UNIQUE_ID: f"{VERSION};MENGSHEN;Mengshen-Handwritten",
-            NameID.FULL_NAME: "Mengshen-Handwritten",
-            NameID.VERSION: f"Version {VERSION}",
-            NameID.POSTSCRIPT_NAME: "Mengshen-Handwritten-SC",
-            NameID.TRADEMARK: "Mengshen Handwritten SC",
-            NameID.DESIGNER: "Nozomi Seto \n Yuya Maruyama",
-            NameID.VENDOR_URL: "http://www.mengshen-project.com/",
-        },
-    ),
-    *_records(
-        WINDOWS_ENGLISH,
-        {
-            NameID.COPYRIGHT: "[萌神PROJECT] Copyright © 2020 mengshen project with Copyright © 2020 LXGW",
-            NameID.FAMILY: "Mengshen-Handwritten",
-            NameID.SUBFAMILY: "Regular",
-            NameID.UNIQUE_ID: f"{VERSION};MENGSHEN;Mengshen-Handwritten",
-            NameID.FULL_NAME: "Mengshen-Handwritten",
-            NameID.VERSION: f"Version {VERSION}",
-            NameID.POSTSCRIPT_NAME: "Mengshen-Handwritten-SC",
-            NameID.TRADEMARK: "萌神 手写体 SC",
-            NameID.DESIGNER: "Nozomi Seto 瀬戸のぞみ \n[mengshen project] Yuya Maruyama 丸山裕也",
-            NameID.VENDOR_URL: "http://www.mengshen-project.com/",
-        },
-    ),
-    *_records(
-        WINDOWS_JAPANESE,
-        {
-            NameID.FAMILY: "萌神 手写体 CN",
-            NameID.FULL_NAME: "萌神 手写体 CN",
-        },
-    ),
-]
+HANDWRITTEN = name_table(
+    {
+        Language.ENGLISH: "Mengshen Handwritten",
+        Language.SIMPLIFIED_CHINESE: "萌神手写体",
+        Language.TRADITIONAL_CHINESE: "萌神手寫體",
+        Language.JAPANESE: "萌神手書き体",
+    },
+    {
+        NameID.COPYRIGHT: "[萌神PROJECT] Copyright © 2020 mengshen project with Copyright © 2020 LXGW",
+        NameID.DESIGNER: "Nozomi Seto 瀬戸のぞみ \n[mengshen project] Yuya Maruyama 丸山裕也",
+    },
+)

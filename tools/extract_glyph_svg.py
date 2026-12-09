@@ -109,10 +109,10 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 examples:
-  python tools/extract_glyph_svg.py 道 outputs/Mengshen-HanSerif.ttf
-  python tools/extract_glyph_svg.py U+9053 outputs/Mengshen-HanSerif.ttf
-  python tools/extract_glyph_svg.py 9053 outputs/Mengshen-HanSerif.ttf -o debug_glyph.svg
-  python tools/extract_glyph_svg.py 行 outputs/Mengshen-HanSerif.ttf --preview
+  python tools/extract_glyph_svg.py 道 outputs/Mengshen-Serif.ttf
+  python tools/extract_glyph_svg.py U+9053 outputs/Mengshen-Serif.ttf
+  python tools/extract_glyph_svg.py 9053 outputs/Mengshen-Serif.ttf -o debug_glyph.svg
+  python tools/extract_glyph_svg.py 行 outputs/Mengshen-Serif.ttf --preview
         """,
     )
     parser.add_argument(

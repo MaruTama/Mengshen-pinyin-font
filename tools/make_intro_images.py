@@ -152,7 +152,7 @@ class Page:
 
 
 PAGES = (
-    Page("explain_han_serif", "Mengshen-HanSerif.ttf", NOTEBOOK_CSS, NOTEBOOK_BODY),
+    Page("explain_serif", "Mengshen-Serif.ttf", NOTEBOOK_CSS, NOTEBOOK_BODY),
     Page("explain_handwritten", "Mengshen-Handwritten.ttf", PASTEL_CSS, PASTEL_BODY),
 )
 

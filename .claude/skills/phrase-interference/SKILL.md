@@ -40,7 +40,7 @@ From the repository root (the worktree root in `.claude/worktrees/*`). About 25 
 sh .claude/skills/phrase-interference/scripts/run.sh
 ```
 
-It builds `han_serif` and `handwritten` from the working tree, uncommitted edits included, into `.claude/tmp/phrase-interference/<time>/` (gitignored) and runs `scripts/check.py --fonts <that dir>`. Options after `run.sh` go to `check.py` (`--limit N`, `--styles han_serif`). To check fonts that are already built, for example a `verify` run, call `check.py --fonts "$RUN/build/head"` directly.
+It builds `serif` and `handwritten` from the working tree, uncommitted edits included, into `.claude/tmp/phrase-interference/<time>/` (gitignored) and runs `scripts/check.py --fonts <that dir>`. Options after `run.sh` go to `check.py` (`--limit N`, `--styles serif`). To check fonts that are already built, for example a `verify` run, call `check.py --fonts "$RUN/build/head"` directly.
 
 The build reads `outputs/`. After a change to `phrases.txt`, `overwrite.txt` or the generation scripts, regenerate first (the commands are in `CLAUDE.md`), otherwise the fonts show the old rules.
 
@@ -51,7 +51,7 @@ Afterwards run `git status --short`. If it lists tracked `tmp/json` files, run `
 One line per font, then the comparison with the known findings:
 
 ```text
-han_serif: 2249 phrases, 4130 ambiguous, 8118 checked, 0 violations
+serif: 2249 phrases, 4130 ambiguous, 8118 checked, 0 violations
 handwritten: 2249 phrases, 4130 ambiguous, 8118 checked, 0 violations
 known findings still violated: 0
 RESULT: OK (no violation beyond the known findings)
@@ -80,7 +80,7 @@ Before this shape (up to commit `3ceee80`) a multi or overlap rule consumed ever
 Check in this order.
 
 1. **Stale outputs.** Run `python -m pytest tests/unit/data/test_pattern_table_consistency.py -q`. If it fails, regenerate and rerun.
-2. **Expectation.** Shape the text yourself: `python .claude/skills/verify/scripts/shape.py --font <dir>/han_serif.ttf 处分外`. Compare with the readings of both phrases in `phrases.txt`. If the font shows what the phrases say, `check.py` is wrong (how it finds occurrences, the nesting rule, or the default reading); fix the script, not the fonts.
+2. **Expectation.** Shape the text yourself: `python .claude/skills/verify/scripts/shape.py --font <dir>/serif.ttf 处分外`. Compare with the readings of both phrases in `phrases.txt`. If the font shows what the phrases say, `check.py` is wrong (how it finds occurrences, the nesting rule, or the default reading); fix the script, not the fonts.
 3. **Cause.** If the font really shows another reading, it is a real violation.
    - After a `phrases.txt` change: the new phrase stops, or is stopped by, a listed phrase it overlaps. This is a data policy fork. Put it to the operator with `AskUserQuestion` (keep the phrase and record the finding, drop or reword the phrase), as `CLAUDE.md` requires.
    - After a code change to the covered files: the change made rules interfere more. Treat it as a regression of that change.

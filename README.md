@@ -13,15 +13,18 @@ English | [简体中文](./README_zh.md) | [日本語](./README_ja.md)
 
 ## Font preview
 
-![explain_han_serif](./imgs/explain_han_serif.png)
+![explain_serif](./imgs/explain_serif.png)
 ![explain_handwritten](./imgs/explain_handwritten.png)
 
 ## Download and install
 
 **[Download](https://github.com/MaruTama/Mengshen-pinyin-font/releases)**
 
-From a release's Assets, download `Mengshen-HanSerif.ttf` (serif) or `Mengshen-Handwritten.ttf` (handwritten).
+From a release's Assets, download `Mengshen-Serif.ttf` (serif) or `Mengshen-Handwritten.ttf` (handwritten).
 The version shown inside the font matches the release: "Version 2.001" is release 2.0.1.
+
+In the font menu they are **Mengshen Serif** and **Mengshen Handwritten** (in Chinese 萌神宋体 and 萌神手写体, in Japanese 萌神明朝体 and 萌神手書き体).
+Before 3.0.0 the serif font was `Mengshen-HanSerif.ttf`, named "Mengshen-HanSerif" ("Mengshen-Regular" on Windows), and the handwritten font was named "Mengshen-Handwritten". Uninstall the old fonts, install the new ones, and choose the new names again in your documents.
 
 How to install a font:
 
@@ -43,10 +46,10 @@ Intended for learners of Chinese and Japanese.
 - Simplified, Traditional, Japanese, Hiragana, Katakana
 - Two styles (Serif, Handwritten)
 
-| Variant | Style | Based on |
+| Font | Style | Based on |
 | :-: | :-: | :-: |
-| Mengshen-HanSerif | Serif | Source Han Serif + M+ M Type-1 |
-| Mengshen-Handwritten | Handwritten | Xiaolai Mono SC + SetoFontSP |
+| Mengshen Serif | Serif | Source Han Serif + M+ M Type-1 |
+| Mengshen Handwritten | Handwritten | Xiaolai Mono SC + SetoFontSP |
 
 ## How homographs work
 
@@ -109,7 +112,7 @@ uv run scripts/build-fonts.sh
 To build one style only, name it:
 
 ```bash
-uv run scripts/build-fonts.sh han_serif
+uv run scripts/build-fonts.sh serif
 uv run scripts/build-fonts.sh handwritten
 ```
 

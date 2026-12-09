@@ -1,7 +1,7 @@
 """Characterization tests for the scale matrix of pinyin letter references.
 
 otfccbuild v0.9.6 / v0.10.4 keep glyphs whose references have ``a == d``
-(verified with a full han_serif build), so no ``DELTA_4_REFLECTION`` offset is
+(verified with a full serif build), so no ``DELTA_4_REFLECTION`` offset is
 needed: the pinyin letters must be scaled uniformly.
 """
 

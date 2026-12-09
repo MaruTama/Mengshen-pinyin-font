@@ -31,7 +31,7 @@ class FontGenerationCLI:
             formatter_class=argparse.RawDescriptionHelpFormatter,
             epilog="""
 Examples:
-  %(prog)s -t han_serif     Generate han serif style font
+  %(prog)s -t serif     Generate serif style font
   %(prog)s -t handwritten   Generate handwritten style font
   %(prog)s --help           Show this help message
             """,
@@ -41,8 +41,8 @@ Examples:
             "-t",
             "--style",
             choices=STYLE_NAMES,
-            default="han_serif",
-            help="Font style to generate (default: han_serif)",
+            default="serif",
+            help="Font style to generate (default: serif)",
         )
 
         parser.add_argument(

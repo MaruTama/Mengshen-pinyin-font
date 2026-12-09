@@ -50,7 +50,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-STYLES = ("han_serif", "handwritten")
+STYLES = ("serif", "handwritten")
 MERGED = "outputs/merged-mapping-table.txt"
 DUO = "res/phonics/duo_yin_zi"
 # phrases.txt is the single phrase table; the other names are read only for
@@ -174,6 +174,13 @@ def stale_lines(tree: Path) -> list[str]:
     return [c for c, r in ow.items() if c in mt and mt[c] != r]
 
 
+def tree_style(tree: Path, style: str) -> str:
+    """The name `tree` gives `style`: trees from before 3.0.0 call serif han_serif."""
+    if style == "serif" and (tree / "res" / "fonts" / "han-serif").is_dir():
+        return "han_serif"
+    return style
+
+
 def prepare_templates(
     tree: Path, py: str, env: dict, styles, cache: Path, temp_tree: bool
 ) -> None:
@@ -187,7 +194,8 @@ def prepare_templates(
     if not (tree / "src" / "mengshen" / "generation" / "template_dir.py").exists():
         prepare_split_templates(tree, py, env, styles, cache, temp_tree)
         return
-    for st in styles:
+    for style in styles:
+        st = tree_style(tree, style)
         dst = tree / "tmp" / "json" / f"template_{st}"
         if temp_tree:
             cache.mkdir(parents=True, exist_ok=True)
@@ -217,7 +225,8 @@ def prepare_split_templates(
     make_template_jsons in the tree, restore the tracked template_main json it
     rewrites, and keep a copy in the cache for the next build.
     """
-    for st in styles:
+    for style in styles:
+        st = tree_style(tree, style)
         dst = tree / "tmp" / "json" / f"template_glyf_{st}.json"
         cached = cache / dst.name
         if dst.is_symlink() and dst.resolve() != cached.resolve():
@@ -293,7 +302,15 @@ def cmd_build(args) -> Path:  # noqa: C901
             t0 = time.time()
             ttf = out / f"{st}.ttf"
             rc = run(
-                [py, "-m", "mengshen.cli.main", "-t", st, "-o", str(ttf)],
+                [
+                    py,
+                    "-m",
+                    "mengshen.cli.main",
+                    "-t",
+                    tree_style(tree, st),
+                    "-o",
+                    str(ttf),
+                ],
                 cwd=tree,
                 env=env,
                 log=out / f"build_{st}.log",

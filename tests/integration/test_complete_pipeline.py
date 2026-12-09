@@ -18,10 +18,8 @@ class TestCompletePipeline:
 
     @pytest.mark.integration
     @pytest.mark.slow
-    def test_han_serif_font_generation(
-        self, temp_dir, mock_external_tools, write_template
-    ):
-        """Test complete HAN_SERIF font generation pipeline."""
+    def test_serif_font_generation(self, temp_dir, mock_external_tools, write_template):
+        """Test complete SERIF font generation pipeline."""
         # Create necessary directories
         (temp_dir / "tmp" / "json").mkdir(parents=True)
         (temp_dir / "outputs").mkdir(parents=True)
@@ -44,7 +42,7 @@ class TestCompletePipeline:
             cli = FontGenerationCLI()
 
             # Test font generation
-            result = cli.generate_font(FontType.HAN_SERIF)
+            result = cli.generate_font(FontType.SERIF)
 
             # Verify successful generation
             assert result is not None
@@ -147,7 +145,7 @@ class TestCompletePipeline:
 
         # Create FontBuilder
         builder = FontBuilder(
-            font_type=FontType.HAN_SERIF,
+            font_type=FontType.SERIF,
             inputs=BuildInputs(
                 template=create_test_files["template"],
                 alphabet_pinyin=alphabet_path,
@@ -162,7 +160,7 @@ class TestCompletePipeline:
 
         # Test initialization
         assert builder is not None
-        assert builder.font_type == FontType.HAN_SERIF
+        assert builder.font_type == FontType.SERIF
 
         # Test template loading
         builder._load_templates()
@@ -227,14 +225,14 @@ class TestCompletePipeline:
         from mengshen.scripts.retrieve_latin_alphabet import retrieve_alphabet_main
 
         # Test template creation
-        make_template_main(["--style", "han_serif"])
+        make_template_main(["--style", "serif"])
 
         # Test alphabet retrieval
-        retrieve_alphabet_main(["--style", "han_serif"])
+        retrieve_alphabet_main(["--style", "serif"])
 
     def _create_mock_template_files(self, temp_dir, write_template):
         """Create mock template files for testing."""
-        for style in ("han_serif", "handwritten"):
+        for style in ("serif", "handwritten"):
             write_template(
                 temp_dir / "tmp" / "json" / f"template_{style}",
                 {"20013": "cid00001", "22269": "cid00002"},  # 中 国
@@ -269,7 +267,7 @@ class TestCompletePipeline:
             },
         }
 
-        alphabet_path = temp_dir / "tmp" / "json" / "alphabet_for_pinyin_han_serif.json"
+        alphabet_path = temp_dir / "tmp" / "json" / "alphabet_for_pinyin_serif.json"
         with open(alphabet_path, "w", encoding="utf-8") as f:
             import json
 
@@ -335,7 +333,7 @@ class TestPipelineErrorHandling:
 
         with pytest.raises(FileNotFoundError):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=non_existent_path,
                     alphabet_pinyin=non_existent_path,
@@ -360,7 +358,7 @@ class TestPipelineErrorHandling:
 
         with pytest.raises((ValueError, KeyError, RuntimeError)):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=template,
                     alphabet_pinyin=corrupted_file,

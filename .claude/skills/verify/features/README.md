@@ -5,7 +5,7 @@ This directory is the maintained source for verifying what a reader of the Mengs
 ## Baseline preconditions
 
 - `RUN`, `PATH`, `OTFCC_BIN` and `LC_ALL` are set as in the skill's Launch section, in the shell that drives.
-- `$RUN/build/head/{han_serif,handwritten}.ttf` are built from the working tree, and `$RUN/build/base/` from `git merge-base HEAD origin/master`, by `phrase_check.py all`.
+- `$RUN/build/head/{serif,handwritten}.ttf` are built from the working tree, and `$RUN/build/base/` from `git merge-base HEAD origin/master`, by `phrase_check.py all`.
 - `python .claude/skills/verify/scripts/doctor.py --fonts "$RUN/build/head" --fonts "$RUN/build/base"` prints `RESULT: OK`.
 - Never drive fonts another run built, or a Font Studio instance this run did not start.
 

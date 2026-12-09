@@ -30,7 +30,7 @@ class MockFactory:
         return mock_executor
 
     @staticmethod
-    def create_mock_font_config(font_type: FontType = FontType.HAN_SERIF) -> Mock:
+    def create_mock_font_config(font_type: FontType = FontType.SERIF) -> Mock:
         """Create a mock FontMetadata with standard values."""
         mock_config = Mock()
         mock_config.font_type = font_type
@@ -65,7 +65,7 @@ class MockFactory:
         return mock_manager
 
     @staticmethod
-    def create_mock_font_builder(font_type: FontType = FontType.HAN_SERIF) -> Mock:
+    def create_mock_font_builder(font_type: FontType = FontType.SERIF) -> Mock:
         """Create a mock FontBuilder with standard configuration."""
         mock_builder = Mock()
         mock_builder.font_type = font_type
