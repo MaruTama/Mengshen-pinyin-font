@@ -5,8 +5,8 @@ from pathlib import Path
 
 import orjson
 
-from ..config.font_config import FontConfig, FontType
 from ..config.paths import DIR_TEMP
+from ..config.styles import STYLE_NAMES, style_named
 from ..generation.template_dir import TemplateDir
 from ..utils.logging_config import get_logger, setup_logging
 from ..utils.shell_utils import ShellExecutor
@@ -72,7 +72,7 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--style",
         required=True,
-        choices=["han_serif", "handwritten"],
+        choices=STYLE_NAMES,
         help="Font style to process.",
     )
     return parser.parse_args(args)
@@ -84,12 +84,7 @@ def make_template_main(args: list[str] | None = None) -> None:
 
     options = parse_args(args)
 
-    if options.style == "han_serif":
-        font_type = FontType.HAN_SERIF
-    else:
-        font_type = FontType.HANDWRITTEN
-
-    source_font = str(FontConfig.get_font_path(font_type))
+    source_font = str(style_named(options.style).base_font)
     directory = template_dir_for(options.style)
 
     dumped = TemplateJsonMaker().make_template(source_font, directory)

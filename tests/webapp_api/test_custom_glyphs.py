@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from mengshen.config import style_named
 from webapp.backend.schemas import CustomGlyphRecipe, ReadingOverride
 from webapp.backend.services import custom_glyphs, glyph_composer
 from webapp.backend.services.glyph_composer import BBox, Glyph
@@ -80,9 +81,8 @@ def _letters(client, project_id) -> dict:
 
 class TestFontGlyph:
     def test_extracts_quadratic_contours(self, store):
-        from mengshen.config.font_config import FontConstants
 
-        outlines = _FontOutlines(str(FontConstants.HAN_SERIF_ALPHABET_FONT_PATH), "x")
+        outlines = _FontOutlines(str(style_named("han_serif").alphabet_font), "x")
         glyph = custom_glyphs.font_glyph(outlines, "ē")
         assert glyph is not None
         assert glyph["advanceWidth"] > 0
@@ -90,9 +90,8 @@ class TestFontGlyph:
         assert custom_glyphs.font_glyph(outlines, E_MACRON_CIRCUMFLEX) is None
 
     def test_compose_e_circumflex_macron_from_mplus(self, store):
-        from mengshen.config.font_config import FontConstants
 
-        outlines = _FontOutlines(str(FontConstants.HAN_SERIF_ALPHABET_FONT_PATH), "x")
+        outlines = _FontOutlines(str(style_named("han_serif").alphabet_font), "x")
         base = _font_glyph(outlines, E_CIRCUMFLEX)
         result = custom_glyphs.compose_letter(
             None,
@@ -444,9 +443,9 @@ class TestSingleStoryA:
 
     @staticmethod
     def _font_path(style):
-        from mengshen.config.font_config import FontConfig, FontType
+        from mengshen.config import style_named
 
-        return FontConfig.get_alphabet_font_path(FontType(style))
+        return style_named(style).alphabet_font
 
     def _outlines(self, style):
         return _FontOutlines(str(self._font_path(style)), f"t:{style}")

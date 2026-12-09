@@ -1,15 +1,15 @@
 """Health check and builtin font listing."""
 
 from functools import lru_cache
-from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from fontTools.ttLib import TTFont
 
+from mengshen.config.styles import STYLES, style_named
+
 from .. import settings
-from ..services.pipeline import BUILTIN_FONTS
 from ..services.project_store import default_canvas
 
 
@@ -42,14 +42,14 @@ def health() -> dict:
 @router.get("/builtin-fonts")
 def builtin_fonts() -> dict:
     fonts = {}
-    for style, info in BUILTIN_FONTS.items():
-        base_family, base_renderable = _family_info(str(info["base_path"]))
-        pinyin_family, pinyin_renderable = _family_info(str(info["pinyin_path"]))
-        fonts[style] = {
-            "style": style,
-            "label": info["label"],
-            "base_path": str(info["base_path"]),
-            "pinyin_path": str(info["pinyin_path"]),
+    for style in STYLES.values():
+        base_family, base_renderable = _family_info(str(style.base_font))
+        pinyin_family, pinyin_renderable = _family_info(str(style.alphabet_font))
+        fonts[style.name] = {
+            "style": style.name,
+            "label": style.label,
+            "base_path": str(style.base_font),
+            "pinyin_path": str(style.alphabet_font),
             # Actual family names per role (the pinyin font is a
             # different typeface than the preset's base font)
             "base_family": base_family,
@@ -58,7 +58,7 @@ def builtin_fonts() -> dict:
             # often cannot — uppercase/punctuation missing)
             "base_name_renderable": base_renderable,
             "pinyin_name_renderable": pinyin_renderable,
-            "default_canvas": default_canvas(style).model_dump(),
+            "default_canvas": default_canvas(style.name).model_dump(),
         }
     return {"fonts": fonts}
 
@@ -66,10 +66,11 @@ def builtin_fonts() -> dict:
 @router.get("/builtin-fonts/{style}/{role}/file")
 def builtin_font_file(style: str, role: Literal["base", "pinyin"]) -> FileResponse:
     """Serve a bundled font binary (for in-browser name preview)."""
-    if style not in BUILTIN_FONTS:
-        raise HTTPException(status_code=404, detail=f"Unknown style: {style}")
-    key = "base_path" if role == "base" else "pinyin_path"
-    path = Path(str(BUILTIN_FONTS[style][key]))
+    try:
+        builtin = style_named(style)
+    except ValueError:
+        raise HTTPException(status_code=404, detail=f"Unknown style: {style}") from None
+    path = builtin.base_font if role == "base" else builtin.alphabet_font
     if not path.exists():
         raise HTTPException(status_code=404, detail="Bundled font missing")
     return FileResponse(

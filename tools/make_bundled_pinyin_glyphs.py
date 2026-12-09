@@ -23,7 +23,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
-from mengshen.config.font_config import FontConfig, FontType
+from mengshen.config.styles import style_named
 from mengshen.utils.bundled_glyphs import (
     BUNDLED_GLYPHS_DIR,
     file_sha256,
@@ -195,7 +195,7 @@ def _override_entry(
 
 
 def build_bundle(style: str) -> dict[str, Any]:
-    font_path = FontConfig.get_alphabet_font_path(FontType(style))
+    font_path = style_named(style).alphabet_font
     outlines = _FontOutlines(str(font_path), "bundle")
     composed: dict[str, dict[str, Any]] = {}
 

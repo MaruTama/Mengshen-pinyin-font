@@ -29,7 +29,7 @@ And remove Hangul characters(a960 #ꥠ ~ d7fb #ퟻ) from this font to reduce gly
 
 ![Pinyin display area size configuration diagram](../../imgs/outline.png)
 
-The values are set per style in `FontConfig` in [src/mengshen/config/font_config.py](../../src/mengshen/config/font_config.py):
+The values are set per style in `STYLES` in [src/mengshen/config/styles.py](../../src/mengshen/config/styles.py):
 
 | Value | han_serif | handwritten | Meaning |
 | --- | ---: | ---: | --- |

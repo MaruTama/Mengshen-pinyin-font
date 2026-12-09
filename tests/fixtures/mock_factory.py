@@ -31,7 +31,7 @@ class MockFactory:
 
     @staticmethod
     def create_mock_font_config(font_type: FontType = FontType.HAN_SERIF) -> Mock:
-        """Create a mock FontConfig with standard values."""
+        """Create a mock FontMetadata with standard values."""
         mock_config = Mock()
         mock_config.font_type = font_type
         mock_config.hanzi_canvas_width = 2048

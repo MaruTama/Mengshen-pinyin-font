@@ -5,8 +5,8 @@ from typing import cast
 
 import orjson
 
-from ..config.font_config import FontConfig, FontType
 from ..config.paths import DIR_TEMP
+from ..config.styles import STYLE_NAMES, style_named
 from ..font_types import GlyphData
 from ..utils import bundled_glyphs
 from ..utils.logging_config import get_logger, setup_logging
@@ -131,7 +131,7 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--style",
         required=True,
-        choices=["han_serif", "handwritten"],
+        choices=STYLE_NAMES,
         help="Font style to process.",
     )
     return parser.parse_args(args)
@@ -143,12 +143,7 @@ def retrieve_alphabet_main(args: list[str] | None = None) -> None:
 
     options = parse_args(args)
 
-    if options.style == "han_serif":
-        font_type = FontType.HAN_SERIF
-    else:
-        font_type = FontType.HANDWRITTEN
-
-    source_font = str(FontConfig.get_alphabet_font_path(font_type))
+    source_font = str(style_named(options.style).alphabet_font)
 
     retriever = LatinAlphabetRetriever()
     retriever.retrieve_alphabet(source_font, options.style)

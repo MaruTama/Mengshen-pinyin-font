@@ -8,23 +8,23 @@ and provides the expected values for different font types.
 import pytest
 
 from mengshen.config import (
-    FontConfig,
     FontMetadata,
     FontType,
     HanziCanvas,
     PinyinCanvas,
+    style_of,
 )
 
 
-class TestFontConfig:
-    """Test FontConfig class functionality."""
+class TestStyleMetadata:
+    """Test style_named, style_of class functionality."""
 
     @pytest.mark.unit
     def test_font_config_initialization(self):
-        """Test that FontConfig initializes correctly."""
+        """Test that style_named, style_of initializes correctly."""
         # Should not raise any exceptions
-        han_serif_config = FontConfig.get_config(FontType.HAN_SERIF)
-        handwritten_config = FontConfig.get_config(FontType.HANDWRITTEN)
+        han_serif_config = style_of(FontType.HAN_SERIF).metadata
+        handwritten_config = style_of(FontType.HANDWRITTEN).metadata
 
         assert isinstance(han_serif_config, FontMetadata)
         assert isinstance(handwritten_config, FontMetadata)
@@ -65,7 +65,7 @@ class TestFontConfig:
     )
     def test_font_configuration_values(self, font_type, expected_values):
         """Test font configuration values for all font types."""
-        config = FontConfig.get_config(font_type)
+        config = style_of(font_type).metadata
 
         # Test pinyin canvas configuration
         pinyin_expected = expected_values["pinyin_canvas"]
@@ -92,8 +92,8 @@ class TestFontConfig:
     @pytest.mark.unit
     def test_configuration_differences(self):
         """Test that different font types have different configurations."""
-        han_serif = FontConfig.get_config(FontType.HAN_SERIF)
-        handwritten = FontConfig.get_config(FontType.HANDWRITTEN)
+        han_serif = style_of(FontType.HAN_SERIF).metadata
+        handwritten = style_of(FontType.HANDWRITTEN).metadata
 
         # These should be different
         assert han_serif.pinyin_canvas.width != handwritten.pinyin_canvas.width
@@ -116,12 +116,12 @@ class TestFontConfig:
     def test_invalid_font_type(self):
         """Test that invalid font types raise appropriate errors."""
         with pytest.raises(ValueError, match="Unsupported font type"):
-            FontConfig.get_config(999)  # ty: ignore[invalid-argument-type]
+            style_of(999)  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.unit
     def test_font_config_immutability(self):
         """Test that font configurations are immutable."""
-        config = FontConfig.get_config(FontType.HAN_SERIF)
+        config = style_of(FontType.HAN_SERIF).metadata
 
         # Dataclass is frozen, so these should raise AttributeError
         with pytest.raises(AttributeError):
@@ -137,8 +137,8 @@ class TestFontConfig:
     def test_configuration_consistency(self):
         """Test that configurations are consistent across calls."""
         # Multiple calls should return identical objects
-        config1 = FontConfig.get_config(FontType.HAN_SERIF)
-        config2 = FontConfig.get_config(FontType.HAN_SERIF)
+        config1 = style_of(FontType.HAN_SERIF).metadata
+        config2 = style_of(FontType.HAN_SERIF).metadata
 
         assert config1 == config2
         assert config1.pinyin_canvas == config2.pinyin_canvas
@@ -153,11 +153,11 @@ class TestFontConfig:
 
         # Preset types have configs; CUSTOM requires explicit injection
         for font_type in [FontType.HAN_SERIF, FontType.HANDWRITTEN]:
-            config = FontConfig.get_config(font_type)
+            config = style_of(font_type).metadata
             assert isinstance(config, FontMetadata)
 
         with pytest.raises(ValueError):
-            FontConfig.get_config(FontType.CUSTOM)
+            style_of(FontType.CUSTOM)
 
 
 class TestPinyinCanvas:
