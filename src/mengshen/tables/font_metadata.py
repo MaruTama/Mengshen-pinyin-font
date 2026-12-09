@@ -4,16 +4,11 @@ from collections.abc import MutableMapping
 from datetime import UTC, datetime
 from typing import Any, cast
 
-from ..config import FONT_REVISION, HAN_SERIF, HANDWRITTEN, FontType
+from ..config import FONT_REVISION, FontType, style_of
 from ..font_types import NameTable
 
 # A font counts time in seconds from this moment, not from 1970.
 FONT_EPOCH = datetime(1904, 1, 1, tzinfo=UTC)
-
-PRESET_NAME_TABLES = {
-    FontType.HAN_SERIF: HAN_SERIF,
-    FontType.HANDWRITTEN: HANDWRITTEN,
-}
 
 
 def font_timestamp(moment: datetime) -> int:
@@ -31,9 +26,7 @@ def name_table_for(font_type: FontType, given: NameTable | None) -> NameTable:
     """The given name table, or the preset of a built-in style."""
     if given is not None:
         return given
-    if font_type not in PRESET_NAME_TABLES:
-        raise ValueError(f"Unsupported font type: {font_type}")
-    return cast(NameTable, PRESET_NAME_TABLES[font_type])
+    return cast(NameTable, style_of(font_type).name_table)
 
 
 def raise_ascent_for_pinyin(

@@ -13,7 +13,7 @@ __author__ = "Mengshen Font Project"
 __description__ = "Chinese font generator with automatic pinyin annotations"
 
 from .cli import main
-from .config import FontConfig, FontType
+from .config import FontType
 from .generation import FontBuilder
 
-__all__ = ["FontBuilder", "FontConfig", "FontType", "main"]
+__all__ = ["FontBuilder", "FontType", "main"]

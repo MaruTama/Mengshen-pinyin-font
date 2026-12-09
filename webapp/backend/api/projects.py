@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
+from mengshen.config.styles import style_named
 from mengshen.scripts.retrieve_latin_alphabet import ALPHABET, REQUIRED_ALPHABET
 
 from ..errors import FontValidationError, problem
@@ -20,7 +21,7 @@ from ..schemas import (
     TaskState,
 )
 from ..services import font_inspector
-from ..services.pipeline import BUILTIN_FONTS, TEMPLATE_DIRNAME
+from ..services.pipeline import TEMPLATE_DIRNAME
 from ..services.project_store import default_canvas
 from .deps import get_project_or_404, store
 
@@ -198,9 +199,8 @@ def select_builtin_font(
     project_id: str, role: FontRole, body: BuiltinSelectRequest
 ) -> Project:
     project = get_project_or_404(project_id)
-    info = BUILTIN_FONTS[body.style]
-    path_key = "base_path" if role == "base" else "pinyin_path"
-    path = Path(str(info[path_key]))
+    builtin = style_named(body.style)
+    path = builtin.base_font if role == "base" else builtin.alphabet_font
     if not path.exists():
         raise HTTPException(status_code=500, detail=f"Bundled font missing: {path}")
 

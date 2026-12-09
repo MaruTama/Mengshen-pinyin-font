@@ -7,7 +7,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
-from mengshen.config.font_config import FontConfig, FontType
+from mengshen.config.styles import style_named
 
 from .. import settings
 from ..schemas import (
@@ -25,9 +25,8 @@ def _now() -> str:
 
 
 def default_canvas(style: str = "han_serif") -> CanvasModel:
-    """Seed canvas values from the bundled preset configs."""
-    font_type = FontType(style)
-    config = FontConfig.get_config(font_type)
+    """Seed canvas values from the built-in style."""
+    config = style_named(style).metadata
     return CanvasModel(
         pinyin=PinyinCanvasModel(
             width=config.pinyin_canvas.width,

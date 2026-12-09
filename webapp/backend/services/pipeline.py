@@ -10,7 +10,6 @@ from typing import override
 
 from mengshen.config.build_inputs import BuildInputs
 from mengshen.config.font_config import (
-    FontConstants,
     FontMetadata,
     FontType,
     HanziCanvas,
@@ -38,21 +37,6 @@ FORMER_TEMPLATE_FILENAMES = (
     "template_glyf.json",
     "template_output.json",
 )
-
-BUILTIN_FONTS = {
-    "han_serif": {
-        "label": "Source Han Serif (宋体)",
-        "font_type": FontType.HAN_SERIF,
-        "base_path": FontConstants.HAN_SERIF_FONT_PATH,
-        "pinyin_path": FontConstants.HAN_SERIF_ALPHABET_FONT_PATH,
-    },
-    "handwritten": {
-        "label": "Xiaolai (手写体)",
-        "font_type": FontType.HANDWRITTEN,
-        "base_path": FontConstants.HANDWRITTEN_FONT_PATH,
-        "pinyin_path": FontConstants.HANDWRITTEN_ALPHABET_FONT_PATH,
-    },
-}
 
 # Build progress mapped from FontBuilder's INFO log messages
 _BUILD_STAGES = [

@@ -3,6 +3,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from mengshen.config import style_named
+
 
 @pytest.fixture
 def client(store, monkeypatch):
@@ -52,9 +54,9 @@ class TestProjectRoutes:
         body = result.json()
         assert body["base_font"]["source"] == "builtin:handwritten"
         # The canvas is seeded from the handwritten preset of the font config.
-        from mengshen.config.font_config import FontConfig, FontType
+        from mengshen.config import FontType, style_of
 
-        preset = FontConfig.get_config(FontType.HANDWRITTEN).pinyin_canvas
+        preset = style_of(FontType.HANDWRITTEN).metadata.pinyin_canvas
         assert body["canvas"]["pinyin"]["base_line"] == preset.base_line
         assert body["license"]["base"]["acknowledged"] is False
         assert len(body["license"]["base"]["entries"]) > 0
@@ -209,11 +211,10 @@ class TestDuoyinziRoutes:
 
 class TestPinyinFontUpload:
     def test_font_without_optional_eh_letters_accepted(self, client):
-        from mengshen.config.font_config import FontConstants
 
         project_id = client.post("/api/projects", json={"name": "T"}).json()["id"]
         # The Seto subset has no ê/ế/ề; they are optional pinyin letters
-        path = FontConstants.HANDWRITTEN_ALPHABET_FONT_PATH
+        path = style_named("handwritten").alphabet_font
         with open(path, "rb") as f:
             result = client.post(
                 f"/api/projects/{project_id}/fonts/pinyin",

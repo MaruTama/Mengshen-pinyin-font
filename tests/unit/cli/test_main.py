@@ -112,7 +112,7 @@ class TestFontGenerationCLI:
         assert cli._get_font_type("handwritten") == FontType.HANDWRITTEN
 
         # Test invalid type
-        with pytest.raises(KeyError):
+        with pytest.raises(ValueError, match="han_serif, handwritten"):
             cli._get_font_type("invalid")
 
     @pytest.mark.unit

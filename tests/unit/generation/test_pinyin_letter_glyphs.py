@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mengshen.config.font_config import FontConfig, FontType
+from mengshen.config import FontType, style_of
 from mengshen.generation.pinyin_glyphs import PinyinGlyphGenerator
 from mengshen.scripts.retrieve_latin_alphabet import (
     ALPHABET,
@@ -76,7 +76,7 @@ def _glyph(width: float = 500.0) -> dict:
 
 
 def _generator() -> PinyinGlyphGenerator:
-    config = FontConfig.get_config(FontType.HAN_SERIF)
+    config = style_of(FontType.HAN_SERIF).metadata
     return PinyinGlyphGenerator(FontType.HAN_SERIF, config)
 
 

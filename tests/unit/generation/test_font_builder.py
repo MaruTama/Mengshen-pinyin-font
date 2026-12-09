@@ -14,9 +14,9 @@ import pytest
 
 from mengshen.config import (
     BuildInputs,
-    FontConfig,
     FontConstants,
     FontType,
+    style_of,
 )
 from mengshen.data import CharacterDataManager, MappingDataManager, PinyinDataManager
 from mengshen.data.character_data import CharacterInfo
@@ -95,7 +95,7 @@ class TestFontBuilder:
 
         # Test initialization
         assert builder.font_type == FontType.HAN_SERIF
-        assert builder.font_config == FontConfig.get_config(FontType.HAN_SERIF)
+        assert builder.font_config == style_of(FontType.HAN_SERIF).metadata
         assert builder.inputs.template == Path("/mock/template")
         assert builder.inputs.alphabet_pinyin == alphabet_pinyin
         assert builder.inputs.single_table == single

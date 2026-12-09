@@ -9,7 +9,7 @@ from typing import override
 
 import pytest
 
-from mengshen.config import FontConfig, FontType, ProjectPaths
+from mengshen.config import FontType, ProjectPaths, style_of
 from mengshen.data import CharacterDataManager, MappingDataManager
 from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
@@ -34,7 +34,7 @@ def generator_and_mapping():
     template = ProjectPaths().get_temp_json_path("template_main_handwritten.json")
     mapping = MappingDataManager.from_template(template)
     generator = HanziGlyphGenerator(
-        FontConfig.get_config(FontType.HANDWRITTEN),
+        style_of(FontType.HANDWRITTEN).metadata,
         CharacterDataManager(),
         mapping,
         pinyin_generator=None,  # ty: ignore[invalid-argument-type]

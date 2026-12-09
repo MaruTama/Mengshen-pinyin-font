@@ -13,7 +13,7 @@ from ..config import (
     FontMetadata,
     FontType,
 )
-from ..config.font_config import FontConfig
+from ..config.styles import style_of
 from ..data import (
     CharacterDataManager,
     MappingDataManager,
@@ -66,13 +66,13 @@ class FontBuilder:
         Args:
             font_type: Type of font to generate (HAN_SERIF or HANDWRITTEN)
             inputs: The template and phrase tables the build reads
-            font_config: Optional FontMetadata overriding FontConfig presets
+            font_config: Optional FontMetadata overriding the style's
                 (required for FontType.CUSTOM)
             name_table: Optional name table entries overriding the preset
                 tables (required for FontType.CUSTOM)
         """
         self.font_type = font_type
-        self.font_config = font_config or FontConfig.get_config(font_type)
+        self.font_config = font_config or style_of(font_type).metadata
         self.name_table = name_table
         self.inputs = inputs
 

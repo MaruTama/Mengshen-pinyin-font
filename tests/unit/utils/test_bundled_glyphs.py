@@ -147,9 +147,9 @@ class TestRealBundles:
         ],
     )
     def test_builtin_bundle_letters(self, style, letters):
-        from mengshen.config.font_config import FontConfig, FontType
+        from mengshen.config import style_named
 
-        font_path = FontConfig.get_alphabet_font_path(FontType(style))
+        font_path = style_named(style).alphabet_font
         glyphs = bg.bundled_glyphs_for_font(font_path)
         assert set(glyphs) == letters
         for letter, glyph in glyphs.items():
@@ -167,9 +167,9 @@ class TestRealBundles:
     )
     def test_builtin_single_story_a_overrides(self, style, letters):
         """Issue #15: pinyin a is the single-story ɑ, consistently."""
-        from mengshen.config.font_config import FontConfig, FontType
+        from mengshen.config import style_named
 
-        font_path = FontConfig.get_alphabet_font_path(FontType(style))
+        font_path = style_named(style).alphabet_font
         overrides = bg.bundled_overrides_for_font(font_path)
         assert set(overrides) == letters
         for letter, glyph in overrides.items():

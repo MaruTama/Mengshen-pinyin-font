@@ -2,9 +2,6 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from pathlib import Path
-
-from .paths import HAN_SERIF_FONT_DIR, HANDWRITTEN_FONT_DIR
 
 
 class FontType(Enum):
@@ -12,8 +9,8 @@ class FontType(Enum):
 
     HAN_SERIF = "han_serif"
     HANDWRITTEN = "handwritten"
-    # Webapp-defined font profile; requires explicit FontMetadata/name table
-    # injection (FontConfig has no entry for it and will raise)
+    # A Font Studio project's own fonts: it passes its FontMetadata and name
+    # table, since there is no built-in style for it
     CUSTOM = "custom"
 
 
@@ -48,18 +45,6 @@ class FontMetadata:
 class FontConstants:
     """Constants used throughout the font generation process."""
 
-    # Font file paths
-    HAN_SERIF_FONT_PATH = HAN_SERIF_FONT_DIR / "SourceHanSerifCN-Regular.ttf"
-    HANDWRITTEN_FONT_PATH = (
-        HANDWRITTEN_FONT_DIR / "XiaolaiMonoSC-without-Hangul-Regular.ttf"
-    )
-
-    # Alphabet font paths
-    HAN_SERIF_ALPHABET_FONT_PATH = HAN_SERIF_FONT_DIR / "mplus-1m-medium.ttf"
-    HANDWRITTEN_ALPHABET_FONT_PATH = (
-        HANDWRITTEN_FONT_DIR / "latin-alphabet-of-SetoFont-SP.ttf"
-    )
-
     # Pronunciation indices
     NORMAL_PRONUNCIATION = 0
 
@@ -76,66 +61,3 @@ class FontConstants:
 
     # Performance settings
     LRU_CACHE_SIZE_LARGE = 1024
-
-
-class FontConfig:
-    """Centralized font configuration management."""
-
-    # Font style configurations
-    _CONFIGS: dict[FontType, FontMetadata] = {
-        FontType.HAN_SERIF: FontMetadata(
-            pinyin_canvas=PinyinCanvas(
-                width=850.0,  # ピンイン表示部の幅
-                height=283.3,  # ピンイン表示部の高さ
-                base_line=935.0,  # ベースラインからの高さ
-                tracking=22.145,  # 拼音の標準空白幅： Tracking is about uniform spacing across a text selection.
-            ),
-            hanzi_canvas=HanziCanvas(
-                width=1000.0,  # 基準にする漢字の表示部の幅
-                height=1000.0,  # 基準にする漢字の表示部の高さ
-            ),
-            # ピンインが 5~6 文字以上(最大は6のはず)のとき、文字が重なることがある。この時にx軸を縮小して重なりを避けるモード
-            is_avoid_overlapping_mode=False,  # han_serif では重なり回避モードを無効
-            x_scale_reduction_for_avoid_overlapping=0.1,  # 上記のモードの際に x軸をどれだけ縮小するか
-        ),
-        FontType.HANDWRITTEN: FontMetadata(
-            pinyin_canvas=PinyinCanvas(
-                width=800.0,  # ピンイン表示部の幅
-                height=300.0,  # ピンイン表示部の高さ
-                base_line=895.0,  # ベースラインからの高さ。880 だと g・j・q・y が背の高い字の枠に重なる (#126)
-                tracking=5.0,  # 拼音の標準空白幅： Tracking is about uniform spacing across a text selection.
-            ),
-            hanzi_canvas=HanziCanvas(
-                width=1000.0,  # 基準にする漢字の表示部の幅
-                height=1000.0,  # 基準にする漢字の表示部の高さ
-            ),
-            # ピンインが 5~6 文字以上(最大は6のはず)のとき、文字が重なることがある。この時にx軸を縮小して重なりを避けるモード
-            is_avoid_overlapping_mode=True,  # handwritten では重なり回避モードを有効 - 文字配置に重要
-            x_scale_reduction_for_avoid_overlapping=0.1,  # 上記のモードの際に x軸をどれだけ縮小するか
-        ),
-    }
-
-    @classmethod
-    def get_config(cls, font_type: FontType) -> FontMetadata:
-        """Get configuration for specified font type."""
-        if font_type not in cls._CONFIGS:
-            raise ValueError(f"Unsupported font type: {font_type}")
-        return cls._CONFIGS[font_type]
-
-    @classmethod
-    def get_font_path(cls, font_type: FontType) -> Path:
-        """Get main font file path for specified font type."""
-        if font_type == FontType.HAN_SERIF:
-            return FontConstants.HAN_SERIF_FONT_PATH
-        if font_type == FontType.HANDWRITTEN:
-            return FontConstants.HANDWRITTEN_FONT_PATH
-        raise ValueError(f"Unsupported font type: {font_type}")
-
-    @classmethod
-    def get_alphabet_font_path(cls, font_type: FontType) -> Path:
-        """Get alphabet font file path for specified font type."""
-        if font_type == FontType.HAN_SERIF:
-            return FontConstants.HAN_SERIF_ALPHABET_FONT_PATH
-        if font_type == FontType.HANDWRITTEN:
-            return FontConstants.HANDWRITTEN_ALPHABET_FONT_PATH
-        raise ValueError(f"Unsupported font type: {font_type}")
