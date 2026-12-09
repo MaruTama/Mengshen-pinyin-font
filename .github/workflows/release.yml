@@ -137,7 +137,7 @@ jobs:
         run: scripts/check-built-fonts.sh
 
       # The fonts show "Version 2.001" for release 2.0.1 (name ID 5). The
-      # release is named after both, so a font can be matched to its release.
+      # release is named after them, so a font can be matched to its release.
       - name: Read the font version from the built fonts
         id: font
         run: |
@@ -146,10 +146,10 @@ jobs:
 
           shown = {
               TTFont(f"outputs/Mengshen-{style}.ttf", lazy=True)["name"].getDebugName(5)
-              for style in ("Serif", "Handwritten")
+              for style in ("Serif", "Handwritten", "Sans")
           }
           if len(shown) != 1:
-              raise SystemExit(f"the two fonts show different versions: {sorted(shown)}")
+              raise SystemExit(f"the three fonts show different versions: {sorted(shown)}")
           print(shown.pop().removeprefix("Version "))
           PY
           )"

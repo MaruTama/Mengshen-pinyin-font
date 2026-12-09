@@ -12,6 +12,7 @@ from .font_config import (
 from .font_name_tables import (
     FONT_REVISION,
     HANDWRITTEN,
+    SANS,
     SERIF,
     VERSION,
     FontNameEntry,
@@ -23,6 +24,7 @@ from .styles import STYLE_NAMES, Style, style_named, style_of
 __all__ = [
     "FONT_REVISION",
     "HANDWRITTEN",
+    "SANS",
     "SERIF",
     "STYLE_NAMES",
     "VERSION",

@@ -9,6 +9,7 @@ class FontType(Enum):
 
     SERIF = "serif"
     HANDWRITTEN = "handwritten"
+    SANS = "sans"
     # A Font Studio project's own fonts: it passes its FontMetadata and name
     # table, since there is no built-in style for it
     CUSTOM = "custom"

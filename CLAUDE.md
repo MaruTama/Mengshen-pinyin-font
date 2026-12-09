@@ -3,7 +3,7 @@
 萌神（Mengshen）拼音フォントは、中国語の漢字の上に拼音を表示するフォントを作るプロジェクト。
 読みのデータ（`res/phonics/unicode_mapping_table/overwrite.txt` と submodule `res/pinyin-data`）と
 多音字の語句表（`res/phonics/duo_yin_zi/phrases.txt`）から、GSUB の `rclt` で文脈に応じて読みを替え、
-IVS で読みを選べる TTF を 2 書体（`serif`、`handwritten`）作る。ビルドの本体は `src/mengshen/`。
+IVS で読みを選べる TTF を 3 書体（`serif`、`handwritten`、`sans`）作る。ビルドの本体は `src/mengshen/`。
 
 ## 作業の進め方
 
@@ -23,7 +23,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 - データと `src/` の変更では、pstack の feature・bug-fix・refactoring に
   `.agents/playbooks/mengshen-data-and-code.md` の変更を重ねる。読みの判定は `.claude/skills/reading-triage/SKILL.md`、語句表は `.claude/skills/phrase-pattern/SKILL.md`。
 - 語句の規則どうしが文の中で邪魔し合わないかは `.claude/skills/phrase-interference/SKILL.md` で調べる（2 つの語句が重なる文をすべて整形する）。
-- 変更をビルドしたフォントで確かめる（両書体を作り、HarfBuzz で読みを見る）ときは `.claude/skills/verify/SKILL.md` に従う。
+- 変更をビルドしたフォントで確かめる（全書体を作り、HarfBuzz で読みを見る）ときは `.claude/skills/verify/SKILL.md` に従う。
 - フォント形式の制約は `docs/spec/FONT_SPEC.md` の「Specifications (Constraints)」と `docs/agent-notes/font-facts.md`。
 
 ## ルール → 強制する仕組み
@@ -51,7 +51,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | PR の題名は `type(scope): subject` で、型は `release-please-config.json` にあるもの（題名が master のコミットになる。知らない型は変更履歴から黙って落ちる） | `scripts/check_pr_title.py`（型を `release-please-config.json` から読む）。`.github/workflows/pr-title.yml` がすべての PR で実行する。`tests/unit/scripts/test_check_pr_title.py` |
 | リリースする版でユニットテストが通ること（リリース PR には CI が走らない） | `.github/workflows/release.yml` の公開ジョブが、ビルドの前に `tests/unit` を実行する。失敗すればリリースは下書きのまま |
 | `hk.pkl` は hk が読める設定であること（知らないキーは誤りになる） | `.github/workflows/code-quality.yml` の `hk-config` ジョブ（固定した版の hk で `hk validate`） |
-| master に入る PR は、テストと両書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Build Font (serif)`、`Build Font (handwritten)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
+| master に入る PR は、テストと全書体のビルドに通っていること（リリース PR も同じ） | master のブランチ保護の必須チェック（`Run Tests`、`Build Font (serif)`、`Build Font (handwritten)`、`Build Font (sans)`）。`.github/workflows/ci-pipeline.yml` はすべての PR で動く。リリース PR にも動くよう、release-please は環境 `CI` のシークレット `RELEASE_PLEASE_TOKEN`（個人のトークン。期限あり）で動き、切れていれば `release.yml` がその名前を挙げて失敗する |
 | PR はスカッシュマージする（マージコミットだと、release-please が同じ変更を 2 回数える） | リポジトリの設定で、マージコミットは選べない。スカッシュのコミットは「PR の題名、本文なし」になる。リベースでのマージは選べる |
 | master は PR を通して変える（直接の push、強制 push、削除はしない） | master のブランチ保護（PR が必須、承認は 0 件、管理者にも適用）。必須のステータスチェックは設定していない |
 
@@ -69,14 +69,14 @@ python -m mengshen.phonics.make_pattern_table
 python tools/make_duoyinzi_dictionary.py            # --check で古さだけ調べる
 python -m mengshen.phonics.format_phrases   # phrases.txt を整形（--check）
 
-# フォントのビルド。CI とリリースはこのスクリプトで作る（表の再生成、template、両書体）
-scripts/build-fonts.sh                 # 1 書体なら serif か handwritten を付ける
+# フォントのビルド。CI とリリースはこのスクリプトで作る（表の再生成、template、全書体）
+scripts/build-fonts.sh                 # 1 書体なら serif か handwritten か sans を付ける
 
 # 手で 1 段ずつ（make_template_jsons は、同じ元フォントと otfcc-rs のダンプが残っていれば何もしない）
 export PATH="$(scripts/otfcc-rs.sh):$PATH"
 PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style serif
 PYTHONPATH=src python -m mengshen.scripts.retrieve_latin_alphabet --style serif
-PYTHONPATH=src python -m mengshen.cli.main -t serif    # handwritten も同様
+PYTHONPATH=src python -m mengshen.cli.main -t serif    # handwritten・sans も同様
 
 # テスト
 python -m pytest tests/unit -q

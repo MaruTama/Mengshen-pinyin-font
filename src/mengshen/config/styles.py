@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .font_config import FontMetadata, FontType, HanziCanvas, PinyinCanvas
-from .font_name_tables import HANDWRITTEN, SERIF, FontNameEntry
+from .font_name_tables import HANDWRITTEN, SANS, SERIF, FontNameEntry
 from .paths import ProjectPaths
 
 _FONTS = ProjectPaths().fonts_dir
@@ -82,13 +82,37 @@ STYLES: dict[FontType, Style] = {
         ),
         name_table=HANDWRITTEN,
     ),
+    FontType.SANS: Style(
+        font_type=FontType.SANS,
+        label="Sarasa Gothic SC (黑体)",
+        # Sarasa Gothic SC carries the pinyin letters itself (its Latin is Inter)
+        base_font=_FONTS / "sans" / "SarasaGothicSC-Regular.ttf",
+        alphabet_font=_FONTS / "sans" / "SarasaGothicSC-Regular.ttf",
+        output_file="Mengshen-Sans.ttf",
+        metadata=FontMetadata(
+            pinyin_canvas=PinyinCanvas(
+                width=850.0,  # ピンイン表示部の幅
+                height=283.3,  # ピンイン表示部の高さ
+                base_line=935.0,  # ベースラインからの高さ
+                tracking=22.145,  # 拼音の標準空白幅： Tracking is about uniform spacing across a text selection.
+            ),
+            hanzi_canvas=HanziCanvas(
+                width=1000.0,  # 基準にする漢字の表示部の幅
+                height=1000.0,  # 基準にする漢字の表示部の高さ
+            ),
+            # ピンインが 5~6 文字以上(最大は6のはず)のとき、文字が重なることがある。この時にx軸を縮小して重なりを避けるモード
+            is_avoid_overlapping_mode=False,  # sans では重なり回避モードを無効（serif と同じ）
+            x_scale_reduction_for_avoid_overlapping=0.1,  # 上記のモードの際に x軸をどれだけ縮小するか
+        ),
+        name_table=SANS,
+    ),
 }
 
 STYLE_NAMES = tuple(style.name for style in STYLES.values())
 
 
 def style_named(name: str) -> Style:
-    """The built-in style called `name` (`serif` or `handwritten`)."""
+    """The built-in style called `name` (`serif`, `handwritten` or `sans`)."""
     for style in STYLES.values():
         if style.name == name:
             return style

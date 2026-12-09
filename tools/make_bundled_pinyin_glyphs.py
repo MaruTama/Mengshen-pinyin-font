@@ -9,7 +9,7 @@ font has but whose shape is replaced for pinyin (STYLE_OVERRIDES, e.g.
 single-story a) go to the bundle's "overrides" section.
 
 Usage (from the repository root):
-    python tools/make_bundled_pinyin_glyphs.py [--style serif|handwritten]
+    python tools/make_bundled_pinyin_glyphs.py [--style serif|handwritten|sans]
 """
 
 import argparse
@@ -48,6 +48,15 @@ STYLE_RECIPES: dict[str, list[dict[str, Any]]] = {
         {"letter": "m̄"},  # m̄
         {"letter": "m̀"},  # m̀
     ],
+    # Sarasa Gothic SC (upem 1000): has ê ế ề ḿ ń ň ǹ, like mplus, so the
+    # same starting point as serif: ê̄/ê̌ stack a reduced mark just
+    # above the circumflex.
+    "sans": [
+        {"letter": "ê̄", "scale": 0.9, "gap": 35},  # ê̄
+        {"letter": "ê̌", "scale": 0.6, "gap": 35},  # ê̌
+        {"letter": "m̄"},  # m̄
+        {"letter": "m̀"},  # m̀
+    ],
     # latin-alphabet-of-SetoFont-SP (upem 1024): has ḿ ń ň ǹ only (ǚ tops
     # out at 692). ế/ề put a small acute/grave to the right of the
     # circumflex like mplus does; ê̄/ê̌ stack a reduced mark above it.
@@ -79,6 +88,15 @@ STYLE_OVERRIDES: dict[str, list[dict[str, Any]]] = {
     # unchanged tone marks of ā/á/ǎ/à, re-centered over it (keeping each
     # mark's designed offset from the body center and its height).
     "serif": [
+        {"letter": "a", "base": "ɑ"},
+        {"letter": "ā", "base": "ɑ", "mark_source": "ā"},
+        {"letter": "á", "base": "ɑ", "mark_source": "á"},
+        {"letter": "ǎ", "base": "ɑ", "mark_source": "ǎ"},
+        {"letter": "à", "base": "ɑ", "mark_source": "à"},
+    ],
+    # Sarasa (Inter Latin): a/ā/á/ǎ/à are double-story; its own ɑ (U+0251)
+    # gets the unchanged tone marks of ā/á/ǎ/à, like serif.
+    "sans": [
         {"letter": "a", "base": "ɑ"},
         {"letter": "ā", "base": "ɑ", "mark_source": "ā"},
         {"letter": "á", "base": "ɑ", "mark_source": "á"},
