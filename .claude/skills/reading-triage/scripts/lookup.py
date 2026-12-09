@@ -305,7 +305,7 @@ def decide(ch, cat, ow, pd, km, freq, extra, lacking, unattested, project):  # n
     if cat == "attested-addition":
         return (
             f"extra {','.join(extra)} attested elsewhere: if needed KEEP + upstream PR "
-            "candidate (mozillazg/pinyin-data via MaruTama/pinyin-data); else delete it"
+            "candidate (mozillazg/pinyin-data via u21d4e/pinyin-data); else delete it"
         )
     if cat == "subset":
         return (

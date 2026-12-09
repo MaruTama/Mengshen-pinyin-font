@@ -1,6 +1,6 @@
 ---
 name: reading-triage
-description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と pinyin-data の pinyin.txt の差）を監査し、修正先（overwrite.txt に残す / 削除 / フォーク MaruTama/pinyin-data 経由で本家 mozillazg/pinyin-data に PR / 台湾向けリポジトリ）を決めて回帰を検証するスキル。Issue #63–#74（追跡 #75、upstream 候補 #81）のような「この字の読み・既定の読みは正しいか」「間違った拼音を見つけた」「overwrite の行を消してよいか」「読みの順序を変えたら何が壊れるか」「重なり語句を足したい」「pinyin-data に PR を出したい」を扱うときに使う。$ARGUMENTS に漢字を渡せる。
+description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と pinyin-data の pinyin.txt の差）を監査し、修正先（overwrite.txt に残す / 削除 / フォーク u21d4e/pinyin-data 経由で本家 mozillazg/pinyin-data に PR / 台湾向けリポジトリ）を決めて回帰を検証するスキル。Issue #63–#74（追跡 #75、upstream 候補 #81）のような「この字の読み・既定の読みは正しいか」「間違った拼音を見つけた」「overwrite の行を消してよいか」「読みの順序を変えたら何が壊れるか」「重なり語句を足したい」「pinyin-data に PR を出したい」を扱うときに使う。$ARGUMENTS に漢字を渡せる。
 ---
 
 <!-- cspell:words Hanyu Pinlu TGHZ cedict moedict uharfbuzz shèn mozillazg unihan wàng yomilint rclt HarfBuzz -->
@@ -27,7 +27,7 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
 - 読みの並び: 1 番目 = 既定グリフ（文脈なしで出る読み）、n 番目 = IVS `U+E01E0+n`（`U+E01E0` は拼音なし）。順序を変えると既定の読みと IVS 番号が変わる。
 - グリフ数上限 65,535（#38）。残りは `.claude/skills/verify/scripts/doctor.py` が `spare` として出す（2026-12-03 の master で Handwritten 6,229、Serif 8,287）。読みを 1 つ足すと 1 グリフ、読みが 1 つだけの字が複数の読みを持つようになるとさらに 1 グリフ増える。意図しない増減は不可。
 - overwrite の大半は PR #17（b07db87）で取り込んだ ToneOZ 表で、台湾 国语 順に寄っていることが多い（括 guā、茄 qié、盛 chéng）。ToneOZ の並びは独立した根拠にならない。
-- フォントのシェーピングを確かめるには uharfbuzz 0.56.3 以上（HarfBuzz 14.6.0 以上）が要る。HarfBuzz 12.3.0〜14.5.0（uharfbuzz 0.53.2〜0.56.2）は、グリフが 32768 個を超えるフォント（Mengshen の両書体）で、直前にシェーピングした字によって文脈の規則の結果が変わる（グリフ n と n+32768 の取り違え。MaruTama/Mengshen-pinyin-font#93）。`phrase_check.py` と yomilint はその版でエラーにして止まる。入れ直しは `uv pip install --python .venv/bin/python "uharfbuzz>=0.56.3"`。
+- フォントのシェーピングを確かめるには uharfbuzz 0.56.3 以上（HarfBuzz 14.6.0 以上）が要る。HarfBuzz 12.3.0〜14.5.0（uharfbuzz 0.53.2〜0.56.2）は、グリフが 32768 個を超えるフォント（Mengshen の両書体）で、直前にシェーピングした字によって文脈の規則の結果が変わる（グリフ n と n+32768 の取り違え。u21d4e/Mengshen-pinyin-font#93）。`phrase_check.py` と yomilint はその版でエラーにして止まる。入れ直しは `uv pip install --python .venv/bin/python "uharfbuzz>=0.56.3"`。
 - PR をマージしてもフォントはリリースされない。release-please が、前のリリース以降の変更を 1 本のリリース PR（`chore(master): release X.Y.Z`）にまとめ、それをマージしたときだけ `.github/workflows/release.yml` がフォントを公開する。読みのデータを変えるコミットは `data(...)` にすると、変更履歴の「Readings and Phrases」に載る。
 - 判断が割れるもの（根拠が分かれる・必要な読みか）は既定値を選ばず `AskUserQuestion` でユーザーに返す。
 
@@ -39,7 +39,7 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
    - 诶 U+8BF6（#30）、PR #54 で戻した ê/ḿ/ń 系（呣 哏 哽 唔 嗯 嘸 欸 誒）、地 dì を先頭（#18）。
 2. **読みの集合が違う**（過不足がある）
    - overwrite にしかない読みが他の pinyin-data ファイル（kMandarin, kMandarin_8105, kTGHZ2013, kXHC1983, kHanyuPinyin, kHanyuPinlu, zdic, cc_cedict, kMandarin_overwrite, overwrite …）で裏付けられ、必要な読み → upstream PR 候補（「修正の行き先」へ）。採用されるまで overwrite に残す。
-   - pinyin-data のどのファイルにも無い読み → 声調つき・既定でない・`phrases.txt` で使っていないなら削除する（#69–#73、PR #115）。「pinyin-data に無い」は「出典が無い」とは限らない。台湾の辞書（教育部）や Wiktionary にあることがある（嗀 huò）。削った読みは #38 に、台湾寄りと見られるものは MaruTama/pinyin-data#1 に記録する。
+   - pinyin-data のどのファイルにも無い読み → 声調つき・既定でない・`phrases.txt` で使っていないなら削除する（#69–#73、PR #115）。「pinyin-data に無い」は「出典が無い」とは限らない。台湾の辞書（教育部）や Wiktionary にあることがある（嗀 huò）。削った読みは #38 に、台湾寄りと見られるものは u21d4e/pinyin-data#1 に記録する。
      - 残す例外は `tests/unit/data/unattested_kept_readings.tsv` に種類つきで書く: 簡体字側に同じ読みがある繁体字（`counterpart`）、語彙データにその読みの語がある（`phrase-data`）、外部の出典をユーザーが認めた（`external-source`）など。表に無いまま残すと `test_unattested_readings.py` が落ちる。
      - 軽声の読みは pinyin-data に無くても残す。
    - 8105 字以外の字で、zdic.txt だけが裏付けの読み → 声調つき・既定でない・語句で使っていないなら削除する（#67・#68、PR #113）。8105 字（一级〜三级）の同じ読みは残す。
@@ -67,7 +67,7 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
    - 壊れた語は熟語を足して直す: `res/phonics/duo_yin_zi/phrases.txt` に 1 行足す → `make_pattern_table.py`（1 字置換・複数字置換・重なり語句への振り分けは生成スクリプトが決める）。
    - 足す語は、語彙データ（`res/pinyin-data/tools/phrase-pinyin-data/` の `pinyin.txt`、`overwrite.txt`、`cc_cedict.txt`）に読みが載っているものに限る。`zdic_*.txt` や `large_pinyin.txt` だけにある語は、ユーザーが認めたときだけ足す。汉典の語の読みを根拠にするときは、zdic.net のライブのページで確かめる（データファイルと食い違うことがある: 蛣蜣、蜿蟺）。
    - 辞書どうしで読みが割れている語は足さず、#75 に記録する（鳽 の鳥の名前、揘毕、吽呀）。
-   - 字のパターンが 1 つの読みしか持たず、その読みが既定（標準）の読みのときだけ、`compress_single_table()` がその字を表から外して別の字へ移す（MaruTama/Mengshen-pinyin-font#87）。この「既定の読み 1 つだけ」の字には、既定の読みの「アンカー」語も足す。アンカーではその字が語中で最初の多音字である必要がある（几乎→几、盛饭→盛）。粮 人 哥 他 米 のように軽声を持つ字は多音字扱いになるので隣接字に注意（俩人は俩のアンカーになる、粮囤は囤のアンカーにならない）。
+   - 字のパターンが 1 つの読みしか持たず、その読みが既定（標準）の読みのときだけ、`compress_single_table()` がその字を表から外して別の字へ移す（u21d4e/Mengshen-pinyin-font#87）。この「既定の読み 1 つだけ」の字には、既定の読みの「アンカー」語も足す。アンカーではその字が語中で最初の多音字である必要がある（几乎→几、盛饭→盛）。粮 人 哥 他 米 のように軽声を持つ字は多音字扱いになるので隣接字に注意（俩人は俩のアンカーになる、粮囤は囤のアンカーにならない）。
    - 既定でない読みだけの字（个 の gè など）は表に残るので、アンカーは要らない。#87 の後で確かめた例: 囤（既定 dùn）に `囤积: tún/jī`、杈（既定 chā）に `树杈: shù/chà` を語句表（当時の `phrase_of_pattern_one.txt`、今の `phrases.txt`）に足すと、`outputs/duoyinzi_single.txt` に `2, 囤, tún, [~积]` と `2, 杈, chà, [树~]` が出て、`make_pattern_table.py` は止まらず、serif をビルドして HarfBuzz 15.0.0 で shaping すると 2 語句とも期待どおりに読まれた（phrase_check.py で newly broken 0、yomilint `context/` の指摘 0）。確かめたのは serif のみ（handwritten は未確認）。
    - 囤积・树杈 は、#87 の後はアンカーなしで規則が出るので残課題ではない。「既定の読み 1 つだけ」の字で、その字が語中の最初の多音字になる語が作れないときは、残課題として PR / issue に記録する。
 5. **upstream に採用されたら** → 「修正の行き先」5 の手順で submodule を進め、overwrite の該当行を削除する。
@@ -76,8 +76,8 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
 
 1. **Mengshen で一時対応する**: overwrite を直し、「再生成」「検証チェックリスト」を通して PR を出す。PR 本文に「本家採用待ちの一時行」と書く。
 2. **候補を記録する**: 普通话の修正は #81 の表に 1 行足す（字 / cp / 提案する読み / pinyin-data の今の読み / 根拠）。
-3. **フォーク MaruTama/pinyin-data で本家向けの PR を作る**（submodule `res/pinyin-data` の origin がフォーク）
-   - 作業は submodule 内ではなく、フォークの別 clone か worktree で行う（submodule のコミットを動かさない）。始める前に `gh repo sync MaruTama/pinyin-data` でフォークを本家に追従させ、本家 master からブランチを切る。
+3. **フォーク u21d4e/pinyin-data で本家向けの PR を作る**（submodule `res/pinyin-data` の origin がフォーク）
+   - 作業は submodule 内ではなく、フォークの別 clone か worktree で行う（submodule のコミットを動かさない）。始める前に `gh repo sync u21d4e/pinyin-data` でフォークを本家に追従させ、本家 master からブランチを切る。
    - 直すファイル（`merge_unihan.py` の合成規則に基づく。`overwrite.txt` > 先頭調整 > 元データの順で効く）:
 
      | 直したいこと | ファイル |
@@ -90,9 +90,9 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
    - `make merge_unihan`（= `python3 merge_unihan.py`）で `pinyin.txt` を作り直し、変更した字の行だけが変わったことを `git diff pinyin.txt` で確認する。
    - PR はフォークのブランチから `mozillazg/pinyin-data` の master へ。本文は中国語で、字ごとに根拠を書く（kMandarin / kHanyuPinlu の件数、通用规范汉字字典・现代汉语词典 の見出し、常用語の例）。本家の最近の例: mozillazg/pinyin-data#63「修正若干汉字拼音」。
    - 出した PR の URL を #81 の該当行に書く。
-4. **台湾 国语 向けの読み**: 本家にも overwrite にも入れず、フォークの issue MaruTama/pinyin-data#1（台湾向けリポジトリの切り出し）の候補表に足す。台湾向けリポジトリができたらそちらに反映する。
+4. **台湾 国语 向けの読み**: 本家にも overwrite にも入れず、フォークの issue u21d4e/pinyin-data#1（台湾向けリポジトリの切り出し）の候補表に足す。台湾向けリポジトリができたらそちらに反映する。
 5. **本家に採用されたら**
-   - `gh repo sync MaruTama/pinyin-data` でフォークを本家に追従させる。
+   - `gh repo sync u21d4e/pinyin-data` でフォークを本家に追従させる。
    - `cd res/pinyin-data && git fetch origin && git checkout <採用後のフォーク master のコミット> && cd -`、その後 `git submodule update --recursive`（`--init` は付けない。pinyin-data と phrase-pinyin-data が互いを submodule に持つので深い循環 clone になる）。
    - overwrite の該当行を消し、`lookup.py` で `no-overwrite`（pinyin.txt と一致）になることを確認してから「再生成」「検証チェックリスト」を通す。submodule の更新と行の削除は同じ PR にする。
    - #81 の該当行を完了にする。
@@ -183,6 +183,6 @@ python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
 - [ ] `python -m pytest tests/unit/data -q` と `python -m pytest tests/ -q`
 - [ ] integration テスト後に `git status` を見て、`tmp/json/alphabet_for_pinyin_serif.json` が書き換わっていたら `git checkout --` で戻す
 - [ ] 本家採用待ちの一時行（順序・集合の修正）は #81 の upstream 候補表に追記し、PR 本文にも書く
-- [ ] 台湾 国语 の読みは overwrite に入れず MaruTama/pinyin-data#1 に記録
+- [ ] 台湾 国语 の読みは overwrite に入れず u21d4e/pinyin-data#1 に記録
 - [ ] 読みのデータを変えるコミットの件名は `data(scope): ...` にする（次のリリースの変更履歴に載る）。PR 本文に検証結果を書く
 - [ ] リリースは、ユーザーの指示でリリース PR をマージしたときだけ出る。ふつうの PR のマージ順や間隔に制約はない

@@ -1,7 +1,7 @@
 # Mengshen Pinyin Font（萌神拼音字体）
 
-[![version](https://img.shields.io/github/v/release/MaruTama/Mengshen-pinyin-font?label=Version&color=brightgreen)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/latest)
-![updated](https://img.shields.io/github/release-date/MaruTama/Mengshen-pinyin-font?label=Updated&color=green)
+[![version](https://img.shields.io/github/v/release/u21d4e/Mengshen-pinyin-font?label=Version&color=brightgreen)](https://github.com/u21d4e/Mengshen-pinyin-font/releases/latest)
+![updated](https://img.shields.io/github/release-date/u21d4e/Mengshen-pinyin-font?label=Updated&color=green)
 
 OpenSource Pinyin font and creation tool that supports homographs (多音字).
 
@@ -18,7 +18,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ## 下载与安装
 
-**[下载](https://github.com/MaruTama/Mengshen-pinyin-font/releases)**
+**[下载](https://github.com/u21d4e/Mengshen-pinyin-font/releases)**
 
 在发布页面的 Assets 中下载 `Mengshen-Serif.ttf`（宋体）或 `Mengshen-Handwritten.ttf`（手写体）。
 字体内显示的版本号与发布版本对应：例如 "Version 2.001" 即发布版 2.0.1。
@@ -76,7 +76,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 |:-:|:-:|:-:|:-:|
 |Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">您的浏览器不支持 video 标签。</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">您的浏览器不支持 video 标签。</video>|[用 IME Pad 输入 IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
 |Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">您的浏览器不支持 video 标签。</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">您的浏览器不支持 video 标签。</video>|[用字符检视器输入 IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
-|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|仅 Magisk 模块 + Chrome|・[zFont 设置指南](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk 模块](https://github.com/MaruTama/magisk-module-mengshen-font)（需要 root，IVS 仅在 Chrome 中有效）|
+|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|仅 Magisk 模块 + Chrome|・[zFont 设置指南](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk 模块](https://github.com/u21d4e/magisk-module-mengshen-font)（需要 root，IVS 仅在 Chrome 中有效）|
 
 ### 限制
 
@@ -97,7 +97,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ## 反馈读音错误
 
-发现读音错误时，请在 [Issues](https://github.com/MaruTama/Mengshen-pinyin-font/issues) 中报告（请附上汉字、所在词语和正确读音）。
+发现读音错误时，请在 [Issues](https://github.com/u21d4e/Mengshen-pinyin-font/issues) 中报告（请附上汉字、所在词语和正确读音）。
 
 ## 构建字体
 

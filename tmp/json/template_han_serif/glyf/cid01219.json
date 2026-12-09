@@ -1,0 +1,8 @@
+{
+    "advanceWidth": 2048,
+    "advanceHeight": 2048,
+    "verticalOrigin": 1802,
+    "contours": [
+        [[0,1546],[0,1802],[2048,1802],[2048,1546]]
+    ]
+}

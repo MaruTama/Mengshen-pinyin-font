@@ -1,7 +1,7 @@
 # Mengshen Pinyin Font（萌神拼音フォント）
 
-[![version](https://img.shields.io/github/v/release/MaruTama/Mengshen-pinyin-font?label=Version&color=brightgreen)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/latest)
-![updated](https://img.shields.io/github/release-date/MaruTama/Mengshen-pinyin-font?label=Updated&color=green)
+[![version](https://img.shields.io/github/v/release/u21d4e/Mengshen-pinyin-font?label=Version&color=brightgreen)](https://github.com/u21d4e/Mengshen-pinyin-font/releases/latest)
+![updated](https://img.shields.io/github/release-date/u21d4e/Mengshen-pinyin-font?label=Updated&color=green)
 
 OpenSource Pinyin font and creation tool that supports homographs (多音字).
 
@@ -18,7 +18,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ## ダウンロードとインストール
 
-**[ダウンロード](https://github.com/MaruTama/Mengshen-pinyin-font/releases)**
+**[ダウンロード](https://github.com/u21d4e/Mengshen-pinyin-font/releases)**
 
 リリースの Assets から `Mengshen-Serif.ttf`（宋体）か `Mengshen-Handwritten.ttf`（手書き）をダウンロードしてください。
 フォントの中に表示されるバージョンはリリースと対応します。たとえば "Version 2.001" はリリース 2.0.1 です。
@@ -76,7 +76,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 |:-:|:-:|:-:|:-:|
 |Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">お使いのブラウザは video タグに対応していません。</video>|[IME パッドで IVS 入力](./docs/guide/IVS_SETUP_GUIDE.md)|
 |Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">お使いのブラウザは video タグに対応していません。</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">お使いのブラウザは video タグに対応していません。</video>|[文字ビューアで IVS 入力](./docs/guide/IVS_SETUP_GUIDE.md)|
-|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|Magisk モジュール + Chrome のみ|・[zFont 設定ガイド](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk モジュール](https://github.com/MaruTama/magisk-module-mengshen-font)（root 必要、IVS は Chrome のみ対応）|
+|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|Magisk モジュール + Chrome のみ|・[zFont 設定ガイド](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk モジュール](https://github.com/u21d4e/magisk-module-mengshen-font)（root 必要、IVS は Chrome のみ対応）|
 
 ### 制限
 
@@ -97,7 +97,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ## 読みの誤りの報告
 
-読みの誤りを見つけたら、[Issues](https://github.com/MaruTama/Mengshen-pinyin-font/issues) で報告してください（漢字、その字を含む語句、正しい読みを添えてください）。
+読みの誤りを見つけたら、[Issues](https://github.com/u21d4e/Mengshen-pinyin-font/issues) で報告してください（漢字、その字を含む語句、正しい読みを添えてください）。
 
 ## フォントの生成
 

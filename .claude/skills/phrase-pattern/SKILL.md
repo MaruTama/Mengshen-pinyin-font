@@ -70,7 +70,7 @@ python .claude/skills/phrase-pattern/scripts/where.py --verify            # 全�
 
 ### `compress_single_table`
 
-字の表（`patterns`）が、既定の読み 1 つだけのとき、その字を表から外し、各パターンを語句の別の字へ移す（MaruTama/Mengshen-pinyin-font#87）。
+字の表（`patterns`）が、既定の読み 1 つだけのとき、その字を表から外し、各パターンを語句の別の字へ移す（u21d4e/Mengshen-pinyin-font#87）。
 
 - 条件は「読みが 1 つだけ **かつ** その読みが既定」。既定でない読みだけの字（个 の gè など）は表に残る（規則が消えるのを防ぐ）。
 - 移し先は、語句の中で、元の字以外の、表に既にあって、パターンの読みが 2 種類以上ある最初の字。その字の既定の読みの行に入る。見つからなければ、そのパターンは表から落ちる。
