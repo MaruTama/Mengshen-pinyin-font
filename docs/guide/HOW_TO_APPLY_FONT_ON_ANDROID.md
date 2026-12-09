@@ -59,7 +59,7 @@ Now, you can read comments with pinyin in apps like Weibo and TikTok!
 It seems that from Android 10(Q), the EXT4 dedup filesystem was introduced, which prevents mounting in RW mode. However, it appears that the system area can still be modified as a Magisk module.
 I confirmed on Redmi Note 9S (MIUI 12).
 
-You can download the Magisk module ZIP file from [here](https://github.com/MaruTama/magisk-module-mengshen-font/releases) and install it using the Magisk app (formerly Magisk Manager). ([Source code is here](https://github.com/MaruTama/magisk-module-mengshen-font))
+You can download the Magisk module ZIP file from [here](https://github.com/u21d4e/magisk-module-mengshen-font/releases) and install it using the Magisk app (formerly Magisk Manager). ([Source code is here](https://github.com/u21d4e/magisk-module-mengshen-font))
 
 For installation instructions, refer to [detailed Magisk module installation guide on Android Police](https://www.androidpolice.com/install-magisk-rooted-android/).
 

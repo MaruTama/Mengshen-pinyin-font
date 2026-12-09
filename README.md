@@ -1,7 +1,7 @@
 # Mengshen Pinyin Font
 
-[![version](https://img.shields.io/github/v/release/MaruTama/Mengshen-pinyin-font?label=Version&color=brightgreen)](https://github.com/MaruTama/Mengshen-pinyin-font/releases/latest)
-![updated](https://img.shields.io/github/release-date/MaruTama/Mengshen-pinyin-font?label=Updated&color=green)
+[![version](https://img.shields.io/github/v/release/u21d4e/Mengshen-pinyin-font?label=Version&color=brightgreen)](https://github.com/u21d4e/Mengshen-pinyin-font/releases/latest)
+![updated](https://img.shields.io/github/release-date/u21d4e/Mengshen-pinyin-font?label=Updated&color=green)
 
 OpenSource Pinyin font and creation tool that supports homographs (多音字).
 
@@ -18,7 +18,7 @@ English | [简体中文](./README_zh.md) | [日本語](./README_ja.md)
 
 ## Download and install
 
-**[Download](https://github.com/MaruTama/Mengshen-pinyin-font/releases)**
+**[Download](https://github.com/u21d4e/Mengshen-pinyin-font/releases)**
 
 From a release's Assets, download `Mengshen-Serif.ttf` (serif) or `Mengshen-Handwritten.ttf` (handwritten).
 The version shown inside the font matches the release: "Version 2.001" is release 2.0.1.
@@ -76,7 +76,7 @@ Combined with [Language Learning with Netflix](https://chrome.google.com/webstor
 |:-:|:-:|:-:|:-:|
 |Windows|<video src="https://github.com/user-attachments/assets/7478707f-091b-43e5-ab6f-117281ba67ee">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/19b9a839-2504-4f44-96ea-ec28b3836865">Your browser does not support the video tag.</video>|[IME Pad for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
 |Mac|<video src="https://github.com/user-attachments/assets/9d791b54-76f4-43ba-bd1b-dd5db270bf5b">Your browser does not support the video tag.</video>|<video src="https://github.com/user-attachments/assets/62c5567e-5ba0-48b0-b196-fd3db5322dae">Your browser does not support the video tag.</video>|[Character Viewer for IVS](./docs/guide/IVS_SETUP_GUIDE.md)|
-|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|Magisk module, Chrome only|・[zFont Setup Guide](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk module](https://github.com/MaruTama/magisk-module-mengshen-font) (root required, IVS works in Chrome only)|
+|Android|![android-chrome-rclt](imgs/android-chrome-rclt.png)|Magisk module, Chrome only|・[zFont Setup Guide](./docs/guide/HOW_TO_APPLY_FONT_ON_ANDROID.md) ・[Magisk module](https://github.com/u21d4e/magisk-module-mengshen-font) (root required, IVS works in Chrome only)|
 
 ### Limitations
 
@@ -97,7 +97,7 @@ Combined with [Language Learning with Netflix](https://chrome.google.com/webstor
 
 ## Reporting a wrong reading
 
-If a character shows a wrong reading, please report it in [Issues](https://github.com/MaruTama/Mengshen-pinyin-font/issues) (with the character, the word it appears in, and the correct reading).
+If a character shows a wrong reading, please report it in [Issues](https://github.com/u21d4e/Mengshen-pinyin-font/issues) (with the character, the word it appears in, and the correct reading).
 
 ## Building the fonts
 

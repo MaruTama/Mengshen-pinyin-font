@@ -6,15 +6,15 @@ build-backend = "setuptools.build_meta"
 name = "mengshen-pinyin-font"
 version = "3.0.0"
 description = "Chinese pinyin font generator with homograph support"
-authors = [{ name = "MaruTama", email = "noreply@github.com" }]
+authors = [{ name = "u21d4e", email = "noreply@github.com" }]
 license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = ["pypinyin", "orjson"]
 
 [project.urls]
-Homepage = "https://github.com/MaruTama/Mengshen-pinyin-font"
-Repository = "https://github.com/MaruTama/Mengshen-pinyin-font"
+Homepage = "https://github.com/u21d4e/Mengshen-pinyin-font"
+Repository = "https://github.com/u21d4e/Mengshen-pinyin-font"
 
 [project.scripts]
 mengshen-font = "mengshen.cli.main:main"

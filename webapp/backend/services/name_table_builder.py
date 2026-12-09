@@ -13,7 +13,7 @@ from .pipeline import sanitize_family_name
 
 GENERATOR_CREDIT = (
     "Generated with Mengshen Pinyin Font tools "
-    "(https://github.com/MaruTama/Mengshen-pinyin-font)"
+    "(https://github.com/u21d4e/Mengshen-pinyin-font)"
 )
 
 # (platformID, encodingID, languageID)

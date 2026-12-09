@@ -28,7 +28,7 @@ mise points uv at the Python it installed (`UV_PYTHON`) and activates `.venv` in
 #### otfcc (otfcc-rs)
 
 The font is dumped to JSON and rebuilt with the otfcc-compatible `otfccdump` / `otfccbuild` CLI.
-[caryll/otfcc](https://github.com/caryll/otfcc) v0.10.4 corrupts large GSUB alternate lookups (aalt) when writing the table ([MaruTama/otfcc-rs#5](https://github.com/MaruTama/otfcc-rs/pull/5)), so the build uses the fixed Rust port [otfcc-rs](https://github.com/MaruTama/otfcc-rs) at a pinned release. Its CLI is the same as caryll otfcc v0.10.4.
+[caryll/otfcc](https://github.com/caryll/otfcc) v0.10.4 corrupts large GSUB alternate lookups (aalt) when writing the table ([u21d4e/otfcc-rs#5](https://github.com/u21d4e/otfcc-rs/pull/5)), so the build uses the fixed Rust port [otfcc-rs](https://github.com/u21d4e/otfcc-rs) at a pinned release. Its CLI is the same as caryll otfcc v0.10.4.
 
 `scripts/otfcc-rs.sh` prints the directory that holds the two tools. The first time, it downloads the pinned release (Linux x64 or macOS arm64) into `~/.cache/mengshen/otfcc-rs/` and checks the archive against the SHA-256 recorded in the script. `scripts/build-fonts.sh` calls it, and CI and the release workflow build the fonts with that script. To run a build step by hand, put the tools on `PATH`:
 
@@ -42,7 +42,7 @@ To move to another release, change `TAG` and the two SHA-256 values in `scripts/
 On other platforms (an Intel Mac, Linux on arm64), build the same release from source and point `OTFCC_BIN` at it. Install Rust with [rustup](https://rustup.rs/); otfcc-rs's `rust-toolchain.toml` selects the toolchain. On Linux, `cc` is needed as the linker (on debian/ubuntu: `sudo apt-get install -y build-essential git`).
 
 ```shell
-git clone https://github.com/MaruTama/otfcc-rs.git ~/otfcc-rs
+git clone https://github.com/u21d4e/otfcc-rs.git ~/otfcc-rs
 cd ~/otfcc-rs
 git checkout v0.10.5    # the tag scripts/otfcc-rs.sh --tag prints
 cargo build --release --locked

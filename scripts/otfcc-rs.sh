@@ -57,7 +57,7 @@ if ! runs "$dir"; then
   trap 'rm -rf "$work"' EXIT
   echo "downloading otfcc-rs $TAG ($target)" >&2
   curl -fsSL --retry 3 -o "$work/$archive" \
-    "https://github.com/MaruTama/otfcc-rs/releases/download/$TAG/$archive"
+    "https://github.com/u21d4e/otfcc-rs/releases/download/$TAG/$archive"
   if command -v sha256sum >/dev/null 2>&1; then
     actual="$(sha256sum "$work/$archive" | cut -d' ' -f1)"
   else

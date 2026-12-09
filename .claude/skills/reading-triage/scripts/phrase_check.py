@@ -22,7 +22,7 @@ Subcommands (run from the repo root with the project venv python):
 
 HarfBuzz: a font of more than 32768 glyphs (both Mengshen fonts) is shaped
 differently by what was shaped before it on HarfBuzz 12.3.0 to 14.5.0
-(uharfbuzz 0.53.2 to 0.56.2; MaruTama/Mengshen-pinyin-font#93), so `compare`
+(uharfbuzz 0.53.2 to 0.56.2; u21d4e/Mengshen-pinyin-font#93), so `compare`
 stops there. Use uharfbuzz >= 0.56.3.
 
 otfcc: the build needs otfcc-rs (caryll otfcc 0.10.4 breaks the big aalt
@@ -134,7 +134,7 @@ def check_shaper(version: str, glyph_count: int) -> None:
         sys.exit(
             f"HarfBuzz {version} gives wrong glyphs for a font of {glyph_count} "
             f"glyphs (more than {SHAPER_CACHE_GLYPHS}; "
-            "MaruTama/Mengshen-pinyin-font#93). "
+            "u21d4e/Mengshen-pinyin-font#93). "
             "Install uharfbuzz >= 0.56.3 (HarfBuzz >= 14.6.0): "
             '`uv pip install --python .venv/bin/python "uharfbuzz>=0.56.3"`'
         )

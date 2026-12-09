@@ -10,7 +10,7 @@ A local web app that runs the pinyin font build pipeline from a browser.
 ## Requirements
 
 - Python 3.14+ and Node.js 24+: `mise install`, then `mise run setup` (see [Tools (mise)](../docs/dev/BUILD.md#tools-mise) in the Build Guide). The frontend's `vite ^8.3.5` requires `node ^20.19.0 || >=22.12.0`, so it cannot be built with Node 18.
-- `otfccdump` / `otfccbuild` (font conversion. Put the pinned [otfcc-rs](https://github.com/MaruTama/otfcc-rs) release first on PATH: `export PATH="$(scripts/otfcc-rs.sh):$PATH"`. See "otfcc (otfcc-rs)" in the [Build Guide](../docs/dev/BUILD.md).)
+- `otfccdump` / `otfccbuild` (font conversion. Put the pinned [otfcc-rs](https://github.com/u21d4e/otfcc-rs) release first on PATH: `export PATH="$(scripts/otfcc-rs.sh):$PATH"`. See "otfcc (otfcc-rs)" in the [Build Guide](../docs/dev/BUILD.md).)
 
 ## Starting
 

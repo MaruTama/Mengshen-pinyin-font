@@ -41,7 +41,7 @@ Font Studio: see [`features/font-studio.md`](features/font-studio.md). It starts
 python .claude/skills/verify/scripts/doctor.py --fonts "$RUN/build/head" --fonts "$RUN/build/base"
 ```
 
-Read-only. One line per check, `RESULT: OK` with exit 0 when the run is worth driving. It checks Python 3.14 or later, that HarfBuzz is not 12.3.0 to 14.5.0 (those mis-shape fonts over 32,768 glyphs, MaruTama/Mengshen-pinyin-font#93; the fix is printed), fontTools, `OTFCC_BIN`, that `outputs/merged-mapping-table.txt` matches `overwrite.txt`, and for each build dir: the commit it was built from (`info.json`), glyph count against 65,535, that fontTools parses GSUB, and that 银行 shapes to yín/háng. Without `--fonts` it checks only the toolchain, and a missing `OTFCC_BIN` is a FAIL.
+Read-only. One line per check, `RESULT: OK` with exit 0 when the run is worth driving. It checks Python 3.14 or later, that HarfBuzz is not 12.3.0 to 14.5.0 (those mis-shape fonts over 32,768 glyphs, u21d4e/Mengshen-pinyin-font#93; the fix is printed), fontTools, `OTFCC_BIN`, that `outputs/merged-mapping-table.txt` matches `overwrite.txt`, and for each build dir: the commit it was built from (`info.json`), glyph count against 65,535, that fontTools parses GSUB, and that 银行 shapes to yín/háng. Without `--fonts` it checks only the toolchain, and a missing `OTFCC_BIN` is a FAIL.
 
 ## Drive
 

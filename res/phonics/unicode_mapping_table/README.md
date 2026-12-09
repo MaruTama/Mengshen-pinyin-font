@@ -17,11 +17,11 @@ After this, regenerate the phrase tables and the dictionary in order: see [Build
 
 ## Source of readings (pinyin-data)
 
-Readings come from the `res/pinyin-data` submodule, which points to [MaruTama/pinyin-data](https://github.com/MaruTama/pinyin-data), a fork of [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data).
+Readings come from the `res/pinyin-data` submodule, which points to [u21d4e/pinyin-data](https://github.com/u21d4e/pinyin-data), a fork of [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data).
 
 - The goal is for pinyin-data alone to be the source of readings, with overwrite.txt limited to small project-specific fixes.
 - Reading errors are fixed in the fork first (so they can be used right away) and sent upstream as PRs. Once upstream adopts a fix, the matching overwrite.txt line is removed.
-- The inventory of overwrite.txt is tracked in [#75](https://github.com/MaruTama/Mengshen-pinyin-font/issues/75).
+- The inventory of overwrite.txt is tracked in [#75](https://github.com/u21d4e/Mengshen-pinyin-font/issues/75).
 
 ## Outputs
 
