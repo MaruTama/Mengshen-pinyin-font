@@ -115,10 +115,10 @@ class TestFontCarriesTheProjectVersion:
     """Both styles name the version of pyproject.toml."""
 
     def test_name_tables_show_the_font_version(self) -> None:
-        from mengshen.config.font_name_tables import HAN_SERIF, HANDWRITTEN
+        from mengshen.config.font_name_tables import HANDWRITTEN, SERIF
 
         expected = font_version(_pyproject_version())
-        for table in (HAN_SERIF, HANDWRITTEN):
+        for table in (SERIF, HANDWRITTEN):
             shown = [e["nameString"] for e in table if e["nameID"] == 5]
             assert shown
             assert set(shown) == {f"Version {expected}"}

@@ -28,7 +28,7 @@ import phrase_check
 
 MAX_NUM_GLYPHS = 65535  # maxp.numGlyphs is a uint16
 STYLE_FILES = {
-    "han_serif": ("han_serif.ttf", "Mengshen-HanSerif.ttf"),
+    "han_serif": ("han_serif.ttf", "Mengshen-Serif.ttf"),
     "handwritten": ("handwritten.ttf", "Mengshen-Handwritten.ttf"),
 }
 failed = False

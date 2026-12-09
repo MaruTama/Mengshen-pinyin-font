@@ -20,8 +20,11 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 **[下载](https://github.com/MaruTama/Mengshen-pinyin-font/releases)**
 
-在发布页面的 Assets 中下载 `Mengshen-HanSerif.ttf`（宋体）或 `Mengshen-Handwritten.ttf`（手写体）。
+在发布页面的 Assets 中下载 `Mengshen-Serif.ttf`（宋体）或 `Mengshen-Handwritten.ttf`（手写体）。
 字体内显示的版本号与发布版本对应：例如 "Version 2.001" 即发布版 2.0.1。
+
+在字体列表中显示为 **萌神宋体** 和 **萌神手写体**（英文环境下为 Mengshen Serif 和 Mengshen Handwritten）。
+3.0.0 之前，宋体文件为 `Mengshen-HanSerif.ttf`，字体名为“Mengshen-HanSerif”（Windows 上为“Mengshen-Regular”），手写体的字体名为“Mengshen-Handwritten”。请先删除旧字体再安装新字体，并在文档中重新选择新的字体名。
 
 安装方法：
 
@@ -45,8 +48,8 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 | 变体 | 风格 | 基础字体 |
 | :-: | :-: | :-: |
-| Mengshen-HanSerif | 宋体 | Source Han Serif + M+ M Type-1 |
-| Mengshen-Handwritten | 手写体 | Xiaolai Mono SC + SetoFontSP |
+| Mengshen Serif（萌神宋体） | 宋体 | Source Han Serif + M+ M Type-1 |
+| Mengshen Handwritten（萌神手写体） | 手写体 | Xiaolai Mono SC + SetoFontSP |
 
 ## 多音字原理
 

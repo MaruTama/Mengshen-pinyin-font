@@ -146,7 +146,7 @@ jobs:
 
           shown = {
               TTFont(f"outputs/Mengshen-{style}.ttf", lazy=True)["name"].getDebugName(5)
-              for style in ("HanSerif", "Handwritten")
+              for style in ("Serif", "Handwritten")
           }
           if len(shown) != 1:
               raise SystemExit(f"the two fonts show different versions: {sorted(shown)}")

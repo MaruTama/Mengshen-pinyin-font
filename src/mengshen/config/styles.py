@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .font_config import FontMetadata, FontType, HanziCanvas, PinyinCanvas
-from .font_name_tables import HAN_SERIF, HANDWRITTEN, FontNameEntry
+from .font_name_tables import HANDWRITTEN, SERIF, FontNameEntry
 from .paths import HAN_SERIF_FONT_DIR, HANDWRITTEN_FONT_DIR
 
 
@@ -39,7 +39,7 @@ STYLES: dict[FontType, Style] = {
         label="Source Han Serif (宋体)",
         base_font=HAN_SERIF_FONT_DIR / "SourceHanSerifCN-Regular.ttf",
         alphabet_font=HAN_SERIF_FONT_DIR / "mplus-1m-medium.ttf",
-        output_file="Mengshen-HanSerif.ttf",
+        output_file="Mengshen-Serif.ttf",
         metadata=FontMetadata(
             pinyin_canvas=PinyinCanvas(
                 width=850.0,  # ピンイン表示部の幅
@@ -55,7 +55,7 @@ STYLES: dict[FontType, Style] = {
             is_avoid_overlapping_mode=False,  # han_serif では重なり回避モードを無効
             x_scale_reduction_for_avoid_overlapping=0.1,  # 上記のモードの際に x軸をどれだけ縮小するか
         ),
-        name_table=HAN_SERIF,
+        name_table=SERIF,
     ),
     FontType.HANDWRITTEN: Style(
         font_type=FontType.HANDWRITTEN,

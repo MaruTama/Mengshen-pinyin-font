@@ -16,7 +16,7 @@ I confirmed on Redmi Note 9S (MIUI 12).
 
    <img src="../../imgs/install2android/picture_1.png" width="200" alt="zFont LOCAL tab with bottom right button"/>
 
-3. Choose Mengshen-HanSerif.ttf or Mengshen-Handwritten.ttf and check it.
+3. Choose Mengshen-Serif.ttf or Mengshen-Handwritten.ttf and check it.
    (Note: In the screenshot, Mengshen-Handwritten.ttf is renamed to mengshen.ttf)
 
    <img src="../../imgs/install2android/picture_2.png" width="200" alt="Font selection screen showing Mengshen font files"/>

@@ -17,7 +17,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 FONT_DIR = Path(os.environ.get("MENGSHEN_FONT_DIR", OUTPUTS_DIR))
-FONT_FILES = ["Mengshen-HanSerif.ttf", "Mengshen-Handwritten.ttf"]
+FONT_FILES = ["Mengshen-Serif.ttf", "Mengshen-Handwritten.ttf"]
 
 
 def load_multiple_pronunciations() -> dict[int, list[str]]:

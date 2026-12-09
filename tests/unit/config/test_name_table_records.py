@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from mengshen.config import HAN_SERIF, HANDWRITTEN, VERSION
+from mengshen.config import VERSION
+from mengshen.config.font_name_tables import HANDWRITTEN, SERIF
 
 EXPECTED = json.loads(
     (Path(__file__).parent / "name_tables.json").read_text(encoding="utf-8")
@@ -14,7 +15,7 @@ EXPECTED = json.loads(
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    ("style", "table"), [("han_serif", HAN_SERIF), ("handwritten", HANDWRITTEN)]
+    ("style", "table"), [("serif", SERIF), ("handwritten", HANDWRITTEN)]
 )
 def test_name_records_are_the_recorded_ones_in_the_same_order(style, table):
     """name_tables.json holds every record, with the version as `{VERSION}`."""

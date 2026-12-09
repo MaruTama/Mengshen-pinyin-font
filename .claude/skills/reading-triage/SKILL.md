@@ -25,7 +25,7 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
 ## 前提
 
 - 読みの並び: 1 番目 = 既定グリフ（文脈なしで出る読み）、n 番目 = IVS `U+E01E0+n`（`U+E01E0` は拼音なし）。順序を変えると既定の読みと IVS 番号が変わる。
-- グリフ数上限 65,535（#38）。残りは `.claude/skills/verify/scripts/doctor.py` が `spare` として出す（2026-12-03 の master で Handwritten 6,229、HanSerif 8,287）。読みを 1 つ足すと 1 グリフ、読みが 1 つだけの字が複数の読みを持つようになるとさらに 1 グリフ増える。意図しない増減は不可。
+- グリフ数上限 65,535（#38）。残りは `.claude/skills/verify/scripts/doctor.py` が `spare` として出す（2026-12-03 の master で Handwritten 6,229、Serif 8,287）。読みを 1 つ足すと 1 グリフ、読みが 1 つだけの字が複数の読みを持つようになるとさらに 1 グリフ増える。意図しない増減は不可。
 - overwrite の大半は PR #17（b07db87）で取り込んだ ToneOZ 表で、台湾 国语 順に寄っていることが多い（括 guā、茄 qié、盛 chéng）。ToneOZ の並びは独立した根拠にならない。
 - フォントのシェーピングを確かめるには uharfbuzz 0.56.3 以上（HarfBuzz 14.6.0 以上）が要る。HarfBuzz 12.3.0〜14.5.0（uharfbuzz 0.53.2〜0.56.2）は、グリフが 32768 個を超えるフォント（Mengshen の両書体）で、直前にシェーピングした字によって文脈の規則の結果が変わる（グリフ n と n+32768 の取り違え。MaruTama/Mengshen-pinyin-font#93）。`phrase_check.py` と yomilint はその版でエラーにして止まる。入れ直しは `uv pip install --python .venv/bin/python "uharfbuzz>=0.56.3"`。
 - PR をマージしてもフォントはリリースされない。release-please が、前のリリース以降の変更を 1 本のリリース PR（`chore(master): release X.Y.Z`）にまとめ、それをマージしたときだけ `.github/workflows/release.yml` がフォントを公開する。読みのデータを変えるコミットは `data(...)` にすると、変更履歴の「Readings and Phrases」に載る。
@@ -162,7 +162,7 @@ python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
 
 ```bash
 cd tools/yomilint
-python -m yomilint check FONT --spec mengshen.toml --baseline baselines/Mengshen-HanSerif.json   # Handwritten は baselines/Mengshen-Handwritten.json
+python -m yomilint check FONT --spec mengshen.toml --baseline baselines/Mengshen-Serif.json   # Handwritten は baselines/Mengshen-Handwritten.json
 python -m yomilint check FONT --spec mengshen.toml --select context/ --format html > report.html
 python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
 ```

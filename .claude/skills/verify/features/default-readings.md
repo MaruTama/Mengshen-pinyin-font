@@ -11,7 +11,7 @@ A character typed alone, with no selector and no word around it, shows its defau
 
 ## How to get to it (user POV)
 
-- Type one character in any app using Mengshen-HanSerif or Mengshen-Handwritten.
+- Type one character in any app using Mengshen-Serif or Mengshen-Handwritten.
 - Type a character next to characters that form no known phrase with it.
 
 ## Driving it with shape.py

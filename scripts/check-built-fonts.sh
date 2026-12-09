@@ -4,7 +4,7 @@
 #   scripts/check-built-fonts.sh [--fonts-dir DIR] [STYLE ...]
 #
 # STYLE is han_serif or handwritten (default: both). The fonts are
-# DIR/Mengshen-HanSerif.ttf and DIR/Mengshen-Handwritten.ttf (DIR defaults to
+# DIR/Mengshen-Serif.ttf and DIR/Mengshen-Handwritten.ttf (DIR defaults to
 # outputs/). For each requested style it runs
 #   1. tests/integration/test_built_font_gsub.py (GSUB parses, aalt covers the
 #      homographs), and
@@ -34,7 +34,7 @@ done
 failed=0
 for style in "${styles[@]}"; do
   case "$style" in
-    han_serif)   name=Mengshen-HanSerif;   select=HanSerif ;;
+    han_serif)   name=Mengshen-Serif;   select=Serif ;;
     handwritten) name=Mengshen-Handwritten; select=Handwritten ;;
   esac
   font="$fonts_dir/$name.ttf"

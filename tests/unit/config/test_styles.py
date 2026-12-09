@@ -21,7 +21,7 @@ def test_the_two_built_in_styles_in_build_order():
             "han_serif",
             "SourceHanSerifCN-Regular.ttf",
             "mplus-1m-medium.ttf",
-            "Mengshen-HanSerif.ttf",
+            "Mengshen-Serif.ttf",
         ),
         (
             "handwritten",
@@ -57,7 +57,9 @@ def test_the_output_file_is_named_after_the_english_full_name(name):
         if entry["nameID"] == NameID.FULL_NAME and entry["languageID"] in (0, 1033)
     }
 
-    assert english_full_names == {style.output_file.removesuffix(".ttf")}
+    assert {name.replace(" ", "-") for name in english_full_names} == {
+        style.output_file.removesuffix(".ttf")
+    }
 
 
 @pytest.mark.parametrize("name", ["custom", "serif", ""])

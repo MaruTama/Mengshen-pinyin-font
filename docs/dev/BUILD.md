@@ -137,7 +137,7 @@ PYTHONPATH=src python -m mengshen.scripts.retrieve_latin_alphabet --style handwr
 #### 4. Build the fonts
 
 ```bash
-PYTHONPATH=src python -m mengshen.cli.main -t han_serif     # outputs/Mengshen-HanSerif.ttf
+PYTHONPATH=src python -m mengshen.cli.main -t han_serif     # outputs/Mengshen-Serif.ttf
 PYTHONPATH=src python -m mengshen.cli.main -t handwritten   # outputs/Mengshen-Handwritten.ttf
 ```
 

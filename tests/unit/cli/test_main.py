@@ -164,7 +164,7 @@ class TestFontGenerationCLI:
 
         # Test han serif default
         output_path = cli._get_output_path(FontType.HAN_SERIF, None)
-        assert output_path == Path("/outputs/Mengshen-HanSerif.ttf")
+        assert output_path == Path("/outputs/Mengshen-Serif.ttf")
 
         # Test handwritten default
         output_path = cli._get_output_path(FontType.HANDWRITTEN, None)
@@ -319,7 +319,7 @@ class TestCLIConfiguration:
 
         # Test default output paths
         han_serif_output = cli._get_output_path(FontType.HAN_SERIF, None)
-        assert han_serif_output.name == "Mengshen-HanSerif.ttf"
+        assert han_serif_output.name == "Mengshen-Serif.ttf"
 
         handwritten_output = cli._get_output_path(FontType.HANDWRITTEN, None)
         assert handwritten_output.name == "Mengshen-Handwritten.ttf"
@@ -422,4 +422,4 @@ class TestCLIIntegration:
 
         assert str(template_paths.template).startswith("/project/tmp/")
         assert str(output_path).startswith("/project/outputs/")
-        assert output_path.name == "Mengshen-HanSerif.ttf"
+        assert output_path.name == "Mengshen-Serif.ttf"

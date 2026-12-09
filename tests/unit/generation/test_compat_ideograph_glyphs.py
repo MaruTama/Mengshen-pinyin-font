@@ -1,6 +1,6 @@
 """CJK compatibility ideographs get pinyin glyphs in every style (issue #120).
 
-U+FA0C and U+FA0D have the same readings as U+5140 and U+55C0. HanSerif maps
+U+FA0C and U+FA0D have the same readings as U+5140 and U+55C0. Serif maps
 each pair to one glyph; Handwritten gives each code point its own glyph. Every
 glyph a code point maps to must carry its readings, whichever way the template
 shares glyphs.

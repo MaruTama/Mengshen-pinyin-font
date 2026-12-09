@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from mengshen.config import FONT_REVISION, HAN_SERIF, HANDWRITTEN, FontType
+from mengshen.config import FONT_REVISION, HANDWRITTEN, SERIF, FontType
 from mengshen.tables.font_metadata import (
     font_timestamp,
     name_table_for,
@@ -40,7 +40,7 @@ def test_head_gets_the_revision_and_the_build_time():
 
 @pytest.mark.parametrize(
     ("font_type", "preset"),
-    [(FontType.HAN_SERIF, HAN_SERIF), (FontType.HANDWRITTEN, HANDWRITTEN)],
+    [(FontType.HAN_SERIF, SERIF), (FontType.HANDWRITTEN, HANDWRITTEN)],
 )
 def test_a_builtin_style_uses_its_preset_name_table(font_type, preset):
     assert name_table_for(font_type, None) is preset

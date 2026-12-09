@@ -45,7 +45,7 @@ tmp/json/*_proj_*.json
 outputs/webapp/
 
 # built font binaries
-outputs/Mengshen-HanSerif.ttf
+outputs/Mengshen-Serif.ttf
 outputs/Mengshen-Handwritten.ttf
 
 # Claude Code local state
