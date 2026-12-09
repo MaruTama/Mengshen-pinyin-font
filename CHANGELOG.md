@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.0.0](https://github.com/MaruTama/Mengshen-pinyin-font/compare/v2.0.2...v3.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **fonts:** name the fonts Mengshen Serif and Mengshen Handwritten ([#205](https://github.com/MaruTama/Mengshen-pinyin-font/issues/205))
+
+### Features
+
+* **fonts:** name the fonts Mengshen Serif and Mengshen Handwritten ([#205](https://github.com/MaruTama/Mengshen-pinyin-font/issues/205)) ([32b04f0](https://github.com/MaruTama/Mengshen-pinyin-font/commit/32b04f0e564b40e531fc43f1c9ccd9403d9a68c4))
+
+
+### Bug Fixes
+
+* **name:** give the handwritten vendor URL the Unicode encoding ([#187](https://github.com/MaruTama/Mengshen-pinyin-font/issues/187)) ([f2444ae](https://github.com/MaruTama/Mengshen-pinyin-font/commit/f2444ae273acefe05e2c40afcd1ba78d2bf27c7d))
+* **scripts:** stop when otfccdump or jq exits with an error ([#193](https://github.com/MaruTama/Mengshen-pinyin-font/issues/193)) ([f8db812](https://github.com/MaruTama/Mengshen-pinyin-font/commit/f8db8122e58a5d56d4574df0e801e3ee6d17d8e6))
+
+
+### Performance Improvements
+
+* **build:** build the font in an otfcc-rs v2 dump of the base font ([#199](https://github.com/MaruTama/Mengshen-pinyin-font/issues/199)) ([58d30ec](https://github.com/MaruTama/Mengshen-pinyin-font/commit/58d30ec563c3871fc0c9aa9d7ae237c8f7dcc86a))
+* **scripts:** write the glyf template without pretty-printing ([#198](https://github.com/MaruTama/Mengshen-pinyin-font/issues/198)) ([3549e49](https://github.com/MaruTama/Mengshen-pinyin-font/commit/3549e49faeea1984697866674bf6a5b2dd8e354c))
+
 ## [2.0.2](https://github.com/MaruTama/Mengshen-pinyin-font/compare/v2.0.1...v2.0.2) (2026-12-06)
 
 
