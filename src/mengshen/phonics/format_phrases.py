@@ -1,7 +1,6 @@
-#!/usr/bin/env python
 """phrases.txt を「字ごと」に並べ直す。
 
-    python format_phrases.py [--check] [--source PATH] [--mapping PATH]
+    python -m mengshen.phonics.format_phrases [--check] [--source PATH] [--mapping PATH]
 
 語は phrases.txt のどこに足してもよい。足したらこのスクリプトを実行する。
 `--check` はファイルを書かず、整形済みでなければ終了コード 1 にする。
@@ -26,15 +25,15 @@ import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
 
-import phrase_source
-from phrase_source import Phrase, Table
+from . import phrase_source
+from .phrase_source import Phrase, Table
 
 HEADER = """\
 # 多音字の語句表。1 行に 1 語句、`語句: 読み/読み/...`（字ごとに 1 音節）。
 # 空行と `#` で始まる行は読み飛ばす。
 #
 # 語はどこに足してもよい。足したら format_phrases.py を実行する
-# （python res/phonics/duo_yin_zi/scripts/format_phrases.py）。見出しと並びは
+# （python -m mengshen.phonics.format_phrases）。見出しと並びは
 # このスクリプトが作り直すので、手で整えなくてよい。`--check` で整形済みかを調べる。
 #
 # 並べ方（語と読みは変えない）:
@@ -142,7 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if current != text:
             print(
                 f"{args.source} is not formatted: "
-                "run `python res/phonics/duo_yin_zi/scripts/format_phrases.py`"
+                "run `python -m mengshen.phonics.format_phrases`"
             )
             return 1
         print(f"{args.source} is formatted.")

@@ -19,7 +19,7 @@ def _require(path: Path) -> None:
         raise FileNotFoundError(
             f"Polyphone table not found: {path}. "
             "Generate it with: "
-            "python res/phonics/duo_yin_zi/scripts/make_pattern_table.py"
+            "python -m mengshen.phonics.make_pattern_table"
         )
 
 

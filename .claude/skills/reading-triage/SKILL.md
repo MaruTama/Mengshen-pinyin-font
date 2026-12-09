@@ -102,8 +102,8 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
 overwrite を変えたら、この順で再生成する（mapping が先。pattern は `outputs/merged-mapping-table.txt` を読む）。
 
 ```bash
-cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py && cd -
-cd res/phonics/duo_yin_zi/scripts && python make_pattern_table.py && cd -
+python -m mengshen.phonics.make_unicode_pinyin_map_table
+python -m mengshen.phonics.make_pattern_table
 ```
 
 同じ `make_pattern_table.py` の実行で、1 字置換（`outputs/duoyinzi_single.txt`）、複数字置換（`outputs/duoyinzi_multi.json`）、重なり語句（`outputs/duoyinzi_overlap.json`）の 3 つが再生成される。再生成の後に `git status` と `git diff --stat` で、この 3 つと `outputs/merged-mapping-table.txt` の差分が意図した字・語句だけか確かめる。

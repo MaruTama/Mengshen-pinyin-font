@@ -99,7 +99,7 @@ def test_a_missing_table_stops_with_its_path_and_how_to_make_it(tmp_path, missin
         _load(paths)
 
     assert str(paths[missing]) in str(raised.value)
-    assert "make_pattern_table.py" in str(raised.value)
+    assert "python -m mengshen.phonics.make_pattern_table" in str(raised.value)
 
 
 @pytest.mark.unit

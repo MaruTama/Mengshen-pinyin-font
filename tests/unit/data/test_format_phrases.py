@@ -1,4 +1,4 @@
-"""res/phonics/duo_yin_zi/scripts/format_phrases.py のテスト。
+"""src/mengshen/phonics/format_phrases.py のテスト。
 
 phrases.txt を「字ごと」に並べ直す整形ツール。語はどこに足してもよく、
 足したら format_phrases.py を実行する。ここでは軸の字の決め方、節と小見出しの
@@ -6,13 +6,13 @@ phrases.txt を「字ごと」に並べ直す整形ツール。語はどこに�
 """
 
 import random
-import sys
 from pathlib import Path
 
 import pytest
 
+from mengshen.phonics import format_phrases, phrase_source
+
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-SCRIPTS_DIR = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "scripts"
 SOURCE_FILE = PROJECT_ROOT / "res" / "phonics" / "duo_yin_zi" / "phrases.txt"
 MAPPING_FILE = PROJECT_ROOT / "outputs" / "merged-mapping-table.txt"
 
@@ -40,24 +40,12 @@ TABLE = {
 
 @pytest.fixture(scope="module")
 def ps():
-    sys.path.insert(0, str(SCRIPTS_DIR))
-    try:
-        import phrase_source
-
-        yield phrase_source
-    finally:
-        sys.path.remove(str(SCRIPTS_DIR))
+    return phrase_source
 
 
 @pytest.fixture(scope="module")
 def fp(ps):
-    sys.path.insert(0, str(SCRIPTS_DIR))
-    try:
-        import format_phrases
-
-        yield format_phrases
-    finally:
-        sys.path.remove(str(SCRIPTS_DIR))
+    return format_phrases
 
 
 def parse(ps, *lines):

@@ -41,8 +41,8 @@ cd "$root"
 mkdir -p outputs tmp/json
 
 echo "== tables"
-(cd res/phonics/unicode_mapping_table && "$python_bin" make_unicode_pinyin_map_table.py)
-"$python_bin" res/phonics/duo_yin_zi/scripts/make_pattern_table.py
+"$python_bin" -m mengshen.phonics.make_unicode_pinyin_map_table
+"$python_bin" -m mengshen.phonics.make_pattern_table
 
 for style in "${styles[@]}"; do
   echo "== $style"

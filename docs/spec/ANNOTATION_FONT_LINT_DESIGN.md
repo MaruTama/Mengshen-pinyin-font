@@ -38,7 +38,7 @@ The provisional name is `yomilint` (a lint for "yomi", readings). The name will 
 | --- | --- |
 | `tests/integration/test_built_font_gsub.py` (whether aalt covers the polyphonic characters) | `select/aalt-covers-readings` |
 | `webapp/backend/services/gsub_checker.py` (checks phrases by simulating rclt) | `context/phrase` (run with HarfBuzz) |
-| `res/phonics/duo_yin_zi/scripts/validate_phrase.py` (static checks of the phrase list) | Kept as a check on the data side. Out of scope, because it does not look at the font |
+| `src/mengshen/phonics/validate_phrase.py` (static checks of the phrase list) | Kept as a check on the data side. Out of scope, because it does not look at the font |
 | `tools/find_circular_reference_gid.py` (deleted; it read the template JSON) | `format/no-circular-reference` |
 
 The first two have not been replaced and are still in use. `scripts/check-built-fonts.sh` runs `test_built_font_gsub.py`

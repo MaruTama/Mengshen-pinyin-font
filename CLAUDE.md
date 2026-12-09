@@ -35,7 +35,7 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 | `phrases.txt` は `語句: 読み/読み` の書式で、`format_phrases.py` で整形済み | `tests/unit/data/test_format_phrases.py`、`tests/unit/data/test_phrase_source.py`、`make_pattern_table.py` の検査（誤りで終了コード 1） |
 | 読みの方針（既定の読み・残す読み・消した読み） | `tests/unit/data/test_*.py` とフィクスチャ `tests/unit/data/aligned_defaults.tsv`、`kept_added_defaults.tsv`、`unattested_kept_readings.tsv`。hk pre-push の `core-tests` と `.github/workflows/ci-pipeline.yml` が実行する |
 | Python は Ruff の lint と整形に従う（`pyproject.toml` の `[tool.ruff]`） | `scripts/check-lint.sh`。hk pre-commit の `lint-python`（ステージ済みのファイルを直して検査）と pre-push の `lint`、`.github/workflows/code-quality.yml`、`.github/workflows/yomilint.yml` が呼ぶ |
-| Python は型の誤りが無い（`src/mengshen/`、`tests/`、`tools/`、`scripts/`、`webapp/backend/`、`res/phonics/`） | `scripts/check-types.sh`（ty。版は `pyproject.toml` の dev 依存で固定。範囲と規則は `pyproject.toml` の `[tool.ty]`、yomilint は `tools/yomilint/ty.toml` で `--project tools/yomilint` を付けて呼ぶ。`Any` を狭い型として返すのを禁じる規則 `unsound-return` も有効）。hk pre-commit の `type-check`・`type-check-yomilint` と、`.github/workflows/code-quality.yml`・`yomilint.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する。submodule は対象外 |
+| Python は型の誤りが無い（`src/mengshen/`、`tests/`、`tools/`、`scripts/`、`webapp/backend/`） | `scripts/check-types.sh`（ty。版は `pyproject.toml` の dev 依存で固定。範囲と規則は `pyproject.toml` の `[tool.ty]`、yomilint は `tools/yomilint/ty.toml` で `--project tools/yomilint` を付けて呼ぶ。`Any` を狭い型として返すのを禁じる規則 `unsound-return` も有効）。hk pre-commit の `type-check`・`type-check-yomilint` と、`.github/workflows/code-quality.yml`・`yomilint.yml` の「Type checking with ty」が呼ぶ。誤りがあれば失敗する。submodule は対象外 |
 | `src/mengshen/` に bandit の指摘が無く、入れた依存に既知の脆弱性が無い | `scripts/check-security.sh`（bandit と pip-audit）。`.github/workflows/code-quality.yml` の「Security checks」が呼び、指摘があれば失敗する。hk pre-push の `security` は `--no-audit` で bandit だけを実行する |
 | シェルスクリプト（`*.sh`）とワークフローの `run:` は shellcheck を通る | `scripts/check-shell.sh`（hk pre-commit の `shell-lint` と `code-quality.yml` の `workflow-lint` ジョブ）。`run:` は `scripts/check-workflows.sh` の actionlint が shellcheck を呼ぶ。例外は該当行の上に `# shellcheck disable=SC2086` のように番号と理由を書く |
 | ワークフローと `.github/dependabot.yml` は actionlint と zizmor を通る（アクションはコミット SHA で固定、checkout は認証情報を残さない、権限は必要な分だけ） | `scripts/check-workflows.sh`。hk pre-commit の `workflow-lint` と、`.github/workflows/code-quality.yml` の `workflow-lint` ジョブが呼ぶ。例外は該当行に `# zizmor: ignore[規則]` と理由を書く |
@@ -64,10 +64,10 @@ pstack の poteto-mode で進める。ここに書くのは、このリポジト
 mise install && mise run setup
 
 # 再生成（この順。pattern は outputs/merged-mapping-table.txt を、dictionary は outputs/duoyinzi_* を読む）
-(cd res/phonics/unicode_mapping_table && python make_unicode_pinyin_map_table.py)
-python res/phonics/duo_yin_zi/scripts/make_pattern_table.py
+python -m mengshen.phonics.make_unicode_pinyin_map_table
+python -m mengshen.phonics.make_pattern_table
 python tools/make_duoyinzi_dictionary.py            # --check で古さだけ調べる
-python res/phonics/duo_yin_zi/scripts/format_phrases.py   # phrases.txt を整形（--check）
+python -m mengshen.phonics.format_phrases   # phrases.txt を整形（--check）
 
 # フォントのビルド。CI とリリースはこのスクリプトで作る（表の再生成、template、両書体）
 scripts/build-fonts.sh                 # 1 書体なら han_serif か handwritten を付ける
