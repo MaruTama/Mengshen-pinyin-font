@@ -9,7 +9,7 @@ font has but whose shape is replaced for pinyin (STYLE_OVERRIDES, e.g.
 single-story a) go to the bundle's "overrides" section.
 
 Usage (from the repository root):
-    python tools/make_bundled_pinyin_glyphs.py [--style han_serif|handwritten]
+    python tools/make_bundled_pinyin_glyphs.py [--style serif|handwritten]
 """
 
 import argparse
@@ -42,7 +42,7 @@ from webapp.backend.services.preview_composer import _FontOutlines
 STYLE_RECIPES: dict[str, list[dict[str, Any]]] = {
     # mplus-1m-medium (upem 1000): has ê ế ề ḿ ń ň ǹ. Its own ǚ/ế top out
     # at 895/875; ê̄/ê̌ stack a reduced mark just above the circumflex.
-    "han_serif": [
+    "serif": [
         {"letter": "ê̄", "scale": 0.9, "gap": 35},  # ê̄
         {"letter": "ê̌", "scale": 0.6, "gap": 35},  # ê̌
         {"letter": "m̄"},  # m̄
@@ -78,7 +78,7 @@ STYLE_OVERRIDES: dict[str, list[dict[str, Any]]] = {
     # mplus: a/ā/á/ǎ/à are double-story; its own ɑ (U+0251) gets the
     # unchanged tone marks of ā/á/ǎ/à, re-centered over it (keeping each
     # mark's designed offset from the body center and its height).
-    "han_serif": [
+    "serif": [
         {"letter": "a", "base": "ɑ"},
         {"letter": "ā", "base": "ɑ", "mark_source": "ā"},
         {"letter": "á", "base": "ɑ", "mark_source": "á"},

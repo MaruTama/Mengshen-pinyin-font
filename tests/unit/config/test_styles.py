@@ -7,9 +7,9 @@ from mengshen.config.styles import STYLE_NAMES, STYLES
 
 
 def test_the_two_built_in_styles_in_build_order():
-    assert STYLE_NAMES == ("han_serif", "handwritten")
+    assert STYLE_NAMES == ("serif", "handwritten")
     assert [style.font_type for style in STYLES.values()] == [
-        FontType.HAN_SERIF,
+        FontType.SERIF,
         FontType.HANDWRITTEN,
     ]
 
@@ -18,7 +18,7 @@ def test_the_two_built_in_styles_in_build_order():
     ("name", "base", "letters", "output"),
     [
         (
-            "han_serif",
+            "serif",
             "SourceHanSerifCN-Regular.ttf",
             "mplus-1m-medium.ttf",
             "Mengshen-Serif.ttf",
@@ -62,9 +62,9 @@ def test_the_output_file_is_named_after_the_english_full_name(name):
     }
 
 
-@pytest.mark.parametrize("name", ["custom", "serif", ""])
+@pytest.mark.parametrize("name", ["custom", "han_serif", "HanSerif", ""])
 def test_a_name_that_is_not_a_built_in_style_is_an_error(name):
-    with pytest.raises(ValueError, match="han_serif, handwritten"):
+    with pytest.raises(ValueError, match="serif, handwritten"):
         style_named(name)
 
 

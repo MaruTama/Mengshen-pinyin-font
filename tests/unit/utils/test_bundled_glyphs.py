@@ -131,7 +131,7 @@ class TestRealBundles:
     @pytest.mark.parametrize(
         ("style", "letters"),
         [
-            ("han_serif", {"ê̄", "ê̌", "m̄", "m̀"}),
+            ("serif", {"ê̄", "ê̌", "m̄", "m̀"}),
             (
                 "handwritten",
                 {
@@ -160,7 +160,7 @@ class TestRealBundles:
         ("style", "letters"),
         [
             # mplus: every a-family glyph is double-story -> ɑ (+ tone mark)
-            ("han_serif", {"a", "ā", "á", "ǎ", "à"}),
+            ("serif", {"a", "ā", "á", "ǎ", "à"}),
             # Seto: only ǎ is single-story; a ā á à are rebuilt on its body
             ("handwritten", {"a", "ā", "á", "à"}),
         ],

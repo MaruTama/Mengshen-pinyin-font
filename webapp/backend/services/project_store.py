@@ -24,7 +24,7 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def default_canvas(style: str = "han_serif") -> CanvasModel:
+def default_canvas(style: str = "serif") -> CanvasModel:
     """Seed canvas values from the built-in style."""
     config = style_named(style).metadata
     return CanvasModel(

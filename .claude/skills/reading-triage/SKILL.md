@@ -68,7 +68,7 @@ description: Mengshen 拼音フォントの漢字の読み（overwrite.txt と p
    - 足す語は、語彙データ（`res/pinyin-data/tools/phrase-pinyin-data/` の `pinyin.txt`、`overwrite.txt`、`cc_cedict.txt`）に読みが載っているものに限る。`zdic_*.txt` や `large_pinyin.txt` だけにある語は、ユーザーが認めたときだけ足す。汉典の語の読みを根拠にするときは、zdic.net のライブのページで確かめる（データファイルと食い違うことがある: 蛣蜣、蜿蟺）。
    - 辞書どうしで読みが割れている語は足さず、#75 に記録する（鳽 の鳥の名前、揘毕、吽呀）。
    - 字のパターンが 1 つの読みしか持たず、その読みが既定（標準）の読みのときだけ、`compress_single_table()` がその字を表から外して別の字へ移す（MaruTama/Mengshen-pinyin-font#87）。この「既定の読み 1 つだけ」の字には、既定の読みの「アンカー」語も足す。アンカーではその字が語中で最初の多音字である必要がある（几乎→几、盛饭→盛）。粮 人 哥 他 米 のように軽声を持つ字は多音字扱いになるので隣接字に注意（俩人は俩のアンカーになる、粮囤は囤のアンカーにならない）。
-   - 既定でない読みだけの字（个 の gè など）は表に残るので、アンカーは要らない。#87 の後で確かめた例: 囤（既定 dùn）に `囤积: tún/jī`、杈（既定 chā）に `树杈: shù/chà` を語句表（当時の `phrase_of_pattern_one.txt`、今の `phrases.txt`）に足すと、`outputs/duoyinzi_single.txt` に `2, 囤, tún, [~积]` と `2, 杈, chà, [树~]` が出て、`make_pattern_table.py` は止まらず、han_serif をビルドして HarfBuzz 15.0.0 で shaping すると 2 語句とも期待どおりに読まれた（phrase_check.py で newly broken 0、yomilint `context/` の指摘 0）。確かめたのは han_serif のみ（handwritten は未確認）。
+   - 既定でない読みだけの字（个 の gè など）は表に残るので、アンカーは要らない。#87 の後で確かめた例: 囤（既定 dùn）に `囤积: tún/jī`、杈（既定 chā）に `树杈: shù/chà` を語句表（当時の `phrase_of_pattern_one.txt`、今の `phrases.txt`）に足すと、`outputs/duoyinzi_single.txt` に `2, 囤, tún, [~积]` と `2, 杈, chà, [树~]` が出て、`make_pattern_table.py` は止まらず、serif をビルドして HarfBuzz 15.0.0 で shaping すると 2 語句とも期待どおりに読まれた（phrase_check.py で newly broken 0、yomilint `context/` の指摘 0）。確かめたのは serif のみ（handwritten は未確認）。
    - 囤积・树杈 は、#87 の後はアンカーなしで規則が出るので残課題ではない。「既定の読み 1 つだけ」の字で、その字が語中の最初の多音字になる語が作れないときは、残課題として PR / issue に記録する。
 5. **upstream に採用されたら** → 「修正の行き先」5 の手順で submodule を進め、overwrite の該当行を削除する。
 
@@ -158,7 +158,7 @@ python .claude/skills/reading-triage/scripts/sim_regress.py --base origin/master
 
 ### yomilint — ビルドしたフォントの検査と差分（`tools/yomilint`）
 
-`phrase_check.py` が語句を base と head で比べるのに対し、yomilint は 1 つのフォントを仕様ファイル `tools/yomilint/mengshen.toml`（語句表は `phrases.txt` の 1 つ。`phrase_check.py` と同じ）に照らして検査し、2 つのフォントの差を報告する。`tools/yomilint` で実行する。フォントは `phrase_check.py build` / `all` の出力（`<work>/base/han_serif.ttf`、`<work>/head/han_serif.ttf` など）を使う。
+`phrase_check.py` が語句を base と head で比べるのに対し、yomilint は 1 つのフォントを仕様ファイル `tools/yomilint/mengshen.toml`（語句表は `phrases.txt` の 1 つ。`phrase_check.py` と同じ）に照らして検査し、2 つのフォントの差を報告する。`tools/yomilint` で実行する。フォントは `phrase_check.py build` / `all` の出力（`<work>/base/serif.ttf`、`<work>/head/serif.ttf` など）を使う。
 
 ```bash
 cd tools/yomilint
@@ -181,7 +181,7 @@ python -m yomilint diff OLD.ttf NEW.ttf --spec mengshen.toml
 - [ ] 再生成の後の `git status` で `outputs/` の 4 ファイル（`duoyinzi_single.txt`、`duoyinzi_multi.json`、`duoyinzi_overlap.json`、`merged-mapping-table.txt`）の差分が意図どおり
 - [ ] `sim_regress.py` の REGRESSED を確認し、一级・二级の語はパターン追加で直すか残課題として記録
 - [ ] `python -m pytest tests/unit/data -q` と `python -m pytest tests/ -q`
-- [ ] integration テスト後に `git status` を見て、`tmp/json/alphabet_for_pinyin_han_serif.json` が書き換わっていたら `git checkout --` で戻す
+- [ ] integration テスト後に `git status` を見て、`tmp/json/alphabet_for_pinyin_serif.json` が書き換わっていたら `git checkout --` で戻す
 - [ ] 本家採用待ちの一時行（順序・集合の修正）は #81 の upstream 候補表に追記し、PR 本文にも書く
 - [ ] 台湾 国语 の読みは overwrite に入れず MaruTama/pinyin-data#1 に記録
 - [ ] 読みのデータを変えるコミットの件名は `data(scope): ...` にする（次のリリースの変更履歴に載る）。PR 本文に検証結果を書く

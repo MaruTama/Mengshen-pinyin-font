@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Build the Mengshen pinyin fonts (han_serif, handwritten) from this checkout and prove what a reader sees by shaping text with HarfBuzz — default readings, phrase readings, IVS alternates, glyph budget and GSUB integrity — plus the Font Studio webapp. Use to prove a change to readings data, phrases, or src/ on the built fonts, to compare a branch with origin/master, or whenever asked to run, check, or show the fonts or Font Studio.
+description: Build the Mengshen pinyin fonts (serif, handwritten) from this checkout and prove what a reader sees by shaping text with HarfBuzz — default readings, phrase readings, IVS alternates, glyph budget and GSUB integrity — plus the Font Studio webapp. Use to prove a change to readings data, phrases, or src/ on the built fonts, to compare a branch with origin/master, or whenever asked to run, check, or show the fonts or Font Studio.
 ---
 
 <!-- cspell:words uharfbuzz maxp otfcc yomilint rclt worktree worktrees -->
@@ -29,7 +29,7 @@ python .claude/skills/reading-triage/scripts/phrase_check.py all \
 
 - The first line puts the main checkout's `.venv` on `PATH` (worktrees have none). `scripts/otfcc-rs.sh` prints the bin dir of the otfcc-rs release it pins, downloading it into `~/.cache/mengshen/otfcc-rs/` the first time. `TEMPLATES` names the base fonts and the otfcc-rs release, because a template is a dump of a base font by that otfcc-rs.
 - `--head .` builds the working tree, uncommitted edits included. `--base <ref>` builds that commit in a temporary git worktree under `$RUN/build/base/wt` and removes it.
-- Ready: each style prints `rc=0`, and `$RUN/build/{base,head}/{han_serif,handwritten}.ttf` exist. The last line is `RESULT: OK` (exit 0) or `RESULT: CHECK FAILED` (exit 1, a newly broken phrase or a glyph count change; see [phrase readings](features/phrase-readings.md)).
+- Ready: each style prints `rc=0`, and `$RUN/build/{base,head}/{serif,handwritten}.ttf` exist. The last line is `RESULT: OK` (exit 0) or `RESULT: CHECK FAILED` (exit 1, a newly broken phrase or a glyph count change; see [phrase readings](features/phrase-readings.md)).
 - Head only: `python .claude/skills/reading-triage/scripts/phrase_check.py build . --out "$RUN/build/head" --template-cache "$TEMPLATES"`.
 - `regenerate first` means `overwrite.txt` changed without regenerating `outputs/`. Run the regeneration commands in `CLAUDE.md`, then launch again.
 
@@ -48,7 +48,7 @@ Read-only. One line per check, `RESULT: OK` with exit 0 when the run is worth dr
 Shape text the way a reader types it and compare readings:
 
 ```bash
-python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/han_serif.ttf" \
+python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/serif.ttf" \
   --font "$RUN/build/head/handwritten.ttf" \
   --expect 银行=yín/háng --expect "行{U+E01E2}=háng" --out "$RUN/evidence/shape.json"
 ```

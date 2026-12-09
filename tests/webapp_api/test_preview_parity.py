@@ -36,8 +36,8 @@ ALPHABET_GLYPHS: FontGlyphDict = {
 }
 
 
-def han_serif_canvas() -> CanvasModel:
-    config = style_of(FontType.HAN_SERIF).metadata
+def serif_canvas() -> CanvasModel:
+    config = style_of(FontType.SERIF).metadata
     return CanvasModel(
         pinyin=PinyinCanvasModel(
             width=config.pinyin_canvas.width,
@@ -57,9 +57,9 @@ def han_serif_canvas() -> CanvasModel:
 
 
 def reference_from_production(pronunciation: str) -> list:
-    """Run PinyinGlyphGenerator directly with the HAN_SERIF preset."""
-    config = style_of(FontType.HAN_SERIF).metadata
-    generator = PinyinGlyphGenerator(FontType.HAN_SERIF, config)
+    """Run PinyinGlyphGenerator directly with the SERIF preset."""
+    config = style_of(FontType.SERIF).metadata
+    generator = PinyinGlyphGenerator(FontType.SERIF, config)
     generator.set_alphabet_glyphs(ALPHABET_GLYPHS)
     generator.generate_pronunciation_glyphs(
         hanzi_advance_width=HANZI_WIDTH,
@@ -89,7 +89,7 @@ class _FakeProject:
 
 @pytest.mark.parametrize("pronunciation", ["nǐ", "zhuāng"])
 def test_preview_references_match_production(pronunciation: str):
-    canvas = han_serif_canvas()
+    canvas = serif_canvas()
     preview_refs = _pinyin_references(
         pronunciation,
         HANZI_WIDTH,

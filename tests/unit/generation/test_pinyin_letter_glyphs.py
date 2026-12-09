@@ -76,8 +76,8 @@ def _glyph(width: float = 500.0) -> dict:
 
 
 def _generator() -> PinyinGlyphGenerator:
-    config = style_of(FontType.HAN_SERIF).metadata
-    return PinyinGlyphGenerator(FontType.HAN_SERIF, config)
+    config = style_of(FontType.SERIF).metadata
+    return PinyinGlyphGenerator(FontType.SERIF, config)
 
 
 def _generate(generator: PinyinGlyphGenerator, pronunciations: set[str]) -> dict:

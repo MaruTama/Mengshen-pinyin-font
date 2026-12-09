@@ -87,7 +87,7 @@ def inputs(tmp_path) -> BuildInputs:
 
 def _build(inputs: BuildInputs, glyphs: GlyphsOfOneHanzi | None = None) -> list:
     shell = RecordingShell()
-    builder = FontBuilder(FontType.HAN_SERIF, inputs, shell=shell)
+    builder = FontBuilder(FontType.SERIF, inputs, shell=shell)
     builder.glyph_manager = glyphs or GlyphsOfOneHanzi()  # ty: ignore[invalid-assignment]
     builder.build(Path("/out/font.ttf"))
     return shell.commands

@@ -13,7 +13,7 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 ## 字体预览
 
-![explain_han_serif](./imgs/explain_han_serif.png)
+![explain_serif](./imgs/explain_serif.png)
 ![explain_handwritten](./imgs/explain_handwritten.png)
 
 ## 下载与安装
@@ -112,7 +112,7 @@ uv run scripts/build-fonts.sh
 只构建一种风格时，指定风格名：
 
 ```bash
-uv run scripts/build-fonts.sh han_serif
+uv run scripts/build-fonts.sh serif
 uv run scripts/build-fonts.sh handwritten
 ```
 

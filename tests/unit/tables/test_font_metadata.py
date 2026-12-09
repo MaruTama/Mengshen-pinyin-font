@@ -40,7 +40,7 @@ def test_head_gets_the_revision_and_the_build_time():
 
 @pytest.mark.parametrize(
     ("font_type", "preset"),
-    [(FontType.HAN_SERIF, SERIF), (FontType.HANDWRITTEN, HANDWRITTEN)],
+    [(FontType.SERIF, SERIF), (FontType.HANDWRITTEN, HANDWRITTEN)],
 )
 def test_a_builtin_style_uses_its_preset_name_table(font_type, preset):
     assert name_table_for(font_type, None) is preset
@@ -49,7 +49,7 @@ def test_a_builtin_style_uses_its_preset_name_table(font_type, preset):
 def test_a_given_name_table_replaces_the_preset():
     given: Any = [{"nameID": 1, "nameString": "My Font"}]
 
-    assert name_table_for(FontType.HAN_SERIF, given) is given
+    assert name_table_for(FontType.SERIF, given) is given
     assert name_table_for(FontType.CUSTOM, given) is given
 
 

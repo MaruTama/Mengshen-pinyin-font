@@ -80,7 +80,7 @@ class TestFontBuilder:
         mock_mapping_manager = Mock(spec=MappingDataManager)
 
         builder = FontBuilder(
-            font_type=FontType.HAN_SERIF,
+            font_type=FontType.SERIF,
             inputs=BuildInputs(
                 template=Path("/mock/template"),
                 alphabet_pinyin=alphabet_pinyin,
@@ -94,8 +94,8 @@ class TestFontBuilder:
         )
 
         # Test initialization
-        assert builder.font_type == FontType.HAN_SERIF
-        assert builder.font_config == style_of(FontType.HAN_SERIF).metadata
+        assert builder.font_type == FontType.SERIF
+        assert builder.font_config == style_of(FontType.SERIF).metadata
         assert builder.inputs.template == Path("/mock/template")
         assert builder.inputs.alphabet_pinyin == alphabet_pinyin
         assert builder.inputs.single_table == single
@@ -126,7 +126,7 @@ class TestFontBuilder:
             patch("mengshen.generation.font_builder.GlyphManager"),
         ):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=Path("/mock/template"),
                     alphabet_pinyin=alphabet_pinyin,
@@ -137,7 +137,7 @@ class TestFontBuilder:
             )
 
             # Verify default instances were created
-            assert builder.font_type == FontType.HAN_SERIF
+            assert builder.font_type == FontType.SERIF
             mock_pinyin_cls.assert_called_once()
             mock_char_cls.assert_called_once()
 
@@ -158,7 +158,7 @@ class TestFontBuilder:
             return_value=mock_glyph_manager,
         ):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
@@ -201,7 +201,7 @@ class TestFontBuilder:
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
@@ -250,7 +250,7 @@ class TestFontBuilder:
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
@@ -298,7 +298,7 @@ class TestFontBuilder:
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
@@ -327,7 +327,7 @@ class TestFontBuilder:
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=tmp_path / "template",
                     alphabet_pinyin=Path("/mock/alphabet.json"),
@@ -377,7 +377,7 @@ class TestFontBuilderIntegration:
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
@@ -419,7 +419,7 @@ class TestFontBuilderIntegration:
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
             builder = FontBuilder(
-                font_type=FontType.HAN_SERIF,
+                font_type=FontType.SERIF,
                 inputs=BuildInputs(
                     template=Path("/mock/template"),
                     alphabet_pinyin=Path("/mock/alphabet.json"),
@@ -438,7 +438,7 @@ class TestFontBuilderIntegration:
     def test_the_font_is_written_by_otfccbuild(self):
         shell = RecordingShell()
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
-            builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
+            builder = FontBuilder(FontType.SERIF, _MOCK_INPUTS, shell=shell)
 
         builder._convert_json_to_otf(Path("/mock/template"), Path("/mock/out.ttf"))
 
@@ -450,7 +450,7 @@ class TestFontBuilderIntegration:
     def test_a_failing_otfccbuild_stops_the_build(self):
         shell = RecordingShell(returncode=1, stderr=b"bad glyph")
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
-            builder = FontBuilder(FontType.HAN_SERIF, _MOCK_INPUTS, shell=shell)
+            builder = FontBuilder(FontType.SERIF, _MOCK_INPUTS, shell=shell)
 
         with pytest.raises(subprocess.CalledProcessError) as raised:
             builder._convert_json_to_otf(Path("/mock/template"), Path("/mock/out.ttf"))

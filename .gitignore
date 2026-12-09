@@ -7,8 +7,8 @@ tmp/json/template_temp.json
 tmp/json/template_glyf.json
 tmp/json/template_output.json
 tmp/json/template_glyf_handwritten.json
-tmp/json/template_glyf_han_serif.json
-tmp/json/template_han_serif*
+tmp/json/template_glyf_serif.json
+tmp/json/template_serif*
 tmp/json/template_handwritten*
 tmp/cmap.json
 tools/SVGCleaner.app

@@ -13,7 +13,7 @@ English | [简体中文](./README_zh.md) | [日本語](./README_ja.md)
 
 ## Font preview
 
-![explain_han_serif](./imgs/explain_han_serif.png)
+![explain_serif](./imgs/explain_serif.png)
 ![explain_handwritten](./imgs/explain_handwritten.png)
 
 ## Download and install
@@ -112,7 +112,7 @@ uv run scripts/build-fonts.sh
 To build one style only, name it:
 
 ```bash
-uv run scripts/build-fonts.sh han_serif
+uv run scripts/build-fonts.sh serif
 uv run scripts/build-fonts.sh handwritten
 ```
 

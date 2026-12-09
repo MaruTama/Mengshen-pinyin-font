@@ -64,7 +64,7 @@ class FontBuilder:
         """Initialize FontBuilder with dependencies and input files.
 
         Args:
-            font_type: Type of font to generate (HAN_SERIF or HANDWRITTEN)
+            font_type: Type of font to generate (SERIF or HANDWRITTEN)
             inputs: The template and phrase tables the build reads
             font_config: Optional FontMetadata overriding the style's
                 (required for FontType.CUSTOM)

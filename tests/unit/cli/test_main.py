@@ -42,7 +42,7 @@ class TestFontGenerationCLI:
 
         # Test default arguments
         args = parser.parse_args([])
-        assert args.style == "han_serif"
+        assert args.style == "serif"
         assert args.output is None
         assert args.verbose is False
         assert args.dry_run is False
@@ -54,8 +54,8 @@ class TestFontGenerationCLI:
         parser = cli._create_argument_parser()
 
         # Test valid choices
-        args = parser.parse_args(["-t", "han_serif"])
-        assert args.style == "han_serif"
+        args = parser.parse_args(["-t", "serif"])
+        assert args.style == "serif"
 
         args = parser.parse_args(["--style", "handwritten"])
         assert args.style == "handwritten"
@@ -108,25 +108,25 @@ class TestFontGenerationCLI:
         """Test font type conversion."""
         cli = FontGenerationCLI()
 
-        assert cli._get_font_type("han_serif") == FontType.HAN_SERIF
+        assert cli._get_font_type("serif") == FontType.SERIF
         assert cli._get_font_type("handwritten") == FontType.HANDWRITTEN
 
         # Test invalid type
-        with pytest.raises(ValueError, match="han_serif, handwritten"):
+        with pytest.raises(ValueError, match="serif, handwritten"):
             cli._get_font_type("invalid")
 
     @pytest.mark.unit
-    def test_build_inputs_han_serif(self):
-        """Test template paths for han serif."""
+    def test_build_inputs_serif(self):
+        """Test template paths for serif."""
         mock_paths = Mock(spec=ProjectPaths)
         mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
         mock_paths.outputs_dir = Path("/outputs")
 
         cli = FontGenerationCLI(paths=mock_paths)
-        paths = cli._build_inputs(FontType.HAN_SERIF)
+        paths = cli._build_inputs(FontType.SERIF)
 
-        assert paths.template == Path("/temp/template_han_serif")
-        assert paths.alphabet_pinyin == Path("/temp/alphabet_for_pinyin_han_serif.json")
+        assert paths.template == Path("/temp/template_serif")
+        assert paths.alphabet_pinyin == Path("/temp/alphabet_for_pinyin_serif.json")
         assert paths.single_table == Path("/outputs/duoyinzi_single.txt")
         assert paths.multi_table == Path("/outputs/duoyinzi_multi.json")
         assert paths.overlap_table == Path("/outputs/duoyinzi_overlap.json")
@@ -162,8 +162,8 @@ class TestFontGenerationCLI:
 
         cli = FontGenerationCLI(paths=mock_paths)
 
-        # Test han serif default
-        output_path = cli._get_output_path(FontType.HAN_SERIF, None)
+        # Test serif default
+        output_path = cli._get_output_path(FontType.SERIF, None)
         assert output_path == Path("/outputs/Mengshen-Serif.ttf")
 
         # Test handwritten default
@@ -176,7 +176,7 @@ class TestFontGenerationCLI:
         cli = FontGenerationCLI()
         custom_path = Path("/custom/output.ttf")
 
-        output_path = cli._get_output_path(FontType.HAN_SERIF, custom_path)
+        output_path = cli._get_output_path(FontType.SERIF, custom_path)
         assert output_path == custom_path
 
     @pytest.mark.unit
@@ -223,7 +223,7 @@ class TestFontGenerationCLI:
 
         assert result == 0
         captured = capsys.readouterr()
-        assert "Font type: HAN_SERIF" in captured.out
+        assert "Font type: SERIF" in captured.out
         assert "Output path:" in captured.out
         assert "Dry run mode" in captured.out
 
@@ -299,10 +299,10 @@ class TestCLIConfiguration:
 
         cli = FontGenerationCLI(paths=mock_paths)
 
-        # Test han_serif mapping
-        han_serif_paths = cli._build_inputs(FontType.HAN_SERIF)
-        assert "han_serif" in str(han_serif_paths.template)
-        assert "han_serif" in str(han_serif_paths.alphabet_pinyin)
+        # Test serif mapping
+        serif_paths = cli._build_inputs(FontType.SERIF)
+        assert "serif" in str(serif_paths.template)
+        assert "serif" in str(serif_paths.alphabet_pinyin)
 
         # Test handwritten mapping
         handwritten_paths = cli._build_inputs(FontType.HANDWRITTEN)
@@ -318,15 +318,15 @@ class TestCLIConfiguration:
         cli = FontGenerationCLI(paths=mock_paths)
 
         # Test default output paths
-        han_serif_output = cli._get_output_path(FontType.HAN_SERIF, None)
-        assert han_serif_output.name == "Mengshen-Serif.ttf"
+        serif_output = cli._get_output_path(FontType.SERIF, None)
+        assert serif_output.name == "Mengshen-Serif.ttf"
 
         handwritten_output = cli._get_output_path(FontType.HANDWRITTEN, None)
         assert handwritten_output.name == "Mengshen-Handwritten.ttf"
 
         # Test custom output path
         custom_path = Path("/custom/output.ttf")
-        custom_output = cli._get_output_path(FontType.HAN_SERIF, custom_path)
+        custom_output = cli._get_output_path(FontType.SERIF, custom_path)
         assert custom_output == custom_path
 
 
@@ -402,7 +402,7 @@ class TestCLIIntegration:
 
         # Test workflow with missing files
         with patch("pathlib.Path.exists", return_value=False):
-            result = cli.run(["-t", "han_serif", "--verbose"])
+            result = cli.run(["-t", "serif", "--verbose"])
 
             assert result == 1
 
@@ -417,8 +417,8 @@ class TestCLIIntegration:
         cli = FontGenerationCLI(paths=mock_paths)
 
         # Test that paths are resolved correctly
-        template_paths = cli._build_inputs(FontType.HAN_SERIF)
-        output_path = cli._get_output_path(FontType.HAN_SERIF, None)
+        template_paths = cli._build_inputs(FontType.SERIF)
+        output_path = cli._get_output_path(FontType.SERIF, None)
 
         assert str(template_paths.template).startswith("/project/tmp/")
         assert str(output_path).startswith("/project/outputs/")

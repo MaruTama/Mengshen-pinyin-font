@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Count how many characters of each character list a font has.
 
-    python tools/count_character.py res/fonts/han-serif/SourceHanSerifCN-Regular.ttf
+    python tools/count_character.py res/fonts/serif/SourceHanSerifCN-Regular.ttf
 
 Use it when choosing a base font: it shows how much of the Simplified
 Chinese, Traditional Chinese and Japanese lists the font covers.

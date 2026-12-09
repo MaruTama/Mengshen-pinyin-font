@@ -92,7 +92,7 @@ Run a hook by hand with `hk run pre-commit` (add `--all` for every file, `--chec
 
 ```bash
 scripts/build-fonts.sh                # both styles
-scripts/build-fonts.sh han_serif      # one style (or handwritten)
+scripts/build-fonts.sh serif      # one style (or handwritten)
 ```
 
 The dump of each base font is kept in `tmp/json/template_<style>/` (ignored by git, about 300 MB). The next build of the same font skips the dump and writes only the glyphs that changed. Delete the directory to start from a new dump.
@@ -121,7 +121,7 @@ After editing `phrases.txt`, also run `python -m mengshen.phonics.format_phrases
 Dumps each base font into `tmp/json/template_<style>/` with `otfccdump --format v2`: one JSON for the font and one file per glyph. It does nothing while the directory holds a dump of the same font by the same otfccdump, so it is safe to run before every build.
 
 ```bash
-PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style han_serif
+PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style serif
 PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style handwritten
 ```
 
@@ -130,14 +130,14 @@ PYTHONPATH=src python -m mengshen.scripts.make_template_jsons --style handwritte
 Only a fixed-width Latin font can be used for the pinyin.
 
 ```bash
-PYTHONPATH=src python -m mengshen.scripts.retrieve_latin_alphabet --style han_serif
+PYTHONPATH=src python -m mengshen.scripts.retrieve_latin_alphabet --style serif
 PYTHONPATH=src python -m mengshen.scripts.retrieve_latin_alphabet --style handwritten
 ```
 
 #### 4. Build the fonts
 
 ```bash
-PYTHONPATH=src python -m mengshen.cli.main -t han_serif     # outputs/Mengshen-Serif.ttf
+PYTHONPATH=src python -m mengshen.cli.main -t serif     # outputs/Mengshen-Serif.ttf
 PYTHONPATH=src python -m mengshen.cli.main -t handwritten   # outputs/Mengshen-Handwritten.ttf
 ```
 
@@ -156,7 +156,7 @@ PYTHONPATH=src python -m pytest tests/security/ -v
 
 Changes to `overwrite.txt`, `phrases.txt` and `src/` start with a test that fails.
 
-`tests/integration` writes the tracked `tmp/json/alphabet_for_pinyin_han_serif.json` again. After running it (or a bare `pytest`, which includes it), run `git status` and, if it changed, restore it with `git checkout -- tmp/json`.
+`tests/integration` writes the tracked `tmp/json/alphabet_for_pinyin_serif.json` again. After running it (or a bare `pytest`, which includes it), run `git status` and, if it changed, restore it with `git checkout -- tmp/json`.
 
 ## Code quality
 
@@ -173,7 +173,7 @@ scripts/check-lint.sh --fix    # apply the safe fixes and format
 
 ## README images
 
-The two introduction images in the README (`imgs/explain_han_serif.png` and `imgs/explain_handwritten.png`) are drawn from the built fonts. Build both fonts, then run:
+The two introduction images in the README (`imgs/explain_serif.png` and `imgs/explain_handwritten.png`) are drawn from the built fonts. Build both fonts, then run:
 
 ```bash
 python tools/make_intro_images.py

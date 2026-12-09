@@ -62,7 +62,7 @@ def test_no_capitalized_readings():
         assert all(r == r.lower() for r in readings), char
 
 
-@pytest.mark.parametrize("style", ["han_serif", "handwritten"])
+@pytest.mark.parametrize("style", ["serif", "handwritten"])
 def test_every_used_letter_has_a_glyph(style):
     """Guards against letters silently dropped from the built pinyin."""
     path = Path(str(ALPHABET_JSON).format(style=style))

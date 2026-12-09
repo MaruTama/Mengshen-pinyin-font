@@ -22,10 +22,10 @@ Preconditions:
 - Expected readings come from `phrases.txt`: `grep -E '^(银行|大腹便便|着手|背着手):' res/phonics/duo_yin_zi/phrases.txt`. If `银行` is absent, it is still in `outputs/duoyinzi_single.txt` (`[... 银~]`); otherwise pick words with `python .claude/skills/phrase-pattern/scripts/where.py <word>`, which names the table a word is in.
 
 - **Every phrase, base versus head.** The launch already ran it. In `$RUN/evidence/phrase_check.txt`, each style's `phrases:` line reads `newly broken 0`, numGlyphs is unchanged (or changed only as intended), and the run ends `RESULT: OK`. A broken word prints `BROKEN <word> exp=... got=...`.
-- **One word per table.** Run `python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/han_serif.ttf" --font "$RUN/build/head/handwritten.ttf" --expect 银行=yín/háng --expect 大腹便便=dà/fù/pián/pián --expect 着手=zhuó/shǒu --expect 背着手=bèi/zhe/shǒu --out "$RUN/evidence/phrases.json" 2> "$RUN/evidence/phrases.txt"`. Exit 0 and eight `PASS` lines.
-- **In running text.** Shape the word inside a sentence. Run `python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/han_serif.ttf" --expect 我去银行=wǒ/qù/yín/háng`. One `PASS` line.
+- **One word per table.** Run `python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/serif.ttf" --font "$RUN/build/head/handwritten.ttf" --expect 银行=yín/háng --expect 大腹便便=dà/fù/pián/pián --expect 着手=zhuó/shǒu --expect 背着手=bèi/zhe/shǒu --out "$RUN/evidence/phrases.json" 2> "$RUN/evidence/phrases.txt"`. Exit 0 and eight `PASS` lines.
+- **In running text.** Shape the word inside a sentence. Run `python .claude/skills/verify/scripts/shape.py --font "$RUN/build/head/serif.ttf" --expect 我去银行=wǒ/qù/yín/háng`. One `PASS` line.
 - **A changed word.** For the word the change is about, add `--extra <file of "word: r/r" lines>` or `--chars <chars>` to a `phrase_check.py compare --base "$RUN/build/base" --head "$RUN/build/head"` run, and confirm it is listed under `fixed:` or passes in shape.py.
-- **Rendered report.** For words that fail in both builds, run `(cd tools/yomilint && python -m yomilint check "$RUN/build/head/han_serif.ttf" --spec mengshen.toml --select context/ --format html) > "$RUN/evidence/context-han_serif.html"`. It draws expected and actual glyphs side by side.
+- **Rendered report.** For words that fail in both builds, run `(cd tools/yomilint && python -m yomilint check "$RUN/build/head/serif.ttf" --spec mengshen.toml --select context/ --format html) > "$RUN/evidence/context-serif.html"`. It draws expected and actual glyphs side by side.
 
 ## Gotchas
 

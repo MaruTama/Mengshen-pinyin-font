@@ -8,13 +8,13 @@
 - The scope of Japanese Kanji is based on the *[Jōyō_kanji](https://en.wikipedia.org/wiki/J%C5%8Dy%C5%8D_kanji)* ([常用漢字表（平成22年内閣告示第2号）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/))
 - Hiragana (e.g.:あ) and katakana (e.g.:ア) are available
 
-`outputs/merged-mapping-table.txt` lists the 16,029 code points that get pinyin, one line each. In han_serif the base font maps U+FA0C and U+FA0D to the glyphs of U+5140 and U+55C0, so it draws them with 16,027 glyphs; handwritten has a glyph for each of the 16,029.
+`outputs/merged-mapping-table.txt` lists the 16,029 code points that get pinyin, one line each. In serif the base font maps U+FA0C and U+FA0D to the glyphs of U+5140 and U+55C0, so it draws them with 16,027 glyphs; handwritten has a glyph for each of the 16,029.
 
 ### Base Fonts
 
-#### han-serif
+#### serif
 
-The base is `res/fonts/han-serif/SourceHanSerifCN-Regular.ttf`, Source Han Serif CN 1.001 with TrueType (glyf) outlines, from [Source-Han-TrueType](https://github.com/Pal3love/Source-Han-TrueType). Source Han Sans is not used. All required Chinese characters are included.
+The base is `res/fonts/serif/SourceHanSerifCN-Regular.ttf`, Source Han Serif CN 1.001 with TrueType (glyf) outlines, from [Source-Han-TrueType](https://github.com/Pal3love/Source-Han-TrueType). Source Han Sans is not used. All required Chinese characters are included.
 [M+ M Type-1's mplus-1m-medium.ttf](https://mplus-fonts.osdn.jp/about.html) is used for the pinyin part of this font.
 
 #### handwritten
@@ -31,7 +31,7 @@ And remove Hangul characters(a960 #ꥠ ~ d7fb #ퟻ) from this font to reduce gly
 
 The values are set per style in `STYLES` in [src/mengshen/config/styles.py](../../src/mengshen/config/styles.py):
 
-| Value | han_serif | handwritten | Meaning |
+| Value | serif | handwritten | Meaning |
 | --- | ---: | ---: | --- |
 | `pinyin_canvas.width` | 850 | 800 | Width of the pinyin area |
 | `pinyin_canvas.height` | 283.3 | 300 | Height of the pinyin area |
@@ -47,7 +47,7 @@ The values are in units of the 1000 × 1000 expected canvas. The builder scales 
 glyf can be componentized and referenced.
 You can reduce the volume by reusing them, and since they are placed by affine transformation, you can easily set their size and position.
 
-A Chinese character with pinyin is a composite glyph: one reference per pinyin letter (`py_alphabet_*`, moved to its place on the pinyin canvas and scaled) plus a reference to the character without pinyin (`.ss00`). Its shape in han_serif, for 齑 jī (U+9F51):
+A Chinese character with pinyin is a composite glyph: one reference per pinyin letter (`py_alphabet_*`, moved to its place on the pinyin canvas and scaled) plus a reference to the character without pinyin (`.ss00`). Its shape in serif, for 齑 jī (U+9F51):
 
 ```text
 "cid48219": {
@@ -91,7 +91,7 @@ In this tool, using a,d (scale) and x,y (move).
 Matrix can calculate the scale, rotation, and shift at one time by raising the dimension.   -->
 
 > [!NOTE]
-> Older notes claimed that otfccbuild or the OpenType specification makes glyphs disappear when `a` and `d` have the same value, which led to an offset (`DELTA_4_REFLECTION = 0.001`) being added to `d`. This could not be reproduced with otfcc v0.9.6 or v0.10.4: a full `han_serif` build with `a == d` kept the same glyph count, emptied no glyphs, and rendered all pinyin correctly with FreeType. The offset has therefore been removed and pinyin letters are scaled uniformly. It has not been checked with CoreText, DirectWrite or Android; if glyphs disappear there, please open an issue.
+> Older notes claimed that otfccbuild or the OpenType specification makes glyphs disappear when `a` and `d` have the same value, which led to an offset (`DELTA_4_REFLECTION = 0.001`) being added to `d`. This could not be reproduced with otfcc v0.9.6 or v0.10.4: a full `serif` build with `a == d` kept the same glyph count, emptied no glyphs, and rendered all pinyin correctly with FreeType. The offset has therefore been removed and pinyin letters are scaled uniformly. It has not been checked with CoreText, DirectWrite or Android; if glyphs disappear there, please open an issue.
 
 ### feature tag
 
@@ -144,7 +144,7 @@ The table that the generator hands to otfccbuild has this shape (`lookupOrder` l
 }
 ```
 
-`lookup_single_N` holds the N-th reading of each character in `outputs/duoyinzi_single.txt`. For example, 行 has háng as its second reading with the patterns `[~当|发~|银~|…]`, so `lookup_single_2` maps 行 to `.ss02` and `lookup_rclt_0` gets one rule per pattern, with `~` as the changed position. The glyph names here are for illustration; han_serif names its glyphs `cidNNNNN`.
+`lookup_single_N` holds the N-th reading of each character in `outputs/duoyinzi_single.txt`. For example, 行 has háng as its second reading with the patterns `[~当|发~|银~|…]`, so `lookup_single_2` maps 行 to `.ss02` and `lookup_rclt_0` gets one rule per pattern, with `~` as the changed position. The glyph names here are for illustration; serif names its glyphs `cidNNNNN`.
 
 `lookup_aalt_1` has thousands of entries. caryll otfcc 0.10.4 wrote it broken, which disabled the whole GSUB table; the build uses otfcc-rs for that reason ([docs/dev/BUILD.md](../dev/BUILD.md)).
 
@@ -153,7 +153,7 @@ The table that the generator hands to otfccbuild has this shape (`lookupOrder` l
 - This font assumes horizontal writing only
 - A font holds at most 65,535 glyphs (`maxp.numGlyphs` is a uint16). The builder stops with an error when the glyf table has more (`FontConstants.MAX_GLYPHS` in `font_config.py`)
 - The glyf table is large, so the template step writes it to its own JSON file
-- Duplicately defined Chinese characters share one pinyin glyph when the base font's cmap points them at the same glyph. In han_serif, 兀 U+FA0C and 嗀 U+FA0D share the glyphs of U+5140 and U+55C0. In handwritten each has its own glyph and gets its own pinyin. ⺎ U+2E8E is not in the reading table; in han_serif's cmap it points at the same glyph as U+5140
+- Duplicately defined Chinese characters share one pinyin glyph when the base font's cmap points them at the same glyph. In serif, 兀 U+FA0C and 嗀 U+FA0D share the glyphs of U+5140 and U+55C0. In handwritten each has its own glyph and gets its own pinyin. ⺎ U+2E8E is not in the reading table; in serif's cmap it points at the same glyph as U+5140
 - The pinyin letters must come from a fixed-width Latin font
 - The json of the standard python library becomes bloated and slow when converted to dict, so use [orjson](https://github.com/ijl/orjson)
     Refer to [Choosing a faster JSON library for Python](https://pythonspeed.com/articles/faster-json-library/),
@@ -161,7 +161,7 @@ The table that the generator hands to otfccbuild has this shape (`lookupOrder` l
 - `.ssNN` is a glyph-name suffix, not an OpenType `ss01`–`ss20` feature: the font registers only `aalt` and `rclt`. NN runs from 00 to the number of readings. The most readings in `outputs/merged-mapping-table.txt` is 10 (誒 U+8A92), so the highest is `.ss10`. The builder accepts at most 10 variant-reading slots in `outputs/duoyinzi_single.txt` (`_make_rclt0_feature`)
 - A pinyin letter glyph is named by the letter without its tone mark plus the tone number (ī → `py_alphabet_i1`; `simplification_pronunciation` in `src/mengshen/utils/pinyin_utils.py`)
 - Pinyin letters without a precomposed Unicode code point (e.g. 呣 m̀, 嘸 m̄, 欸 ê̄) are included in the readings. Letters the pinyin font lacks come from the bundled composed glyphs in [res/fonts/custom_pinyin_glyphs/](/res/fonts/custom_pinyin_glyphs) (regenerate with `python tools/make_bundled_pinyin_glyphs.py`)
-- The pinyin letter a is always the single-story ɑ, as taught in Chinese schools (a ā á ǎ à, both styles). The `overrides` section of the same bundles replaces the fonts' own double-story glyphs: han_serif uses mplus's ɑ plus its tone marks; handwritten uses the body of the Seto font's ǎ plus the other tone marks
+- The pinyin letter a is always the single-story ɑ, as taught in Chinese schools (a ā á ǎ à, both styles). The `overrides` section of the same bundles replaces the fonts' own double-story glyphs: serif uses mplus's ɑ plus its tone marks; handwritten uses the body of the Seto font's ǎ plus the other tone marks
 
 - [overwrite.txt](/res/phonics/unicode_mapping_table/overwrite.txt) overrides the readings from pinyin-data (`res/pinyin-data/pinyin.txt`) for these purposes
     1. Register readings of characters that pinyin.txt does not have

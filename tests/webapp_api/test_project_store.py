@@ -4,7 +4,7 @@ from webapp.backend.schemas import Project
 
 
 class TestProjectStore:
-    def test_create_seeds_han_serif_canvas_defaults(self, store):
+    def test_create_seeds_serif_canvas_defaults(self, store):
         project = store.create("Test")
         assert project.canvas.pinyin.width == 850.0
         assert project.canvas.pinyin.base_line == 935.0

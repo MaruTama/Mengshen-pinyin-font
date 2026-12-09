@@ -32,7 +32,7 @@ def project_paths():
 @pytest.fixture
 def sample_font_types():
     """Provide sample font types for testing."""
-    return [FontType.HAN_SERIF, FontType.HANDWRITTEN]
+    return [FontType.SERIF, FontType.HANDWRITTEN]
 
 
 @pytest.fixture

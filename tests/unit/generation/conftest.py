@@ -30,6 +30,6 @@ def generator(tmp_path):
     }
     path = tmp_path / "alphabet.json"
     path.write_bytes(orjson.dumps(alphabet))
-    gen = PinyinGlyphGenerator(FontType.HAN_SERIF, _font_config())
+    gen = PinyinGlyphGenerator(FontType.SERIF, _font_config())
     gen.load_alphabet_glyphs(path)
     return gen

@@ -17,7 +17,7 @@ from mengshen.generation.pinyin_glyphs import FontGlyphDict, PinyinMetrics
 from mengshen.utils.pinyin_utils import simplification_pronunciation
 
 TEMPLATE_MAIN = {
-    FontType.HAN_SERIF: "template_main_han_serif.json",
+    FontType.SERIF: "template_main_serif.json",
     FontType.HANDWRITTEN: "template_main_handwritten.json",
 }
 
@@ -50,7 +50,7 @@ def _reading(glyphs: dict, name: str) -> str | None:
     return None
 
 
-@pytest.fixture(params=[FontType.HAN_SERIF, FontType.HANDWRITTEN], ids=lambda t: t.name)
+@pytest.fixture(params=[FontType.SERIF, FontType.HANDWRITTEN], ids=lambda t: t.name)
 def generated(request):
     font_type = request.param
     template = ProjectPaths().get_temp_json_path(TEMPLATE_MAIN[font_type])

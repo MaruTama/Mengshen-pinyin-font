@@ -1,6 +1,6 @@
 """The built-in styles: the fonts each is made from, its output and its layout.
 
-Everything that differs between han_serif and handwritten is here. Code that
+Everything that differs between serif and handwritten is here. Code that
 needs one of these takes it from the style, not from a branch on the name.
 """
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .font_config import FontMetadata, FontType, HanziCanvas, PinyinCanvas
 from .font_name_tables import HANDWRITTEN, SERIF, FontNameEntry
-from .paths import HAN_SERIF_FONT_DIR, HANDWRITTEN_FONT_DIR
+from .paths import HANDWRITTEN_FONT_DIR, SERIF_FONT_DIR
 
 
 @dataclass(frozen=True)
@@ -29,16 +29,16 @@ class Style:
 
     @property
     def name(self) -> str:
-        """The name the commands take (`--style han_serif`)."""
+        """The name the commands take (`--style serif`)."""
         return self.font_type.value
 
 
 STYLES: dict[FontType, Style] = {
-    FontType.HAN_SERIF: Style(
-        font_type=FontType.HAN_SERIF,
+    FontType.SERIF: Style(
+        font_type=FontType.SERIF,
         label="Source Han Serif (宋体)",
-        base_font=HAN_SERIF_FONT_DIR / "SourceHanSerifCN-Regular.ttf",
-        alphabet_font=HAN_SERIF_FONT_DIR / "mplus-1m-medium.ttf",
+        base_font=SERIF_FONT_DIR / "SourceHanSerifCN-Regular.ttf",
+        alphabet_font=SERIF_FONT_DIR / "mplus-1m-medium.ttf",
         output_file="Mengshen-Serif.ttf",
         metadata=FontMetadata(
             pinyin_canvas=PinyinCanvas(
@@ -52,7 +52,7 @@ STYLES: dict[FontType, Style] = {
                 height=1000.0,  # 基準にする漢字の表示部の高さ
             ),
             # ピンインが 5~6 文字以上(最大は6のはず)のとき、文字が重なることがある。この時にx軸を縮小して重なりを避けるモード
-            is_avoid_overlapping_mode=False,  # han_serif では重なり回避モードを無効
+            is_avoid_overlapping_mode=False,  # serif では重なり回避モードを無効
             x_scale_reduction_for_avoid_overlapping=0.1,  # 上記のモードの際に x軸をどれだけ縮小するか
         ),
         name_table=SERIF,
@@ -86,7 +86,7 @@ STYLE_NAMES = tuple(style.name for style in STYLES.values())
 
 
 def style_named(name: str) -> Style:
-    """The built-in style called `name` (`han_serif` or `handwritten`)."""
+    """The built-in style called `name` (`serif` or `handwritten`)."""
     for style in STYLES.values():
         if style.name == name:
             return style

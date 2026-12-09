@@ -23,10 +23,10 @@ class TestStyleMetadata:
     def test_font_config_initialization(self):
         """Test that style_named, style_of initializes correctly."""
         # Should not raise any exceptions
-        han_serif_config = style_of(FontType.HAN_SERIF).metadata
+        serif_config = style_of(FontType.SERIF).metadata
         handwritten_config = style_of(FontType.HANDWRITTEN).metadata
 
-        assert isinstance(han_serif_config, FontMetadata)
+        assert isinstance(serif_config, FontMetadata)
         assert isinstance(handwritten_config, FontMetadata)
 
     @pytest.mark.unit
@@ -34,7 +34,7 @@ class TestStyleMetadata:
         ("font_type", "expected_values"),
         [
             (
-                FontType.HAN_SERIF,
+                FontType.SERIF,
                 {
                     "pinyin_canvas": {
                         "width": 850.0,
@@ -92,23 +92,21 @@ class TestStyleMetadata:
     @pytest.mark.unit
     def test_configuration_differences(self):
         """Test that different font types have different configurations."""
-        han_serif = style_of(FontType.HAN_SERIF).metadata
+        serif = style_of(FontType.SERIF).metadata
         handwritten = style_of(FontType.HANDWRITTEN).metadata
 
         # These should be different
-        assert han_serif.pinyin_canvas.width != handwritten.pinyin_canvas.width
-        assert han_serif.pinyin_canvas.height != handwritten.pinyin_canvas.height
-        assert han_serif.pinyin_canvas.base_line != handwritten.pinyin_canvas.base_line
-        assert han_serif.pinyin_canvas.tracking != handwritten.pinyin_canvas.tracking
-        assert (
-            han_serif.is_avoid_overlapping_mode != handwritten.is_avoid_overlapping_mode
-        )
+        assert serif.pinyin_canvas.width != handwritten.pinyin_canvas.width
+        assert serif.pinyin_canvas.height != handwritten.pinyin_canvas.height
+        assert serif.pinyin_canvas.base_line != handwritten.pinyin_canvas.base_line
+        assert serif.pinyin_canvas.tracking != handwritten.pinyin_canvas.tracking
+        assert serif.is_avoid_overlapping_mode != handwritten.is_avoid_overlapping_mode
 
         # These should be the same
-        assert han_serif.hanzi_canvas.width == handwritten.hanzi_canvas.width
-        assert han_serif.hanzi_canvas.height == handwritten.hanzi_canvas.height
+        assert serif.hanzi_canvas.width == handwritten.hanzi_canvas.width
+        assert serif.hanzi_canvas.height == handwritten.hanzi_canvas.height
         assert (
-            han_serif.x_scale_reduction_for_avoid_overlapping
+            serif.x_scale_reduction_for_avoid_overlapping
             == handwritten.x_scale_reduction_for_avoid_overlapping
         )
 
@@ -121,7 +119,7 @@ class TestStyleMetadata:
     @pytest.mark.unit
     def test_font_config_immutability(self):
         """Test that font configurations are immutable."""
-        config = style_of(FontType.HAN_SERIF).metadata
+        config = style_of(FontType.SERIF).metadata
 
         # Dataclass is frozen, so these should raise AttributeError
         with pytest.raises(AttributeError):
@@ -137,8 +135,8 @@ class TestStyleMetadata:
     def test_configuration_consistency(self):
         """Test that configurations are consistent across calls."""
         # Multiple calls should return identical objects
-        config1 = style_of(FontType.HAN_SERIF).metadata
-        config2 = style_of(FontType.HAN_SERIF).metadata
+        config1 = style_of(FontType.SERIF).metadata
+        config2 = style_of(FontType.SERIF).metadata
 
         assert config1 == config2
         assert config1.pinyin_canvas == config2.pinyin_canvas
@@ -147,12 +145,12 @@ class TestStyleMetadata:
     @pytest.mark.unit
     def test_font_type_enum_values(self):
         """Test that FontType enum has expected values."""
-        assert FontType.HAN_SERIF.value == "han_serif"
+        assert FontType.SERIF.value == "serif"
         assert FontType.HANDWRITTEN.value == "handwritten"
         assert FontType.CUSTOM.value == "custom"
 
         # Preset types have configs; CUSTOM requires explicit injection
-        for font_type in [FontType.HAN_SERIF, FontType.HANDWRITTEN]:
+        for font_type in [FontType.SERIF, FontType.HANDWRITTEN]:
             config = style_of(font_type).metadata
             assert isinstance(config, FontMetadata)
 
