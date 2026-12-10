@@ -137,6 +137,7 @@ export const en: Resources = {
     tab: {
       duoyinzi: 'Homograph patterns',
       gsub: 'GSUB (rclt) table',
+      link: 'Links',
       ivs: 'IVS list',
       verify: 'Verify',
     },
@@ -200,6 +201,35 @@ export const en: Resources = {
       legend:
         'Built from the actual generated GSUB rules. When a context on the left matches, the middle lookup applies and switches to the reading on the right. ignore (red) is an exception rule that suppresses substitution when matched.',
       rulesCount: '{{count}} rules',
+    },
+    link: {
+      placeholder: 'Text or phrase (e.g. 背着手)',
+      maxChars: 'Up to {{count}} characters (keeps the map readable)',
+      legend:
+        'For each character of the text, shows the rclt rules that substitute or ignore it as paths char → context (rule) → lookup → reading. Hover a node or link to light up only its paths; click to pin (click empty space or press Esc to release). Rules that fired for this text glow and their links flow. Click a character in a context to show that phrase.',
+      column: {
+        char: 'Char',
+        context: 'Context (rule)',
+        lookup: 'Lookup',
+        reading: 'Reading',
+      },
+      groupLabel: '{{index}}. {{char}} — {{count}} rules',
+      showAll: 'Show all ({{count}})',
+      unknownContext: 'Rule matched an already-substituted glyph',
+      usePhrase: 'Show “{{phrase}}”',
+      replay: 'Replay',
+      pause: 'Pause',
+      final: 'Final result',
+      stageLabel: 'Stage {{current}}/{{total}} ({{stage}}):',
+      stageHelp: {
+        rclt_0: 'Single substitution: changes the reading of one character in a phrase context.',
+        rclt_1: 'Multiple substitution: changes the readings of two or more characters in a phrase.',
+        rclt_2: 'Overlapping phrases: looks at the earlier stages\' output and fixes phrases that contain each other (ignore rules are exceptions).',
+        other: 'Applies the rules of this rclt stage.',
+      },
+      stageNothing: 'No rule fired at this stage.',
+      finalHelp: 'Showing the final result. Press ▶ to replay the rclt stages in order.',
+      noRules: 'No rclt rules target the characters of this text.',
     },
     verify: {
       simTitle: 'Phrase simulator',

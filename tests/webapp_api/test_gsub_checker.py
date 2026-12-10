@@ -182,3 +182,40 @@ class TestCharRuleGraph:
         assert {r["output_reading"] for r in normal} == {"a1", "a2"}
         # Context translated back to characters
         assert ignore_rules[0]["context"] == [["B"], ["A"], ["C"]]
+
+    def test_substituted_glyphs_read_as_their_character(self):
+        # rclt_1 and rclt_2 rules match glyphs an earlier lookup substituted
+        table: dict[str, Any] = {
+            "lookupOrder": ["lookup_rclt_1", "lookup_sub3"],
+            "lookups": {
+                "lookup_rclt_1": {
+                    "type": "gsub_chaining",
+                    "subtables": [
+                        {
+                            "match": [["gB"], ["gA", "gA.ss02"]],
+                            "apply": [{"at": 0, "lookup": "lookup_subB"}],
+                        },
+                        {
+                            "match": [["gA.ss02"], ["gC"]],
+                            "apply": [{"at": 0, "lookup": "lookup_sub3"}],
+                        },
+                    ],
+                },
+                "lookup_subB": {"type": "gsub_single", "subtables": [{"gB": "gB"}]},
+                "lookup_sub3": {
+                    "type": "gsub_single",
+                    "subtables": [{"gA.ss02": "gA.ss03"}],
+                },
+            },
+        }
+
+        graph = gsub_checker.char_rule_graph(
+            table, "A", CHAR_TO_GLYPH, GLYPH_TO_CHAR, READINGS["A"]
+        )
+
+        assert [r["context"] for r in graph["rules"]] == [
+            [["B"], ["A"]],
+            [["A"], ["C"]],
+        ]
+        assert graph["rules"][1]["sub_lookup"] == "lookup_sub3"
+        assert graph["rules"][1]["output_reading"] == "a2"

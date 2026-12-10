@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { request } from '../../api'
 import { Button, Input, Spinner } from '../../components/ui'
-import { displayError } from '../../i18n/apiError'
 import type { GraphData, GraphRule, GsubOverview, GsubRules } from '../../types'
 import { useDebouncedPagedSearch } from '../../useDebouncedPagedSearch'
 import { useProject } from '../ProjectLayout'
-import { SS_COLORS } from './colors'
+import { DEFAULT_COLOR, EDGE_COLORS, IGNORE_COLOR, SS_COLORS } from './colors'
+import { GsubLoadError } from './GsubLoadError'
 
 export function GsubTab() {
   const { projectId } = useProject()
@@ -33,16 +33,7 @@ export function GsubTab() {
   })
 
   if (overview.isError) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-10 text-center">
-        <div>
-          <p className="text-slate-300">{displayError(overview.error)}</p>
-          <p className="mt-2 text-sm text-slate-500">
-            {t('duoyinzi.gsub.prepareRequired')}
-          </p>
-        </div>
-      </div>
-    )
+    return <GsubLoadError error={overview.error} />
   }
   if (!overview.data) {
     return (
@@ -224,11 +215,6 @@ function RuleCard({
     </pre>
   )
 }
-
-// SVG stroke colors matching SS_COLORS order (emerald/sky/amber/rose)
-const EDGE_COLORS = ['#34d399', '#38bdf8', '#fbbf24', '#fb7185']
-const IGNORE_COLOR = '#f43f5e'
-const DEFAULT_COLOR = '#64748b'
 
 const ROW_H = 52
 const COL_CONTEXT_W = 280

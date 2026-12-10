@@ -3,14 +3,22 @@
   "configurations": [
     {
       "name": "font-studio",
-      "runtimeExecutable": ".venv/bin/uvicorn",
-      "runtimeArgs": ["webapp.backend.main:app", "--port", "8000"],
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$(scripts/otfcc-rs.sh):$PWD/.venv/bin:$PATH\" exec scripts/webapp.sh"
+      ],
       "port": 8000
     },
     {
       "name": "font-studio-frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "webapp/frontend", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "webapp/frontend",
+        "run",
+        "dev"
+      ],
       "port": 5173
     }
   ]

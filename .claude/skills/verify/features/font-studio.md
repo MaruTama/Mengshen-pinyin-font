@@ -36,6 +36,6 @@ Preconditions:
 - `/api/health` checks only that `otfccdump` and `otfccbuild` are on `PATH`. Homebrew's caryll otfcc passes it. Prepend `OTFCC_BIN` so a build from the UI uses otfcc-rs.
 - The project list reads `tmp/projects/` of the checkout the server runs in. Another worktree's projects do not show.
 - The language choice persists in `localStorage` key `lang` for the origin, so a later run on the same port starts in that language.
-- `.claude/launch.json`'s `font-studio` entry runs `.venv/bin/uvicorn` on port 8000. A worktree has no `.venv`, and 8000 is the user's instance. Use port 8765 as above.
+- `.claude/launch.json`'s `font-studio` entry runs `scripts/webapp.sh` on port 8000 with otfcc-rs and `.venv/bin` first on `PATH`. A worktree has no `.venv`, and 8000 is the user's instance. Use port 8765 as above.
 - Proven live only through the home page, the language picker and the two read-only API calls. Creating a project, uploading a font, and the license, placement, glyph, GSUB, reading and build screens were not driven, because each writes `tmp/projects/<id>/` or `outputs/webapp/<id>/`.
 - Stop the server with `kill "$(cat "$RUN/uvicorn.pid")"`, never by process name.

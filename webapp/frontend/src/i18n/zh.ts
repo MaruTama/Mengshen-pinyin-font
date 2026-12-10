@@ -133,6 +133,7 @@ export const zh: Resources = {
     tab: {
       duoyinzi: '多音字模式',
       gsub: 'GSUB (rclt) 表',
+      link: '关联图',
       ivs: 'IVS 列表',
       verify: '验证',
     },
@@ -195,6 +196,35 @@ export const zh: Resources = {
       legend:
         '根据实际生成的 GSUB 规则绘制。左侧上下文匹配时，中间的 lookup 生效并切换为右侧的读音。红色的“忽略”是匹配时抑制替换的例外规则。',
       rulesCount: '{{count}} 条规则',
+    },
+    link: {
+      placeholder: '句子或词语（例如 背着手）',
+      maxChars: '最多 {{count}} 字（保持图表易读）',
+      legend:
+        '针对文本中的每个字，按 字 → 上下文（规则）→ lookup → 读音 的路径显示以该字为替换或忽略目标的 rclt 规则。将鼠标悬停在节点或连线上只高亮相关路径，单击可固定（单击空白处或按 Esc 取消）。在此文本中实际生效的规则会发光，连线会流动。单击上下文中的字可显示该词语。',
+      column: {
+        char: '字',
+        context: '上下文（规则）',
+        lookup: 'lookup',
+        reading: '读音',
+      },
+      groupLabel: '{{index}}. {{char}} — {{count}} 条规则',
+      showAll: '全部显示（{{count}}）',
+      unknownContext: '规则匹配的是已替换的字形',
+      usePhrase: '显示“{{phrase}}”',
+      replay: '回放',
+      pause: '暂停',
+      final: '最终结果',
+      stageLabel: '阶段 {{current}}/{{total}}（{{stage}}）：',
+      stageHelp: {
+        rclt_0: '单字替换：在词语上下文中替换一个字的读音。',
+        rclt_1: '多字替换：替换词语中两个及以上字的读音。',
+        rclt_2: '重叠词语：根据前面阶段的结果，修正相互包含的词语的读音（ignore 为例外）。',
+        other: '应用此 rclt 阶段的规则。',
+      },
+      stageNothing: '此阶段没有规则生效。',
+      finalHelp: '正在显示最终结果。按 ▶ 依次回放各 rclt 阶段。',
+      noRules: '没有以此文本中的字为目标的 rclt 规则。',
     },
     verify: {
       simTitle: '词语模拟器',

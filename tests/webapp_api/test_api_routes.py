@@ -221,3 +221,44 @@ class TestPinyinFontUpload:
                 files={"file": ("seto.ttf", f, "font/ttf")},
             )
         assert result.status_code == 200, result.json()
+
+
+class TestPrepareState:
+    """A project says prepare is done only while its template is on disk."""
+
+    @pytest.fixture
+    def prepared(self, client, store, tmp_path, monkeypatch):
+        from webapp.backend import settings
+        from webapp.backend.services import pipeline
+
+        monkeypatch.setattr(settings, "PROJECTS_DIR", store.projects_dir)
+        monkeypatch.setattr(settings, "JSON_TEMP_DIR", tmp_path / "json")
+        project = store.create("Test")
+        project.tasks["prepare"].status = "done"
+        store.save(project)
+        return project, pipeline.template_paths_for(project)["template"]
+
+    def test_done_without_a_template_reads_as_idle(self, client, prepared):
+        project, _ = prepared
+        # What a project prepared before the template became a directory has
+        from webapp.backend.services import pipeline
+
+        former = pipeline.project_json_dir(project) / "template_main.json"
+        former.parent.mkdir(parents=True)
+        former.write_text("{}", encoding="utf-8")
+
+        fetched = client.get(f"/api/projects/{project.id}").json()
+
+        assert fetched["tasks"]["prepare"]["status"] == "idle"
+
+    def test_done_with_a_template_stays_done(self, client, prepared):
+        from mengshen.generation.template_dir import TemplateDir
+
+        project, template = prepared
+        font_template = TemplateDir(template).font_template
+        font_template.parent.mkdir(parents=True)
+        font_template.write_text("{}", encoding="utf-8")
+
+        fetched = client.get(f"/api/projects/{project.id}").json()
+
+        assert fetched["tasks"]["prepare"]["status"] == "done"

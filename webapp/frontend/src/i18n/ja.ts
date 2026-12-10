@@ -133,6 +133,7 @@ export const ja = {
     tab: {
       duoyinzi: '多音字パターン',
       gsub: 'GSUB (rclt) テーブル',
+      link: 'リンク',
       ivs: 'IVS 一覧',
       verify: '検証',
     },
@@ -196,6 +197,35 @@ export const ja = {
       legend:
         '生成された GSUB の実ルールから構築。左のコンテキストに一致すると中央の lookup が適用され、右の読みに切り替わります。ignore（赤）は一致時に置換を抑止する例外ルールです。',
       rulesCount: '{{count}} ルール',
+    },
+    link: {
+      placeholder: '文や語句（例: 背着手）',
+      maxChars: '{{count}} 字まで（図を読みやすく保つため）',
+      legend:
+        '入力した文の各文字について、その文字を置換・ignore の対象にする rclt ルールを 文字 → 文脈（ルール）→ lookup → 読み の経路で表示します。ノードや線にマウスを乗せると関係する経路だけが光り、クリックで固定します（空き領域のクリックか Esc で解除）。この文で実際に適用されたルールは枠が光り、線が流れます。文脈の文字をクリックすると、その語句で表示し直します。',
+      column: {
+        char: '文字',
+        context: '文脈（ルール）',
+        lookup: 'lookup',
+        reading: '読み',
+      },
+      groupLabel: '{{index}}. {{char}} — {{count}} ルール',
+      showAll: 'すべて表示（{{count}}）',
+      unknownContext: '置換後のグリフに一致したルール',
+      usePhrase: '「{{phrase}}」で表示',
+      replay: '再生',
+      pause: '一時停止',
+      final: '最終結果',
+      stageLabel: '段階 {{current}}/{{total}}（{{stage}}）:',
+      stageHelp: {
+        rclt_0: '1 字置換。語句の文脈で 1 文字だけ読みを替えます。',
+        rclt_1: '複数字置換。語句の中の 2 字以上の読みを替えます。',
+        rclt_2: '重なり語句。前の段階の置換結果を見て、含み合う語句の読みを直します（ignore は例外）。',
+        other: 'この rclt 段階のルールを適用します。',
+      },
+      stageNothing: 'この段階で適用されたルールはありません。',
+      finalHelp: '最終結果を表示しています。▶ で rclt の段階を順に再生します。',
+      noRules: 'この文の文字を対象にする rclt ルールはありません。',
     },
     verify: {
       simTitle: 'フレーズシミュレータ',
