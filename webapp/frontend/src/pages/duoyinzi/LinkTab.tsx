@@ -7,7 +7,7 @@ import { Button, Input, Spinner } from '../../components/ui'
 import type { GraphData, SimChar } from '../../types'
 import { useProject } from '../ProjectLayout'
 import { LinkDiagram } from './LinkDiagram'
-import { PrepareRequired } from './PrepareRequired'
+import { GsubLoadError } from './GsubLoadError'
 import {
   buildLinkGraph,
   highlightedPaths,
@@ -151,7 +151,7 @@ export function LinkTab() {
       </div>
 
       {error ? (
-        <PrepareRequired error={error} />
+        <GsubLoadError error={error} />
       ) : !graph || !sim.data ? (
         <div className="flex flex-1 items-center justify-center">
           <Spinner />
@@ -224,7 +224,7 @@ export function LinkTab() {
                     })} ${t(`duoyinzi.link.stageHelp.${currentStage.replace('lookup_', '')}`, {
                       defaultValue: t('duoyinzi.link.stageHelp.other'),
                     })}${
-                      highlighted && highlighted.size === 0
+                      highlightedPaths(graph, null, replay)?.size === 0
                         ? ` ${t('duoyinzi.link.stageNothing')}`
                         : ''
                     }`

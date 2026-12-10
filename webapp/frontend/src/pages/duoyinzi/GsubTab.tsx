@@ -7,7 +7,7 @@ import type { GraphData, GraphRule, GsubOverview, GsubRules } from '../../types'
 import { useDebouncedPagedSearch } from '../../useDebouncedPagedSearch'
 import { useProject } from '../ProjectLayout'
 import { DEFAULT_COLOR, EDGE_COLORS, IGNORE_COLOR, SS_COLORS } from './colors'
-import { PrepareRequired } from './PrepareRequired'
+import { GsubLoadError } from './GsubLoadError'
 
 export function GsubTab() {
   const { projectId } = useProject()
@@ -33,7 +33,7 @@ export function GsubTab() {
   })
 
   if (overview.isError) {
-    return <PrepareRequired error={overview.error} />
+    return <GsubLoadError error={overview.error} />
   }
   if (!overview.data) {
     return (

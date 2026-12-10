@@ -313,6 +313,33 @@ def verify_phrases(
 # ---- per-character rule graph ----
 
 
+def _substitution(
+    table: dict, rule: dict, glyph: str, positions: list[int], readings: list[str]
+) -> dict:
+    """The first application of `rule` that lands on `glyph`'s character, if any."""
+    match = rule.get("match") or []
+    for application in rule.get("apply") or []:
+        at = application.get("at")
+        if at not in positions:
+            continue
+        sub = _single_sub(table, application.get("lookup", ""))
+        output = next(
+            (sub[g] for g in match[at] if _base_glyph(g) == glyph and g in sub), None
+        )
+        return {
+            "target_at": at,
+            "sub_lookup": application.get("lookup"),
+            "output_glyph": output,
+            "output_reading": _glyph_reading(output, readings),
+        }
+    return {}
+
+
+def _base_glyph(glyph: str) -> str:
+    """A glyph an earlier lookup substituted (X.ssNN) is still X's character."""
+    return _SS_SUFFIX.sub("", glyph)
+
+
 def char_rule_graph(
     table: dict,
     char: str,
@@ -328,17 +355,22 @@ def char_rule_graph(
         return {"char": char, "glyph": None, "readings": readings, "rules": []}
 
     def to_chars(group: list[str]) -> list[str]:
-        return [glyph_to_char.get(g, g) for g in group]
+        chars = [glyph_to_char.get(_base_glyph(g), g) for g in group]
+        return list(dict.fromkeys(chars))
 
     for lookup_name in _rclt_lookups(table):
         for rule_index, rule in enumerate(
             table["lookups"][lookup_name].get("subtables") or []
         ):
             match = rule.get("match") or []
-            positions = [i for i, group in enumerate(match) if glyph in group]
+            positions = [
+                i
+                for i, group in enumerate(match)
+                if any(_base_glyph(g) == glyph for g in group)
+            ]
             if not positions:
                 continue
-            applications = rule.get("apply") or []
+            ignore = not rule.get("apply")
             entry = {
                 "lookup": lookup_name,
                 "rule": rule_index,
@@ -347,27 +379,11 @@ def char_rule_graph(
                 "sub_lookup": None,
                 "output_glyph": None,
                 "output_reading": None,
-                "ignore": not applications,
-            }
-            for application in applications:
-                at = application.get("at")
-                if at in positions:
-                    sub = _single_sub(table, application.get("lookup", ""))
-                    output = sub.get(glyph)
-                    entry.update(
-                        {
-                            "target_at": at,
-                            "sub_lookup": application.get("lookup"),
-                            "output_glyph": output,
-                            "output_reading": _glyph_reading(output, readings),
-                        }
-                    )
-                    break
-            if entry["ignore"]:
-                input_begins = rule.get("inputBegins", 0)
-                entry["target_at"] = (
-                    input_begins if input_begins in positions else (positions[0])
-                )
+                "ignore": ignore,
+            } | _substitution(table, rule, glyph, positions, readings)
+            input_begins = rule.get("inputBegins", 0)
+            if ignore and input_begins in positions:
+                entry["target_at"] = input_begins
             if entry["target_at"] is None:
                 # char appears only as context for another target; still useful
                 entry["target_at"] = positions[0]

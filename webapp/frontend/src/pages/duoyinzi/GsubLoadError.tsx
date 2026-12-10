@@ -3,15 +3,16 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { Button, Progress, Spinner } from '../../components/ui'
-import { displayError } from '../../i18n/apiError'
+import { apiErrorCode, displayError } from '../../i18n/apiError'
 import { useProject } from '../ProjectLayout'
 
-// Shown where a GSUB view cannot load because the project has no template.
-// Runs prepare in place and reloads the GSUB queries when it finishes.
-export function PrepareRequired({ error }: { error: unknown }) {
+// Shown where a GSUB view cannot load. When the cause is a project with no
+// template, runs prepare in place and reloads the GSUB queries when it finishes.
+export function GsubLoadError({ error }: { error: unknown }) {
   const { project, projectId } = useProject()
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const needsPrepare = apiErrorCode(error) === 'prepare_incomplete'
   const status = project?.tasks.prepare.status
   const running = status === 'running'
 
@@ -23,15 +24,15 @@ export function PrepareRequired({ error }: { error: unknown }) {
       return fresh
     },
     refetchInterval: 1000,
-    enabled: running,
+    enabled: needsPrepare && running,
   })
 
   useEffect(() => {
-    if (status !== 'done') return
+    if (!needsPrepare || status !== 'done') return
     void queryClient.invalidateQueries({
       predicate: (query) => String(query.queryKey[0]).startsWith('gsub'),
     })
-  }, [status, queryClient])
+  }, [needsPrepare, status, queryClient])
 
   const startPrepare = useMutation({
     mutationFn: () => api.startPrepare(projectId),
@@ -39,6 +40,14 @@ export function PrepareRequired({ error }: { error: unknown }) {
   })
 
   const failure = startPrepare.error ?? (status === 'error' ? project?.tasks.prepare.error : null)
+
+  if (!needsPrepare) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-10 text-center">
+        <p className="text-slate-300">{displayError(error)}</p>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-1 items-center justify-center p-10 text-center">

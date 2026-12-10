@@ -50,3 +50,9 @@ export function displayError(error: unknown): string {
   if (error instanceof Error) return error.message
   return String(error)
 }
+
+// The backend's error code (errors.* key), when the error carries one
+export function apiErrorCode(error: unknown): string | undefined {
+  if (!(error instanceof ApiError)) return undefined
+  return typeof error.detail === 'object' ? error.detail?.code : undefined
+}
