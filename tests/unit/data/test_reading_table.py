@@ -6,7 +6,7 @@ outputs/merged-mapping-table.txt all use this line.
 
 import pytest
 
-from mengshen.phonics.reading_table import (  # ty: ignore[import-not-found]
+from mengshen.phonics.reading_table import (
     iter_reading_lines,
     render_line,
 )
