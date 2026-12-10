@@ -206,7 +206,6 @@ def marge_mapping_table(paths: TablePaths):
 def overwrite_pinyin(paths: TablePaths):
     marged_mapping_table = {}
     unicode_list_for_sort = []
-    header = ""
 
     with open(paths.merged, encoding="utf-8") as read_file:
         for line in read_file:
@@ -219,7 +218,7 @@ def overwrite_pinyin(paths: TablePaths):
     with open(paths.tables / OVERWRITE_MAPPING_TABLE, encoding="utf-8") as read_file:
         # 3行分読み飛ばす
         for _i in range(3):
-            header += read_file.readline()
+            read_file.readline()
         for line in read_file:
             str_unicode = line.rstrip("\n").split(":")[0]
             int_unicode = int(str_unicode[2:], 16)

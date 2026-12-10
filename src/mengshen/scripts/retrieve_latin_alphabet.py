@@ -139,7 +139,7 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
 
 def retrieve_alphabet_main(args: list[str] | None = None) -> None:
     """Main function for alphabet retrieval."""
-    setup_logging(level="INFO", verbose=False, quiet=False)
+    setup_logging(level="INFO", verbose=False)
 
     options = parse_args(args)
 

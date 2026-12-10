@@ -2,26 +2,19 @@
 
 import logging
 import sys
-from pathlib import Path
 
 
 def setup_logging(
     level: str = "INFO",
-    log_file: Path | None = None,
     verbose: bool = False,
-    quiet: bool = False,
 ) -> None:
     """Set up logging configuration for the application.
 
     Args:
         level: Base logging level (DEBUG, INFO, WARNING, ERROR)
-        log_file: Optional file to write logs to
         verbose: Enable verbose output (DEBUG level)
-        quiet: Minimize output (WARNING+ only)
     """
-    if quiet:
-        effective_level = logging.WARNING
-    elif verbose:
+    if verbose:
         effective_level = logging.DEBUG
     else:
         effective_level = getattr(logging, level.upper(), logging.INFO)
@@ -32,22 +25,9 @@ def setup_logging(
     console_handler.setLevel(effective_level)
     console_handler.setFormatter(formatter)
 
-    handlers: list[logging.Handler] = [console_handler]
-    if log_file:
-        log_file.parent.mkdir(parents=True, exist_ok=True)
-        file_handler = logging.FileHandler(log_file, encoding="utf-8")
-        file_handler.setLevel(logging.DEBUG)
-        file_handler.setFormatter(
-            logging.Formatter(
-                fmt="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-                datefmt="%Y-%m-%d %H:%M:%S",
-            )
-        )
-        handlers.append(file_handler)
-
     logging.basicConfig(
         level=logging.DEBUG,
-        handlers=handlers,
+        handlers=[console_handler],
         force=True,
     )
 

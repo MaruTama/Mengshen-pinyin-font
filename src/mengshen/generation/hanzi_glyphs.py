@@ -110,10 +110,7 @@ class HanziGlyphGenerator:
         if self._pronunciation_glyphs_for_hanzi is not None:
             pronunciation_glyphs = self._pronunciation_glyphs_for_hanzi
         else:
-            try:
-                pronunciation_glyphs = self.pinyin_generator.get_pronunciation_glyphs()
-            except RuntimeError:
-                pronunciation_glyphs = {}
+            pronunciation_glyphs = self.pinyin_generator.get_pronunciation_glyphs()
 
         if simplified_pronunciation not in pronunciation_glyphs:
             raise ValueError(
@@ -185,18 +182,14 @@ class HanziGlyphGenerator:
             advance_width = 1000.0  # Default
 
         processed_count = 0
-        skipped_no_glyph = 0
-        skipped_no_cid = 0
 
         for char_info in self.character_manager.iter_single_pronunciation_characters():
             # CRITICAL: Only process characters that exist in the font's cmap table
             if not self.mapping_manager.has_glyph_for_character(char_info.character):
-                skipped_no_glyph += 1
                 continue
 
             cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
             if not cid or cid not in glyf_data:
-                skipped_no_cid += 1
                 continue
 
             generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(
@@ -226,20 +219,15 @@ class HanziGlyphGenerator:
         else:
             advance_width = 1000.0
 
-        skipped_no_glyph = 0
-        skipped_no_cid = 0
-
         for (
             char_info
         ) in self.character_manager.iter_multiple_pronunciation_characters():
             # CRITICAL: Only process characters that exist in the font's cmap table
             if not self.mapping_manager.has_glyph_for_character(char_info.character):
-                skipped_no_glyph += 1
                 continue
 
             cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
             if not cid or cid not in glyf_data:
-                skipped_no_cid += 1
                 continue
 
             generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(

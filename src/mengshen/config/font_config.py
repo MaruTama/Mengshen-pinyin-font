@@ -49,7 +49,6 @@ class FontConstants:
     NORMAL_PRONUNCIATION = 0
 
     # Stylistic set indices
-    SS_NORMAL_PRONUNCIATION = 1
     SS_VARIATIONAL_PRONUNCIATION = 2
 
     # Unicode IVS (Ideographic Variant Selector)

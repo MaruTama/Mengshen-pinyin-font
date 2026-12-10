@@ -98,7 +98,6 @@ Examples:
         setup_logging(
             level="DEBUG" if parsed_args.verbose else "INFO",
             verbose=parsed_args.verbose,
-            quiet=False,
         )
 
         try:

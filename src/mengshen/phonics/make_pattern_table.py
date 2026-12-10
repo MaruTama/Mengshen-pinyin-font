@@ -210,16 +210,13 @@ def make_single_table(phrases):
                     add_single_table(pattern_table, character, pinyin, pattern)
                     break
         # 対象の多音字の漢字のパターンに入れる
-        elif count_variational_pronunciation == 1:
+        else:
             idx, target_hanzi = target_hanzes[0]
             variational_pronunciation = phrase_instance.readings[idx]
             pattern = replace_chr(phrase, idx, "~")
             add_single_table(
                 pattern_table, target_hanzi, variational_pronunciation, pattern
             )
-        else:
-            message = f"{phrase} は 2文字以上 多音字を含んでいます。"
-            raise Exception(message)
 
     pattern_table = compress_single_table(pattern_table)
     return render_single_table(pattern_table)

@@ -27,7 +27,6 @@ class GlyphManager:
         mapping_manager: MappingDataManager,
     ):
         """Initialize glyph manager."""
-        self.font_type = font_type
         self.font_config = font_config
         self.character_manager = character_manager
         self.mapping_manager = mapping_manager
