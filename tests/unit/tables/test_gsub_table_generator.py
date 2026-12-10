@@ -872,6 +872,31 @@ class TestGSUBTableGeneratorIntegration:
         )  # Multi substitution context
         assert len(lookups["lookup_rclt_2"]["subtables"]) > 0  # Exception context
 
+    @pytest.mark.unit
+    def test_the_same_inputs_give_the_same_table(self, tmp_path):
+        """Building the table again from the same inputs adds no rule twice."""
+        cmap_table = {"20013": "uni4E2D", "22269": "uni570D", "24515": "uni5FC3"}
+        hanzi = (HanziGlyph("uni4E2D", "中", ("zhōng", "zhòng")),)
+        multi = {
+            "lookup_table": {"lookup_pt2_0": {"中": "中.ss05"}},
+            "patterns": {"中國": [{"中": "lookup_pt2_0"}, {"國": None}]},
+        }
+        single, multi_path, overlap = _write_tables(
+            tmp_path,
+            single="2, 中, zhòng, [~心]\n",
+            multi=json.dumps(multi, ensure_ascii=False),
+        )
+        generator = GSUBTableGenerator(
+            tables=PhraseTables.load(single, multi_path, overlap),
+            hanzi=hanzi,
+            mapping_manager=MappingDataManager(cmap_table),
+        )
+
+        first = json.dumps(generator.generate_gsub_table())
+        second = json.dumps(generator.generate_gsub_table())
+
+        assert second == first
+
 
 class TestGSUBTableGeneratorErrorHandling:
     """Test error handling and edge cases."""
