@@ -215,6 +215,24 @@ class TestContainment:
             "禁得起参",
         ]
 
+    def test_pairs_follow_the_source_order(self, ps):
+        """含まれる語句の行の順、同じ語句の中では含む語句の行の順。"""
+        items = phrases(
+            ps,
+            "禁得起参: jīn/de/qǐ/shēn",
+            "得起: de/qǐ",
+            "禁得起: jīn/de/qǐ",
+            "得起参: de/qǐ/shēn",
+        )
+        consistent, conflicting = ps.containment_pairs(items)
+        assert [(a.text, b.text) for a, b in consistent + conflicting] == [
+            ("得起", "禁得起参"),
+            ("得起", "禁得起"),
+            ("得起", "得起参"),
+            ("禁得起", "禁得起参"),
+            ("得起参", "禁得起参"),
+        ]
+
     def test_unrelated_phrases_have_no_pair(self, ps):
         items = phrases(ps, "参差: cēn/cī", "着手: zhuó/shǒu")
         assert ps.containment_pairs(items) == ([], [])

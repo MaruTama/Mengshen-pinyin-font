@@ -133,10 +133,15 @@ def _containments(phrases: list[Phrase]) -> list[tuple[Phrase, Phrase, bool]]:
     """(含まれる語句, 含む語句, 読みが一致するか)。
 
     含む語句の中のどこか 1 か所でも読みが違えば一致しないとする。
+    含む語句の候補は、含まれる語句の最初の字を含む語句だけ（行の順のまま）。
     """
+    by_char: dict[str, list[Phrase]] = {}
+    for outer in phrases:
+        for char in dict.fromkeys(outer.text):
+            by_char.setdefault(char, []).append(outer)
     found = []
     for inner in phrases:
-        for outer in phrases:
+        for outer in by_char[inner.text[0]]:
             if inner.text == outer.text or inner.text not in outer.text:
                 continue
             size = len(inner.text)
