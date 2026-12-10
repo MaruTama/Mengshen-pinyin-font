@@ -2,9 +2,11 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from mengshen.config.paths import OUTPUTS_DIR
 from mengshen.data import PhraseTables
 
 EMPTY_JSON = '{"lookup_table": {}, "patterns": {}}'
@@ -108,3 +110,79 @@ def test_malformed_json_is_an_error_not_an_empty_table(tmp_path):
 
     with pytest.raises(ValueError):
         _load(paths)
+
+
+@pytest.mark.unit
+def test_the_committed_tables_load_in_the_shape_the_rules_read():
+    """The outputs make_pattern_table.py wrote pass the check at the boundary."""
+    tables = PhraseTables.load(
+        OUTPUTS_DIR / "duoyinzi_single.txt",
+        OUTPUTS_DIR / "duoyinzi_multi.json",
+        OUTPUTS_DIR / "duoyinzi_overlap.json",
+    )
+    multi: Any = tables.multi
+    overlap: Any = tables.overlap
+
+    assert multi.keys() == overlap.keys() == {"lookup_table", "patterns"}
+    for table in (multi, overlap):
+        for substitutions in table["lookup_table"].values():
+            assert all(isinstance(glyph, str) for glyph in substitutions.values())
+    assert all(
+        rule.keys() == {"ignore", "pattern"} for rule in overlap["patterns"].values()
+    )
+    patterns = [
+        *multi["patterns"].values(),
+        *(rule["pattern"] for rule in overlap["patterns"].values()),
+    ]
+    assert patterns
+    for pattern in patterns:
+        for cell in pattern:
+            ((char, lookup),) = cell.items()
+            assert len(char) == 1
+            assert lookup is None or lookup.startswith("lookup_")
+
+
+MALFORMED = {
+    "no patterns": ("multi", {"lookup_table": {}}, "patterns"),
+    "a lookup maps to a number": (
+        "multi",
+        {"lookup_table": {"lookup_multi_0": {"中": 2}}, "patterns": {}},
+        "lookup_multi_0",
+    ),
+    "a pattern cell with two characters": (
+        "multi",
+        {"lookup_table": {}, "patterns": {"中国": [{"中": None, "国": None}]}},
+        "中国",
+    ),
+    "a pattern that is not a list": (
+        "multi",
+        {"lookup_table": {}, "patterns": {"中国": {"中": None}}},
+        "中国",
+    ),
+    "an overlap rule without ignore": (
+        "overlap",
+        {"lookup_table": {}, "patterns": {"着手": {"pattern": [{"着": None}]}}},
+        "着手",
+    ),
+    "an overlap ignore that is not a string": (
+        "overlap",
+        {"lookup_table": {}, "patterns": {"着手": {"ignore": 1, "pattern": []}}},
+        "着手",
+    ),
+}
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("table", "content", "where"), MALFORMED.values(), ids=MALFORMED.keys()
+)
+def test_a_table_in_another_shape_stops_with_its_path_and_the_place(
+    tmp_path, table, content, where
+):
+    paths = _write(tmp_path, **{table: json.dumps(content, ensure_ascii=False)})
+
+    with pytest.raises(ValueError) as raised:
+        _load(paths)
+
+    assert str(paths[table]) in str(raised.value)
+    assert where in str(raised.value)
