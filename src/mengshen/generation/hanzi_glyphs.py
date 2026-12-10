@@ -1,6 +1,5 @@
 """The glyphs of a hanzi: without pinyin, and with each of its readings."""
 
-import copy
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -119,9 +118,8 @@ class HanziGlyphGenerator:
 
         pinyin_glyph_data = pronunciation_glyphs[simplified_pronunciation]
         refs_raw = pinyin_glyph_data.get("references", [])
-        references: list[GlyphInstruction] = (
-            copy.deepcopy(refs_raw) if isinstance(refs_raw, list) else []
-        )
+        # The letters are shared with the pinyin glyph; no build step changes them.
+        letters: list[GlyphInstruction] = refs_raw if isinstance(refs_raw, list) else []
 
         # Add hanzi reference (ss00 = hanzi without pinyin)
         hanzi_ref: dict[str, str | int | float] = {
@@ -133,7 +131,7 @@ class HanziGlyphGenerator:
             "c": 0,
             "d": 1,
         }
-        references.append(hanzi_ref)
+        references = [*letters, hanzi_ref]
 
         return {
             "advanceWidth": advance_width,
