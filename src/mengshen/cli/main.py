@@ -12,7 +12,7 @@ from ..config import (
     style_named,
     style_of,
 )
-from ..generation import FontBuilder
+from ..generation.font_builder import FontBuilder
 from ..utils.logging_config import get_logger, setup_logging
 
 

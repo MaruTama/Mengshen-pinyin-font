@@ -1,7 +1,6 @@
 """Version utility functions for font metadata and project version management."""
 
 import re
-from importlib.metadata import version
 from pathlib import Path
 
 
@@ -29,6 +28,8 @@ def get_project_version() -> str:
         pass
 
     try:
+        from importlib.metadata import version
+
         pkg_version = version("mengshen-pinyin-font")
         if pkg_version:
             return pkg_version
