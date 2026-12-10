@@ -7,7 +7,7 @@ dependency injection, template loading, and font generation orchestration.
 
 import subprocess
 from pathlib import Path
-from typing import cast, override
+from typing import override
 from unittest.mock import Mock, patch
 
 import pytest
@@ -20,7 +20,7 @@ from mengshen.config import (
 )
 from mengshen.data import CharacterDataManager, MappingDataManager, PinyinDataManager
 from mengshen.data.character_data import CharacterInfo
-from mengshen.font_types import CmapTable, FontData
+from mengshen.font_types import CmapTable, FontJson
 from mengshen.generation.font_builder import FontBuilder
 from mengshen.generation.template_dir import TemplateGlyphs
 from mengshen.utils.shell_utils import ShellExecutor
@@ -31,9 +31,7 @@ def _cmap_uvs(builder: FontBuilder) -> CmapTable:
     font_data = builder._font_data
     assert font_data is not None
     assert "cmap_uvs" in font_data
-    cmap_uvs = font_data["cmap_uvs"]
-    assert isinstance(cmap_uvs, dict)
-    return cast(CmapTable, cmap_uvs)
+    return font_data["cmap_uvs"]
 
 
 class RecordingShell(ShellExecutor):
@@ -144,7 +142,7 @@ class TestFontBuilder:
     @pytest.mark.unit
     def test_initialize_managers(self):
         """Test _initialize_managers functionality."""
-        mock_font_data: FontData = {
+        mock_font_data: FontJson = {
             "cmap": {"20013": "cid00001"},
             "head": {"fontRevision": 1.0},
         }
@@ -183,7 +181,7 @@ class TestFontBuilder:
     def test_add_cmap_uvs_single_pronunciation(self):
         """Test _add_cmap_uvs for single pronunciation characters."""
         # Create test data
-        mock_font_data: FontData = {"cmap": {"20013": "cid00001"}}
+        mock_font_data: FontJson = {"cmap": {"20013": "cid00001"}}
 
         # Create mock character info
         char_info = CharacterInfo(character="中", pronunciations=["zhōng"])
@@ -232,7 +230,7 @@ class TestFontBuilder:
     def test_add_cmap_uvs_multiple_pronunciations(self):
         """Test _add_cmap_uvs for multiple pronunciation characters."""
         # Create test data
-        mock_font_data: FontData = {"cmap": {"20013": "cid00001"}}
+        mock_font_data: FontJson = {"cmap": {"20013": "cid00001"}}
 
         # Create mock character info
         char_info = CharacterInfo(character="中", pronunciations=["zhōng", "zhòng"])
@@ -282,7 +280,7 @@ class TestFontBuilder:
     def test_add_cmap_uvs_no_glyph_character(self):
         """Test _add_cmap_uvs skips characters without glyphs."""
         # Create test data
-        mock_font_data: FontData = {"cmap": {"20013": "cid00001"}}
+        mock_font_data: FontJson = {"cmap": {"20013": "cid00001"}}
 
         # Create mock character info
         char_info = CharacterInfo(character="中", pronunciations=["zhōng"])

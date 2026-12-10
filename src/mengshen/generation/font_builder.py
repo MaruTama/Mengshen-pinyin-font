@@ -5,7 +5,6 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from itertools import chain
 from pathlib import Path
-from typing import Any, cast
 
 from ..config import (
     VERSION,
@@ -21,11 +20,7 @@ from ..data import (
     PinyinDataManager,
 )
 from ..data.character_data import CharacterInfo
-from ..font_types import (
-    CmapTable,
-    FontData,
-    NameTable,
-)
+from ..font_types import FontJson, NameTable
 from ..tables.font_metadata import name_table_for, raise_ascent_for_pinyin, stamp_head
 from ..tables.glyf_table import check_glyph_limit, over_template
 from ..tables.gsub_table_generator import GSUBTableGenerator
@@ -96,7 +91,7 @@ class FontBuilder:
 
         self.shell = shell or ShellExecutor()
 
-        self._font_data: FontData | None = None
+        self._font_data: FontJson | None = None
         self._glyf_data: TemplateGlyphs | None = None
 
     def build(self, output_path: Path) -> None:
@@ -183,7 +178,7 @@ class FontBuilder:
         if self._font_data is None:
             raise ValueError("Font data not loaded")
 
-        cmap_uvs = cast(CmapTable, self._font_data.setdefault("cmap_uvs", {}))
+        cmap_uvs = self._font_data.setdefault("cmap_uvs", {})
         cmap_uvs.update(build_cmap_uvs(self._hanzi(), self.mapping_manager))
         self.logger.debug("cmap_uvs entries: %d", len(cmap_uvs))
 
@@ -193,7 +188,7 @@ class FontBuilder:
             raise ValueError("Font data not loaded")
 
         glyph_order = build_glyph_order(
-            template_order=cast(list[str], self._font_data.get("glyph_order", [])),
+            template_order=self._font_data.get("glyph_order", []),
             characters=self._hanzi(),
             mapping=self.mapping_manager,
             pinyin_glyph_names=self.glyph_manager.get_pinyin_glyph_names(),
@@ -213,7 +208,7 @@ class FontBuilder:
         base = glyph_paths(self._font_data)
         check_glyph_limit(len(base.keys() | generated.keys()))
         glyf = self.template.write_glyphs(base, generated)
-        self._font_data["glyf"] = cast(Any, glyf)
+        self._font_data["glyf"] = glyf
         self.logger.debug("glyf num : %d", len(glyf))
 
     def _add_gsub(self) -> None:
@@ -241,7 +236,7 @@ class FontBuilder:
             raise ValueError("Font data not loaded")
 
         built_at = datetime.now(UTC)
-        stamp_head(cast(dict[str, Any], self._font_data["head"]), built_at)
+        stamp_head(self._font_data["head"], built_at)
         self._font_data["name"] = name_table_for(self.font_type, self.name_table)
         raise_ascent_for_pinyin(
             self._font_data, self.glyph_manager.get_pinyin_metrics().height

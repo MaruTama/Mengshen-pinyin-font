@@ -7,7 +7,6 @@ Following TDD principles with comprehensive coverage of all generation phases.
 """
 
 import json
-from typing import cast
 from unittest.mock import Mock, patch
 
 import pytest
@@ -891,9 +890,7 @@ class TestGSUBTableGeneratorIntegration:
 
         # AALT features: multiple pronunciation character -> lookup_aalt_1
         assert lookups["lookup_aalt_1"]["type"] == "gsub_alternate"
-        aalt_subtable = cast(
-            dict[str, list[str]], lookups["lookup_aalt_1"]["subtables"][0]
-        )
+        aalt_subtable = lookups["lookup_aalt_1"]["subtables"][0]
         assert aalt_subtable["uni4E2D"] == [
             "uni4E2D.ss00",
             "uni4E2D.ss01",
