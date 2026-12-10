@@ -145,13 +145,11 @@ class GSUBTableGenerator:
 
         # Create lookup_single_* tables
         # single[0] -> lookup_single_2, single[1] -> lookup_single_3, etc.
-        single_tables: list[dict[str, str]] = [{} for _ in range(max_num_patterns)]
-        for idx, lookup_subtables in enumerate(single_tables):
-            lookups[f"lookup_single_{idx + 2}"] = _single(lookup_subtables)
-
         rclt_0_subtables: list[ChainingRule] = []
-        for idx, lookup_subtables in enumerate(single_tables):
-            lookup_name = f"lookup_single_{idx + 2}"
+        for idx in range(max_num_patterns):
+            lookup_name = f"lookup_single_{idx + 2}"  # Start from lookup_single_2
+            lookup_subtables: dict[str, str] = {}
+            lookups[lookup_name] = _single(lookup_subtables)
             for hanzi, pattern_info in self.single[idx].items():
                 if not self.mapping_manager.has_glyph_for_character(hanzi):
                     continue
