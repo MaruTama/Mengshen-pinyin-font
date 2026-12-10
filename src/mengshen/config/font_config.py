@@ -57,6 +57,3 @@ class FontConstants:
     # Font limits
     # maxp.numGlyphs is a uint16
     MAX_GLYPHS = 65535
-
-    # Performance settings
-    LRU_CACHE_SIZE_LARGE = 1024
