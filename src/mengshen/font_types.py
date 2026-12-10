@@ -1,53 +1,17 @@
 """Font-specific type definitions for the Mengshen font project."""
 
-from typing import TypedDict, Union
+from typing import TypedDict
+
+from .config.font_name_tables import FontNameEntry
 
 # More precise font JSON structure types
-GlyphValue = str | int | float
-GlyphInstruction = dict[str, GlyphValue]
-GlyphContour = list[GlyphInstruction]
-GlyphData = dict[str, GlyphValue | list[GlyphInstruction] | GlyphContour]
+GlyphInstruction = dict[str, str | int | float]
+GlyphData = dict[str, str | int | float | list[GlyphInstruction]]
 
 
-# Character mappings (defined early for FontTableValue)
+# Character mappings
 CmapTable = dict[str, str]  # Unicode -> CID mapping
 PinyinMappings = dict[str, list[str]]  # Character -> Pinyin list
-
-# Font table union type with specific structures
-FontTableValue = Union[
-    "GlyfTable",  # For glyf table structures
-    "HeadTable",  # For head table structures
-    "HheaTable",  # For hhea table structures
-    "NameTable",  # For name table structures
-    list[str],  # For glyph_order and similar string lists
-    CmapTable,  # For cmap table structures
-    "OTFCCGSUBTable",  # For GSUB table structures
-    dict[str, str | int | float],  # For simple table structures
-    str,
-    int,
-    float,  # Simple values
-]
-
-
-# Glyf table structure
-GlyfTable = dict[str, "GlyphData"]
-
-# FontData type for the main font JSON structure
-FontData = dict[str, FontTableValue]
-
-# FontTableData type for individual table data
-FontTableData = dict[str, str | int | float | list[dict[str, str | int | float]]]
-
-
-# Name table entry
-class FontNameEntry(TypedDict):
-    """Font name table entry structure."""
-
-    platformID: int
-    encodingID: int
-    languageID: int
-    nameID: int
-    nameString: str
 
 
 # Pattern data structures for GSUB generation
@@ -72,9 +36,6 @@ class OverlapEntry(TypedDict, total=False):
 
 
 OverlapData = dict[str, dict[str, OverlapEntry]]
-
-
-ChainSubRuleSet = dict[str, str | int | list[str | int]]
 
 
 # Custom types for OTFCC GSUB structure
@@ -122,35 +83,29 @@ class GsubChainingLookup(TypedDict):
     subtables: list[ChainingRule]
 
 
-OTFCCGSUBLookup = GsubSingleLookup | GsubAlternateLookup | GsubChainingLookup
-
-
 # OTFCC-style GSUB table structure (matches our implementation)
-class OTFCCGSUBTable(TypedDict):
+class GSUBTable(TypedDict):
     """OTFCC-style GSUB table structure used in font generation."""
 
     languages: dict[str, dict[str, list[str]]]  # Script-language mappings
     features: dict[str, list[str]]  # Feature-lookup mappings
-    lookups: dict[str, OTFCCGSUBLookup]  # Use the union type for more specific lookups
+    lookups: dict[str, GsubSingleLookup | GsubAlternateLookup | GsubChainingLookup]
     lookupOrder: list[str]  # Lookup execution order
 
 
-# Alias for current implementation
-GSUBTable = OTFCCGSUBTable
-
-
-# Statistics return types (flexible for various uses)
-StatsDict = dict[str, str | int | float | dict[str, int]]
-
 # Font table access types
-HheaTable = dict[str, str | int | float]
-HeadTable = dict[str, str | int | float]
 NameTable = dict[str, str | int | list[FontNameEntry]] | list[FontNameEntry]
 
-
-# Character data types
-class CharacterInfo(TypedDict):
-    """Character information structure."""
-
-    character: str
-    pronunciations: list[str]
+# FontData type for the main font JSON structure
+FontData = dict[
+    str,
+    dict[str, GlyphData]  # glyf
+    | NameTable
+    | list[str]  # glyph_order and similar string lists
+    | CmapTable
+    | GSUBTable
+    | dict[str, str | int | float]  # head, hhea and other simple tables
+    | str
+    | int
+    | float,
+]

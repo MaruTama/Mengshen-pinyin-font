@@ -21,7 +21,7 @@ from ..data import (
     PinyinDataManager,
 )
 from ..data.character_data import CharacterInfo
-from ..font_types import (  # StatsDict,
+from ..font_types import (
     CmapTable,
     FontData,
     NameTable,
