@@ -294,9 +294,8 @@ def make_overlap_table(families):
     return json.dumps(data, indent=4, ensure_ascii=False)
 
 
-def build_outputs(phrases) -> dict[str, str]:
-    """3 つの出力の中身（ファイル名 -> 文字列）。phrases は検査済みであること。"""
-    result = phrase_source.classify(phrases, PINYIN_MAPPING_TABLE)
+def build_outputs(result: phrase_source.Classification) -> dict[str, str]:
+    """3 つの出力の中身（ファイル名 -> 文字列）。検査済みの語句の振り分けから作る。"""
     return {
         OUTPUT_SINGLE_TABLE: make_single_table(result.single),
         OUTPUT_MULTI_TABLE: make_multi_table(result.multi),
@@ -321,8 +320,7 @@ def _write_all(outputs: dict[str, str], out_dir: Path) -> None:
                 path.unlink()
 
 
-def _print_summary(phrases) -> None:
-    result = phrase_source.classify(phrases, PINYIN_MAPPING_TABLE)
+def _print_summary(result: phrase_source.Classification) -> None:
     print(
         f"single substitution: {len(result.single)} phrases, "
         f"multi substitution: {len(result.multi)} phrases"
@@ -344,9 +342,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     PINYIN_MAPPING_TABLE = phrase_source.load_reading_table(args.mapping)
     try:
         phrases = phrase_source.load_phrases(args.source)
-        errors = phrase_source.check(phrases, PINYIN_MAPPING_TABLE)
+        errors = phrase_source.check_entries(phrases, PINYIN_MAPPING_TABLE)
         if not errors:
-            outputs = build_outputs(phrases)
+            analysis = phrase_source.analyze(phrases, PINYIN_MAPPING_TABLE)
+            errors = phrase_source.check_containments(analysis, PINYIN_MAPPING_TABLE)
+        if not errors:
+            outputs = build_outputs(analysis.classification)
     except phrase_source.PhraseSourceError as error:
         errors = [str(error)]
     if errors:
@@ -355,7 +356,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("  " + error)
         return 1
 
-    _print_summary(phrases)
+    _print_summary(analysis.classification)
     _write_all(outputs, args.out_dir)
     print("success!")
     for name in outputs:

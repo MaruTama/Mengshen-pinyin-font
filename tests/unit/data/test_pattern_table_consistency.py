@@ -160,7 +160,9 @@ def generated(make_pattern_table_module):
     """phrases.txt から作った 3 つの出力（ファイル名 -> 中身）。"""
     mpt = make_pattern_table_module
     phrases = mpt.phrase_source.load_phrases(SOURCE_FILE)
-    return mpt.build_outputs(phrases)
+    return mpt.build_outputs(
+        mpt.phrase_source.classify(phrases, mpt.PINYIN_MAPPING_TABLE)
+    )
 
 
 class TestGenerateFromSource:

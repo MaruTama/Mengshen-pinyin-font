@@ -155,21 +155,13 @@ def get_traditional_chinese_mapping_tables(paths: TablePaths, pinyin_data):
 
 # 繁体字 の漢字以外のコードを消す
 def deleteWithoutHunzi4big5(unicode_table):
-    _unicode_table = unicode_table.copy()
     # 繁体字 のこの範囲は漢字以外の文字なので削除する
     # U+00A7 - U+33D5 英字、記号、ひらがな等
     # U+E000 - U+F6B0 私用領域
     # U+FE30 - U+FE4F CJK互換形(縦書き用記号グリフ)
     # U+FF00 - U+FFE5 半角・全角形(Halfwidth and Fullwidth Forms)
-    for uc in unicode_table:
-        if (
-            (int("00A7", 16) <= uc and uc <= int("33D5", 16))
-            or (int("E000", 16) <= uc and uc <= int("F6B0", 16))
-            or (int("FE30", 16) <= uc and uc <= int("FFE5", 16))
-        ):
-            _unicode_table.remove(uc)
-
-    return _unicode_table
+    non_hanzi = (range(0x00A7, 0x33D6), range(0xE000, 0xF6B1), range(0xFE30, 0xFFE6))
+    return [uc for uc in unicode_table if not any(uc in r for r in non_hanzi)]
 
 
 # TGSCC-mapping-table.txt と BIG5-mapping-table.txt を統合する

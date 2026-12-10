@@ -34,7 +34,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     table = phrase_source.load_reading_table(args.mapping)
     try:
         phrases = phrase_source.load_phrases(args.source)
-        errors = phrase_source.check(phrases, table)
+        errors = phrase_source.check_entries(phrases, table)
+        if not errors:
+            analysis = phrase_source.analyze(phrases, table)
+            errors = phrase_source.check_containments(analysis, table)
     except phrase_source.PhraseSourceError as error:
         errors = [str(error)]
     if errors:
@@ -43,7 +46,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("  " + error)
         return 1
 
-    result = phrase_source.classify(phrases, table)
+    result = analysis.classification
     print("success!")
     print(f"single substitution: {len(result.single)} phrases")
     print(f"multi substitution: {len(result.multi)} phrases")

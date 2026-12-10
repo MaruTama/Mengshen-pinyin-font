@@ -215,6 +215,24 @@ class TestContainment:
             "禁得起参",
         ]
 
+    def test_pairs_follow_the_source_order(self, ps):
+        """含まれる語句の行の順、同じ語句の中では含む語句の行の順。"""
+        items = phrases(
+            ps,
+            "禁得起参: jīn/de/qǐ/shēn",
+            "得起: de/qǐ",
+            "禁得起: jīn/de/qǐ",
+            "得起参: de/qǐ/shēn",
+        )
+        consistent, conflicting = ps.containment_pairs(items)
+        assert [(a.text, b.text) for a, b in consistent + conflicting] == [
+            ("得起", "禁得起参"),
+            ("得起", "禁得起"),
+            ("得起", "得起参"),
+            ("禁得起", "禁得起参"),
+            ("得起参", "禁得起参"),
+        ]
+
     def test_unrelated_phrases_have_no_pair(self, ps):
         items = phrases(ps, "参差: cēn/cī", "着手: zhuó/shǒu")
         assert ps.containment_pairs(items) == ([], [])
@@ -459,6 +477,14 @@ class TestRealData:
             ("轴子", "压轴子"),
             ("轴子", "大轴子"),
         ]
+
+    def test_analysis_holds_the_pairs_and_the_classification(self, ps, real):
+        """含み合いの組と振り分けを 1 回の解析でまとめて返す。"""
+        analysis = ps.analyze(*real)
+        assert (analysis.consistent, analysis.conflicting) == ps.containment_pairs(
+            real[0]
+        )
+        assert analysis.classification == ps.classify(*real)
 
     def test_overlap_rules(self, ps, real):
         items, table = real

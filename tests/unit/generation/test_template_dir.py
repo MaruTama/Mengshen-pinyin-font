@@ -49,6 +49,28 @@ def test_a_glyph_is_read_from_its_file(template):
     assert len(glyphs) == 2
 
 
+def test_asking_whether_a_glyph_is_there_reads_no_glyph_file(template):
+    (template.root / BASE["uni4E00"]).write_bytes(b"not json")
+    glyphs = TemplateGlyphs(template, BASE)
+
+    assert "uni4E00" in glyphs
+    assert "uni9999" not in glyphs
+
+
+def test_a_glyph_read_before_and_after_builds_is_read_as_dumped(template):
+    glyphs = TemplateGlyphs(template, BASE)
+    assert glyphs["uni4E00"] == HANZI
+
+    for generated in ({"uni4E00": WITH_PINYIN}, {}, {"uni4E00": WITH_PINYIN}):
+        template.write_glyphs(BASE, generated)
+        assert template.read_glyph(BASE["uni4E00"]) == HANZI
+    (template.root / "generated.json").unlink()
+    template.write_glyphs(BASE, {"py_b": LETTER})
+
+    assert template.read_glyph(BASE["uni4E00"]) == HANZI
+    assert _glyph(template, BASE["uni4E00"]) == HANZI
+
+
 def test_generated_glyphs_are_written_as_files_the_font_lists(template):
     paths = template.write_glyphs(BASE, {"uni4E00.ss01": WITH_PINYIN, "py_a": LETTER})
 
