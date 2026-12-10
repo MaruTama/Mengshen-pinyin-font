@@ -30,7 +30,7 @@ class TestGetProjectVersion:
 
     def test_checkout_version_wins_over_installed_metadata(self) -> None:
         """A release bumps pyproject.toml; an older editable install must not hide it."""
-        with patch("mengshen.utils.version_utils.version", return_value="0.0.1"):
+        with patch("importlib.metadata.version", return_value="0.0.1"):
             assert get_project_version() == _pyproject_version()
 
     def test_get_project_version_with_mock_content(self) -> None:
@@ -52,7 +52,7 @@ description = "Test project"
         with (
             patch("pathlib.Path.exists", return_value=False),
             patch(
-                "mengshen.utils.version_utils.version",
+                "importlib.metadata.version",
                 side_effect=ModuleNotFoundError("Not installed"),
             ),
         ):
@@ -70,7 +70,7 @@ name = "test"
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
                 with patch(
-                    "mengshen.utils.version_utils.version",
+                    "importlib.metadata.version",
                     side_effect=ModuleNotFoundError("Not installed"),
                 ):
                     version = get_project_version()

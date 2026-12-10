@@ -80,7 +80,7 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
 
 def make_template_main(args: list[str] | None = None) -> None:
     """Main function for template creation."""
-    setup_logging(level="INFO", verbose=False, quiet=False)
+    setup_logging(level="INFO", verbose=False)
 
     options = parse_args(args)
 

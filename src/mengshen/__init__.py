@@ -9,11 +9,3 @@ different pronunciations depending on context.
 from .utils.version_utils import get_project_version
 
 __version__ = get_project_version()
-__author__ = "Mengshen Font Project"
-__description__ = "Chinese font generator with automatic pinyin annotations"
-
-from .cli import main
-from .config import FontType
-from .generation import FontBuilder
-
-__all__ = ["FontBuilder", "FontType", "main"]

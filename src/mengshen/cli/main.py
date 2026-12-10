@@ -12,7 +12,7 @@ from ..config import (
     style_named,
     style_of,
 )
-from ..generation import FontBuilder
+from ..generation.font_builder import FontBuilder
 from ..utils.logging_config import get_logger, setup_logging
 
 
@@ -98,7 +98,6 @@ Examples:
         setup_logging(
             level="DEBUG" if parsed_args.verbose else "INFO",
             verbose=parsed_args.verbose,
-            quiet=False,
         )
 
         try:

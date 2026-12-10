@@ -81,7 +81,7 @@ name = "test"
         with (
             patch("pathlib.Path.exists", return_value=False),
             patch(
-                "mengshen.utils.version_utils.version",
+                "importlib.metadata.version",
                 side_effect=ModuleNotFoundError("Not installed"),
             ),
         ):
@@ -104,7 +104,7 @@ name = "test"
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
                 with patch(
-                    "mengshen.utils.version_utils.version",
+                    "importlib.metadata.version",
                     side_effect=ModuleNotFoundError("Not installed"),
                 ):
                     from mengshen.utils.version_utils import get_project_version

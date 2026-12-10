@@ -1,9 +1,8 @@
-"""Character data management and classification."""
+"""Character data management."""
 
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Protocol
 
 from .pinyin_data import PinyinDataManager
 
@@ -14,52 +13,6 @@ class CharacterInfo:
 
     character: str
     pronunciations: list[str]
-
-    @property
-    def is_single_pronunciation(self) -> bool:
-        """Check if character has single pronunciation."""
-        return len(self.pronunciations) == 1
-
-    @property
-    def is_multiple_pronunciation(self) -> bool:
-        """Check if character has multiple pronunciations."""
-        return len(self.pronunciations) > 1
-
-    def __iter__(self) -> Iterator[str | list[str]]:
-        """Enable tuple unpacking for backward compatibility."""
-        return iter((self.character, self.pronunciations))
-
-    def __getitem__(self, index: int) -> str | list[str]:
-        """Enable index access for backward compatibility."""
-        if index == 0:
-            return self.character
-        if index == 1:
-            return self.pronunciations
-        raise IndexError("CharacterInfo index out of range")
-
-
-class CharacterClassifier(Protocol):
-    """Protocol for character classification strategies."""
-
-    def classify_character(self, char_info: CharacterInfo) -> bool:
-        """Classify a character based on some criteria."""
-        ...
-
-
-class SinglePronunciationClassifier:
-    """Classifier for characters with single pronunciation."""
-
-    def classify_character(self, char_info: CharacterInfo) -> bool:
-        """Check if character has single pronunciation."""
-        return char_info.is_single_pronunciation
-
-
-class MultiplePronunciationClassifier:
-    """Classifier for characters with multiple pronunciations."""
-
-    def classify_character(self, char_info: CharacterInfo) -> bool:
-        """Check if character has multiple pronunciations."""
-        return char_info.is_multiple_pronunciation
 
 
 class CharacterDataManager:
@@ -75,23 +28,13 @@ class CharacterDataManager:
         for character, pronunciations in mappings.items():
             yield CharacterInfo(character=character, pronunciations=pronunciations)
 
-    def iter_characters_by_classifier(
-        self, classifier: CharacterClassifier
-    ) -> Iterator[CharacterInfo]:
-        """Iterate over characters matching classification criteria."""
-        for char_info in self.iter_all_characters():
-            if classifier.classify_character(char_info):
-                yield char_info
-
     def iter_single_pronunciation_characters(self) -> Iterator[CharacterInfo]:
         """Iterate over characters with single pronunciation."""
-        classifier = SinglePronunciationClassifier()
-        return self.iter_characters_by_classifier(classifier)
+        return (c for c in self.iter_all_characters() if len(c.pronunciations) == 1)
 
     def iter_multiple_pronunciation_characters(self) -> Iterator[CharacterInfo]:
         """Iterate over characters with multiple pronunciations."""
-        classifier = MultiplePronunciationClassifier()
-        return self.iter_characters_by_classifier(classifier)
+        return (c for c in self.iter_all_characters() if len(c.pronunciations) > 1)
 
     @lru_cache(maxsize=1)  # noqa: B019 (the object lives for the whole build)
     def get_single_pronunciation_characters(self) -> list[CharacterInfo]:

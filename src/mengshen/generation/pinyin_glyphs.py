@@ -38,7 +38,6 @@ class PinyinGlyphGenerator:
 
     def __init__(self, font_type: FontType, font_config: FontMetadata):
         """Initialize with font configuration."""
-        self.font_type = font_type
         self.font_config = font_config
         self._pinyin_alphabets: FontGlyphDict | None = None
         self.logger = get_logger("mengshen.glyph_manager")
