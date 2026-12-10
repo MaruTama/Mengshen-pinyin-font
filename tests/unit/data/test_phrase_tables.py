@@ -32,8 +32,8 @@ def test_without_arguments_the_tables_are_empty():
     tables = PhraseTables()
 
     assert tables.single == [{}]
-    assert tables.multi == {}
-    assert tables.overlap == {}
+    assert tables.multi == {"lookup_table": {}, "patterns": {}}
+    assert tables.overlap == {"lookup_table": {}, "patterns": {}}
 
 
 @pytest.mark.unit

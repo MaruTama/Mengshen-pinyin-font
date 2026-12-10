@@ -25,19 +25,6 @@ class SingleEntry(TypedDict):
 SingleData = list[dict[str, SingleEntry]]
 
 
-MultiData = dict[str, dict[str, str] | list[dict[str, str]]]
-
-
-class OverlapEntry(TypedDict, total=False):
-    """Overlapping phrases entry structure."""
-
-    ignore: str | None
-    pattern: list[dict[str, str]] | None
-
-
-OverlapData = dict[str, dict[str, OverlapEntry]]
-
-
 # Custom types for OTFCC GSUB structure
 class ChainingRuleApply(TypedDict):
     """A rule for applying a lookup in a chaining contextual substitution."""

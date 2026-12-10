@@ -253,7 +253,9 @@ def add_lookup4multi(lookup_table_dict, phrase_instance):
 
 
 def get_pattern4multi(phrase_instance):
-    phrase_value = [{character: None} for character in phrase_instance.text]
+    phrase_value: list[phrase_source.PatternCell] = [
+        {character: None} for character in phrase_instance.text
+    ]
     _, has_variational_pronunciation_hanzes = seek_variational_pronunciation_in_phrase(
         phrase_instance
     )
@@ -273,7 +275,7 @@ def make_multi_table(phrases):
     }
     lookup の番号は merged-mapping-table.txt の読みの添字 - 1
     """
-    dict_base = {"lookup_table": {}, "patterns": {}}
+    dict_base: phrase_source.PhraseRules = {"lookup_table": {}, "patterns": {}}
     for phrase_instance in phrases:
         add_lookup4multi(dict_base["lookup_table"], phrase_instance)
         pattern = get_pattern4multi(phrase_instance)
