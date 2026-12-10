@@ -11,7 +11,7 @@ from typing import override
 import pytest
 
 from mengshen.config import FontType, ProjectPaths, style_of
-from mengshen.data import CharacterDataManager, MappingDataManager
+from mengshen.data import CharacterDataManager, MappingDataManager, hanzi_in_font
 from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
 from mengshen.generation.pinyin_glyphs import FontGlyphDict, PinyinMetrics
 from mengshen.utils.pinyin_utils import simplification_pronunciation
@@ -57,7 +57,6 @@ def generated(request):
     mapping = MappingDataManager.from_template(template)
     generator = HanziGlyphGenerator(
         style_of(font_type).metadata,
-        CharacterDataManager(),
         mapping,
         pinyin_generator=None,  # ty: ignore[invalid-argument-type]
     )
@@ -70,7 +69,8 @@ def generated(request):
         assert cid is not None, c
         glyf[cid] = {"advanceWidth": 1000}
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
-    glyphs = generator.generate_multiple_pronunciation_glyphs(glyf, metrics)
+    hanzi = hanzi_in_font(CharacterDataManager().iter_all_characters(), mapping)
+    glyphs = generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
     return mapping, glyphs
 
 

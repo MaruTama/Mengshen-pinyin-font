@@ -25,6 +25,7 @@ import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
 
+from ..variant_glyphs import DEFAULT_READING
 from . import phrase_source
 from .phrase_source import Phrase, Table
 
@@ -84,7 +85,7 @@ def pivot_index(phrase: Phrase, table: Table) -> int:
 
 
 def _section_key(char: str, table: Table) -> tuple[str, int, int]:
-    spelling, tone = pinyin_key(table[char][phrase_source.DEFAULT_READING])
+    spelling, tone = pinyin_key(table[char][DEFAULT_READING])
     return spelling, tone, ord(char)
 
 

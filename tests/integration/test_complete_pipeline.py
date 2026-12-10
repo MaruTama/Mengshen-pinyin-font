@@ -106,14 +106,10 @@ class TestCompletePipeline:
         assert character_manager is not None
 
         # Test basic functionality
-        single_chars = list(character_manager.iter_single_pronunciation_characters())
-        multiple_chars = list(
-            character_manager.iter_multiple_pronunciation_characters()
-        )
+        characters = list(character_manager.iter_all_characters())
 
         # Should return some characters (even if mocked)
-        assert len(single_chars) >= 0  # May be empty in mock
-        assert len(multiple_chars) >= 0  # May be empty in mock
+        assert len(characters) >= 0  # May be empty in mock
 
     @pytest.mark.integration
     def test_font_builder_integration(self, temp_dir, create_test_files):
@@ -175,6 +171,7 @@ class TestCompletePipeline:
             MappingDataManager,
             PhraseTables,
             PinyinDataManager,
+            hanzi_in_font,
         )
         from mengshen.tables.gsub_table_generator import GSUBTableGenerator
 
@@ -199,7 +196,9 @@ class TestCompletePipeline:
             tables=PhraseTables.load(
                 single_table_path, multi_table_path, overlap_table_path
             ),
-            character_manager=character_manager,
+            hanzi=hanzi_in_font(
+                character_manager.iter_all_characters(), mapping_manager
+            ),
             mapping_manager=mapping_manager,
         )
 

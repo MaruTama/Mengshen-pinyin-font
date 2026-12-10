@@ -1,16 +1,17 @@
 """The glyphs of a hanzi: without pinyin, and with each of its readings."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from ..config import FontConstants, FontMetadata
-from ..data import CharacterDataManager, MappingDataManager
+from ..config import FontMetadata
+from ..data import HanziGlyph, MappingDataManager
 from ..font_types import (
     GlyphData,
     GlyphInstruction,
 )
 from ..utils.logging_config import get_logger
 from ..utils.pinyin_utils import simplification_pronunciation
+from ..variant_glyphs import DEFAULT_READING, no_pinyin_glyph, reading_glyph
 from .pinyin_glyphs import (
     FontGlyphDict,
     PinyinGlyphDict,
@@ -50,13 +51,11 @@ class HanziGlyphGenerator:
     def __init__(
         self,
         font_config: FontMetadata,
-        character_manager: CharacterDataManager,
         mapping_manager: MappingDataManager,
         pinyin_generator: PinyinGlyphGenerator,
     ):
         """Initialize with dependencies."""
         self.font_config = font_config
-        self.character_manager = character_manager
         self.mapping_manager = mapping_manager
         self.pinyin_generator = pinyin_generator
         self.logger = get_logger("mengshen.glyph_manager")
@@ -121,9 +120,8 @@ class HanziGlyphGenerator:
         # The letters are shared with the pinyin glyph; no build step changes them.
         letters: list[GlyphInstruction] = refs_raw if isinstance(refs_raw, list) else []
 
-        # Add hanzi reference (ss00 = hanzi without pinyin)
         hanzi_ref: dict[str, str | int | float] = {
-            "glyph": f"{cid}.ss00",
+            "glyph": no_pinyin_glyph(cid),
             "x": 0,
             "y": 0,
             "a": 1,
@@ -143,8 +141,8 @@ class HanziGlyphGenerator:
     def _create_hanzi_with_normal_pinyin_glyph(
         self, cid: str, advance_width: float, pinyin_metrics: PinyinMetrics
     ) -> GlyphData:
-        """Create hanzi glyph referencing normal pinyin variant."""
-        hanzi_ref = GlyphReference(glyph=f"{cid}.ss01")
+        """Create hanzi glyph referencing its default reading variant."""
+        hanzi_ref = GlyphReference(glyph=reading_glyph(cid, DEFAULT_READING))
 
         return {
             "advanceWidth": advance_width,
@@ -166,94 +164,47 @@ class HanziGlyphGenerator:
         glyph["advanceWidth"] = advance_width
         return glyph
 
-    def generate_single_pronunciation_glyphs(
-        self, glyf_data: Mapping[str, GlyphData], pinyin_metrics: PinyinMetrics
+    def generate_hanzi_glyphs(
+        self,
+        hanzi: Iterable[HanziGlyph],
+        glyf_data: Mapping[str, GlyphData],
+        pinyin_metrics: PinyinMetrics,
     ) -> FontGlyphDict:
-        """Generate glyphs for characters with single pronunciation."""
-        generated_glyphs = {}
+        """The glyph of each hanzi and its variants (mengshen.variant_glyphs).
 
-        sample_char = "一"  # Use "一" as reference
-        sample_cid = self.mapping_manager.convert_hanzi_to_cid(sample_char)
-        if sample_cid:
-            advance_width, _ = self._get_hanzi_metrics(sample_cid, glyf_data)
-        else:
-            advance_width = 1000.0  # Default
-
-        processed_count = 0
-
-        for char_info in self.character_manager.iter_single_pronunciation_characters():
-            # CRITICAL: Only process characters that exist in the font's cmap table
-            if not self.mapping_manager.has_glyph_for_character(char_info.character):
-                continue
-
-            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
-            if not cid or cid not in glyf_data:
-                continue
-
-            generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(
-                glyf_data[cid], advance_width
-            )
-
-            pronunciation = char_info.pronunciations[FontConstants.NORMAL_PRONUNCIATION]
-            hanzi_with_pinyin = self._create_hanzi_with_pinyin_glyph(
-                cid, pronunciation, advance_width, pinyin_metrics
-            )
-            generated_glyphs[cid] = hanzi_with_pinyin
-            processed_count += 1
-
-        self.logger.debug("Single pronunciation - processed: %d", processed_count)
-        return generated_glyphs
-
-    def generate_multiple_pronunciation_glyphs(
-        self, glyf_data: Mapping[str, GlyphData], pinyin_metrics: PinyinMetrics
-    ) -> FontGlyphDict:
-        """Generate glyphs for characters with multiple pronunciations."""
-        generated_glyphs = {}
-
-        sample_char = "一"
-        sample_cid = self.mapping_manager.convert_hanzi_to_cid(sample_char)
+        A hanzi with one reading: its glyph shows the reading. A hanzi with
+        several: each reading has a variant, and its glyph refers to the
+        variant of the default reading.
+        """
+        sample_cid = self.mapping_manager.convert_hanzi_to_cid("一")
         if sample_cid:
             advance_width, _ = self._get_hanzi_metrics(sample_cid, glyf_data)
         else:
             advance_width = 1000.0
 
-        for (
-            char_info
-        ) in self.character_manager.iter_multiple_pronunciation_characters():
-            # CRITICAL: Only process characters that exist in the font's cmap table
-            if not self.mapping_manager.has_glyph_for_character(char_info.character):
+        generated_glyphs: FontGlyphDict = {}
+        for hanzi_glyph in hanzi:
+            cid = hanzi_glyph.cid
+            if cid not in glyf_data:
                 continue
 
-            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
-            if not cid or cid not in glyf_data:
-                continue
-
-            generated_glyphs[f"{cid}.ss00"] = self._create_hanzi_without_pinyin_glyph(
-                glyf_data[cid], advance_width
+            generated_glyphs[no_pinyin_glyph(cid)] = (
+                self._create_hanzi_without_pinyin_glyph(glyf_data[cid], advance_width)
             )
-
-            # Create ss01 (hanzi with normal pinyin)
-            normal_pronunciation = char_info.pronunciations[
-                FontConstants.NORMAL_PRONUNCIATION
+            with_pinyin = [
+                self._create_hanzi_with_pinyin_glyph(
+                    cid, pronunciation, advance_width, pinyin_metrics
+                )
+                for pronunciation in hanzi_glyph.pronunciations
             ]
-            ss01_glyph = self._create_hanzi_with_pinyin_glyph(
-                cid, normal_pronunciation, advance_width, pinyin_metrics
-            )
-            generated_glyphs[f"{cid}.ss01"] = ss01_glyph
-
-            # Create main glyph (references ss01)
-            main_glyph = self._create_hanzi_with_normal_pinyin_glyph(
+            if len(with_pinyin) == 1:
+                generated_glyphs[cid] = with_pinyin[DEFAULT_READING]
+                continue
+            for reading, variant in enumerate(with_pinyin):
+                generated_glyphs[reading_glyph(cid, reading)] = variant
+            generated_glyphs[cid] = self._create_hanzi_with_normal_pinyin_glyph(
                 cid, advance_width, pinyin_metrics
             )
-            generated_glyphs[cid] = main_glyph
 
-            # Create ss02+ (hanzi with variant pronunciations)
-            for i in range(1, len(char_info.pronunciations)):
-                variant_pronunciation = char_info.pronunciations[i]
-                variant_glyph = self._create_hanzi_with_pinyin_glyph(
-                    cid, variant_pronunciation, advance_width, pinyin_metrics
-                )
-                ss_index = FontConstants.SS_VARIATIONAL_PRONUNCIATION + i - 1
-                generated_glyphs[f"{cid}.ss{ss_index:02d}"] = variant_glyph
-
+        self.logger.debug("Hanzi glyphs generated: %d", len(generated_glyphs))
         return generated_glyphs

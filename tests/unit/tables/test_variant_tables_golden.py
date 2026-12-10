@@ -16,9 +16,8 @@ from pathlib import Path
 from typing import override
 
 from mengshen.config import FontType, ProjectPaths, style_of
-from mengshen.data import CharacterDataManager, MappingDataManager, PhraseTables
-from mengshen.data.pinyin_data import PinyinDataManager
-from mengshen.font_types import GlyphData, PinyinMappings
+from mengshen.data import CharacterInfo, MappingDataManager, PhraseTables, hanzi_in_font
+from mengshen.font_types import GlyphData
 from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
 from mengshen.tables.gsub_table_generator import GSUBTableGenerator
@@ -67,16 +66,6 @@ OVERLAP = {
 LETTERS = [{"glyph": "py_alphabet_a", "x": 0, "y": 900, "a": 1, "b": 0, "c": 0, "d": 1}]
 
 
-class _Readings:
-    """The reading data of the fixture."""
-
-    def get_pinyin(self, hanzi: str) -> list[str] | None:
-        return READINGS.get(hanzi)
-
-    def get_all_mappings(self) -> PinyinMappings:
-        return READINGS
-
-
 class _PinyinGlyphs(dict):
     """Every pronunciation is drawn with the same letter."""
 
@@ -104,12 +93,9 @@ def build_tables(tmp: Path) -> dict[str, object]:
     """What the build makes for the fixture, as JSON."""
     template = ProjectPaths().get_temp_json_path("template_main_serif.json")
     mapping = MappingDataManager.from_template(template)
-    characters = CharacterDataManager(PinyinDataManager(_Readings()))
-    # The order FontBuilder hands the hanzi on in: one reading, then several
-    hanzi = [
-        *characters.iter_single_pronunciation_characters(),
-        *characters.iter_multiple_pronunciation_characters(),
-    ]
+    hanzi = hanzi_in_font(
+        [CharacterInfo(char, readings) for char, readings in READINGS.items()], mapping
+    )
 
     glyf: dict[str, GlyphData] = {}
     for char in READINGS:
@@ -122,26 +108,18 @@ def build_tables(tmp: Path) -> dict[str, object]:
 
     generator = HanziGlyphGenerator(
         style_of(FontType.SERIF).metadata,
-        characters,
         mapping,
         pinyin_generator=None,  # ty: ignore[invalid-argument-type]
     )
     generator.set_pronunciation_glyphs_for_hanzi(_PinyinGlyphs())
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=900)
-    glyphs = {
-        **generator.generate_single_pronunciation_glyphs(glyf, metrics),
-        **generator.generate_multiple_pronunciation_glyphs(glyf, metrics),
-    }
+    glyphs = generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
 
-    gsub = GSUBTableGenerator(
-        _phrase_tables(tmp), characters, mapping
-    ).generate_gsub_table()
+    gsub = GSUBTableGenerator(_phrase_tables(tmp), hanzi, mapping).generate_gsub_table()
     return {
         "glyphs": glyphs,
-        "glyph_order": build_glyph_order(
-            [".notdef", one], hanzi, mapping, ["py_alphabet_a"]
-        ),
-        "cmap_uvs": build_cmap_uvs(hanzi, mapping),
+        "glyph_order": build_glyph_order([".notdef", one], hanzi, ["py_alphabet_a"]),
+        "cmap_uvs": build_cmap_uvs(hanzi),
         "gsub": gsub,
     }
 

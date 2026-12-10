@@ -1,9 +1,7 @@
 """Main font builder with clean architecture and dependency injection."""
 
 import subprocess
-from collections.abc import Iterator
 from datetime import UTC, datetime
-from itertools import chain
 from pathlib import Path
 
 from ..config import (
@@ -18,8 +16,8 @@ from ..data import (
     MappingDataManager,
     PhraseTables,
     PinyinDataManager,
+    hanzi_in_font,
 )
-from ..data.character_data import CharacterInfo
 from ..font_types import FontJson, NameTable
 from ..tables.font_metadata import name_table_for, raise_ascent_for_pinyin, stamp_head
 from ..tables.glyf_table import check_glyph_limit, over_template
@@ -81,11 +79,14 @@ class FontBuilder:
         self.mapping_manager = mapping_manager or MappingDataManager.from_template(
             self.template.font_template
         )
+        self.hanzi = hanzi_in_font(
+            self.character_manager.iter_all_characters(), self.mapping_manager
+        )
 
         self.glyph_manager = GlyphManager(
             font_type=font_type,
             font_config=self.font_config,
-            character_manager=self.character_manager,
+            hanzi=self.hanzi,
             mapping_manager=self.mapping_manager,
         )
 
@@ -166,20 +167,13 @@ class FontBuilder:
 
         self.glyph_manager.initialize(self._glyf_data, self.inputs.alphabet_pinyin)
 
-    def _hanzi(self) -> Iterator[CharacterInfo]:
-        """Every hanzi of the reading data: one reading first, then several."""
-        return chain(
-            self.character_manager.iter_single_pronunciation_characters(),
-            self.character_manager.iter_multiple_pronunciation_characters(),
-        )
-
     def _add_cmap_uvs(self) -> None:
         """Let a variation selector pick each variant glyph of a hanzi."""
         if self._font_data is None:
             raise ValueError("Font data not loaded")
 
         cmap_uvs = self._font_data.setdefault("cmap_uvs", {})
-        cmap_uvs.update(build_cmap_uvs(self._hanzi(), self.mapping_manager))
+        cmap_uvs.update(build_cmap_uvs(self.hanzi))
         self.logger.debug("cmap_uvs entries: %d", len(cmap_uvs))
 
     def _add_glyph_order(self) -> None:
@@ -189,8 +183,7 @@ class FontBuilder:
 
         glyph_order = build_glyph_order(
             template_order=self._font_data.get("glyph_order", []),
-            characters=self._hanzi(),
-            mapping=self.mapping_manager,
+            hanzi=self.hanzi,
             pinyin_glyph_names=self.glyph_manager.get_pinyin_glyph_names(),
         )
         self._font_data["glyph_order"] = glyph_order
@@ -220,7 +213,7 @@ class FontBuilder:
                 self.inputs.multi_table,
                 self.inputs.overlap_table,
             ),
-            character_manager=self.character_manager,
+            hanzi=self.hanzi,
             mapping_manager=self.mapping_manager,
         )
 

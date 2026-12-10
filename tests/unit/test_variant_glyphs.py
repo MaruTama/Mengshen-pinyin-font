@@ -6,7 +6,7 @@ hanzi's variants by these names, so one module owns the rule.
 
 import pytest
 
-from mengshen.variant_glyphs import (  # ty: ignore[import-not-found]
+from mengshen.variant_glyphs import (
     DEFAULT_READING,
     no_pinyin_glyph,
     reading_glyph,

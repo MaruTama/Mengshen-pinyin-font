@@ -1,7 +1,7 @@
 """Which hanzi the font has, with their glyph and readings, worked out once."""
 
 from mengshen.data import CharacterInfo, MappingDataManager
-from mengshen.data.hanzi_in_font import (  # ty: ignore[import-not-found]
+from mengshen.data.hanzi_in_font import (
     HanziGlyph,
     hanzi_in_font,
 )

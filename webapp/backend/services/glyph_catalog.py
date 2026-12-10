@@ -11,6 +11,11 @@ import threading
 from pathlib import Path
 
 from mengshen.scripts.retrieve_latin_alphabet import ALPHABET
+from mengshen.variant_glyphs import (
+    DEFAULT_READING,
+    split_variant_glyph,
+    variant_glyph_names,
+)
 
 from .. import settings
 from ..schemas import Project
@@ -159,25 +164,25 @@ def _pronunciation_entries(project: Project) -> list[dict]:
     allowed = allowed_hanzi()
     entries: list[dict] = []
     for glyph_name in outlines.font.getGlyphOrder():
-        base_name, sep, variant = glyph_name.partition(".ss")
-        if not sep or not variant.isdigit():
+        variant = split_variant_glyph(glyph_name)
+        if variant is None:
             continue
+        base_name, position = variant
         codepoints = sorted(reverse_cmap.get(base_name, []))
         if not codepoints or not any(cp in allowed for cp in codepoints):
             continue
         char = chr(codepoints[0])
-        index = int(variant)
         readings = get_pronunciations(project, char)
         homograph = len(readings) > 1
-        if index == 0:
+        if position is None:
             reading = None
             label = f"{char}（拼音なし）"
             variant_label = "拼音なし"
-        elif index <= len(readings):
-            reading = readings[index - 1]
+        elif position < len(readings):
+            reading = readings[position]
             label = f"{char}［{reading}］"
             variant_label = (
-                f"第{index}読み: {reading}" if homograph else f"読み: {reading}"
+                f"第{position + 1}読み: {reading}" if homograph else f"読み: {reading}"
             )
         else:
             continue  # stale variant beyond the current readings
@@ -190,7 +195,7 @@ def _pronunciation_entries(project: Project) -> list[dict]:
                 "codepoints": [f"U+{cp:04X}" for cp in codepoints],
                 "advance_width": outlines.advance_width(glyph_name),
                 "category": "pronunciation",
-                "variant": f"ss{variant}",
+                "variant": glyph_name.rpartition(".")[2],
                 "variant_label": variant_label,
                 "reading": reading,
                 "overridden": char in project.glyph_overrides.readings,
@@ -374,33 +379,31 @@ def find_glyph(entries: list[dict], name: str) -> dict | None:
 def ivs_sequences(readings: list[str]) -> list[dict]:
     """IVS selectors the build assigns to a hanzi with these readings.
 
-    Mirrors FontBuilder._add_cmap_uvs: every hanzi with pinyin gets
-    base+U+E01E0 -> ss00 (pinyin-less); homographs additionally get
-    U+E01E0+i -> ss{i:02d} forcing reading i (GSUB bypassed).
+    Mirrors build_cmap_uvs: U+E01E0 + n picks the n-th variant glyph
+    (mengshen.variant_glyphs), ss00 without pinyin, then each reading of a
+    homograph (GSUB bypassed).
     """
     from mengshen.config.font_config import FontConstants
 
-    if not readings:
-        return []
-    ivs_base = FontConstants.IVS_BASE
-    sequences = [
-        {
-            "selector": f"U+{ivs_base:04X}",
-            "glyph_suffix": "ss00",
-            "reading": None,
-            "description": "拼音なし",
-        }
-    ]
-    if len(readings) > 1:
-        for i, reading in enumerate(readings, start=1):
-            sequences.append(
-                {
-                    "selector": f"U+{ivs_base + i:04X}",
-                    "glyph_suffix": f"ss{i:02d}",
-                    "reading": reading,
-                    "description": "デフォルトの読み（強制）" if i == 1 else "異読",
-                }
-            )
+    sequences = []
+    for offset, name in enumerate(variant_glyph_names("_", len(readings))):
+        variant = split_variant_glyph(name)
+        assert variant is not None
+        position = variant[1]
+        if position is None:
+            reading, description = None, "拼音なし"
+        else:
+            reading = readings[position]
+            default = position == DEFAULT_READING
+            description = "デフォルトの読み（強制）" if default else "異読"
+        sequences.append(
+            {
+                "selector": f"U+{FontConstants.IVS_BASE + offset:04X}",
+                "glyph_suffix": name.rpartition(".")[2],
+                "reading": reading,
+                "description": description,
+            }
+        )
     return sequences
 
 
