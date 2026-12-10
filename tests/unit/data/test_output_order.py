@@ -121,7 +121,7 @@ class TestClassifyOrder:
 class TestGeneratedOutputs:
     def build(self, mpt, ps, lines):
         phrases = ps.parse_phrases("\n".join(lines) + "\n")
-        return mpt.build_outputs(phrases)
+        return mpt.build_outputs(ps.classify(phrases, mpt.PINYIN_MAPPING_TABLE))
 
     @pytest.fixture(autouse=True)
     def real_table(self, mpt, ps):
@@ -191,7 +191,7 @@ class TestGeneratedOutputs:
 
     def test_committed_outputs_match_the_source(self, mpt, ps):
         phrases = ps.load_phrases(SOURCE_FILE)
-        generated = mpt.build_outputs(phrases)
+        generated = mpt.build_outputs(ps.classify(phrases, mpt.PINYIN_MAPPING_TABLE))
         for name, text in generated.items():
             committed = (PROJECT_ROOT / "outputs" / name).read_text(encoding="utf-8")
             assert committed == text, name

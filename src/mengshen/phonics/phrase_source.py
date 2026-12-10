@@ -53,6 +53,19 @@ class Classification:
     overlap: list[list[Phrase]] = field(default_factory=list)
 
 
+# (含まれる語句, 含む語句)
+Pair = tuple[Phrase, Phrase]
+
+
+@dataclass(frozen=True)
+class PhraseAnalysis:
+    """含み合いの組と振り分け。含み合いの走査（語句の数の 2 乗）は重いので 1 回だけ。"""
+
+    consistent: list[Pair]
+    conflicting: list[Pair]
+    classification: Classification
+
+
 def rule_order(phrase: Phrase) -> tuple[int, str]:
     """生成物の並び順の鍵: 語が長い順、同じ長さなら語の文字コード順。
 
@@ -137,10 +150,12 @@ def _containments(phrases: list[Phrase]) -> list[tuple[Phrase, Phrase, bool]]:
 
 def containment_pairs(
     phrases: list[Phrase],
-) -> tuple[list[tuple[Phrase, Phrase]], list[tuple[Phrase, Phrase]]]:
+) -> tuple[list[Pair], list[Pair]]:
     """(含まれる語句, 含む語句) の組を、読みが一致する組と食い違う組に分ける。"""
-    consistent = [(i, o) for i, o, agrees in _containments(phrases) if agrees]
-    conflicting = [(i, o) for i, o, agrees in _containments(phrases) if not agrees]
+    consistent: list[Pair] = []
+    conflicting: list[Pair] = []
+    for inner, outer, agrees in _containments(phrases):
+        (consistent if agrees else conflicting).append((inner, outer))
     return consistent, conflicting
 
 
@@ -155,9 +170,7 @@ def _adds_nothing(inner: Phrase, outer: Phrase, table: Table) -> bool:
     return bool(inner_nd) and set(non_default_positions(outer, table)) <= covered
 
 
-def _families(
-    phrases: list[Phrase], conflicting: list[tuple[Phrase, Phrase]]
-) -> list[list[Phrase]]:
+def _families(phrases: list[Phrase], conflicting: list[Pair]) -> list[list[Phrase]]:
     """読みが食い違う含み合いでつながった語句をまとめる。
 
     GSUB の lookup は左から右へ 1 字ずつ進み、各位置で最初に一致した規則だけを
@@ -188,8 +201,24 @@ def _families(
     return sorted(families, key=lambda family: rule_order(family[0]))
 
 
+def analyze(phrases: list[Phrase], table: Table) -> PhraseAnalysis:
+    """含み合いを 1 回だけ調べ、組と振り分けをまとめて返す。
+
+    phrases の字はすべて table にあること（check_entries が空）。
+    """
+    consistent, conflicting = containment_pairs(phrases)
+    return PhraseAnalysis(
+        consistent, conflicting, _classify(phrases, table, conflicting)
+    )
+
+
 def classify(phrases: list[Phrase], table: Table) -> Classification:
-    _, conflicting = containment_pairs(phrases)
+    return analyze(phrases, table).classification
+
+
+def _classify(
+    phrases: list[Phrase], table: Table, conflicting: list[Pair]
+) -> Classification:
     result = Classification(overlap=_families(phrases, conflicting))
     overlap = {p.text for family in result.overlap for p in family}
     for phrase in phrases:
@@ -206,6 +235,13 @@ def classify(phrases: list[Phrase], table: Table) -> Classification:
 
 def check(phrases: list[Phrase], table: Table) -> list[str]:
     """生成の前に止める誤りを返す（空なら問題なし）。"""
+    return check_entries(phrases, table) or check_containments(
+        analyze(phrases, table), table
+    )
+
+
+def check_entries(phrases: list[Phrase], table: Table) -> list[str]:
+    """重複した語句と、table に無い字や読み。空なら analyze できる。"""
     errors: list[str] = []
     seen: dict[str, Phrase] = {}
     for phrase in phrases:
@@ -226,22 +262,22 @@ def check(phrases: list[Phrase], table: Table) -> list[str]:
                     f"line {phrase.line}: {phrase.text}: {char} {reading!r} is not "
                     f"one of the readings {table[char]}"
                 )
-    if errors:
-        return errors
-
-    # 同じ読みで含み合うのに含む語句が何も足さないのは書きすぎ。短い方だけ残す。
-    # 1 字置換どうしは、含まれる語句が置き換えをしない場合も同じ扱い。
-    one = {p.text for p in classify(phrases, table).single}
-    consistent, _ = containment_pairs(phrases)
-    for inner, outer in consistent:
-        if (inner.text in one and outer.text in one) or _adds_nothing(
-            inner, outer, table
-        ):
-            errors.append(
-                f"line {outer.line}: {outer.text} contains {inner.text} "
-                f"(line {inner.line}) with the same readings; remove one of them"
-            )
     return errors
+
+
+def check_containments(analysis: PhraseAnalysis, table: Table) -> list[str]:
+    """同じ読みで含み合うのに含む語句が何も足さないのは書きすぎ。短い方だけ残す。
+
+    1 字置換どうしは、含まれる語句が置き換えをしない場合も同じ扱い。
+    """
+    one = {p.text for p in analysis.classification.single}
+    return [
+        f"line {outer.line}: {outer.text} contains {inner.text} "
+        f"(line {inner.line}) with the same readings; remove one of them"
+        for inner, outer in analysis.consistent
+        if (inner.text in one and outer.text in one)
+        or _adds_nothing(inner, outer, table)
+    ]
 
 
 def _ss_number(char: str, reading: str, table: Table) -> int:
