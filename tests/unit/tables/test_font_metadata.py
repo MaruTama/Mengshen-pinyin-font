@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 from mengshen.config import FONT_REVISION, HANDWRITTEN, SERIF, FontType
+from mengshen.font_types import FontJson, HeadTable
 from mengshen.tables.font_metadata import (
     font_timestamp,
     name_table_for,
@@ -21,7 +22,7 @@ def test_font_time_counts_seconds_from_1904():
 
 
 def test_head_gets_the_revision_and_the_build_time():
-    head: dict[str, Any] = {
+    head: HeadTable = {
         "fontRevision": 1.0,
         "created": 1,
         "modified": 2,
@@ -58,7 +59,7 @@ def test_a_custom_font_needs_a_name_table():
         name_table_for(FontType.CUSTOM, None)
 
 
-def tables(y_max: float, ascender: float, win_ascent: float) -> dict[str, Any]:
+def tables(y_max: float, ascender: float, win_ascent: float) -> FontJson:
     return {
         "head": {"yMax": y_max},
         "hhea": {"ascender": ascender},
@@ -83,7 +84,7 @@ def test_a_font_already_taller_keeps_its_bounds_but_not_its_windows_ascent():
 
 
 def test_a_table_the_template_lacks_is_not_created():
-    font: dict[str, Any] = {"head": {}}
+    font: FontJson = {"head": {}}
 
     raise_ascent_for_pinyin(font, 1400.0)
 

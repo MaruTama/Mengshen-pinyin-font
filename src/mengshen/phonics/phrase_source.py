@@ -19,7 +19,7 @@ phrases.txt の書式: 1 行に 1 語句、`語句: 読み/読み/...`（字ご�
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import NamedTuple, Union
+from typing import NamedTuple, TypedDict, Union
 
 from ..config.paths import OUTPUTS_DIR, RES_DIR
 
@@ -37,6 +37,33 @@ PathLike = Union[str, "os.PathLike[str]"]
 
 class PhraseSourceError(ValueError):
     """語句表が読めない、または規則を作れない。"""
+
+
+# 語句の 1 字: {字: その字を置き換える lookup の名前}。置き換えない字は None
+PatternCell = dict[str, str | None]
+# lookup の名前 -> {字: 置き換え先のグリフ名（字.ssNN）}
+LookupTable = dict[str, dict[str, str]]
+
+
+class PhraseRules(TypedDict):
+    """duoyinzi_multi.json の中身（複数字置換）。"""
+
+    lookup_table: LookupTable
+    patterns: dict[str, list[PatternCell]]
+
+
+class OverlapPattern(TypedDict):
+    """重なり語句の 1 語句の規則。ignore は中の語句の規則を止める `背 着' 手`。"""
+
+    ignore: str | None
+    pattern: list[PatternCell]
+
+
+class OverlapRules(TypedDict):
+    """duoyinzi_overlap.json の中身（重なり語句）。"""
+
+    lookup_table: LookupTable
+    patterns: dict[str, OverlapPattern]
 
 
 class Phrase(NamedTuple):
@@ -362,7 +389,7 @@ def _ss_numbers_by_char(
     return {char: sorted(numbers) for char, numbers in ss_by_char.items()}
 
 
-def derive_overlap(families: list[list[Phrase]], table: Table) -> dict:
+def derive_overlap(families: list[list[Phrase]], table: Table) -> OverlapRules:
     """重なり語句の規則（duoyinzi_overlap.json の中身）を作る。
 
     - 規則は族の順、族の中は長い語句が先（lookup は最初に一致した規則だけが働く）
@@ -381,7 +408,7 @@ def derive_overlap(families: list[list[Phrase]], table: Table) -> dict:
 
     ss_by_char = _ss_numbers_by_char(rules, targets, table)
     depth = max((len(n) for n in ss_by_char.values()), default=0)
-    lookup_table = {
+    lookup_table: LookupTable = {
         OVERLAP_LOOKUP.format(k): {
             char: f"{char}.ss{numbers[k]:02d}"
             for char, numbers in ss_by_char.items()
@@ -390,9 +417,9 @@ def derive_overlap(families: list[list[Phrase]], table: Table) -> dict:
         for k in range(depth)
     }
 
-    patterns: dict[str, dict] = {}
+    patterns: dict[str, OverlapPattern] = {}
     for phrase, ignore in rules:
-        pattern = []
+        pattern: list[PatternCell] = []
         for i, char in enumerate(phrase.text):
             lookup = None
             if i in targets[phrase.text]:

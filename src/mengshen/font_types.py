@@ -1,6 +1,6 @@
 """Font-specific type definitions for the Mengshen font project."""
 
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 from .config.font_name_tables import FontNameEntry
 
@@ -23,19 +23,6 @@ class SingleEntry(TypedDict):
 
 
 SingleData = list[dict[str, SingleEntry]]
-
-
-MultiData = dict[str, dict[str, str] | list[dict[str, str]]]
-
-
-class OverlapEntry(TypedDict, total=False):
-    """Overlapping phrases entry structure."""
-
-    ignore: str | None
-    pattern: list[dict[str, str]] | None
-
-
-OverlapData = dict[str, dict[str, OverlapEntry]]
 
 
 # Custom types for OTFCC GSUB structure
@@ -62,7 +49,7 @@ GSUBLookupFlags = dict[str, str | int | bool]
 class GsubSingleLookup(TypedDict):
     """A 'gsub_single' lookup table."""
 
-    type: str  # Should be 'gsub_single'
+    type: Literal["gsub_single"]
     flags: GSUBLookupFlags
     subtables: list[dict[str, str]]
 
@@ -70,7 +57,7 @@ class GsubSingleLookup(TypedDict):
 class GsubAlternateLookup(TypedDict):
     """A 'gsub_alternate' lookup table."""
 
-    type: str  # Should be 'gsub_alternate'
+    type: Literal["gsub_alternate"]
     flags: GSUBLookupFlags
     subtables: list[dict[str, list[str]]]
 
@@ -78,7 +65,7 @@ class GsubAlternateLookup(TypedDict):
 class GsubChainingLookup(TypedDict):
     """A 'gsub_chaining' lookup table."""
 
-    type: str  # Should be 'gsub_chaining'
+    type: Literal["gsub_chaining"]
     flags: GSUBLookupFlags
     subtables: list[ChainingRule]
 
@@ -93,19 +80,38 @@ class GSUBTable(TypedDict):
     lookupOrder: list[str]  # Lookup execution order
 
 
-# Font table access types
-NameTable = dict[str, str | int | list[FontNameEntry]] | list[FontNameEntry]
+# The name table as otfccdump writes it: one entry per record
+NameTable = list[FontNameEntry]
 
-# FontData type for the main font JSON structure
-FontData = dict[
-    str,
-    dict[str, GlyphData]  # glyf
-    | NameTable
-    | list[str]  # glyph_order and similar string lists
-    | CmapTable
-    | GSUBTable
-    | dict[str, str | int | float]  # head, hhea and other simple tables
-    | str
-    | int
-    | float,
-]
+
+# The tables of the dumped font the build reads or writes. A table the build
+# copies as dumped (maxp, post, GPOS, ...) is left out; its keys stay in the
+# dict. A table lists only the values the build touches.
+class HeadTable(TypedDict, total=False):
+    fontRevision: float
+    created: int
+    modified: int
+    yMax: float
+
+
+class HheaTable(TypedDict, total=False):
+    ascender: float
+
+
+class OS2Table(TypedDict, total=False):
+    usWinAscent: float
+
+
+class FontJson(TypedDict, total=False):
+    """The font JSON of `otfccdump --format v2` (font.template.json)."""
+
+    head: HeadTable
+    hhea: HheaTable
+    OS_2: OS2Table
+    name: NameTable
+    cmap: CmapTable
+    cmap_uvs: CmapTable
+    # glyph name -> its file under glyf/ (the dump keeps one file per glyph)
+    glyf: dict[str, str]
+    glyph_order: list[str]
+    GSUB: GSUBTable

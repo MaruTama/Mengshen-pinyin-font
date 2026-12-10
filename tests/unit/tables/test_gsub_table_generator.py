@@ -7,18 +7,19 @@ Following TDD principles with comprehensive coverage of all generation phases.
 """
 
 import json
-from typing import cast
 from unittest.mock import Mock, patch
 
 import pytest
 
 from mengshen.config import FontConstants
 from mengshen.data import CharacterDataManager, MappingDataManager, PhraseTables
-from mengshen.font_types import MultiData, OverlapData, SingleEntry
+from mengshen.font_types import SingleEntry
 from mengshen.tables.gsub_table_generator import GSUBTableGenerator
 
+EMPTY_JSON = '{"lookup_table": {}, "patterns": {}}'
 
-def _write_tables(tmp_path, multi="{}", overlap="{}", single=""):
+
+def _write_tables(tmp_path, multi=EMPTY_JSON, overlap=EMPTY_JSON, single=""):
     """Write the three polyphone table files and return their paths."""
     paths = (
         tmp_path / "single.txt",
@@ -58,8 +59,8 @@ class TestGSUBTableGeneratorInitialization:
         assert generator.character_manager is character_manager
         assert generator.mapping_manager.get_cmap_table() is cmap_table
         assert generator.single == [{}]
-        assert generator.multi == {}
-        assert generator.overlap == {}
+        assert generator.multi == {"lookup_table": {}, "patterns": {}}
+        assert generator.overlap == {"lookup_table": {}, "patterns": {}}
 
     @pytest.mark.unit
     def test_initialization_gsub_structure(self):
@@ -503,8 +504,7 @@ class TestGSUBTableGeneratorRCLT1Feature:
         )
 
         # Set up multi substitution data
-        # MultiData does not model the nested lookup_table shape.
-        generator.multi = {  # ty: ignore[invalid-assignment]
+        generator.multi = {
             "lookup_table": {
                 "lookup_pt2_0": {"中": "中.ss05"},
                 "lookup_pt2_1": {"國": "國.ss06"},
@@ -593,7 +593,7 @@ class TestGSUBTableGeneratorRCLT1Feature:
         )
 
         # Empty multi substitution
-        generator.multi = {}
+        generator.multi = {"lookup_table": {}, "patterns": {}}
 
         generator._make_rclt1_feature()
 
@@ -627,8 +627,7 @@ class TestGSUBTableGeneratorRCLT2Feature:
         )
 
         # Set up overlapping phrases data
-        # OverlapData does not model the nested lookup_table shape.
-        generator.overlap = {  # ty: ignore[invalid-assignment]
+        generator.overlap = {
             "lookup_table": {"lookup_exception_0": {"特": "特.ss10"}},
             "patterns": {
                 "特别": {"ignore": "特' 别", "pattern": [{"特": "lookup_exception_0"}]}
@@ -716,7 +715,7 @@ class TestGSUBTableGeneratorRCLT2Feature:
         )
 
         # Empty overlapping phrases
-        generator.overlap = {}
+        generator.overlap = {"lookup_table": {}, "patterns": {}}
 
         generator._make_rclt2_feature()
 
@@ -767,22 +766,16 @@ class TestGSUBTableGeneratorLookupOrder:
     def test_phrase_lookups_are_not_listed(self):
         """Only the rules of rclt call them, so their place does not matter."""
         tables = PhraseTables(
-            multi=cast(
-                MultiData,
-                {
-                    "lookup_table": {"lookup_11_0": {"中": "中.ss02"}},
-                    "patterns": {"中": [{"中": "lookup_11_0"}]},
+            multi={
+                "lookup_table": {"lookup_11_0": {"中": "中.ss02"}},
+                "patterns": {"中": [{"中": "lookup_11_0"}]},
+            },
+            overlap={
+                "lookup_table": {"lookup_exc_0": {"中": "中.ss03"}},
+                "patterns": {
+                    "中": {"ignore": None, "pattern": [{"中": "lookup_exc_0"}]}
                 },
-            ),
-            overlap=cast(
-                OverlapData,
-                {
-                    "lookup_table": {"lookup_exc_0": {"中": "中.ss03"}},
-                    "patterns": {
-                        "中": {"ignore": None, "pattern": [{"中": "lookup_exc_0"}]}
-                    },
-                },
-            ),
+            },
         )
 
         assert self._lookup_order(tables) == [
@@ -874,7 +867,7 @@ class TestGSUBTableGeneratorIntegration:
         }
         overlap = {
             "lookup_table": {"lookup_exc_0": {"中": "中.ss10"}},
-            "patterns": {"中国": {"pattern": [{"中": "lookup_exc_0"}]}},
+            "patterns": {"中国": {"ignore": None, "pattern": [{"中": "lookup_exc_0"}]}},
         }
         single_path, multi_path, overlap_path = _write_tables(
             tmp_path,
@@ -897,9 +890,7 @@ class TestGSUBTableGeneratorIntegration:
 
         # AALT features: multiple pronunciation character -> lookup_aalt_1
         assert lookups["lookup_aalt_1"]["type"] == "gsub_alternate"
-        aalt_subtable = cast(
-            dict[str, list[str]], lookups["lookup_aalt_1"]["subtables"][0]
-        )
+        aalt_subtable = lookups["lookup_aalt_1"]["subtables"][0]
         assert aalt_subtable["uni4E2D"] == [
             "uni4E2D.ss00",
             "uni4E2D.ss01",

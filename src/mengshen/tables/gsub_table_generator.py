@@ -1,19 +1,37 @@
 """GSUB table generation."""
 
-from collections.abc import Mapping, Sequence
-from typing import cast
+from collections.abc import Sequence
 
 from ..config import FontConstants
 from ..data import CharacterDataManager, MappingDataManager, PhraseTables
 from ..font_types import (
     ChainingRule,
     ChainingRuleApply,
+    GsubAlternateLookup,
+    GsubChainingLookup,
+    GsubSingleLookup,
     GSUBTable,
-    MultiData,
-    OverlapData,
     SingleData,
 )
+from ..phonics.phrase_source import (
+    LookupTable,
+    OverlapRules,
+    PatternCell,
+    PhraseRules,
+)
 from ..utils.logging_config import get_logger
+
+
+def _single(substitutions: dict[str, str]) -> GsubSingleLookup:
+    return {"type": "gsub_single", "flags": {}, "subtables": [substitutions]}
+
+
+def _alternate(alternates: dict[str, list[str]]) -> GsubAlternateLookup:
+    return {"type": "gsub_alternate", "flags": {}, "subtables": [alternates]}
+
+
+def _chaining(rules: list[ChainingRule]) -> GsubChainingLookup:
+    return {"type": "gsub_chaining", "flags": {}, "subtables": rules}
 
 
 class GSUBTableGenerator:
@@ -32,8 +50,8 @@ class GSUBTableGenerator:
 
         # single[index][hanzi] = {"variational_pronunciation": str, "patterns": str}
         self.single: SingleData = tables.single
-        self.multi: MultiData = tables.multi
-        self.overlap: OverlapData = tables.overlap
+        self.multi: PhraseRules = tables.multi
+        self.overlap: OverlapRules = tables.overlap
 
         self.gsub_data: GSUBTable = {
             "languages": {
@@ -50,35 +68,15 @@ class GSUBTableGenerator:
             },
             "lookups": {
                 # Characters with one reading: to .ss00
-                "lookup_aalt_0": {
-                    "type": "gsub_single",
-                    "flags": {},
-                    "subtables": [{}],
-                },
+                "lookup_aalt_0": _single({}),
                 # Characters with several readings: to .ss00 .. .ssNN
-                "lookup_aalt_1": {
-                    "type": "gsub_alternate",
-                    "flags": {},
-                    "subtables": [{}],
-                },
+                "lookup_aalt_1": _alternate({}),
                 # single substitution
-                "lookup_rclt_0": {
-                    "type": "gsub_chaining",
-                    "flags": {},
-                    "subtables": [],
-                },
+                "lookup_rclt_0": _chaining([]),
                 # multi substitution
-                "lookup_rclt_1": {
-                    "type": "gsub_chaining",
-                    "flags": {},
-                    "subtables": [],
-                },
+                "lookup_rclt_1": _chaining([]),
                 # overlapping phrases
-                "lookup_rclt_2": {
-                    "type": "gsub_chaining",
-                    "flags": {},
-                    "subtables": [],
-                },
+                "lookup_rclt_2": _chaining([]),
             },
             "lookupOrder": [
                 "lookup_aalt_0",
@@ -103,13 +101,8 @@ class GSUBTableGenerator:
     def _make_aalt_feature(self) -> None:
         """Generate aalt feature."""
 
-        aalt_0_subtables = cast(
-            dict[str, str], self.gsub_data["lookups"]["lookup_aalt_0"]["subtables"][0]
-        )
-        aalt_1_subtables = cast(
-            dict[str, list[str]],
-            self.gsub_data["lookups"]["lookup_aalt_1"]["subtables"][0],
-        )
+        aalt_0_subtables: dict[str, str] = {}
+        aalt_1_subtables: dict[str, list[str]] = {}
 
         # Single pronunciation characters -> lookup_aalt_0
         single_pinyin_characters = (
@@ -134,6 +127,9 @@ class GSUBTableGenerator:
                 f"{cid}.ss{i:02d}" for i in range(len(char_info.pronunciations) + 1)
             ]
 
+        lookups = self.gsub_data["lookups"]
+        lookups["lookup_aalt_0"] = _single(aalt_0_subtables)
+        lookups["lookup_aalt_1"] = _alternate(aalt_1_subtables)
         self.logger.debug(
             "aalt_1 subtables populated with %d entries", len(aalt_1_subtables)
         )
@@ -149,24 +145,11 @@ class GSUBTableGenerator:
 
         # Create lookup_single_* tables
         # single[0] -> lookup_single_2, single[1] -> lookup_single_3, etc.
+        rclt_0_subtables: list[ChainingRule] = []
         for idx in range(max_num_patterns):
             lookup_name = f"lookup_single_{idx + 2}"  # Start from lookup_single_2
-            lookups[lookup_name] = {
-                "type": "gsub_single",
-                "flags": {},
-                "subtables": [{}],
-            }
-
-        rclt_0_subtables = cast(
-            list[ChainingRule], lookups["lookup_rclt_0"]["subtables"]
-        )
-
-        for idx in range(max_num_patterns):
-            lookup_name = f"lookup_single_{idx + 2}"
-            lookup_subtables = cast(
-                dict[str, str], lookups[lookup_name]["subtables"][0]
-            )
-
+            lookup_subtables: dict[str, str] = {}
+            lookups[lookup_name] = _single(lookup_subtables)
             for hanzi, pattern_info in self.single[idx].items():
                 if not self.mapping_manager.has_glyph_for_character(hanzi):
                     continue
@@ -182,6 +165,7 @@ class GSUBTableGenerator:
                 rclt_0_subtables.extend(
                     self._single_rules(hanzi, pattern_info["patterns"], lookup_name)
                 )
+        lookups["lookup_rclt_0"] = _chaining(rclt_0_subtables)
 
     def _single_rules(
         self, hanzi: str, patterns: str, lookup_name: str
@@ -215,44 +199,39 @@ class GSUBTableGenerator:
 
     def _make_rclt1_feature(self) -> None:
         """Generate multi substitution -> updates lookup_rclt_1."""
-        self._add_phrase_lookups(self.multi)
-        rules = self._rules_of("lookup_rclt_1")
-        patterns = cast(dict[str, list[dict[str, str]]], self.multi.get("patterns", {}))
-        for pattern_list in patterns.values():
-            rules.extend(self._phrase_rules(pattern_list))
+        by_lookup = self._add_phrase_lookups(self.multi["lookup_table"])
+        rules: list[ChainingRule] = []
+        for pattern_list in self.multi["patterns"].values():
+            rules.extend(self._phrase_rules(pattern_list, by_lookup))
+        self.gsub_data["lookups"]["lookup_rclt_1"] = _chaining(rules)
 
     def _make_rclt2_feature(self) -> None:
         """Generate overlapping phrases -> updates lookup_rclt_2."""
-        self._add_phrase_lookups(self.overlap)
-        rules = self._rules_of("lookup_rclt_2")
-        for setting in self.overlap.get("patterns", {}).values():
-            if not isinstance(setting, dict):
-                continue
-            ignore_rule = self._ignore_rule(setting.get("ignore"))
+        by_lookup = self._add_phrase_lookups(self.overlap["lookup_table"])
+        rules: list[ChainingRule] = []
+        for setting in self.overlap["patterns"].values():
+            ignore_rule = self._ignore_rule(setting["ignore"])
             if ignore_rule:
                 rules.append(ignore_rule)
-            rules.extend(self._phrase_rules(setting.get("pattern") or []))
+            rules.extend(self._phrase_rules(setting["pattern"], by_lookup))
+        self.gsub_data["lookups"]["lookup_rclt_2"] = _chaining(rules)
 
-    def _rules_of(self, lookup_name: str) -> list[ChainingRule]:
-        return cast(
-            list[ChainingRule], self.gsub_data["lookups"][lookup_name]["subtables"]
-        )
+    def _add_phrase_lookups(self, lookup_table: LookupTable) -> LookupTable:
+        """Add the single substitutions that the rules of a phrase table call.
 
-    def _add_phrase_lookups(self, table: MultiData | OverlapData) -> None:
-        """Add the single substitutions that the rules of a phrase table call."""
+        Returns them by lookup name, each from glyph to glyph.
+        """
         lookups = self.gsub_data["lookups"]
-        lookup_table = cast(dict[str, dict[str, str]], table.get("lookup_table", {}))
+        by_lookup: LookupTable = {}
         for lookup_name, substitutions in lookup_table.items():
             by_cid: dict[str, str] = {}
             for hanzi, target in substitutions.items():
                 cid = self.mapping_manager.convert_hanzi_to_cid(hanzi)
-                if cid and isinstance(target, str):
+                if cid:
                     by_cid[cid] = target.replace(hanzi, cid)
-            lookups[lookup_name] = {
-                "type": "gsub_single",
-                "flags": {},
-                "subtables": [by_cid],
-            }
+            lookups[lookup_name] = _single(by_cid)
+            by_lookup[lookup_name] = by_cid
+        return by_lookup
 
     def _ignore_rule(self, ignore_pattern: str | None) -> ChainingRule | None:
         """The rule that leaves a phrase alone: `特' 别` marks 特 as the input.
@@ -274,7 +253,7 @@ class GSUBTableGenerator:
         return {"match": match, "apply": [], "inputBegins": at, "inputEnds": at + 1}
 
     def _phrase_rules(
-        self, pattern_list: Sequence[Mapping[str, str | None]]
+        self, pattern_list: Sequence[PatternCell], by_lookup: LookupTable
     ) -> list[ChainingRule]:
         """One rule per character the phrase changes, the rest as context.
 
@@ -285,7 +264,6 @@ class GSUBTableGenerator:
         The input matches only the original glyph: a reading chosen with an
         IVS selector is never replaced.
         """
-        lookups = self.gsub_data["lookups"]
         match: list[list[str]] = []
         changes: list[ChainingRuleApply] = []
         for at, entry in enumerate(pattern_list):
@@ -296,8 +274,7 @@ class GSUBTableGenerator:
                 return []
             match.append([cid])
             if lookup_name:
-                table = cast(dict[str, str], lookups[lookup_name]["subtables"][0])
-                match[at].append(table[cid])
+                match[at].append(by_lookup[lookup_name][cid])
                 changes.append({"at": at, "lookup": lookup_name})
 
         rules: list[ChainingRule] = []

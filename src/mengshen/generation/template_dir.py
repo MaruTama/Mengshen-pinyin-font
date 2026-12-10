@@ -29,7 +29,7 @@ except ImportError:  # Windows: builds are not kept apart there
 
 import orjson
 
-from ..font_types import FontData, GlyphData
+from ..font_types import FontJson, GlyphData
 
 FONT_TEMPLATE = "font.template.json"
 FONT_JSON = "font.json"
@@ -77,11 +77,11 @@ class TemplateDir:
                 fcntl.flock(lock, fcntl.LOCK_EX)
             yield
 
-    def read_font(self) -> FontData:
+    def read_font(self) -> FontJson:
         """The font as dumped. Its `glyf` maps each glyph name to its file."""
-        return cast(FontData, orjson.loads(self.font_template.read_bytes()))
+        return cast(FontJson, orjson.loads(self.font_template.read_bytes()))
 
-    def write_font(self, font_data: FontData) -> None:
+    def write_font(self, font_data: FontJson) -> None:
         """Write the font otfccbuild reads from this directory."""
         self.font_json.write_bytes(orjson.dumps(font_data))
 
@@ -192,6 +192,6 @@ class TemplateGlyphs(Mapping[str, GlyphData]):
         return len(self._paths)
 
 
-def glyph_paths(font_data: FontData) -> dict[str, str]:
+def glyph_paths(font_data: FontJson) -> dict[str, str]:
     """The `glyf` of a dumped font: glyph name to file."""
-    return cast(dict[str, str], font_data["glyf"])
+    return font_data["glyf"]
