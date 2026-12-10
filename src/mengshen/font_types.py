@@ -1,5 +1,6 @@
 """Font-specific type definitions for the Mengshen font project."""
 
+from collections.abc import Mapping
 from typing import Literal, TypedDict
 
 from .config.font_name_tables import FontNameEntry
@@ -11,7 +12,7 @@ GlyphData = dict[str, str | int | float | list[GlyphInstruction]]
 
 # Character mappings
 CmapTable = dict[str, str]  # Unicode -> CID mapping
-PinyinMappings = dict[str, list[str]]  # Character -> Pinyin list
+PinyinMappings = Mapping[str, list[str]]  # Character -> Pinyin list (read-only)
 
 
 # Pattern data structures for GSUB generation

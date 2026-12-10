@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import NamedTuple, TypedDict, Union
 
 from ..config.paths import OUTPUTS_DIR, RES_DIR
+from .reading_table import iter_reading_lines
 
 SOURCE_FILE = RES_DIR / "phonics" / "duo_yin_zi" / "phrases.txt"
 MAPPING_TABLE_FILE = OUTPUTS_DIR / "merged-mapping-table.txt"
@@ -129,13 +130,7 @@ def load_phrases(path: PathLike = SOURCE_FILE) -> list[Phrase]:
 
 def load_reading_table(path: PathLike = MAPPING_TABLE_FILE) -> Table:
     """`U+7740: zháo,zhù,...  #着` の行を {字: [読み, ...]} にする。"""
-    table: Table = {}
-    with open(path, encoding="utf-8") as read_file:
-        for line in read_file:
-            if not line.startswith("U+"):
-                continue
-            table[chr(int(line.split(":")[0][2:], 16))] = line.split(" ")[1].split(",")
-    return table
+    return dict(iter_reading_lines(Path(path)))
 
 
 def non_default_positions(phrase: Phrase, table: Table) -> list[int]:
