@@ -1,14 +1,12 @@
-"""Preview placement must match the production PinyinGlyphGenerator math."""
+"""Preview placement must match the placement of the built serif font."""
 
 from typing import cast
 
 import pytest
 
 from mengshen.config import FontType, style_of
-from mengshen.generation.pinyin_glyphs import (
-    FontGlyphDict,
-    PinyinGlyphGenerator,
-)
+from mengshen.font_types import GlyphData
+from mengshen.generation.pinyin_glyphs import compose_pinyin
 from mengshen.utils.pinyin_utils import simplification_pronunciation
 from webapp.backend.schemas import (
     CanvasModel,
@@ -21,7 +19,7 @@ from webapp.backend.services.preview_composer import _pinyin_references
 HANZI_WIDTH = 1000.0
 HANZI_HEIGHT = 1000.0
 
-ALPHABET_GLYPHS: FontGlyphDict = {
+ALPHABET_GLYPHS: dict[str, GlyphData] = {
     name: {"advanceWidth": 500.0, "advanceHeight": 1000.0}
     for name in [
         "py_alphabet_n",
@@ -57,22 +55,14 @@ def serif_canvas() -> CanvasModel:
 
 
 def reference_from_production(pronunciation: str) -> list:
-    """Run PinyinGlyphGenerator directly with the SERIF preset."""
-    config = style_of(FontType.SERIF).metadata
-    generator = PinyinGlyphGenerator(FontType.SERIF, config)
-    generator.set_alphabet_glyphs(ALPHABET_GLYPHS)
-    generator.generate_pronunciation_glyphs(
-        hanzi_advance_width=HANZI_WIDTH,
-        hanzi_advance_height=HANZI_HEIGHT,
-        pinyin_canvas_width=config.pinyin_canvas.width,
-        pinyin_canvas_height=config.pinyin_canvas.height,
-        pinyin_canvas_base_line=config.pinyin_canvas.base_line,
-        all_pronunciations={pronunciation},
+    """Place the pinyin as the build does with the SERIF preset."""
+    letters, _ = compose_pinyin(
+        ALPHABET_GLYPHS,
+        style_of(FontType.SERIF).metadata,
+        (HANZI_WIDTH, HANZI_HEIGHT),
+        {pronunciation},
     )
-    simplified = simplification_pronunciation(pronunciation)
-    references = generator.get_pronunciation_glyphs()[simplified]["references"]
-    assert isinstance(references, list)
-    return list(references)
+    return letters[simplification_pronunciation(pronunciation)]
 
 
 class _FakeProject:

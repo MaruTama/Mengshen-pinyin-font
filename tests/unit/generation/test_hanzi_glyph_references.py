@@ -4,10 +4,10 @@ from typing import override
 
 import pytest
 
-from mengshen.config import FontType, ProjectPaths, style_of
+from mengshen.config import ProjectPaths
 from mengshen.data import CharacterDataManager, MappingDataManager, hanzi_in_font
 from mengshen.font_types import GlyphData
-from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
+from mengshen.generation.hanzi_glyphs import hanzi_glyphs
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
 
 LETTERS = [
@@ -20,8 +20,8 @@ LETTERS = [
 class _PinyinGlyphs(dict):
     """Every pronunciation is drawn with the same three letters."""
 
-    def __missing__(self, key: str) -> dict:
-        self[key] = {"references": [dict(ref) for ref in LETTERS]}
+    def __missing__(self, key: str) -> list:
+        self[key] = [dict(ref) for ref in LETTERS]
         return self[key]
 
     @override
@@ -38,12 +38,6 @@ def pinyin_glyphs():
 def generate(pinyin_glyphs):
     template = ProjectPaths().get_temp_json_path("template_main_handwritten.json")
     mapping = MappingDataManager.from_template(template)
-    generator = HanziGlyphGenerator(
-        style_of(FontType.HANDWRITTEN).metadata,
-        mapping,
-        pinyin_generator=None,  # ty: ignore[invalid-argument-type]
-    )
-    generator.set_pronunciation_glyphs_for_hanzi(pinyin_glyphs)
     cid = mapping.convert_hanzi_to_cid("好")
     one = mapping.convert_hanzi_to_cid("一")
     assert cid
@@ -54,7 +48,7 @@ def generate(pinyin_glyphs):
     }
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
     hanzi = hanzi_in_font(CharacterDataManager().iter_all_characters(), mapping)
-    return cid, generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
+    return cid, hanzi_glyphs(hanzi, glyf, pinyin_glyphs, metrics)
 
 
 def test_references_are_the_letters_then_the_bare_hanzi(generate):
@@ -70,5 +64,5 @@ def test_the_pinyin_glyphs_are_left_unchanged(generate, pinyin_glyphs):
 
     assert glyphs
     assert pinyin_glyphs
-    for glyph in pinyin_glyphs.values():
-        assert glyph["references"] == LETTERS
+    for letters in pinyin_glyphs.values():
+        assert letters == LETTERS

@@ -1,40 +1,18 @@
-"""The size every pinyin glyph shares, as the hanzi glyphs are built with it."""
+"""The size every hanzi glyph with pinyin shares."""
 
 import pytest
 
-from mengshen.generation.pinyin_glyphs import PinyinMetrics
+
+def test_the_pinyin_canvas_sits_on_top_of_the_hanzi(compose):
+    _, metrics = compose({"nǐ"})
+
+    assert metrics.width == 1000
+    assert metrics.height == 1200
+    assert metrics.vertical_origin == pytest.approx(1200 * 0.88)
 
 
-def _generate(generator, pronunciations):
-    generator.generate_pronunciation_glyphs(
-        hanzi_advance_width=1000,
-        hanzi_advance_height=1000,
-        pinyin_canvas_width=1000,
-        pinyin_canvas_height=200,
-        pinyin_canvas_base_line=800,
-        all_pronunciations=pronunciations,
-    )
-
-
-def test_metrics_are_those_of_the_generated_glyphs(generator):
-    _generate(generator, {"nǐ"})
-
-    (glyph,) = generator.get_pronunciation_glyphs().values()
-    assert generator.get_metrics() == PinyinMetrics(
-        width=glyph["advanceWidth"],
-        height=glyph["advanceHeight"],
-        vertical_origin=glyph["verticalOrigin"],
-    )
-    assert generator.get_metrics().height == 1200
-
-
-def test_metrics_do_not_need_a_pronunciation(generator):
+def test_metrics_do_not_need_a_pronunciation(compose):
     """The size comes from the canvases, so a font with no reading has one too."""
-    _generate(generator, set())
+    _, metrics = compose(set())
 
-    assert generator.get_metrics().height == 1200
-
-
-def test_metrics_before_the_glyphs_are_generated_are_an_error(generator):
-    with pytest.raises(RuntimeError, match="generate_pronunciation_glyphs"):
-        generator.get_metrics()
+    assert metrics.height == 1200

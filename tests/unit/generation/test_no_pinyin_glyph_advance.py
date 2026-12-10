@@ -9,9 +9,9 @@ from typing import override
 
 import pytest
 
-from mengshen.config import FontType, ProjectPaths, style_of
+from mengshen.config import ProjectPaths
 from mengshen.data import CharacterDataManager, MappingDataManager, hanzi_in_font
-from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
+from mengshen.generation.hanzi_glyphs import hanzi_glyphs
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
 
 SOURCE_WIDTH = 999
@@ -25,25 +25,19 @@ class _PinyinGlyphs(dict):
     def __contains__(self, key: object) -> bool:
         return True
 
-    def __missing__(self, key: str) -> dict:
-        return {"references": []}
+    def __missing__(self, key: str) -> list:
+        return []
 
 
 @pytest.fixture(scope="module")
 def generator_and_mapping():
     template = ProjectPaths().get_temp_json_path("template_main_handwritten.json")
     mapping = MappingDataManager.from_template(template)
-    generator = HanziGlyphGenerator(
-        style_of(FontType.HANDWRITTEN).metadata,
-        mapping,
-        pinyin_generator=None,  # ty: ignore[invalid-argument-type]
-    )
-    generator.set_pronunciation_glyphs_for_hanzi(_PinyinGlyphs())
     hanzi = hanzi_in_font(CharacterDataManager().iter_all_characters(), mapping)
 
     def generate(glyf: dict) -> dict:
         metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
-        return generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
+        return hanzi_glyphs(hanzi, glyf, _PinyinGlyphs(), metrics)
 
     return generate, mapping
 

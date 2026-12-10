@@ -1,7 +1,7 @@
 """duoyinzi pattern テーブルと merged-mapping-table.txt の読み順整合性テスト。
 
 規約: ssNN = merged-mapping-table.txt の読みリストの readings[NN-1]
-（glyph_manager.py と同じ。ss01 = 標準読み = readings[0]）
+（mengshen/variant_glyphs.py と同じ。ss01 = 標準読み = readings[0]）
 
 - duoyinzi_single.txt の order 列は「読みの index + 1」でなければならない
 - duoyinzi_overlap.json の ss 番号も現行読み順に一致しなければならない

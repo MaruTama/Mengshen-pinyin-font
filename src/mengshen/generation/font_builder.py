@@ -1,6 +1,5 @@
 """Main font builder with clean architecture and dependency injection."""
 
-import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -18,18 +17,22 @@ from ..data import (
     PinyinDataManager,
     hanzi_in_font,
 )
-from ..font_types import FontJson, NameTable
+from ..font_types import FontJson, GlyphData, NameTable
 from ..tables.font_metadata import name_table_for, raise_ascent_for_pinyin, stamp_head
 from ..tables.glyf_table import check_glyph_limit, over_template
 from ..tables.gsub_table_generator import gsub_table
 from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 from ..utils.logging_config import get_logger
-from ..utils.shell_utils import CommandFailedError, SecurityError, ShellExecutor
-from .glyph_manager import GlyphManager
+from ..utils.shell_utils import ShellExecutor
+from .hanzi_glyphs import hanzi_glyphs, hanzi_metrics
+from .pinyin_glyphs import compose_pinyin, load_alphabet
 from .template_dir import TemplateDir, TemplateGlyphs, glyph_paths
 
 # Twice the default of ShellExecutor: otfccbuild writes the whole font.
 OTFCCBUILD_TIMEOUT_SECONDS = 600
+
+# The size of a hanzi in the base font is read from this one; any would do.
+SAMPLE_HANZI = "一"
 
 
 class FontBuilder:
@@ -83,175 +86,81 @@ class FontBuilder:
             self.character_manager.iter_all_characters(), self.mapping_manager
         )
 
-        self.glyph_manager = GlyphManager(
-            font_type=font_type,
-            font_config=self.font_config,
-            hanzi=self.hanzi,
-            mapping_manager=self.mapping_manager,
-        )
-
         self.shell = shell or ShellExecutor()
 
-        self._font_data: FontJson | None = None
-        self._glyf_data: TemplateGlyphs | None = None
-
     def build(self, output_path: Path) -> None:
-        """Build the complete font.
+        """Build the font into `output_path`.
 
         One build at a time uses the template directory; another waits.
-
-        Processing steps:
-        1. Load font templates
-        2. Initialize managers
-        3. Add cmap_uvs table
-        4. Add glyph_order table
-        5. Add glyf table
-        6. Add GSUB table
-        7. Set font metadata
-        8. Save and convert
-
-        Args:
-            output_path: Path where the final font file will be saved
         """
-        try:
-            self.logger.info("Starting font build for %s...", self.font_type.name)
-
-            with self.template.locked():
-                self._build_in_template(output_path)
-
-            self.logger.info("Font build completed successfully: %s", output_path)
-
-        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
-            self.logger.error("Font build failed: %s", e)
-            raise
-        except Exception as e:
-            self.logger.error("Unexpected font build error: %s", e)
-            raise
+        self.logger.info("Starting font build for %s...", self.font_type.name)
+        with self.template.locked():
+            self._build_in_template(output_path)
+        self.logger.info("Font build completed successfully: %s", output_path)
 
     def _build_in_template(self, output_path: Path) -> None:
-        """The steps that read and write the template directory."""
-        self.logger.info("Loading font templates...")
-        self._load_templates()
+        """Read the dumped font, add the pinyin and write the font with otfccbuild."""
+        font = self.template.read_font()
+        template_glyphs = TemplateGlyphs(self.template, glyph_paths(font))
+        alphabet = load_alphabet(self.inputs.alphabet_pinyin)
 
-        self.logger.info("Initializing managers...")
-        self._initialize_managers()
+        sample = self.mapping_manager.convert_hanzi_to_cid(SAMPLE_HANZI)
+        pinyin, metrics = compose_pinyin(
+            alphabet,
+            self.font_config,
+            hanzi_metrics(template_glyphs.get(sample) if sample else None),
+            {p for glyph in self.hanzi for p in glyph.pronunciations},
+        )
 
-        self.logger.info("Adding cmap_uvs table...")
-        self._add_cmap_uvs()
-
-        self.logger.info("Adding glyph_order table...")
-        self._add_glyph_order()
-
+        # A variation selector picks each variant glyph of a hanzi
+        font.setdefault("cmap_uvs", {}).update(build_cmap_uvs(self.hanzi))
+        font["glyph_order"] = build_glyph_order(
+            font.get("glyph_order", []), self.hanzi, alphabet.keys()
+        )
         self.logger.info("Adding glyf table...")
-        self._add_glyf()
+        generated = {
+            **alphabet,
+            **hanzi_glyphs(self.hanzi, template_glyphs, pinyin, metrics),
+        }
+        font["glyf"] = self._write_glyphs(font, template_glyphs, generated)
 
         self.logger.info("Adding GSUB table...")
-        self._add_gsub()
-
-        self.logger.info("Setting font metadata...")
-        self._set_metadata()
-
-        self.logger.info("Saving and converting font...")
-        self.template.write_font(self._font_data or {})
-        self._convert_json_to_otf(self.template.root, output_path)
-
-    def _load_templates(self) -> None:
-        """Read the dumped font. Its glyphs are read when they are asked for."""
-        self._font_data = self.template.read_font()
-        self._glyf_data = TemplateGlyphs(self.template, glyph_paths(self._font_data))
-
-    def _initialize_managers(self) -> None:
-        """Hand the template glyphs and the pinyin letters to the glyph manager."""
-        if self._glyf_data is None:
-            raise ValueError("Font data not loaded")
-
-        self.glyph_manager.initialize(self._glyf_data, self.inputs.alphabet_pinyin)
-
-    def _add_cmap_uvs(self) -> None:
-        """Let a variation selector pick each variant glyph of a hanzi."""
-        if self._font_data is None:
-            raise ValueError("Font data not loaded")
-
-        cmap_uvs = self._font_data.setdefault("cmap_uvs", {})
-        cmap_uvs.update(build_cmap_uvs(self.hanzi))
-        self.logger.debug("cmap_uvs entries: %d", len(cmap_uvs))
-
-    def _add_glyph_order(self) -> None:
-        """List the template glyphs, the hanzi variants and the pinyin letters."""
-        if self._font_data is None:
-            raise ValueError("Font data not loaded")
-
-        glyph_order = build_glyph_order(
-            template_order=self._font_data.get("glyph_order", []),
-            hanzi=self.hanzi,
-            pinyin_glyph_names=self.glyph_manager.get_pinyin_glyph_names(),
-        )
-        self._font_data["glyph_order"] = glyph_order
-        self.logger.debug("glyph order entries: %d", len(glyph_order))
-
-    def _add_glyf(self) -> None:
-        """Generate the pinyin and hanzi glyphs and write them into the template."""
-        if self._font_data is None or self._glyf_data is None:
-            raise ValueError("Font data not loaded")
-
-        self.glyph_manager.generate_pinyin_glyphs()
-        self.glyph_manager.generate_hanzi_glyphs()
-
-        generated = over_template(self._glyf_data, self.glyph_manager.get_all_glyphs())
-        base = glyph_paths(self._font_data)
-        check_glyph_limit(len(base.keys() | generated.keys()))
-        glyf = self.template.write_glyphs(base, generated)
-        self._font_data["glyf"] = glyf
-        self.logger.debug("glyf num : %d", len(glyf))
-
-    def _add_gsub(self) -> None:
-        """Add GSUB table for calt(contextual substitution) to support duoyinzi."""
-
         tables = PhraseTables.load(
             self.inputs.single_table, self.inputs.multi_table, self.inputs.overlap_table
         )
-        if self._font_data is not None:
-            self._font_data["GSUB"] = gsub_table(
-                tables, self.hanzi, self.mapping_manager
-            )
+        font["GSUB"] = gsub_table(tables, self.hanzi, self.mapping_manager)
 
-        self.logger.info("GSUB table generation completed")
+        self._set_metadata(font, metrics.height)
 
-    def _set_metadata(self) -> None:
-        """Stamp the build, name the font and make room for the pinyin."""
-        if self._font_data is None:
-            raise ValueError("Font data not loaded")
-
-        built_at = datetime.now(UTC)
-        stamp_head(self._font_data["head"], built_at)
-        self._font_data["name"] = name_table_for(self.font_type, self.name_table)
-        raise_ascent_for_pinyin(
-            self._font_data, self.glyph_manager.get_pinyin_metrics().height
+        self.logger.info("Saving and converting font...")
+        self.template.write_font(font)
+        self.shell.run(
+            ["otfccbuild", str(self.template.root), "-o", str(output_path)],
+            timeout=OTFCCBUILD_TIMEOUT_SECONDS,
         )
+
+    def _write_glyphs(
+        self,
+        font: FontJson,
+        template_glyphs: TemplateGlyphs,
+        generated: dict[str, GlyphData],
+    ) -> dict[str, str]:
+        """Write the generated glyphs into the template; returns the new glyf."""
+        stored = over_template(template_glyphs, generated)
+        base = glyph_paths(font)
+        check_glyph_limit(len(base.keys() | stored.keys()))
+        glyf = self.template.write_glyphs(base, stored)
+        self.logger.debug("glyf num : %d", len(glyf))
+        return glyf
+
+    def _set_metadata(self, font: FontJson, height_with_pinyin: float) -> None:
+        """Stamp the build, name the font and make room for the pinyin."""
+        built_at = datetime.now(UTC)
+        stamp_head(font["head"], built_at)
+        font["name"] = name_table_for(self.font_type, self.name_table)
+        raise_ascent_for_pinyin(font, height_with_pinyin)
         self.logger.info(
             "Font metadata set - Version: %s, Generated: %s",
             VERSION,
             built_at.astimezone().strftime("%Y-%m-%d %H:%M:%S"),
         )
-
-    def _convert_json_to_otf(self, source: Path, output_path: Path) -> None:
-        """Write the font with otfccbuild from the template directory."""
-        try:
-            self.shell.run(
-                ["otfccbuild", str(source), "-o", str(output_path)],
-                timeout=OTFCCBUILD_TIMEOUT_SECONDS,
-            )
-        except CommandFailedError as e:
-            self.logger.error("Error during otfccbuild: %s", e.stderr)
-            raise
-        except SecurityError as e:
-            self.logger.error("Security error during otfccbuild: %s", e)
-            raise
-        except subprocess.TimeoutExpired as e:
-            self.logger.error("otfccbuild timed out: %s", e)
-            raise
-        except FileNotFoundError:
-            self.logger.error(
-                "Error: otfccbuild command not found. Please ensure it's installed and in your PATH."
-            )
-            raise

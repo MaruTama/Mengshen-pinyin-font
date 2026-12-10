@@ -158,10 +158,8 @@ class TestCompletePipeline:
         assert builder is not None
         assert builder.font_type == FontType.SERIF
 
-        # Test template loading
-        builder._load_templates()
-        assert builder._font_data is not None
-        assert builder._glyf_data is not None
+        # The hanzi of the template that have readings
+        assert {glyph.character for glyph in builder.hanzi} == {"中", "国"}
 
     @pytest.mark.integration
     def test_gsub_table_generation(self, temp_dir, create_test_files):
@@ -333,7 +331,7 @@ class TestPipelineErrorHandling:
                     overlap_table=non_existent_path,
                 ),
             )
-            builder._load_templates()
+            builder.build(temp_dir / "out.ttf")
 
     @pytest.mark.integration
     def test_corrupted_template_files(self, temp_dir):
@@ -358,7 +356,7 @@ class TestPipelineErrorHandling:
                     overlap_table=corrupted_file,
                 ),
             )
-            builder._load_templates()
+            builder.build(temp_dir / "out.ttf")
 
     @pytest.mark.integration
     def test_insufficient_disk_space(self, temp_dir):

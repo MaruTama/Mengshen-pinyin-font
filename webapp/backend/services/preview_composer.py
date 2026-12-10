@@ -1,21 +1,19 @@
 """Lightweight SVG preview of hanzi + positioned pinyin.
 
 Outlines come from the selected TTFs via fonttools; the placement math is
-the production code itself (PinyinGlyphGenerator), so slider previews match
+the production code itself (compose_pinyin), so slider previews match
 the built font exactly — including tracking clamp, centering, and the
 avoid-overlap x-scale reduction. No otfcc round-trip, works before prepare.
 """
 
 import threading
 from functools import lru_cache
-from typing import cast
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-from mengshen.config.font_config import FontType
 from mengshen.data import PinyinDataManager
-from mengshen.generation.pinyin_glyphs import PinyinGlyphGenerator
+from mengshen.generation.pinyin_glyphs import compose_pinyin
 from mengshen.scripts.retrieve_latin_alphabet import ALPHABET
 from mengshen.utils.pinyin_utils import simplification_pronunciation
 
@@ -111,21 +109,13 @@ def _pinyin_references(
     working = project.model_copy(update={"canvas": canvas})
     font_metadata = font_metadata_from_project(working)
 
-    generator = PinyinGlyphGenerator(FontType.CUSTOM, font_metadata)
-    generator.set_alphabet_glyphs(alphabet_glyphs)
-    generator.generate_pronunciation_glyphs(
-        hanzi_advance_width=hanzi_advance_width,
-        hanzi_advance_height=hanzi_advance_height,
-        pinyin_canvas_width=canvas.pinyin.width,
-        pinyin_canvas_height=canvas.pinyin.height,
-        pinyin_canvas_base_line=canvas.pinyin.base_line,
-        all_pronunciations={pronunciation},
+    letters, _ = compose_pinyin(
+        alphabet_glyphs,
+        font_metadata,
+        (hanzi_advance_width, hanzi_advance_height),
+        [pronunciation],
     )
-    simplified = simplification_pronunciation(pronunciation)
-    glyph = generator.get_pronunciation_glyphs().get(simplified)
-    if glyph is None:
-        return []
-    return list(cast(list[dict], glyph.get("references", [])))
+    return list(letters[simplification_pronunciation(pronunciation)])
 
 
 @lru_cache(maxsize=1)

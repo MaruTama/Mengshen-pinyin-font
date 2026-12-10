@@ -15,10 +15,10 @@ import json
 from pathlib import Path
 from typing import override
 
-from mengshen.config import FontType, ProjectPaths, style_of
+from mengshen.config import ProjectPaths
 from mengshen.data import CharacterInfo, MappingDataManager, PhraseTables, hanzi_in_font
 from mengshen.font_types import GlyphData
-from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
+from mengshen.generation.hanzi_glyphs import hanzi_glyphs
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
 from mengshen.tables.gsub_table_generator import gsub_table
 from mengshen.tables.hanzi_variants import build_cmap_uvs, build_glyph_order
@@ -69,8 +69,8 @@ LETTERS = [{"glyph": "py_alphabet_a", "x": 0, "y": 900, "a": 1, "b": 0, "c": 0, 
 class _PinyinGlyphs(dict):
     """Every pronunciation is drawn with the same letter."""
 
-    def __missing__(self, key: str) -> dict:
-        return {"references": LETTERS}
+    def __missing__(self, key: str) -> list:
+        return LETTERS
 
     @override
     def __contains__(self, key: object) -> bool:
@@ -106,14 +106,8 @@ def build_tables(tmp: Path) -> dict[str, object]:
     assert one
     glyf[one] = {"advanceWidth": 1000}
 
-    generator = HanziGlyphGenerator(
-        style_of(FontType.SERIF).metadata,
-        mapping,
-        pinyin_generator=None,  # ty: ignore[invalid-argument-type]
-    )
-    generator.set_pronunciation_glyphs_for_hanzi(_PinyinGlyphs())
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=900)
-    glyphs = generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
+    glyphs = hanzi_glyphs(hanzi, glyf, _PinyinGlyphs(), metrics)
 
     gsub = gsub_table(_phrase_tables(tmp), hanzi, mapping)
     return {
