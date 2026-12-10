@@ -7,7 +7,7 @@ import { displayError } from '../../i18n/apiError'
 import type { GraphData, GraphRule, GsubOverview, GsubRules } from '../../types'
 import { useDebouncedPagedSearch } from '../../useDebouncedPagedSearch'
 import { useProject } from '../ProjectLayout'
-import { SS_COLORS } from './colors'
+import { DEFAULT_COLOR, EDGE_COLORS, IGNORE_COLOR, SS_COLORS } from './colors'
 
 export function GsubTab() {
   const { projectId } = useProject()
@@ -224,11 +224,6 @@ function RuleCard({
     </pre>
   )
 }
-
-// SVG stroke colors matching SS_COLORS order (emerald/sky/amber/rose)
-const EDGE_COLORS = ['#34d399', '#38bdf8', '#fbbf24', '#fb7185']
-const IGNORE_COLOR = '#f43f5e'
-const DEFAULT_COLOR = '#64748b'
 
 const ROW_H = 52
 const COL_CONTEXT_W = 280

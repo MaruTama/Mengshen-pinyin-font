@@ -21,3 +21,22 @@ body {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Link map (duoyinzi > link): flowing dash on edges whose rule fired */
+@keyframes link-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.link-flow {
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 14;
+  stroke-linecap: round;
+  animation: link-flow 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-flow {
+    animation: none;
+  }
+}

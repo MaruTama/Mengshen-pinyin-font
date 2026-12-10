@@ -42,6 +42,7 @@ cd webapp/frontend && npm run dev   # http://localhost:5173
 4. **Glyph list** — browse every glyph with search and a category filter; go from a glyph's details to reading editing
 5. **Polyphonic characters / GSUB** — shows the reading combinations of the supported polyphonic characters and the rules of the rclt (GSUB) table.
    The GSUB tab switches between ルール一覧 (Rule list) and グラフ (Graph), which shows context → lookup → reading for each character.
+   The リンク (Links) tab draws the rclt rules of every character in a short text as char → context → lookup → reading paths; hovering lights up only the related paths, the rules that fired glow, and ▶ replays the rclt stages in order.
    The 検証 (Verify) tab simulates every phrase in the phrase table in res/phonics/duo_yin_zi and
    checks whether the generated GSUB shows the expected readings (details below)
 6. **Reading editing** — replace or add the pinyin of a character (applied at build time)
