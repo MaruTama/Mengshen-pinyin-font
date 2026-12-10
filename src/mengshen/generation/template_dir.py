@@ -180,6 +180,10 @@ class TemplateGlyphs(Mapping[str, GlyphData]):
         return self._read[name]
 
     @override
+    def __contains__(self, name: object) -> bool:
+        return name in self._paths
+
+    @override
     def __iter__(self) -> Iterator[str]:
         return iter(self._paths)
 
