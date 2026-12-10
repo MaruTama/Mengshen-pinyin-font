@@ -20,7 +20,7 @@ from mengshen.data import CharacterInfo, MappingDataManager, PhraseTables, hanzi
 from mengshen.font_types import GlyphData
 from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
-from mengshen.tables.gsub_table_generator import GSUBTableGenerator
+from mengshen.tables.gsub_table_generator import gsub_table
 from mengshen.tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 
 GOLDEN = Path(__file__).with_name("variant_tables_golden.json")
@@ -115,7 +115,7 @@ def build_tables(tmp: Path) -> dict[str, object]:
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=900)
     glyphs = generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
 
-    gsub = GSUBTableGenerator(_phrase_tables(tmp), hanzi, mapping).generate_gsub_table()
+    gsub = gsub_table(_phrase_tables(tmp), hanzi, mapping)
     return {
         "glyphs": glyphs,
         "glyph_order": build_glyph_order([".notdef", one], hanzi, ["py_alphabet_a"]),

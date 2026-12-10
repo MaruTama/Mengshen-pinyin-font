@@ -173,7 +173,7 @@ class TestCompletePipeline:
             PinyinDataManager,
             hanzi_in_font,
         )
-        from mengshen.tables.gsub_table_generator import GSUBTableGenerator
+        from mengshen.tables.gsub_table_generator import gsub_table
 
         # Create mock pattern files
         single_table_path = temp_dir / "single.txt"
@@ -191,26 +191,18 @@ class TestCompletePipeline:
             create_test_files["template_main"]
         )
 
-        # Create GSUB generator
-        generator = GSUBTableGenerator(
-            tables=PhraseTables.load(
-                single_table_path, multi_table_path, overlap_table_path
-            ),
-            hanzi=hanzi_in_font(
-                character_manager.iter_all_characters(), mapping_manager
-            ),
-            mapping_manager=mapping_manager,
+        gsub = gsub_table(
+            PhraseTables.load(single_table_path, multi_table_path, overlap_table_path),
+            hanzi_in_font(character_manager.iter_all_characters(), mapping_manager),
+            mapping_manager,
         )
 
-        # Test GSUB table generation
-        gsub_table = generator.generate_gsub_table()
-
         # Verify structure
-        assert isinstance(gsub_table, dict)
-        assert "languages" in gsub_table
-        assert "features" in gsub_table
-        assert "lookups" in gsub_table
-        assert "lookupOrder" in gsub_table
+        assert isinstance(gsub, dict)
+        assert "languages" in gsub
+        assert "features" in gsub
+        assert "lookups" in gsub
+        assert "lookupOrder" in gsub
 
     @pytest.mark.integration
     @pytest.mark.requires_external_tools

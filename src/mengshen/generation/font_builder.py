@@ -21,7 +21,7 @@ from ..data import (
 from ..font_types import FontJson, NameTable
 from ..tables.font_metadata import name_table_for, raise_ascent_for_pinyin, stamp_head
 from ..tables.glyf_table import check_glyph_limit, over_template
-from ..tables.gsub_table_generator import GSUBTableGenerator
+from ..tables.gsub_table_generator import gsub_table
 from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
 from ..utils.logging_config import get_logger
 from ..utils.shell_utils import CommandFailedError, SecurityError, ShellExecutor
@@ -207,19 +207,13 @@ class FontBuilder:
     def _add_gsub(self) -> None:
         """Add GSUB table for calt(contextual substitution) to support duoyinzi."""
 
-        gsub_generator = GSUBTableGenerator(
-            tables=PhraseTables.load(
-                self.inputs.single_table,
-                self.inputs.multi_table,
-                self.inputs.overlap_table,
-            ),
-            hanzi=self.hanzi,
-            mapping_manager=self.mapping_manager,
+        tables = PhraseTables.load(
+            self.inputs.single_table, self.inputs.multi_table, self.inputs.overlap_table
         )
-
-        gsub_table = gsub_generator.generate_gsub_table()
         if self._font_data is not None:
-            self._font_data["GSUB"] = gsub_table
+            self._font_data["GSUB"] = gsub_table(
+                tables, self.hanzi, self.mapping_manager
+            )
 
         self.logger.info("GSUB table generation completed")
 
