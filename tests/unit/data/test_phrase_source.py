@@ -460,6 +460,14 @@ class TestRealData:
             ("轴子", "大轴子"),
         ]
 
+    def test_analysis_holds_the_pairs_and_the_classification(self, ps, real):
+        """含み合いの組と振り分けを 1 回の解析でまとめて返す。"""
+        analysis = ps.analyze(*real)
+        assert (analysis.consistent, analysis.conflicting) == ps.containment_pairs(
+            real[0]
+        )
+        assert analysis.classification == ps.classify(*real)
+
     def test_overlap_rules(self, ps, real):
         items, table = real
         data = ps.derive_overlap(ps.classify(items, table).overlap, table)

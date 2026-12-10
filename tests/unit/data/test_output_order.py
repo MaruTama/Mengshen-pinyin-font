@@ -175,6 +175,20 @@ class TestGeneratedOutputs:
         }
         assert outputs["a"] == outputs["b"]
 
+    def test_main_scans_the_containments_once(self, mpt, ps, monkeypatch, tmp_path):
+        """含み合いの走査（語句の数の 2 乗）は 1 回の生成で 1 回だけ。"""
+        calls = []
+        scan = ps.containment_pairs
+
+        def counting(phrases):
+            calls.append(len(phrases))
+            return scan(phrases)
+
+        monkeypatch.setattr(ps, "containment_pairs", counting)
+        code = mpt.main(["--mapping", str(MAPPING_FILE), "--out-dir", str(tmp_path)])
+        assert code == 0
+        assert len(calls) == 1
+
     def test_committed_outputs_match_the_source(self, mpt, ps):
         phrases = ps.load_phrases(SOURCE_FILE)
         generated = mpt.build_outputs(phrases)
