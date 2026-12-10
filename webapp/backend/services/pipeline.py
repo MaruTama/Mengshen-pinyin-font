@@ -116,6 +116,16 @@ def template_paths_for(project: Project) -> dict[str, Path]:
     }
 
 
+def template_is_prepared(project: Project) -> bool:
+    """Whether prepare's dump of the base font is on disk.
+
+    False for a project prepared before the template became a directory:
+    its record says done, and it has only the former files.
+    """
+    template = project_json_dir(project) / TEMPLATE_DIRNAME
+    return TemplateDir(template).font_template.exists()
+
+
 def output_path_for(project: Project) -> Path:
     filename = f"{sanitize_family_name(project.output.family_name)}.ttf"
     return settings.OUTPUTS_DIR / project.id / filename

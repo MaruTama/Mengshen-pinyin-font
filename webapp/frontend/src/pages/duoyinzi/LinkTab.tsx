@@ -4,10 +4,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { request } from '../../api'
 import { Button, Input, Spinner } from '../../components/ui'
-import { displayError } from '../../i18n/apiError'
 import type { GraphData, SimChar } from '../../types'
 import { useProject } from '../ProjectLayout'
 import { LinkDiagram } from './LinkDiagram'
+import { PrepareRequired } from './PrepareRequired'
 import {
   buildLinkGraph,
   highlightedPaths,
@@ -151,12 +151,7 @@ export function LinkTab() {
       </div>
 
       {error ? (
-        <div className="flex flex-1 items-center justify-center p-10 text-center">
-          <div>
-            <p className="text-slate-300">{displayError(error)}</p>
-            <p className="mt-2 text-sm text-slate-500">{t('duoyinzi.gsub.prepareRequired')}</p>
-          </div>
-        </div>
+        <PrepareRequired error={error} />
       ) : !graph || !sim.data ? (
         <div className="flex flex-1 items-center justify-center">
           <Spinner />
