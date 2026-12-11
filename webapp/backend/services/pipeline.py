@@ -186,11 +186,7 @@ def run_prepare(project: Project, on_progress: ProgressCallback) -> dict[str, st
     if project.base_font is None or project.pinyin_font is None:
         raise ValueError("Both base and pinyin fonts must be selected")
 
-    style = style_for(project)
     settings.ensure_directories()
-
-    on_progress("alphabet", 0.05)
-    LatinAlphabetRetriever().retrieve_alphabet(project.pinyin_font.path, style)
 
     # Everything goes under tmp/projects/<id>/json/ so a project is
     # self-contained (deleting it removes all its intermediates)
@@ -201,15 +197,16 @@ def run_prepare(project: Project, on_progress: ProgressCallback) -> dict[str, st
         "alphabet_pinyin": json_dir / "alphabet_for_pinyin.json",
     }
 
+    on_progress("alphabet", 0.05)
+    LatinAlphabetRetriever().retrieve_alphabet(
+        project.pinyin_font.path, targets["alphabet_pinyin"]
+    )
+
     # otfccdump of the base font dominates prepare time
     on_progress("otfccdump", 0.25)
     TemplateJsonMaker().make_template(project.base_font.path, targets["template"])
 
-    # The alphabet script wrote into the shared tmp/json/
     on_progress("consolidate", 0.95)
-    alphabet = _legacy_template_paths(project)["alphabet_pinyin"]
-    if alphabet.exists():
-        shutil.move(str(alphabet), str(targets["alphabet_pinyin"]))
     for name in FORMER_TEMPLATE_FILENAMES:
         (json_dir / name).unlink(missing_ok=True)
 
