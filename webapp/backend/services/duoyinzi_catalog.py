@@ -2,7 +2,7 @@
 
 The phrase pattern files under outputs/ are character-level data shared by
 every project. The GSUB structure is produced by the production
-GSUBTableGenerator against the project's prepared templates and cached
+gsub_table against the project's prepared templates and cached
 in memory per project.
 """
 
@@ -19,7 +19,7 @@ from mengshen.data import (
     PinyinDataManager,
     hanzi_in_font,
 )
-from mengshen.tables.gsub_table_generator import GSUBTableGenerator
+from mengshen.tables.gsub_table_generator import gsub_table
 
 from .. import settings
 from ..schemas import Project
@@ -166,16 +166,15 @@ def _generate_gsub(project: Project) -> dict:
     outputs_dir = settings.PATHS.outputs_dir
     characters = CharacterDataManager(PinyinDataManager())
     mapping_manager = MappingDataManager.from_template(template_main)
-    generator = GSUBTableGenerator(
-        tables=PhraseTables.load(
+    table = gsub_table(
+        PhraseTables.load(
             outputs_dir / "duoyinzi_single.txt",
             outputs_dir / "duoyinzi_multi.json",
             outputs_dir / "duoyinzi_overlap.json",
         ),
-        hanzi=hanzi_in_font(characters.iter_all_characters(), mapping_manager),
-        mapping_manager=mapping_manager,
+        hanzi_in_font(characters.iter_all_characters(), mapping_manager),
+        mapping_manager,
     )
-    table = generator.generate_gsub_table()
     # orjson round-trip drops any non-JSON types up front
     return orjson.loads(orjson.dumps(table))
 

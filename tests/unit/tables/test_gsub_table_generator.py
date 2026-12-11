@@ -1,13 +1,6 @@
-"""
-Tests for GSUBTableGenerator class.
-
-These tests verify the OpenType GSUB table generation functionality including
-contextual substitutions, pattern processing, and legacy compatibility.
-Following TDD principles with comprehensive coverage of all generation phases.
-"""
+"""Tests for gsub_table: the aalt and rclt lookups of the font."""
 
 import json
-from unittest.mock import patch
 
 import pytest
 
@@ -18,10 +11,20 @@ from mengshen.data import (
     PhraseTables,
     hanzi_in_font,
 )
-from mengshen.font_types import SingleEntry
-from mengshen.tables.gsub_table_generator import GSUBTableGenerator
+from mengshen.font_types import GSUBTable, SingleData, SingleEntry
+from mengshen.phonics.phrase_source import OverlapRules, PhraseRules
+from mengshen.tables.gsub_table_generator import gsub_table
 
 EMPTY_JSON = '{"lookup_table": {}, "patterns": {}}'
+NO_PHRASES: PhraseRules = {"lookup_table": {}, "patterns": {}}
+NO_OVERLAPS: OverlapRules = {"lookup_table": {}, "patterns": {}}
+BASE_LOOKUPS = {
+    "lookup_aalt_0",
+    "lookup_aalt_1",
+    "lookup_rclt_0",
+    "lookup_rclt_1",
+    "lookup_rclt_2",
+}
 
 
 def _write_tables(tmp_path, multi=EMPTY_JSON, overlap=EMPTY_JSON, single=""):
@@ -36,120 +39,68 @@ def _write_tables(tmp_path, multi=EMPTY_JSON, overlap=EMPTY_JSON, single=""):
     return paths
 
 
-class TestGSUBTableGeneratorInitialization:
-    """Test GSUBTableGenerator initialization and setup."""
+def _gsub(
+    cmap: dict[str, str],
+    hanzi: tuple[HanziGlyph, ...] = (),
+    single: SingleData | None = None,
+    multi: PhraseRules = NO_PHRASES,
+    overlap: OverlapRules = NO_OVERLAPS,
+) -> GSUBTable:
+    """The GSUB table of a font with `cmap`, from tables given in memory."""
+    tables = PhraseTables(single=single or [{}], multi=multi, overlap=overlap)
+    return gsub_table(tables, hanzi, MappingDataManager(cmap))
 
-    def _create_mock_cmap_table(self):
-        """Create mock cmap table."""
-        return {
-            "19968": "uni4E00",  # 一
-            "20013": "uni4E2D",  # 中
-            "22269": "uni570D",  # 國
-            "34892": "uni884C",  # 行
-        }
 
-    @pytest.mark.unit
-    def test_initialization_basic(self):
-        """Test basic GSUBTableGenerator initialization."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = self._create_mock_cmap_table()
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        # Verify initialization
-        assert generator.hanzi == ()
-        assert generator.mapping_manager.get_cmap_table() is cmap_table
-        assert generator.single == [{}]
-        assert generator.multi == {"lookup_table": {}, "patterns": {}}
-        assert generator.overlap == {"lookup_table": {}, "patterns": {}}
+class TestGSUBTableStructure:
+    """The languages, features and lookups every table has."""
 
     @pytest.mark.unit
-    def test_initialization_gsub_structure(self):
-        """Test that initial GSUB structure matches legacy format."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = self._create_mock_cmap_table()
+    def test_an_empty_font_gets_every_feature_and_empty_lookups(self):
+        gsub = _gsub({"19968": "uni4E00", "20013": "uni4E2D"})
 
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        gsub_data = generator.gsub_data
-
-        # Verify language tables
-        assert "languages" in gsub_data
-        assert "DFLT_DFLT" in gsub_data["languages"]
-        assert "hani_DFLT" in gsub_data["languages"]
-        assert gsub_data["languages"]["DFLT_DFLT"]["features"] == [
-            "aalt_00000",
-            "rclt_00000",
-        ]
-        assert gsub_data["languages"]["hani_DFLT"]["features"] == [
-            "aalt_00001",
-            "rclt_00001",
-        ]
-
-        # Verify feature tables
-        assert "features" in gsub_data
-        assert gsub_data["features"]["aalt_00000"] == ["lookup_aalt_0", "lookup_aalt_1"]
-        assert gsub_data["features"]["aalt_00001"] == ["lookup_aalt_0", "lookup_aalt_1"]
-        assert gsub_data["features"]["rclt_00000"] == [
-            "lookup_rclt_0",
-            "lookup_rclt_1",
-            "lookup_rclt_2",
-        ]
-        assert gsub_data["features"]["rclt_00001"] == [
-            "lookup_rclt_0",
-            "lookup_rclt_1",
-            "lookup_rclt_2",
-        ]
-
-        # Verify initial lookup structure
-        assert "lookups" in gsub_data
-        lookups = gsub_data["lookups"]
-
-        # Check aalt lookups
-        assert "lookup_aalt_0" in lookups
-        assert lookups["lookup_aalt_0"]["type"] == "gsub_single"
-        assert lookups["lookup_aalt_0"]["subtables"] == [{}]
-
-        assert "lookup_aalt_1" in lookups
-        assert lookups["lookup_aalt_1"]["type"] == "gsub_alternate"
-        assert lookups["lookup_aalt_1"]["subtables"] == [{}]
-
-        # Check rclt lookups
-        assert "lookup_rclt_0" in lookups
-        assert lookups["lookup_rclt_0"]["type"] == "gsub_chaining"
-        assert lookups["lookup_rclt_0"]["subtables"] == []
-
-        # Verify initial lookup order
-        assert gsub_data["lookupOrder"] == [
-            "lookup_aalt_0",
-            "lookup_aalt_1",
-            "lookup_rclt_0",
-            "lookup_rclt_1",
-            "lookup_rclt_2",
-        ]
-
-
-class TestGSUBTableGeneratorAALTFeature:
-    """Test AALT feature generation."""
-
-    def _create_test_generator_with_characters(self):
-        """Create generator with mock character data."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {
-            "19968": "uni4E00",  # 一 (single pronunciation)
-            "20013": "uni4E2D",  # 中 (multiple pronunciations)
-            "22283": "uni570B",  # 國 (multiple pronunciations)
+        assert gsub["languages"] == {
+            "DFLT_DFLT": {"features": ["aalt_00000", "rclt_00000"]},
+            "hani_DFLT": {"features": ["aalt_00001", "rclt_00001"]},
         }
+        rclt = ["lookup_rclt_0", "lookup_rclt_1", "lookup_rclt_2"]
+        assert gsub["features"] == {
+            "aalt_00000": ["lookup_aalt_0", "lookup_aalt_1"],
+            "aalt_00001": ["lookup_aalt_0", "lookup_aalt_1"],
+            "rclt_00000": rclt,
+            "rclt_00001": rclt,
+        }
+        lookups = gsub["lookups"]
+        assert lookups["lookup_aalt_0"] == {
+            "type": "gsub_single",
+            "flags": {},
+            "subtables": [{}],
+        }
+        assert lookups["lookup_aalt_1"] == {
+            "type": "gsub_alternate",
+            "flags": {},
+            "subtables": [{}],
+        }
+        for name in rclt:
+            assert lookups[name] == {
+                "type": "gsub_chaining",
+                "flags": {},
+                "subtables": [],
+            }
+        assert set(lookups) == BASE_LOOKUPS | {"lookup_single_2"}
 
-        mapping = MappingDataManager(cmap_table)
+
+class TestAalt:
+    """aalt offers every variant of a hanzi."""
+
+    CMAP = {
+        "19968": "uni4E00",  # 一 (single pronunciation)
+        "20013": "uni4E2D",  # 中 (multiple pronunciations)
+        "22283": "uni570B",  # 國 (multiple pronunciations)
+    }
+
+    def _lookups(self, cmap: dict[str, str] | None = None):
+        cmap = self.CMAP if cmap is None else cmap
+        mapping = MappingDataManager(cmap)
         hanzi = hanzi_in_font(
             [
                 CharacterInfo("一", ["yī"]),
@@ -158,392 +109,228 @@ class TestGSUBTableGeneratorAALTFeature:
             ],
             mapping,
         )
-
-        return GSUBTableGenerator(
-            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
-        )
+        return _gsub(cmap, hanzi)["lookups"]
 
     @pytest.mark.unit
-    def test_make_aalt_feature_single_pronunciation(self):
-        """Test AALT feature for single pronunciation characters."""
-        generator = self._create_test_generator_with_characters()
+    def test_single_pronunciation(self):
+        aalt_0_subtables = self._lookups()["lookup_aalt_0"]["subtables"][0]
 
-        generator._make_aalt_feature()
-
-        # Check lookup_aalt_0 (single pronunciation)
-        aalt_0_subtables = generator.gsub_data["lookups"]["lookup_aalt_0"]["subtables"][
-            0
-        ]
-        assert "uni4E00" in aalt_0_subtables  # 一
-        assert aalt_0_subtables["uni4E00"] == "uni4E00.ss00"
+        assert aalt_0_subtables == {"uni4E00": "uni4E00.ss00"}
 
     @pytest.mark.unit
-    def test_make_aalt_feature_multiple_pronunciation(self):
+    def test_multiple_pronunciation(self):
         """Multi-pronunciation characters populate lookup_aalt_1 (gsub_alternate).
 
         Each homograph maps to [cid.ss00, cid.ss01, ..., cid.ss{N}] where
         ss00 is the glyph without pinyin and ss01..ssN are its N readings.
         """
-        generator = self._create_test_generator_with_characters()
+        aalt_1_subtables = self._lookups()["lookup_aalt_1"]["subtables"][0]
 
-        generator._make_aalt_feature()
-
-        aalt_1_subtables = generator.gsub_data["lookups"]["lookup_aalt_1"]["subtables"][
-            0
-        ]
-
-        # 中 has 2 pronunciations -> alternates ss00, ss01, ss02
-        assert aalt_1_subtables["uni4E2D"] == [
-            "uni4E2D.ss00",
-            "uni4E2D.ss01",
-            "uni4E2D.ss02",
-        ]
-
-        # 國 has 2 pronunciations -> alternates ss00, ss01, ss02
-        assert aalt_1_subtables["uni570B"] == [
-            "uni570B.ss00",
-            "uni570B.ss01",
-            "uni570B.ss02",
-        ]
-
-        # Single-pronunciation characters stay in lookup_aalt_0 only
-        assert "uni4E00" not in aalt_1_subtables
-
-    @pytest.mark.unit
-    def test_make_aalt_feature_multiple_pronunciation_missing_cmap(self):
-        """Homographs missing from cmap are skipped in lookup_aalt_1."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        mapping = MappingDataManager({})
-        hanzi = hanzi_in_font([CharacterInfo("中", ["zhōng", "zhòng"])], mapping)
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
-        )
-
-        generator._make_aalt_feature()
-
-        aalt_1_subtables = generator.gsub_data["lookups"]["lookup_aalt_1"]["subtables"][
-            0
-        ]
-        assert aalt_1_subtables == {}
-
-    @pytest.mark.unit
-    def test_make_aalt_feature_missing_cmap(self):
-        """Test AALT feature when characters missing from cmap."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {}  # Empty cmap
-
-        # A character the font lacks
-        mapping = MappingDataManager(cmap_table)
-        hanzi = hanzi_in_font([CharacterInfo("中", ["zhōng"])], mapping)
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
-        )
-
-        generator._make_aalt_feature()
-
-        # Should not create entries for missing characters
-        aalt_0_subtables = generator.gsub_data["lookups"]["lookup_aalt_0"]["subtables"][
-            0
-        ]
-        assert len(aalt_0_subtables) == 0
-
-
-class TestGSUBTableGeneratorRCLT0Feature:
-    """Test RCLT0 feature generation (single substitution processing)."""
-
-    def _create_test_generator_with_single(self):
-        """Create generator with single substitution data."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {
-            "20013": "uni4E2D",  # 中
-            "34892": "uni884C",  # 行
-            "30340": "uni7684",  # 的
-            "20043": "uni4E4B",  # 之
-            "24515": "uni5FC3",  # 心
-            "22830": "uni592E",  # 央
-            "38134": "uni9280",  # 银
+        assert aalt_1_subtables == {
+            "uni4E2D": ["uni4E2D.ss00", "uni4E2D.ss01", "uni4E2D.ss02"],
+            "uni570B": ["uni570B.ss00", "uni570B.ss01", "uni570B.ss02"],
         }
 
-        # Mock mapping manager
+    @pytest.mark.unit
+    def test_hanzi_missing_from_cmap_are_skipped(self):
+        lookups = self._lookups(cmap={})
 
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
+        assert lookups["lookup_aalt_0"]["subtables"] == [{}]
+        assert lookups["lookup_aalt_1"]["subtables"] == [{}]
 
-        # Set up single substitution data manually
-        generator.single = [
-            {  # Index 0 (order 2)
-                "中": {"variational_pronunciation": "zhòng", "patterns": "[~心|~央]"}
-            },
-            {  # Index 1 (order 3)
-                "行": {"variational_pronunciation": "háng", "patterns": "[银~]"}
-            },
-        ]
 
-        return generator
+class TestRclt0:
+    """lookup_rclt_0 and the lookup_single_N it calls (patterns of one hanzi)."""
+
+    CMAP = {
+        "20013": "uni4E2D",  # 中
+        "34892": "uni884C",  # 行
+        "30340": "uni7684",  # 的
+        "20043": "uni4E4B",  # 之
+        "24515": "uni5FC3",  # 心
+        "22830": "uni592E",  # 央
+        "38134": "uni9280",  # 银
+    }
+    SINGLE: SingleData = [
+        {  # Index 0 (order 2)
+            "中": {"variational_pronunciation": "zhòng", "patterns": "[~心|~央]"}
+        },
+        {  # Index 1 (order 3)
+            "行": {"variational_pronunciation": "háng", "patterns": "[银~]"}
+        },
+    ]
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_creates_lookup_tables(self):
-        """Test that RCLT0 creates lookup_single_* tables."""
-        generator = self._create_test_generator_with_single()
+    def test_creates_lookup_tables(self):
+        lookups = _gsub(self.CMAP, single=self.SINGLE)["lookups"]
 
-        generator._make_rclt0_feature()
-
-        lookups = generator.gsub_data["lookups"]
-
-        # Should create lookup_single_2 and lookup_single_3 (for indices 0 and 1)
-        assert "lookup_single_2" in lookups
-        assert "lookup_single_3" in lookups
-
-        # Verify structure
+        # lookup_single_2 and lookup_single_3 (for indices 0 and 1)
         assert lookups["lookup_single_2"]["type"] == "gsub_single"
-        assert isinstance(lookups["lookup_single_2"]["subtables"], list)
+        assert lookups["lookup_single_3"]["type"] == "gsub_single"
         assert len(lookups["lookup_single_2"]["subtables"]) == 1
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_substitution_rules(self):
-        """Test RCLT0 substitution rules generation."""
-        generator = self._create_test_generator_with_single()
-
-        generator._make_rclt0_feature()
-
-        lookups = generator.gsub_data["lookups"]
+    def test_substitution_rules(self):
+        lookups = _gsub(self.CMAP, single=self.SINGLE)["lookups"]
 
         # single[0] gives reading 1 (.ss02), single[1] reading 2 (.ss03)
-        lookup_single_2_subtables = lookups["lookup_single_2"]["subtables"][0]
-        assert lookup_single_2_subtables["uni4E2D"] == "uni4E2D.ss02"
-
-        lookup_single_3_subtables = lookups["lookup_single_3"]["subtables"][0]
-        assert lookup_single_3_subtables["uni884C"] == "uni884C.ss03"
+        assert lookups["lookup_single_2"]["subtables"][0] == {"uni4E2D": "uni4E2D.ss02"}
+        assert lookups["lookup_single_3"]["subtables"][0] == {"uni884C": "uni884C.ss03"}
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_context_patterns(self):
-        """Test RCLT0 contextual pattern generation."""
-        generator = self._create_test_generator_with_single()
+    def test_context_patterns(self):
+        rules = _gsub(self.CMAP, single=self.SINGLE)["lookups"]["lookup_rclt_0"][
+            "subtables"
+        ]
 
-        generator._make_rclt0_feature()
-
-        # Check rclt_0 subtables for contextual rules
-        rclt_0_subtables = generator.gsub_data["lookups"]["lookup_rclt_0"]["subtables"]
-
-        # Should have contextual rules for pattern "[~心|~央]" and "[银~]"
-        assert len(rclt_0_subtables) > 0
-
-        # Verify structure of contextual rules
-        for subtable in rclt_0_subtables:
-            assert "match" in subtable
-            assert "apply" in subtable
-            assert "inputBegins" in subtable
-            assert "inputEnds" in subtable
+        assert rules == [
+            {
+                "match": [["uni4E2D"], ["uni5FC3"]],
+                "apply": [{"at": 0, "lookup": "lookup_single_2"}],
+                "inputBegins": 0,
+                "inputEnds": 1,
+            },
+            {
+                "match": [["uni4E2D"], ["uni592E"]],
+                "apply": [{"at": 0, "lookup": "lookup_single_2"}],
+                "inputBegins": 0,
+                "inputEnds": 1,
+            },
+            {
+                "match": [["uni9280"], ["uni884C"]],
+                "apply": [{"at": 1, "lookup": "lookup_single_3"}],
+                "inputBegins": 1,
+                "inputEnds": 2,
+            },
+        ]
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_multi_char_right_context(self):
+    def test_multi_char_right_context(self):
         """右文脈が2文字以上のパターン（例: 藏 の "~红花"）もルール化される。
 
         レガシー実装は sub uni85CF' lookup lookup_0 uni7D05 uni82B1 ;
         のように文字ごとの文脈グループを生成していた。
         """
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {
+        cmap = {
             "34255": "uni85CF",  # 藏
             "32418": "uni7EA2",  # 红
             "33457": "uni82B1",  # 花
         }
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-        generator.single = [
+        single: SingleData = [
             {"藏": {"variational_pronunciation": "zàng", "patterns": "[~红花]"}}
         ]
 
-        generator._make_rclt0_feature()
+        rules = _gsub(cmap, single=single)["lookups"]["lookup_rclt_0"]["subtables"]
 
-        rclt_0_subtables = generator.gsub_data["lookups"]["lookup_rclt_0"]["subtables"]
-        expected_rule = {
-            "match": [["uni85CF"], ["uni7EA2"], ["uni82B1"]],
-            "apply": [{"at": 0, "lookup": "lookup_single_2"}],
-            "inputBegins": 0,
-            "inputEnds": 1,
-        }
-        assert expected_rule in rclt_0_subtables
+        assert rules == [
+            {
+                "match": [["uni85CF"], ["uni7EA2"], ["uni82B1"]],
+                "apply": [{"at": 0, "lookup": "lookup_single_2"}],
+                "inputBegins": 0,
+                "inputEnds": 1,
+            }
+        ]
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_multi_char_left_context(self):
+    def test_multi_char_left_context(self):
         """左文脈が2文字以上のパターン（例: 和 の "一唱一~"）もルール化される。"""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {
+        cmap = {
             "21644": "uni548C",  # 和
             "19968": "uni4E00",  # 一
             "21809": "uni5531",  # 唱
         }
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-        generator.single = [
+        single: SingleData = [
             {"和": {"variational_pronunciation": "hè", "patterns": "[一唱一~]"}}
         ]
 
-        generator._make_rclt0_feature()
+        rules = _gsub(cmap, single=single)["lookups"]["lookup_rclt_0"]["subtables"]
 
-        rclt_0_subtables = generator.gsub_data["lookups"]["lookup_rclt_0"]["subtables"]
-        expected_rule = {
-            "match": [["uni4E00"], ["uni5531"], ["uni4E00"], ["uni548C"]],
-            "apply": [{"at": 3, "lookup": "lookup_single_2"}],
-            "inputBegins": 3,
-            "inputEnds": 4,
-        }
-        assert expected_rule in rclt_0_subtables
+        assert rules == [
+            {
+                "match": [["uni4E00"], ["uni5531"], ["uni4E00"], ["uni548C"]],
+                "apply": [{"at": 3, "lookup": "lookup_single_2"}],
+                "inputBegins": 3,
+                "inputEnds": 4,
+            }
+        ]
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_multi_char_context_missing_cid_drops_rule(self):
+    def test_multi_char_context_missing_cid_drops_rule(self):
         """文脈の1文字でも cmap に無ければ、そのルールごと破棄される（部分的な match は作らない）。
 
         藏 の "~红花" で 花 が cmap に無いケース: 红 だけの不完全な match を
         生成せず、ルール自体を捨てる。
         """
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {
+        cmap = {
             "34255": "uni85CF",  # 藏
             "32418": "uni7EA2",  # 红
             # 花 (33457) is intentionally missing from cmap
         }
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-        generator.single = [
+        single: SingleData = [
             {"藏": {"variational_pronunciation": "zàng", "patterns": "[~红花]"}}
         ]
 
-        generator._make_rclt0_feature()
+        rules = _gsub(cmap, single=single)["lookups"]["lookup_rclt_0"]["subtables"]
 
-        rclt_0_subtables = generator.gsub_data["lookups"]["lookup_rclt_0"]["subtables"]
-        assert rclt_0_subtables == []
+        assert rules == []
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_max_patterns_limit(self):
-        """Test RCLT0 maximum patterns limit."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {}
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        # Create 11 patterns (exceeds limit of 10)
-        generator.single = [{} for _ in range(11)]
-
+    def test_max_patterns_limit(self):
         with pytest.raises(
             ValueError, match="Maximum 10 pronunciation patterns supported"
         ):
-            generator._make_rclt0_feature()
+            _gsub({}, single=[{} for _ in range(11)])
 
     @pytest.mark.unit
-    def test_make_rclt0_feature_no_glyph_available(self):
-        """Test RCLT0 when no glyph available for character."""
-        generator = self._create_test_generator_with_single()
+    def test_no_glyph_available(self):
+        """A hanzi the font lacks gets no substitution and no rule."""
+        gsub = _gsub({}, single=self.SINGLE)
+        lookups = gsub["lookups"]
 
-        generator.mapping_manager = MappingDataManager({})
-
-        generator._make_rclt0_feature()
-
-        # Should create lookup tables but no substitutions
-        lookups = generator.gsub_data["lookups"]
-        lookup_single_2_subtables = lookups["lookup_single_2"]["subtables"][0]
-        lookup_single_3_subtables = lookups["lookup_single_3"]["subtables"][0]
-
-        assert len(lookup_single_2_subtables) == 0
-        assert len(lookup_single_3_subtables) == 0
+        assert lookups["lookup_single_2"]["subtables"] == [{}]
+        assert lookups["lookup_single_3"]["subtables"] == [{}]
+        assert lookups["lookup_rclt_0"]["subtables"] == []
 
 
-class TestGSUBTableGeneratorRCLT1Feature:
-    """Test RCLT1 feature generation (multi substitution processing)."""
+class TestRclt1:
+    """lookup_rclt_1 and the lookups of the phrase table."""
 
-    def _create_test_generator_with_multi(self):
-        """Create generator with multi substitution data."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {"20013": "uni4E2D", "22283": "uni570B"}  # 中  # 國
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        # Set up multi substitution data
-        generator.multi = {
-            "lookup_table": {
-                "lookup_pt2_0": {"中": "中.ss05"},
-                "lookup_pt2_1": {"國": "國.ss06"},
-            },
-            "patterns": {"中國": [{"中": "lookup_pt2_0"}, {"國": "lookup_pt2_1"}]},
-        }
-
-        return generator
+    CMAP = {"20013": "uni4E2D", "22283": "uni570B"}  # 中  # 國
+    MULTI: PhraseRules = {
+        "lookup_table": {
+            "lookup_pt2_0": {"中": "中.ss05"},
+            "lookup_pt2_1": {"國": "國.ss06"},
+        },
+        "patterns": {"中國": [{"中": "lookup_pt2_0"}, {"國": "lookup_pt2_1"}]},
+    }
 
     @pytest.mark.unit
-    def test_make_rclt1_feature_creates_lookup_tables(self):
-        """Test RCLT1 creates lookup tables from multi substitution."""
-        generator = self._create_test_generator_with_multi()
+    def test_creates_lookup_tables(self):
+        lookups = _gsub(self.CMAP, multi=self.MULTI)["lookups"]
 
-        generator._make_rclt1_feature()
-
-        lookups = generator.gsub_data["lookups"]
-
-        # Should create lookup tables from multi
-        assert "lookup_pt2_0" in lookups
-        assert "lookup_pt2_1" in lookups
-
-        # Verify structure
         assert lookups["lookup_pt2_0"]["type"] == "gsub_single"
-        assert isinstance(lookups["lookup_pt2_0"]["subtables"], list)
-        assert len(lookups["lookup_pt2_0"]["subtables"]) == 1
+        assert lookups["lookup_pt2_1"]["type"] == "gsub_single"
 
     @pytest.mark.unit
-    def test_make_rclt1_feature_substitution_rules(self):
-        """Test RCLT1 substitution rules from lookup table."""
-        generator = self._create_test_generator_with_multi()
+    def test_substitution_rules(self):
+        """The hanzi of the target is replaced with its glyph."""
+        lookups = _gsub(self.CMAP, multi=self.MULTI)["lookups"]
 
-        generator._make_rclt1_feature()
-
-        lookups = generator.gsub_data["lookups"]
-
-        # Check lookup_pt2_0 substitutions
-        lookup_pt2_0_subtables = lookups["lookup_pt2_0"]["subtables"][0]
-        assert "uni4E2D" in lookup_pt2_0_subtables
-        assert (
-            lookup_pt2_0_subtables["uni4E2D"] == "uni4E2D.ss05"
-        )  # 中 -> 中.ss05 (hanzi replaced with cid)
-
-        # Check lookup_pt2_1 substitutions
-        lookup_pt2_1_subtables = lookups["lookup_pt2_1"]["subtables"][0]
-        assert "uni570B" in lookup_pt2_1_subtables
-        assert lookup_pt2_1_subtables["uni570B"] == "uni570B.ss06"
+        assert lookups["lookup_pt2_0"]["subtables"] == [{"uni4E2D": "uni4E2D.ss05"}]
+        assert lookups["lookup_pt2_1"]["subtables"] == [{"uni570B": "uni570B.ss06"}]
 
     @pytest.mark.unit
-    def test_make_rclt1_feature_contextual_patterns(self):
-        """Test RCLT1 contextual patterns for lookup_rclt_1."""
-        generator = self._create_test_generator_with_multi()
+    def test_contextual_patterns(self):
+        """One rule per changed character of 中國.
 
-        generator._make_rclt1_feature()
+        The rule changes only the original glyph; the other character is
+        context and may already show the reading 中國 gives it.
+        """
+        rules = _gsub(self.CMAP, multi=self.MULTI)["lookups"]["lookup_rclt_1"][
+            "subtables"
+        ]
 
-        # One rule per changed character of 中國. The rule changes only the
-        # original glyph; the other character is context and may already
-        # show the reading 中國 gives it.
-        rclt_1_subtables = generator.gsub_data["lookups"]["lookup_rclt_1"]["subtables"]
-
-        assert rclt_1_subtables == [
+        assert rules == [
             {
                 "match": [["uni4E2D"], ["uni570B", "uni570B.ss06"]],
                 "apply": [{"at": 0, "lookup": "lookup_pt2_0"}],
@@ -559,169 +346,68 @@ class TestGSUBTableGeneratorRCLT1Feature:
         ]
 
     @pytest.mark.unit
-    def test_make_rclt1_feature_empty_multi(self):
-        """Test RCLT1 with empty multi substitution."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {}
+    def test_empty_multi_adds_no_lookup(self):
+        lookups = _gsub({})["lookups"]
 
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
+        assert set(lookups) == BASE_LOOKUPS | {"lookup_single_2"}
 
-        # Empty multi substitution
-        generator.multi = {"lookup_table": {}, "patterns": {}}
 
-        generator._make_rclt1_feature()
+class TestRclt2:
+    """lookup_rclt_2 and the lookups of the overlapping phrases."""
 
-        # Should not create any new lookups
-        lookups = generator.gsub_data["lookups"]
+    CMAP = {"29305": "uni7279", "21035": "uni522B"}  # 特  # 别
+    OVERLAP: OverlapRules = {
+        "lookup_table": {"lookup_exception_0": {"特": "特.ss10"}},
+        "patterns": {
+            "特别": {"ignore": "特' 别", "pattern": [{"特": "lookup_exception_0"}]}
+        },
+    }
 
-        # Only base lookups should exist
-        expected_base_lookups = {
-            "lookup_aalt_0",
-            "lookup_aalt_1",
-            "lookup_rclt_0",
-            "lookup_rclt_1",
-            "lookup_rclt_2",
+    @pytest.mark.unit
+    def test_substitution_rules(self):
+        lookups = _gsub(self.CMAP, overlap=self.OVERLAP)["lookups"]
+
+        assert lookups["lookup_exception_0"] == {
+            "type": "gsub_single",
+            "flags": {},
+            "subtables": [{"uni7279": "uni7279.ss10"}],
         }
-        actual_lookups = set(lookups.keys())
-        assert actual_lookups == expected_base_lookups
 
+    @pytest.mark.unit
+    def test_the_ignore_rule_comes_before_the_phrase_rule(self):
+        rules = _gsub(self.CMAP, overlap=self.OVERLAP)["lookups"]["lookup_rclt_2"][
+            "subtables"
+        ]
 
-class TestGSUBTableGeneratorRCLT2Feature:
-    """Test RCLT2 feature generation (overlapping phrases processing)."""
-
-    def _create_test_generator_with_overlap(self):
-        """Create generator with overlapping phrases data."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {"29305": "uni7279", "21035": "uni522B"}  # 特  # 别
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        # Set up overlapping phrases data
-        generator.overlap = {
-            "lookup_table": {"lookup_exception_0": {"特": "特.ss10"}},
-            "patterns": {
-                "特别": {"ignore": "特' 别", "pattern": [{"特": "lookup_exception_0"}]}
+        assert rules == [
+            {
+                "match": [["uni7279"], ["uni522B"]],
+                "apply": [],
+                "inputBegins": 0,
+                "inputEnds": 1,
             },
-        }
-
-        return generator
-
-    @pytest.mark.unit
-    def test_make_rclt2_feature_creates_lookup_tables(self):
-        """Test RCLT2 creates lookup tables from overlapping phrases."""
-        generator = self._create_test_generator_with_overlap()
-
-        generator._make_rclt2_feature()
-
-        lookups = generator.gsub_data["lookups"]
-
-        # Should create lookup table from overlap
-        assert "lookup_exception_0" in lookups
-        assert lookups["lookup_exception_0"]["type"] == "gsub_single"
+            {
+                "match": [["uni7279"]],
+                "apply": [{"at": 0, "lookup": "lookup_exception_0"}],
+                "inputBegins": 0,
+                "inputEnds": 1,
+            },
+        ]
 
     @pytest.mark.unit
-    def test_make_rclt2_feature_substitution_rules(self):
-        """Test RCLT2 substitution rules from exception lookup table."""
-        generator = self._create_test_generator_with_overlap()
+    def test_empty_overlap_adds_no_lookup(self):
+        lookups = _gsub({}, overlap=NO_OVERLAPS)["lookups"]
 
-        generator._make_rclt2_feature()
-
-        lookups = generator.gsub_data["lookups"]
-
-        # Check exception lookup substitutions
-        exception_subtables = lookups["lookup_exception_0"]["subtables"][0]
-        assert "uni7279" in exception_subtables
-        assert exception_subtables["uni7279"] == "uni7279.ss10"  # 特 -> 特.ss10
-
-    @pytest.mark.unit
-    def test_make_rclt2_feature_ignore_patterns(self):
-        """Test RCLT2 ignore pattern processing."""
-        generator = self._create_test_generator_with_overlap()
-
-        generator._make_rclt2_feature()
-
-        # Check rclt_2 subtables for ignore patterns
-        rclt_2_subtables = generator.gsub_data["lookups"]["lookup_rclt_2"]["subtables"]
-
-        # Should have at least one rule for ignore pattern
-        ignore_rules = [rule for rule in rclt_2_subtables if not rule.get("apply")]
-        assert len(ignore_rules) > 0
-
-        # Verify ignore rule structure
-        ignore_rule = ignore_rules[0]
-        assert "match" in ignore_rule
-        assert ignore_rule["apply"] == []  # Empty apply for ignore
-
-    @pytest.mark.unit
-    def test_make_rclt2_feature_normal_patterns(self):
-        """Test RCLT2 normal pattern processing."""
-        generator = self._create_test_generator_with_overlap()
-
-        generator._make_rclt2_feature()
-
-        # Check rclt_2 subtables for normal patterns
-        rclt_2_subtables = generator.gsub_data["lookups"]["lookup_rclt_2"]["subtables"]
-
-        # Should have rules with apply
-        normal_rules = [rule for rule in rclt_2_subtables if rule.get("apply")]
-        assert len(normal_rules) > 0
-
-        # Verify normal rule structure
-        normal_rule = normal_rules[0]
-        assert "match" in normal_rule
-        assert "apply" in normal_rule
-        assert len(normal_rule["apply"]) > 0
-
-    @pytest.mark.unit
-    def test_make_rclt2_feature_empty_overlap(self):
-        """Test RCLT2 with empty overlapping phrases."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {}
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        # Empty overlapping phrases
-        generator.overlap = {"lookup_table": {}, "patterns": {}}
-
-        generator._make_rclt2_feature()
-
-        # Should not create any new lookups
-        lookups = generator.gsub_data["lookups"]
-        expected_base_lookups = {
-            "lookup_aalt_0",
-            "lookup_aalt_1",
-            "lookup_rclt_0",
-            "lookup_rclt_1",
-            "lookup_rclt_2",
-        }
-        actual_lookups = set(lookups.keys())
-        assert actual_lookups == expected_base_lookups
+        assert set(lookups) == BASE_LOOKUPS | {"lookup_single_2"}
 
 
-class TestGSUBTableGeneratorLookupOrder:
+class TestLookupOrder:
     """The order the lookups are written in."""
 
     @staticmethod
     def _lookup_order(tables: PhraseTables) -> list[str]:
-        hanzi: tuple[HanziGlyph, ...] = ()
-        generator = GSUBTableGenerator(
-            tables=tables,
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager({"20013": "uni4E2D"}),
-        )
-        return generator.generate_gsub_table()["lookupOrder"]
+        mapping = MappingDataManager({"20013": "uni4E2D"})
+        return gsub_table(tables, (), mapping)["lookupOrder"]
 
     @pytest.mark.unit
     def test_aalt_then_single_then_rclt(self):
@@ -774,53 +460,17 @@ class TestGSUBTableGeneratorLookupOrder:
         assert order[-4] == "lookup_single_9"
 
 
-class TestGSUBTableGeneratorIntegration:
-    """Test complete GSUB table generation integration."""
+class TestTablesFromFiles:
+    """gsub_table on the tables as make_pattern_table writes them."""
 
     @pytest.mark.unit
-    def test_generate_gsub_table_complete_flow(self, tmp_path):
-        """Test complete GSUB table generation flow."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {"20013": "uni4E2D"}  # 中
-
-        hanzi = (HanziGlyph("uni4E2D", "中", ("zhōng",)),)
-
-        single, multi, overlap = _write_tables(tmp_path)
-        generator = GSUBTableGenerator(
-            tables=PhraseTables.load(single, multi, overlap),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
-        )
-
-        with patch("builtins.print"):  # Suppress debug output
-            result = generator.generate_gsub_table()
-
-        # Verify complete structure
-        assert "languages" in result
-        assert "features" in result
-        assert "lookups" in result
-        assert "lookupOrder" in result
-
-        # Verify AALT feature was processed
-        aalt_0_subtables = result["lookups"]["lookup_aalt_0"]["subtables"][0]
-        assert "uni4E2D" in aalt_0_subtables
-
-        # Verify lookup order is set
-        assert isinstance(result["lookupOrder"], list)
-        assert "lookup_aalt_0" in result["lookupOrder"]
-
-    @pytest.mark.unit
-    def test_generate_gsub_table_with_all_patterns(self, tmp_path):
-        """Test GSUB generation with all pattern types."""
-        hanzi: tuple[HanziGlyph, ...] = ()
+    def test_with_all_patterns(self, tmp_path):
         cmap_table = {
             "20013": "uni4E2D",  # 中
             "22269": "uni570D",  # 國
             "24515": "uni5FC3",  # 心
         }
-
         hanzi = (HanziGlyph("uni4E2D", "中", ("zhōng", "zhòng")),)
-
         multi = {
             "lookup_table": {"lookup_pt2_0": {"中": "中.ss05"}},
             "patterns": {"中國": [{"中": "lookup_pt2_0"}]},
@@ -836,68 +486,44 @@ class TestGSUBTableGeneratorIntegration:
             overlap=json.dumps(overlap, ensure_ascii=False),
         )
 
-        generator = GSUBTableGenerator(
-            tables=PhraseTables.load(single_path, multi_path, overlap_path),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(cmap_table),
+        result = gsub_table(
+            PhraseTables.load(single_path, multi_path, overlap_path),
+            hanzi,
+            MappingDataManager(cmap_table),
         )
 
-        with patch("builtins.print"):  # Suppress debug output
-            result = generator.generate_gsub_table()
-
-        # Verify all features were processed
         lookups = result["lookups"]
-
-        # AALT features: multiple pronunciation character -> lookup_aalt_1
-        assert lookups["lookup_aalt_1"]["type"] == "gsub_alternate"
-        aalt_subtable = lookups["lookup_aalt_1"]["subtables"][0]
-        assert aalt_subtable["uni4E2D"] == [
-            "uni4E2D.ss00",
-            "uni4E2D.ss01",
-            "uni4E2D.ss02",
+        assert lookups["lookup_aalt_1"]["subtables"] == [
+            {"uni4E2D": ["uni4E2D.ss00", "uni4E2D.ss01", "uni4E2D.ss02"]}
         ]
-        assert "lookup_aalt_1" in result["lookupOrder"]
-
-        # RCLT features
-        assert "lookup_single_2" in lookups  # Single substitution
-        assert "lookup_pt2_0" in lookups  # Multi substitution
-        assert "lookup_exc_0" in lookups  # Overlapping phrases
-
-        # Contextual rules - rclt_0 initialized as empty, populated based on pattern complexity
-        assert isinstance(
-            lookups["lookup_rclt_0"]["subtables"], list
-        )  # Single substitution context
-        assert (
-            len(lookups["lookup_rclt_1"]["subtables"]) > 0
-        )  # Multi substitution context
-        assert len(lookups["lookup_rclt_2"]["subtables"]) > 0  # Exception context
-
-
-class TestGSUBTableGeneratorErrorHandling:
-    """Test error handling and edge cases."""
+        assert lookups["lookup_single_2"]["subtables"] == [{"uni4E2D": "uni4E2D.ss02"}]
+        assert lookups["lookup_pt2_0"]["subtables"] == [{"uni4E2D": "uni4E2D.ss05"}]
+        assert lookups["lookup_exc_0"]["subtables"] == [{"uni4E2D": "uni4E2D.ss10"}]
+        assert len(lookups["lookup_rclt_0"]["subtables"]) == 1
+        assert len(lookups["lookup_rclt_1"]["subtables"]) == 1
+        assert len(lookups["lookup_rclt_2"]["subtables"]) == 1
 
     @pytest.mark.unit
-    def test_empty_cmap_table_handling(self):
-        """Test handling of empty cmap table."""
-        hanzi: tuple[HanziGlyph, ...] = ()
-        cmap_table = {}  # Empty cmap
-
-        # A character the font lacks
-        mapping = MappingDataManager(cmap_table)
-        hanzi = hanzi_in_font([CharacterInfo("中", ["zhōng"])], mapping)
-
-        generator = GSUBTableGenerator(
-            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
+    def test_the_same_inputs_give_the_same_table(self, tmp_path):
+        """Building the table again from the same inputs adds no rule twice."""
+        cmap_table = {"20013": "uni4E2D", "22269": "uni570D", "24515": "uni5FC3"}
+        hanzi = (HanziGlyph("uni4E2D", "中", ("zhōng", "zhòng")),)
+        multi = {
+            "lookup_table": {"lookup_pt2_0": {"中": "中.ss05"}},
+            "patterns": {"中國": [{"中": "lookup_pt2_0"}, {"國": None}]},
+        }
+        single, multi_path, overlap = _write_tables(
+            tmp_path,
+            single="2, 中, zhòng, [~心]\n",
+            multi=json.dumps(multi, ensure_ascii=False),
         )
+        tables = PhraseTables.load(single, multi_path, overlap)
+        mapping = MappingDataManager(cmap_table)
 
-        # Should not raise errors, just skip missing characters
-        generator._make_aalt_feature()
+        first = json.dumps(gsub_table(tables, hanzi, mapping))
+        second = json.dumps(gsub_table(tables, hanzi, mapping))
 
-        # Verify no substitutions were created
-        aalt_0_subtables = generator.gsub_data["lookups"]["lookup_aalt_0"]["subtables"][
-            0
-        ]
-        assert len(aalt_0_subtables) == 0
+        assert second == first
 
 
 def _shape(gsub, glyphs: list[str]) -> list[str]:
@@ -975,15 +601,11 @@ class TestRcltPhrasesInRunningText:
             multi=json.dumps(multi, ensure_ascii=False),
             overlap=json.dumps(overlap, ensure_ascii=False),
         )
-        hanzi: tuple[HanziGlyph, ...] = ()
-        generator = GSUBTableGenerator(
-            tables=PhraseTables.load(single, multi_path, overlap_path),
-            hanzi=hanzi,
-            mapping_manager=MappingDataManager(
-                {str(ord(c)): cls._gid(c) for c in cls.CHARS}
-            ),
+        return gsub_table(
+            PhraseTables.load(single, multi_path, overlap_path),
+            (),
+            MappingDataManager({str(ord(c)): cls._gid(c) for c in cls.CHARS}),
         )
-        return generator.generate_gsub_table()
 
     @classmethod
     def _run(cls, text: str) -> list[str]:

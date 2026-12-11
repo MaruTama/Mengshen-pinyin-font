@@ -158,10 +158,8 @@ class TestCompletePipeline:
         assert builder is not None
         assert builder.font_type == FontType.SERIF
 
-        # Test template loading
-        builder._load_templates()
-        assert builder._font_data is not None
-        assert builder._glyf_data is not None
+        # The hanzi of the template that have readings
+        assert {glyph.character for glyph in builder.hanzi} == {"中", "国"}
 
     @pytest.mark.integration
     def test_gsub_table_generation(self, temp_dir, create_test_files):
@@ -173,7 +171,7 @@ class TestCompletePipeline:
             PinyinDataManager,
             hanzi_in_font,
         )
-        from mengshen.tables.gsub_table_generator import GSUBTableGenerator
+        from mengshen.tables.gsub_table_generator import gsub_table
 
         # Create mock pattern files
         single_table_path = temp_dir / "single.txt"
@@ -191,26 +189,18 @@ class TestCompletePipeline:
             create_test_files["template_main"]
         )
 
-        # Create GSUB generator
-        generator = GSUBTableGenerator(
-            tables=PhraseTables.load(
-                single_table_path, multi_table_path, overlap_table_path
-            ),
-            hanzi=hanzi_in_font(
-                character_manager.iter_all_characters(), mapping_manager
-            ),
-            mapping_manager=mapping_manager,
+        gsub = gsub_table(
+            PhraseTables.load(single_table_path, multi_table_path, overlap_table_path),
+            hanzi_in_font(character_manager.iter_all_characters(), mapping_manager),
+            mapping_manager,
         )
 
-        # Test GSUB table generation
-        gsub_table = generator.generate_gsub_table()
-
         # Verify structure
-        assert isinstance(gsub_table, dict)
-        assert "languages" in gsub_table
-        assert "features" in gsub_table
-        assert "lookups" in gsub_table
-        assert "lookupOrder" in gsub_table
+        assert isinstance(gsub, dict)
+        assert "languages" in gsub
+        assert "features" in gsub
+        assert "lookups" in gsub
+        assert "lookupOrder" in gsub
 
     @pytest.mark.integration
     @pytest.mark.requires_external_tools
@@ -341,7 +331,7 @@ class TestPipelineErrorHandling:
                     overlap_table=non_existent_path,
                 ),
             )
-            builder._load_templates()
+            builder.build(temp_dir / "out.ttf")
 
     @pytest.mark.integration
     def test_corrupted_template_files(self, temp_dir):
@@ -366,7 +356,7 @@ class TestPipelineErrorHandling:
                     overlap_table=corrupted_file,
                 ),
             )
-            builder._load_templates()
+            builder.build(temp_dir / "out.ttf")
 
     @pytest.mark.integration
     def test_insufficient_disk_space(self, temp_dir):

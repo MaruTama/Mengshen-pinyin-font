@@ -10,10 +10,11 @@ from typing import override
 
 import pytest
 
-from mengshen.config import FontType, ProjectPaths, style_of
+from mengshen.config import FontType, ProjectPaths
 from mengshen.data import CharacterDataManager, MappingDataManager, hanzi_in_font
-from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
-from mengshen.generation.pinyin_glyphs import FontGlyphDict, PinyinMetrics
+from mengshen.font_types import GlyphData
+from mengshen.generation.hanzi_glyphs import hanzi_glyphs
+from mengshen.generation.pinyin_glyphs import PinyinMetrics
 from mengshen.utils.pinyin_utils import simplification_pronunciation
 
 TEMPLATE_MAIN = {
@@ -34,8 +35,8 @@ class _PinyinGlyphs(dict):
     def __contains__(self, key: object) -> bool:
         return True
 
-    def __missing__(self, key: str) -> dict:
-        return {"references": [{"glyph": f"py:{key}"}]}
+    def __missing__(self, key: str) -> list:
+        return [{"glyph": f"py:{key}"}]
 
 
 def _reading(glyphs: dict, name: str) -> str | None:
@@ -55,22 +56,15 @@ def generated(request):
     font_type = request.param
     template = ProjectPaths().get_temp_json_path(TEMPLATE_MAIN[font_type])
     mapping = MappingDataManager.from_template(template)
-    generator = HanziGlyphGenerator(
-        style_of(font_type).metadata,
-        mapping,
-        pinyin_generator=None,  # ty: ignore[invalid-argument-type]
-    )
-    generator.set_pronunciation_glyphs_for_hanzi(_PinyinGlyphs())
-
     chars = {**COMPAT, **UNIFIED}
-    glyf: FontGlyphDict = {}
+    glyf: dict[str, GlyphData] = {}
     for c in chars:
         cid = mapping.convert_hanzi_to_cid(c)
         assert cid is not None, c
         glyf[cid] = {"advanceWidth": 1000}
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
     hanzi = hanzi_in_font(CharacterDataManager().iter_all_characters(), mapping)
-    glyphs = generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
+    glyphs = hanzi_glyphs(hanzi, glyf, _PinyinGlyphs(), metrics)
     return mapping, glyphs
 
 

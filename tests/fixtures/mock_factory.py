@@ -53,18 +53,6 @@ class MockFactory:
         return mock_manager
 
     @staticmethod
-    def create_mock_glyph_manager(glyphs: dict[str, Any] | None = None) -> Mock:
-        """Create a mock glyph manager with optional glyph data."""
-        mock_manager = Mock()
-        mock_manager.glyphs = glyphs or {}
-        mock_manager.get_glyph.side_effect = lambda name: mock_manager.glyphs.get(name)
-        mock_manager.add_glyph.side_effect = lambda name, glyph: (
-            mock_manager.glyphs.update({name: glyph})
-        )
-        mock_manager.generate_pinyin_glyphs.return_value = True
-        return mock_manager
-
-    @staticmethod
     def create_mock_font_builder(font_type: FontType = FontType.SERIF) -> Mock:
         """Create a mock FontBuilder with standard configuration."""
         mock_builder = Mock()

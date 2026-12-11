@@ -1,6 +1,6 @@
 {
  "glyphs": {
-  "cid09502.ss00": {"advanceWidth": 1000.0, "advanceHeight": 1000.0},
+  "cid09502.ss00": {"advanceWidth": 1000.0},
   "cid09502": {"advanceWidth": 1000.0, "advanceHeight": 1200, "verticalOrigin": 900, "references": [{"glyph": "py_alphabet_a", "x": 0, "y": 900, "a": 1, "b": 0, "c": 0, "d": 1}, {"glyph": "cid09502.ss00", "x": 0, "y": 0, "a": 1, "b": 0, "c": 0, "d": 1}]},
   "cid10849.ss00": {"advanceWidth": 1000.0, "contours": []},
   "cid10849": {"advanceWidth": 1000.0, "advanceHeight": 1200, "verticalOrigin": 900, "references": [{"glyph": "cid10849.ss01", "x": 0.0, "y": 0.0, "a": 1.0, "b": 0.0, "c": 0.0, "d": 1.0}]},
