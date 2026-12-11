@@ -1,16 +1,11 @@
-"""Running the external tools of the build: which commands are refused, and how one runs."""
+"""Running the external tools of the build."""
 
 import subprocess
 from unittest.mock import patch
 
 import pytest
 
-from mengshen.utils.shell_utils import (
-    CommandFailedError,
-    SecurityError,
-    ShellExecutor,
-    validate_command,
-)
+from mengshen.utils.shell_utils import CommandFailedError, ShellExecutor
 
 
 class TestRunning:
@@ -67,61 +62,11 @@ class TestRunning:
         with pytest.raises(subprocess.TimeoutExpired):
             ShellExecutor().execute(["sleep", "5"], timeout=1)
 
-    def test_a_tool_that_is_not_installed_is_reported(self):
-        with (
-            patch("subprocess.run", side_effect=FileNotFoundError("otfccbuild")),
-            pytest.raises(SecurityError, match="Command execution failed"),
-        ):
-            ShellExecutor().execute(["otfccbuild", "in.json", "-o", "out.ttf"])
+    def test_a_tool_that_is_not_installed_raises_file_not_found(self):
+        with pytest.raises(FileNotFoundError):
+            ShellExecutor().execute(["otfccbuild-not-installed", "in.json"])
 
-    def test_a_refused_command_is_not_run(self):
-        with patch("subprocess.run") as run, pytest.raises(SecurityError):
-            ShellExecutor().execute(["rm", "-rf", "/"])
+    def test_arguments_reach_the_command_as_they_are(self):
+        result = ShellExecutor().run(["echo", "-n", "a;b && $(c) | `d`"])
 
-        run.assert_not_called()
-
-
-class TestRefusedCommands:
-    @pytest.mark.parametrize(
-        ("command", "message"),
-        [
-            ("echo hello", "String commands not allowed"),
-            (123, "Command must be a list"),
-            (None, "Command must be a list"),
-            (["echo", 123], "All command arguments must be strings"),
-            (["echo", None], "All command arguments must be strings"),
-            ([], "Command must not be empty"),
-            (["non_existent_command_12345"], "Command not in allowlist"),
-            (["rm", "-rf", "/"], "Command not in allowlist"),
-            (["echo", "hello && world"], "Dangerous shell operator '&&'"),
-            (["echo", "hello; world"], "Dangerous shell operator ';'"),
-            (["echo", "a || b"], r"Dangerous shell operator '\|\|'"),
-            (["echo", "a | b"], r"Dangerous shell operator '\|'"),
-            (["echo", "`id`"], "Dangerous shell operator '`'"),
-            (["echo", "$(id)"], r"Dangerous shell operator '\$\('"),
-            (["jq", ".glyf", "font.json"], "Command not in allowlist"),
-            (["python", "-c", "print(1)"], "Python -c"),
-            (["python3", "-m", "http.server"], "Python module not in allowlist"),
-            (["cat", "/etc/passwd"], "Access to sensitive file not allowed"),
-            (["cat", "../../../secret"], "Access to sensitive file not allowed"),
-        ],
-    )
-    def test_refuses(self, command, message):
-        with pytest.raises(SecurityError, match=message):
-            validate_command(command)
-
-    @pytest.mark.parametrize(
-        "command",
-        [
-            ["otfccdump", "-o", "tmp/json/template.json", "--ugly", "font.ttf"],
-            ["otfccbuild", "tmp/json/font.json", "-o", "outputs/font.ttf"],
-            ["/usr/local/bin/otfccbuild", "font.json", "-o", "font.ttf"],
-            ["otfccdump", "--format", "v2", "-o", "tmp/json/template", "font.ttf"],
-            ["python", "-m", "mengshen.cli.main", "-t", "serif"],
-            ["python3", "-m", "pytest", "tests/unit"],
-            ["echo", "special!@#%chars"],
-            ["cat", "tmp/json/template.json"],
-        ],
-    )
-    def test_allows(self, command):
-        validate_command(command)
+        assert result.stdout == b"a;b && $(c) | `d`"

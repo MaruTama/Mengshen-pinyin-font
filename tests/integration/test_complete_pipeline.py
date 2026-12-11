@@ -392,12 +392,12 @@ class TestPipelineErrorHandling:
     @pytest.mark.integration
     def test_external_tool_failure(self, temp_dir):
         """Test behavior when external tools fail."""
-        from mengshen.utils.shell_utils import SecurityError, ShellExecutor
+        from mengshen.utils.shell_utils import ShellExecutor
 
         executor = ShellExecutor()
 
         # Test with command that will fail
-        with pytest.raises((SecurityError, FileNotFoundError)):
+        with pytest.raises(FileNotFoundError):
             executor.execute(["non_existent_command_12345"])
 
         # Test with command that returns non-zero exit code
