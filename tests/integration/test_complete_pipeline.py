@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 
-from mengshen.cli.main import FontGenerationCLI
+from mengshen.cli.main import generate_font
 from mengshen.config import BuildInputs, FontType
 
 
@@ -38,11 +38,7 @@ class TestCompletePipeline:
                 temp_dir,
             ),
         ):
-            # Create CLI instance inside the patch context
-            cli = FontGenerationCLI()
-
-            # Test font generation
-            result = cli.generate_font(FontType.SERIF)
+            result = generate_font(FontType.SERIF)
 
             # Verify successful generation
             assert result is not None
@@ -74,11 +70,7 @@ class TestCompletePipeline:
                 temp_dir,
             ),
         ):
-            # Create CLI instance inside the patch context
-            cli = FontGenerationCLI()
-
-            # Test font generation
-            result = cli.generate_font(FontType.HANDWRITTEN)
+            result = generate_font(FontType.HANDWRITTEN)
 
             # Verify successful generation
             assert result is not None
