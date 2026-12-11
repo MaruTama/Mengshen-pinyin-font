@@ -247,3 +247,11 @@ def test_the_next_build_starts_from_the_font_as_dumped(inputs):
             "d": 1.0,
         }
     ]
+
+
+def test_the_build_reports_its_stages_on_the_logger_of_its_module(inputs, caplog):
+    with caplog.at_level("INFO"):
+        _build(inputs)
+
+    stages = [r for r in caplog.records if r.getMessage() == "Adding GSUB table..."]
+    assert [r.name for r in stages] == ["mengshen.generation.font_builder"]

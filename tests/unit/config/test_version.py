@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from mengshen.utils.version_utils import (
+from mengshen.config.version import (
     font_revision,
     font_version,
     get_project_version,

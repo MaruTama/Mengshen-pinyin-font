@@ -280,3 +280,12 @@ def mock_external_tools(monkeypatch):
 
 # Note: Removed unused fixtures: performance_thresholds, security_test_environment, legacy_output_baseline
 # These were not used in any test files and added unnecessary complexity.
+
+
+@pytest.fixture
+def fake_otfccdump(tmp_path):
+    """Path of a script named otfccdump that prints its arguments."""
+    script = tmp_path / "otfccdump"
+    script.write_text('#!/bin/sh\nprintf "%s" "$*"\n')
+    script.chmod(0o755)
+    return str(script)

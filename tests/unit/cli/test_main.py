@@ -1,425 +1,173 @@
-"""
-Tests for CLI main module.
+"""The mengshen-font command: its arguments, what it prints and its exit status.
 
-These tests verify that the command line interface works correctly
-with argument parsing, font type selection, and error handling.
+The checkout is a temporary directory (PROJECT_ROOT), and FontBuilder is
+replaced, so a run builds nothing.
 """
 
-import argparse
 from pathlib import Path
-from unittest.mock import Mock, patch
 
 import pytest
 
-from mengshen.cli.main import FontGenerationCLI, main
-from mengshen.config import FontType, ProjectPaths
-
-
-class TestFontGenerationCLI:
-    """Test FontGenerationCLI functionality."""
-
-    @pytest.mark.unit
-    def test_cli_initialization(self):
-        """Test CLI initialization."""
-        # Test with default paths
-        cli = FontGenerationCLI()
-        assert isinstance(cli.paths, ProjectPaths)
-
-        # Test with custom paths
-        custom_paths = Mock(spec=ProjectPaths)
-        cli = FontGenerationCLI(paths=custom_paths)
-        assert cli.paths is custom_paths
-
-    @pytest.mark.unit
-    def test_create_argument_parser(self):
-        """Test argument parser creation."""
-        cli = FontGenerationCLI()
-        parser = cli._create_argument_parser()
-
-        assert isinstance(parser, argparse.ArgumentParser)
-        assert parser.description is not None
-        assert "Mengshen Pinyin Font" in parser.description
-
-        # Test default arguments
-        args = parser.parse_args([])
-        assert args.style == "serif"
-        assert args.output is None
-        assert args.verbose is False
-        assert args.dry_run is False
-
-    @pytest.mark.unit
-    def test_argument_parser_style_choices(self):
-        """Test style argument choices."""
-        cli = FontGenerationCLI()
-        parser = cli._create_argument_parser()
-
-        # Test valid choices
-        args = parser.parse_args(["-t", "serif"])
-        assert args.style == "serif"
-
-        args = parser.parse_args(["--style", "handwritten"])
-        assert args.style == "handwritten"
-
-        # Test invalid choice
-        with pytest.raises(SystemExit):
-            parser.parse_args(["-t", "invalid_style"])
-
-    @pytest.mark.unit
-    def test_argument_parser_output_path(self):
-        """Test output path argument."""
-        cli = FontGenerationCLI()
-        parser = cli._create_argument_parser()
-
-        args = parser.parse_args(["-o", "/custom/output.ttf"])
-        assert args.output == Path("/custom/output.ttf")
-
-        args = parser.parse_args(["--output", "/another/path.ttf"])
-        assert args.output == Path("/another/path.ttf")
-
-    @pytest.mark.unit
-    def test_argument_parser_verbose_flag(self):
-        """Test verbose flag."""
-        cli = FontGenerationCLI()
-        parser = cli._create_argument_parser()
-
-        args = parser.parse_args(["-v"])
-        assert args.verbose is True
-
-        args = parser.parse_args(["--verbose"])
-        assert args.verbose is True
-
-        args = parser.parse_args([])
-        assert args.verbose is False
-
-    @pytest.mark.unit
-    def test_argument_parser_dry_run_flag(self):
-        """Test dry run flag."""
-        cli = FontGenerationCLI()
-        parser = cli._create_argument_parser()
-
-        args = parser.parse_args(["--dry-run"])
-        assert args.dry_run is True
-
-        args = parser.parse_args([])
-        assert args.dry_run is False
-
-    @pytest.mark.unit
-    def test_get_font_type(self):
-        """Test font type conversion."""
-        cli = FontGenerationCLI()
-
-        assert cli._get_font_type("serif") == FontType.SERIF
-        assert cli._get_font_type("handwritten") == FontType.HANDWRITTEN
-
-        # Test invalid type
-        with pytest.raises(ValueError, match="serif, handwritten"):
-            cli._get_font_type("invalid")
-
-    @pytest.mark.unit
-    def test_build_inputs_serif(self):
-        """Test template paths for serif."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
-        mock_paths.outputs_dir = Path("/outputs")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-        paths = cli._build_inputs(FontType.SERIF)
-
-        assert paths.template == Path("/temp/template_serif")
-        assert paths.alphabet_pinyin == Path("/temp/alphabet_for_pinyin_serif.json")
-        assert paths.single_table == Path("/outputs/duoyinzi_single.txt")
-        assert paths.multi_table == Path("/outputs/duoyinzi_multi.json")
-        assert paths.overlap_table == Path("/outputs/duoyinzi_overlap.json")
-
-    @pytest.mark.unit
-    def test_build_inputs_handwritten(self):
-        """Test template paths for handwritten."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
-        mock_paths.outputs_dir = Path("/outputs")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-        paths = cli._build_inputs(FontType.HANDWRITTEN)
-
-        assert paths.template == Path("/temp/template_handwritten")
-        assert paths.alphabet_pinyin == Path(
-            "/temp/alphabet_for_pinyin_handwritten.json"
-        )
-
-    @pytest.mark.unit
-    def test_build_inputs_unsupported_type(self):
-        """Test template paths with unsupported font type."""
-        cli = FontGenerationCLI()
-
-        with pytest.raises(ValueError, match="Unsupported font type"):
-            cli._build_inputs("invalid_type")  # ty: ignore[invalid-argument-type]
-
-    @pytest.mark.unit
-    def test_get_output_path_default(self):
-        """Test default output path generation."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_output_path.side_effect = lambda x: Path(f"/outputs/{x}")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        # Test serif default
-        output_path = cli._get_output_path(FontType.SERIF, None)
-        assert output_path == Path("/outputs/Mengshen-Serif.ttf")
-
-        # Test handwritten default
-        output_path = cli._get_output_path(FontType.HANDWRITTEN, None)
-        assert output_path == Path("/outputs/Mengshen-Handwritten.ttf")
-
-    @pytest.mark.unit
-    def test_get_output_path_custom(self):
-        """Test custom output path."""
-        cli = FontGenerationCLI()
-        custom_path = Path("/custom/output.ttf")
-
-        output_path = cli._get_output_path(FontType.SERIF, custom_path)
-        assert output_path == custom_path
-
-    @pytest.mark.unit
-    def test_get_output_path_unsupported_type(self):
-        """Test output path with unsupported font type."""
-        cli = FontGenerationCLI()
-
-        with pytest.raises(ValueError, match="Unsupported font type"):
-            cli._get_output_path(
-                "invalid_type",  # ty: ignore[invalid-argument-type]
-                None,
-            )
-
-    @pytest.mark.unit
-    def test_run_dry_run_mode(self, capsys):
-        """Test dry run mode."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
-        mock_paths.outputs_dir = Path("/outputs")
-        mock_paths.get_output_path.side_effect = lambda x: Path(f"/outputs/{x}")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        with patch("pathlib.Path.exists", return_value=True):
-            result = cli.run(["--dry-run"])
-
-        assert result == 0
-        captured = capsys.readouterr()
-        assert "Dry run mode" in captured.out
-        assert "would generate font" in captured.out
-
-    @pytest.mark.unit
-    def test_run_verbose_mode(self, capsys):
-        """Test verbose mode output."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
-        mock_paths.outputs_dir = Path("/outputs")
-        mock_paths.get_output_path.side_effect = lambda x: Path(f"/outputs/{x}")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        with patch("pathlib.Path.exists", return_value=True):
-            result = cli.run(["--verbose", "--dry-run"])
-
-        assert result == 0
-        captured = capsys.readouterr()
-        assert "Font type: SERIF" in captured.out
-        assert "Output path:" in captured.out
-        assert "Dry run mode" in captured.out
-
-    @pytest.mark.unit
-    def test_run_missing_files_error(self, capsys):
-        """Test error handling for missing files."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
-        mock_paths.outputs_dir = Path("/outputs")
-        mock_paths.get_output_path.side_effect = lambda x: Path(f"/outputs/{x}")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        with patch("pathlib.Path.exists", return_value=False):
-            result = cli.run([])
-
-        assert result == 1
-        captured = capsys.readouterr()
-        assert "Error: Missing required files" in captured.out
-
-    @pytest.mark.unit
-    def test_run_keyboard_interrupt_cli_behavior(self):
-        """Test keyboard interrupt handling at CLI level."""
-        FontGenerationCLI()
-
-        # Test that CLI handles KeyboardInterrupt correctly
-        # This is a unit test for the exception handling logic
-        try:
-            raise KeyboardInterrupt()
-        except KeyboardInterrupt:
-            # This is the behavior expected in CLI.run()
-            result = 130
-
-        assert result == 130
-
-    @pytest.mark.unit
-    def test_run_general_exception_cli_behavior(self):
-        """Test general exception handling at CLI level."""
-        FontGenerationCLI()
-
-        # Test that CLI handles general exceptions correctly
-        # This is a unit test for the exception handling logic
-        try:
-            raise RuntimeError("Test error")
-        except Exception as e:
-            # This is the behavior expected in CLI.run()
-            result = 1
-            error_message = str(e)
-
-        assert result == 1
-        assert error_message == "Test error"
-
-    @pytest.mark.unit
-    def test_verbose_mode_flag_parsing(self):
-        """Test verbose mode flag is parsed correctly."""
-        cli = FontGenerationCLI()
-        parser = cli._create_argument_parser()
-
-        # Test verbose flag sets verbose mode
-        args = parser.parse_args(["--verbose"])
-        assert args.verbose is True
-
-
-class TestCLIConfiguration:
-    """Test CLI configuration and setup."""
-
-    @pytest.mark.unit
-    def test_font_type_to_template_path_mapping(self):
-        """Test that font types map to correct template paths."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
-        mock_paths.outputs_dir = Path("/outputs")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        # Test serif mapping
-        serif_paths = cli._build_inputs(FontType.SERIF)
-        assert "serif" in str(serif_paths.template)
-        assert "serif" in str(serif_paths.alphabet_pinyin)
-
-        # Test handwritten mapping
-        handwritten_paths = cli._build_inputs(FontType.HANDWRITTEN)
-        assert "handwritten" in str(handwritten_paths.template)
-        assert "handwritten" in str(handwritten_paths.alphabet_pinyin)
-
-    @pytest.mark.unit
-    def test_output_path_generation(self):
-        """Test output path generation for different font types."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_output_path.side_effect = lambda x: Path(f"/outputs/{x}")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        # Test default output paths
-        serif_output = cli._get_output_path(FontType.SERIF, None)
-        assert serif_output.name == "Mengshen-Serif.ttf"
-
-        handwritten_output = cli._get_output_path(FontType.HANDWRITTEN, None)
-        assert handwritten_output.name == "Mengshen-Handwritten.ttf"
-
-        # Test custom output path
-        custom_path = Path("/custom/output.ttf")
-        custom_output = cli._get_output_path(FontType.SERIF, custom_path)
-        assert custom_output == custom_path
-
-
-class TestMainFunction:
-    """Test main entry point function."""
-
-    @pytest.mark.unit
-    def test_main_function(self):
-        """Test main function."""
-        with patch.object(FontGenerationCLI, "run", return_value=0) as mock_run:
-            result = main(["--dry-run"])
-
-        assert result == 0
-        mock_run.assert_called_once_with(["--dry-run"])
-
-    @pytest.mark.unit
-    def test_main_function_with_error(self):
-        """Test main function with error."""
-        with patch.object(FontGenerationCLI, "run", return_value=1) as mock_run:
-            result = main(["--invalid-arg"])
-
-        assert result == 1
-        mock_run.assert_called_once_with(["--invalid-arg"])
-
-    @pytest.mark.unit
-    def test_main_function_no_args(self):
-        """Test main function with no arguments."""
-        with patch.object(FontGenerationCLI, "run", return_value=0) as mock_run:
-            result = main()
-
-        assert result == 0
-        mock_run.assert_called_once_with(None)
-
-
-class TestCLIIntegration:
-    """Integration tests for CLI components."""
-
-    @pytest.mark.unit
-    def test_cli_argument_parsing_integration(self):
-        """Test complete argument parsing workflow."""
-        cli = FontGenerationCLI()
-
-        # Test complex argument combination
-        with patch.object(cli, "run") as mock_run:
-            mock_run.return_value = 0
-
-            # This should not raise any exception during parsing
-            parser = cli._create_argument_parser()
-            args = parser.parse_args(
-                [
-                    "-t",
-                    "handwritten",
-                    "-o",
-                    "/custom/path.ttf",
-                    "--verbose",
-                    "--dry-run",
-                ]
-            )
-
-            assert args.style == "handwritten"
-            assert args.output == Path("/custom/path.ttf")
-            assert args.verbose is True
-            assert args.dry_run is True
-
-    @pytest.mark.unit
-    def test_cli_error_handling_workflow(self):
-        """Test error handling workflow."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/temp/{x}")
-        mock_paths.outputs_dir = Path("/outputs")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        # Test workflow with missing files
-        with patch("pathlib.Path.exists", return_value=False):
-            result = cli.run(["-t", "serif", "--verbose"])
-
-            assert result == 1
-
-    @pytest.mark.unit
-    def test_cli_path_resolution_workflow(self):
-        """Test path resolution workflow."""
-        mock_paths = Mock(spec=ProjectPaths)
-        mock_paths.get_temp_json_path.side_effect = lambda x: Path(f"/project/tmp/{x}")
-        mock_paths.outputs_dir = Path("/project/outputs")
-        mock_paths.get_output_path.side_effect = lambda x: Path(f"/project/outputs/{x}")
-
-        cli = FontGenerationCLI(paths=mock_paths)
-
-        # Test that paths are resolved correctly
-        template_paths = cli._build_inputs(FontType.SERIF)
-        output_path = cli._get_output_path(FontType.SERIF, None)
-
-        assert str(template_paths.template).startswith("/project/tmp/")
-        assert str(output_path).startswith("/project/outputs/")
-        assert output_path.name == "Mengshen-Serif.ttf"
+from mengshen.cli import main as cli
+from mengshen.config import paths
+
+INPUTS = (
+    "tmp/json/alphabet_for_pinyin_{style}.json",
+    "outputs/duoyinzi_single.txt",
+    "outputs/duoyinzi_multi.json",
+    "outputs/duoyinzi_overlap.json",
+)
+
+
+class FakeBuilder:
+    """Writes the output path instead of building a font."""
+
+    built: list[tuple[str, Path]] = []
+
+    def __init__(self, font_type, inputs):
+        self.font_type = font_type
+        self.inputs = inputs
+
+    def build(self, output_path: Path) -> None:
+        output_path.write_bytes(b"font")
+        FakeBuilder.built.append((self.inputs.template.name, output_path))
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(cli, "FontBuilder", FakeBuilder)
+    FakeBuilder.built = []
+    return tmp_path
+
+
+def make_inputs(root: Path, style: str) -> None:
+    (root / "tmp" / "json" / f"template_{style}").mkdir(parents=True)
+    for name in INPUTS:
+        path = root / name.format(style=style)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}")
+
+
+def test_builds_serif_into_outputs_by_default(root, capsys):
+    make_inputs(root, "serif")
+
+    assert cli.main([]) == 0
+
+    output = root / "outputs" / "Mengshen-Serif.ttf"
+    assert FakeBuilder.built == [("template_serif", output)]
+    assert capsys.readouterr().out == (
+        f"INFO: Font generation completed successfully: {output}\n"
+    )
+
+
+def test_builds_the_style_it_is_given_into_the_path_it_is_given(root):
+    make_inputs(root, "handwritten")
+    output = root / "elsewhere" / "font.ttf"
+
+    assert cli.main(["-t", "handwritten", "-o", str(output)]) == 0
+
+    assert FakeBuilder.built == [("template_handwritten", output)]
+
+
+def test_the_handwritten_font_goes_to_its_own_file(root):
+    make_inputs(root, "handwritten")
+
+    assert cli.main(["--style", "handwritten"]) == 0
+
+    assert FakeBuilder.built == [
+        ("template_handwritten", root / "outputs" / "Mengshen-Handwritten.ttf")
+    ]
+
+
+def test_dry_run_prints_the_settings_and_builds_nothing(root, capsys):
+    make_inputs(root, "serif")
+
+    assert cli.main(["--dry-run"]) == 0
+
+    assert FakeBuilder.built == []
+    assert capsys.readouterr().out == (
+        "INFO: Dry run mode - would generate font with these settings:\n"
+        "INFO:   Type: SERIF\n"
+        f"INFO:   Output: {root / 'outputs' / 'Mengshen-Serif.ttf'}\n"
+    )
+
+
+def test_dry_run_lists_the_missing_inputs(root, capsys):
+    assert cli.main(["--dry-run"]) == 0
+
+    out = capsys.readouterr().out
+    json_dir = root / "tmp" / "json"
+    assert out.startswith("WARNING: Dry run - Missing required files:\n")
+    assert f"WARNING:   template: {json_dir / 'template_serif'}\n" in out
+    assert (
+        f"WARNING:   alphabet_pinyin: {json_dir / 'alphabet_for_pinyin_serif.json'}\n"
+        in out
+    )
+    assert f"overlap_table: {root / 'outputs' / 'duoyinzi_overlap.json'}" in out
+
+
+def test_verbose_prints_the_font_type_and_output_first(root, capsys):
+    make_inputs(root, "serif")
+
+    assert cli.main(["--verbose", "--dry-run"]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:2] == [
+        "INFO: Font type: SERIF",
+        f"INFO: Output path: {root / 'outputs' / 'Mengshen-Serif.ttf'}",
+    ]
+
+
+def test_missing_inputs_fail_the_build(root, capsys):
+    assert cli.main([]) == 1
+
+    out = capsys.readouterr().out
+    assert out.startswith("ERROR: Error: Missing required files: ['template: ")
+    assert FakeBuilder.built == []
+
+
+def test_a_build_error_fails_with_its_message(root, capsys, monkeypatch):
+    make_inputs(root, "serif")
+
+    def fail(self, output_path):
+        raise RuntimeError("otfccbuild exited with status 1: bad glyph")
+
+    monkeypatch.setattr(FakeBuilder, "build", fail)
+
+    assert cli.main([]) == 1
+    assert capsys.readouterr().out == (
+        "ERROR: Error: otfccbuild exited with status 1: bad glyph\n"
+    )
+
+
+def test_an_unexpected_error_fails_as_unexpected(root, capsys, monkeypatch):
+    make_inputs(root, "serif")
+
+    def fail(self, output_path):
+        raise LookupError("no such table")
+
+    monkeypatch.setattr(FakeBuilder, "build", fail)
+
+    assert cli.main([]) == 1
+    assert capsys.readouterr().out == "ERROR: Unexpected error: no such table\n"
+
+
+def test_an_interrupted_build_exits_130(root, capsys, monkeypatch):
+    make_inputs(root, "serif")
+
+    def interrupt(self, output_path):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(FakeBuilder, "build", interrupt)
+
+    assert cli.main([]) == 130
+    assert capsys.readouterr().out == "WARNING: Operation cancelled by user\n"
+
+
+@pytest.mark.parametrize("args", [["-t", "bold"], ["--unknown"]])
+def test_bad_arguments_exit_2(root, args):
+    with pytest.raises(SystemExit) as exited:
+        cli.main(args)
+
+    assert exited.value.code == 2

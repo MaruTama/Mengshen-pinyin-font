@@ -31,7 +31,7 @@ class _PinyinGlyphs(dict):
 
 @pytest.fixture(scope="module")
 def generator_and_mapping():
-    template = ProjectPaths().get_temp_json_path("template_main_handwritten.json")
+    template = ProjectPaths().json_temp_dir / "template_main_handwritten.json"
     mapping = MappingDataManager.from_template(template)
     hanzi = hanzi_in_font(CharacterDataManager().iter_all_characters(), mapping)
 

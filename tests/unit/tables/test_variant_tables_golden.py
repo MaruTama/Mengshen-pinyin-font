@@ -91,7 +91,7 @@ def _phrase_tables(tmp: Path) -> PhraseTables:
 
 def build_tables(tmp: Path) -> dict[str, object]:
     """What the build makes for the fixture, as JSON."""
-    template = ProjectPaths().get_temp_json_path("template_main_serif.json")
+    template = ProjectPaths().json_temp_dir / "template_main_serif.json"
     mapping = MappingDataManager.from_template(template)
     hanzi = hanzi_in_font(
         [CharacterInfo(char, readings) for char, readings in READINGS.items()], mapping

@@ -5,48 +5,14 @@ from typing import override
 
 
 class SecurityError(Exception):
-    """A command was refused, or could not be started."""
+    """A command was refused."""
 
 
 # Checked in this order, so `a || b` is reported as `||` and not as `|`.
 SHELL_OPERATORS = (";", "&&", "||", "`", "$(", "|")
 
 # A command is allowed when its file name starts with one of these.
-ALLOWED_COMMANDS = (
-    "otfccbuild",
-    "otfccdump",
-    "otfcc-build",
-    "otfcc-dump",
-    "python",
-    # The tests run these.
-    "echo",
-    "true",
-    "false",
-    "cat",
-    "ls",
-    "pwd",
-    "sleep",
-)
-
-PYTHON_COMMANDS = ("python", "python3")
-ALLOWED_PYTHON_MODULES = (
-    "mengshen.cli.main",
-    "mengshen.scripts",
-    "module",
-    "pytest",
-)
-
-SENSITIVE_PATHS = (
-    "/etc/passwd",
-    "/etc/shadow",
-    "/root/",
-    "config/sam",
-    "system32",
-    "../../..",
-    "~/",
-    "file://",
-    "\\\\",
-)
+ALLOWED_COMMANDS = ("otfccbuild", "otfccdump", "otfcc-build", "otfcc-dump")
 
 
 def validate_command(command: object) -> None:
@@ -60,19 +26,6 @@ def validate_command(command: object) -> None:
     if not command:
         raise SecurityError("Command must not be empty")
 
-    _reject_shell_operators(command)
-
-    name = command[0].lower()
-    base = name.split("/")[-1]
-    if not base.startswith(ALLOWED_COMMANDS):
-        raise SecurityError(f"Command not in allowlist: {name}")
-    if base in PYTHON_COMMANDS:
-        _reject_arbitrary_python(command)
-    if base == "cat":
-        _reject_sensitive_paths(command[1:])
-
-
-def _reject_shell_operators(command: list[str]) -> None:
     for arg in command:
         for operator in SHELL_OPERATORS:
             if operator in arg:
@@ -80,20 +33,9 @@ def _reject_shell_operators(command: list[str]) -> None:
                     f"Dangerous shell operator '{operator}' detected in: {arg}"
                 )
 
-
-def _reject_arbitrary_python(command: list[str]) -> None:
-    if len(command) > 1 and command[1] == "-c":
-        raise SecurityError("Python -c (arbitrary code execution) not allowed")
-    if len(command) > 2 and command[1] == "-m":
-        module = command[2]
-        if not module.startswith(ALLOWED_PYTHON_MODULES):
-            raise SecurityError(f"Python module not in allowlist: {module}")
-
-
-def _reject_sensitive_paths(args: list[str]) -> None:
-    for arg in args:
-        if any(path in arg.lower() for path in SENSITIVE_PATHS):
-            raise SecurityError(f"Access to sensitive file not allowed: {arg}")
+    name = command[0].lower()
+    if not name.split("/")[-1].startswith(ALLOWED_COMMANDS):
+        raise SecurityError(f"Command not in allowlist: {name}")
 
 
 class CommandFailedError(subprocess.CalledProcessError):
@@ -119,20 +61,18 @@ class ShellExecutor:
     ) -> subprocess.CompletedProcess[bytes]:
         """Run `command`. A non-zero exit status is returned, not raised.
 
-        Raises SecurityError when the command is refused or cannot be started,
-        and subprocess.TimeoutExpired when it runs longer than the timeout.
+        Raises SecurityError when the command is refused, FileNotFoundError
+        when it is not installed, and subprocess.TimeoutExpired when it runs
+        longer than the timeout.
         """
         validate_command(command)
-        try:
-            return subprocess.run(
-                command,
-                capture_output=True,
-                shell=False,
-                check=False,
-                timeout=self.timeout if timeout is None else timeout,
-            )
-        except (OSError, ValueError) as e:
-            raise SecurityError(f"Command execution failed: {e}") from e
+        return subprocess.run(
+            command,
+            capture_output=True,
+            shell=False,
+            check=False,
+            timeout=self.timeout if timeout is None else timeout,
+        )
 
     def run(
         self, command: list[str], timeout: int | None = None

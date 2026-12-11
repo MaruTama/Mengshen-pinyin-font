@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 
-from mengshen.cli.main import FontGenerationCLI
+from mengshen.cli.main import generate_font
 from mengshen.config import BuildInputs, FontType
 
 
@@ -38,11 +38,7 @@ class TestCompletePipeline:
                 temp_dir,
             ),
         ):
-            # Create CLI instance inside the patch context
-            cli = FontGenerationCLI()
-
-            # Test font generation
-            result = cli.generate_font(FontType.SERIF)
+            result = generate_font(FontType.SERIF)
 
             # Verify successful generation
             assert result is not None
@@ -74,11 +70,7 @@ class TestCompletePipeline:
                 temp_dir,
             ),
         ):
-            # Create CLI instance inside the patch context
-            cli = FontGenerationCLI()
-
-            # Test font generation
-            result = cli.generate_font(FontType.HANDWRITTEN)
+            result = generate_font(FontType.HANDWRITTEN)
 
             # Verify successful generation
             assert result is not None
@@ -392,14 +384,17 @@ class TestPipelineErrorHandling:
     @pytest.mark.integration
     def test_external_tool_failure(self, temp_dir):
         """Test behavior when external tools fail."""
-        from mengshen.utils.shell_utils import SecurityError, ShellExecutor
+        from mengshen.utils.shell_utils import ShellExecutor
 
         executor = ShellExecutor()
 
-        # Test with command that will fail
-        with pytest.raises((SecurityError, FileNotFoundError)):
-            executor.execute(["non_existent_command_12345"])
+        # A tool that is not installed
+        with pytest.raises(FileNotFoundError):
+            executor.execute(["otfccdump_not_installed_12345"])
 
-        # Test with command that returns non-zero exit code
-        result = executor.execute(["false"])  # Always returns 1
+        # A tool that returns a non-zero exit code
+        failing = temp_dir / "otfccdump"
+        failing.write_text("#!/bin/sh\nexit 1\n")
+        failing.chmod(0o755)
+        result = executor.execute([str(failing)])
         assert result.returncode != 0

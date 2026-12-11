@@ -32,9 +32,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from ..config.paths import FONTS_DIR
+from ..config.paths import ProjectPaths
 
-BUNDLED_GLYPHS_DIR = FONTS_DIR / "custom_pinyin_glyphs"
+BUNDLED_GLYPHS_DIR = ProjectPaths().fonts_dir / "custom_pinyin_glyphs"
 
 Glyph = dict[str, Any]
 PathLike = str | Path

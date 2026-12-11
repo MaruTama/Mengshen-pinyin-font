@@ -1,5 +1,6 @@
 """The pinyin of each pronunciation, placed from letter glyphs."""
 
+import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -8,7 +9,6 @@ import orjson
 
 from ..config import FontMetadata
 from ..font_types import GlyphData, GlyphInstruction
-from ..utils.logging_config import get_logger
 from ..utils.pinyin_utils import simplification_pronunciation, split_pinyin_letters
 
 # verticalOrigin as a share of advanceHeight. Chosen by eye.
@@ -20,7 +20,7 @@ HEIGHT_RATE_OF_MONOSPACE = 1.4
 # The letter references of each pronunciation, by its simplified name (zho1ng)
 PinyinLetters = dict[str, list[GlyphInstruction]]
 
-logger = get_logger("mengshen.pinyin_glyphs")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)

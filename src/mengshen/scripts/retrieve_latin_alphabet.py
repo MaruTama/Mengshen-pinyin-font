@@ -1,17 +1,20 @@
 import argparse
-import json
-import os
+import logging
+import tempfile
+from pathlib import Path
 from typing import cast
 
 import orjson
 
-from ..config.paths import DIR_TEMP
+from ..config.paths import ProjectPaths
 from ..config.styles import STYLE_NAMES, style_named
 from ..font_types import GlyphData
 from ..utils import bundled_glyphs
-from ..utils.logging_config import get_logger, setup_logging
+from ..utils.logging_config import setup_logging
 from ..utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
 from ..utils.shell_utils import ShellExecutor
+
+logger = logging.getLogger(__name__)
 
 FontTable = dict[str, GlyphData]
 
@@ -38,24 +41,13 @@ class LatinAlphabetRetriever:
     def __init__(self, shell_executor: ShellExecutor | None = None):
         self.shell = shell_executor or ShellExecutor()
 
-    def convert_otf2json(self, source_font_name: str, output_json: str) -> None:
-        """Convert OpenType font to JSON format."""
-        cmd = ["otfccdump", "-o", output_json, "--pretty", source_font_name]
-        try:
-            self.shell.run(cmd)
-        except (OSError, RuntimeError) as e:
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
-            logger.error("Error converting font to JSON: %s", e)
-            raise
-
-    def read_tables(self, source_font_json: str) -> tuple[dict[str, str], FontTable]:
+    def read_tables(self, source_font_json: Path) -> tuple[dict[str, str], FontTable]:
         """Read the cmap and glyf tables of the font otfccdump dumped.
 
         A dump without them raises: an empty table would write an alphabet
         with no letters.
         """
-        with open(source_font_json, "rb") as f:
-            font = orjson.loads(f.read())
+        font = orjson.loads(source_font_json.read_bytes())
         return cast(dict[str, str], font["cmap"]), cast(FontTable, font["glyf"])
 
     def filter_alphabet_glyphs(
@@ -75,7 +67,7 @@ class LatinAlphabetRetriever:
         return result
 
     def add_bundled_glyphs(
-        self, alphabet_glyphs: FontTable, source_font_name: str
+        self, alphabet_glyphs: FontTable, source_font_name: str | Path
     ) -> FontTable:
         """Fill letters the font lacks from its bundled composed glyphs and
         apply the bundle's overrides (e.g. single-story a)."""
@@ -86,41 +78,24 @@ class LatinAlphabetRetriever:
         )
         return cast(FontTable, merged)
 
-    def save_alphabet_json(self, alphabet_glyphs: FontTable, output_path: str) -> None:
-        """Save filtered alphabet glyphs to JSON file."""
-        try:
-            with open(output_path, "w", encoding="utf-8") as f:
-                json.dump(alphabet_glyphs, f, ensure_ascii=False, indent=2)
-        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
-            logger.error("Error saving alphabet JSON: %s", e)
-            raise
+    def retrieve_alphabet(
+        self, source_font_name: str | Path, output: Path
+    ) -> FontTable:
+        """Write the pinyin letters of the font to `output` and return them.
 
-    def retrieve_alphabet(self, source_font_name: str, style: str) -> None:
-        """Main process to retrieve alphabet glyphs."""
-        temp_font_json = os.path.join(DIR_TEMP, f"temp_font_{style}.json")
-        output_json_path = os.path.join(DIR_TEMP, f"alphabet_for_pinyin_{style}.json")
-
-        try:
-            self.convert_otf2json(source_font_name, temp_font_json)
-
-            cmap_table, glyf_table = self.read_tables(temp_font_json)
-
-            alphabet_glyphs = self.filter_alphabet_glyphs(cmap_table, glyf_table)
-            alphabet_glyphs = self.add_bundled_glyphs(alphabet_glyphs, source_font_name)
-
-            self.save_alphabet_json(alphabet_glyphs, output_json_path)
-
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
-            logger.info(
-                "Successfully extracted %d alphabet glyphs for %s style",
-                len(alphabet_glyphs),
-                style,
+        otfccdump dumps the font into a temporary directory, which is removed.
+        """
+        with tempfile.TemporaryDirectory() as work:
+            dump = Path(work) / "font.json"
+            self.shell.run(
+                ["otfccdump", "-o", str(dump), "--pretty", str(source_font_name)]
             )
+            cmap_table, glyf_table = self.read_tables(dump)
 
-        finally:
-            if os.path.exists(temp_font_json):
-                os.remove(temp_font_json)
+        alphabet_glyphs = self.filter_alphabet_glyphs(cmap_table, glyf_table)
+        alphabet_glyphs = self.add_bundled_glyphs(alphabet_glyphs, source_font_name)
+        output.write_bytes(orjson.dumps(alphabet_glyphs, option=orjson.OPT_INDENT_2))
+        return alphabet_glyphs
 
 
 def parse_args(args: list[str] | None = None) -> argparse.Namespace:
@@ -139,16 +114,20 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
 
 def retrieve_alphabet_main(args: list[str] | None = None) -> None:
     """Main function for alphabet retrieval."""
-    setup_logging(level="INFO", verbose=False)
+    setup_logging()
 
     options = parse_args(args)
 
-    source_font = str(style_named(options.style).alphabet_font)
+    source_font = style_named(options.style).alphabet_font
+    output = ProjectPaths().alphabet_file(options.style)
 
-    retriever = LatinAlphabetRetriever()
-    retriever.retrieve_alphabet(source_font, options.style)
+    alphabet = LatinAlphabetRetriever().retrieve_alphabet(source_font, output)
 
-    logger = get_logger("mengshen.scripts.retrieve_alphabet")
+    logger.info(
+        "Successfully extracted %d alphabet glyphs for %s style",
+        len(alphabet),
+        options.style,
+    )
     logger.info("Latin alphabet extraction completed for %s style", options.style)
 
 

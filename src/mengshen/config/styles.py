@@ -9,7 +9,9 @@ from pathlib import Path
 
 from .font_config import FontMetadata, FontType, HanziCanvas, PinyinCanvas
 from .font_name_tables import HANDWRITTEN, SERIF, FontNameEntry
-from .paths import HANDWRITTEN_FONT_DIR, SERIF_FONT_DIR
+from .paths import ProjectPaths
+
+_FONTS = ProjectPaths().fonts_dir
 
 
 @dataclass(frozen=True)
@@ -37,8 +39,8 @@ STYLES: dict[FontType, Style] = {
     FontType.SERIF: Style(
         font_type=FontType.SERIF,
         label="Source Han Serif (宋体)",
-        base_font=SERIF_FONT_DIR / "SourceHanSerifCN-Regular.ttf",
-        alphabet_font=SERIF_FONT_DIR / "mplus-1m-medium.ttf",
+        base_font=_FONTS / "serif" / "SourceHanSerifCN-Regular.ttf",
+        alphabet_font=_FONTS / "serif" / "mplus-1m-medium.ttf",
         output_file="Mengshen-Serif.ttf",
         metadata=FontMetadata(
             pinyin_canvas=PinyinCanvas(
@@ -60,8 +62,8 @@ STYLES: dict[FontType, Style] = {
     FontType.HANDWRITTEN: Style(
         font_type=FontType.HANDWRITTEN,
         label="Xiaolai (手写体)",
-        base_font=HANDWRITTEN_FONT_DIR / "XiaolaiMonoSC-without-Hangul-Regular.ttf",
-        alphabet_font=HANDWRITTEN_FONT_DIR / "latin-alphabet-of-SetoFont-SP.ttf",
+        base_font=_FONTS / "handwritten" / "XiaolaiMonoSC-without-Hangul-Regular.ttf",
+        alphabet_font=_FONTS / "handwritten" / "latin-alphabet-of-SetoFont-SP.ttf",
         output_file="Mengshen-Handwritten.ttf",
         metadata=FontMetadata(
             pinyin_canvas=PinyinCanvas(

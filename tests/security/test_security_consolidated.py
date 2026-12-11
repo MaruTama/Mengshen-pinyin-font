@@ -29,13 +29,17 @@ class TestSecurityConsolidated:
         )
 
     @pytest.mark.security
-    def test_safe_command_execution_list_format(self):
+    def test_safe_command_execution_list_format(self, fake_otfccdump):
         """Test that safe commands in list format are executed properly."""
-        # Test with a simple, safe command
-        result = ShellExecutor().execute(["echo", "hello"])
-        assert result is not None
-        # Result is a CompletedProcess object, check stdout (bytes)
+        result = ShellExecutor().execute([fake_otfccdump, "hello"])
         assert b"hello" in result.stdout
+
+    @pytest.mark.security
+    def test_commands_other_than_otfcc_are_refused(self):
+        """Only the otfcc tools of the build may run."""
+        for command in (["echo", "hello"], ["cat", "x"], ["python", "-m", "pytest"]):
+            with pytest.raises(SecurityError, match="not in allowlist"):
+                ShellExecutor().execute(command)
 
     @pytest.mark.security
     def test_absolute_path_restrictions(self):
@@ -64,20 +68,20 @@ class TestSecurityConsolidated:
             pass  # validate_file_path not implemented
 
     @pytest.mark.security
-    def test_shell_executor_security(self):
+    def test_shell_executor_security(self, fake_otfccdump):
         """Test ShellExecutor security measures."""
         executor = ShellExecutor()
 
-        # Test safe command execution
-        result = executor.execute(["echo", "test"])
+        result = executor.execute([fake_otfccdump, "test"])
         assert result.returncode == 0
         assert b"test" in result.stdout
 
-        # Test that dangerous commands are rejected
         with pytest.raises(SecurityError):
             executor.execute(
-                "echo test && rm -rf /"  # ty: ignore[invalid-argument-type]
+                "otfccdump test && rm -rf /"  # ty: ignore[invalid-argument-type]
             )
+        with pytest.raises(SecurityError):
+            executor.execute([fake_otfccdump, "test && rm -rf /"])
 
     @pytest.mark.security
     def test_command_validation_edge_cases(self):
