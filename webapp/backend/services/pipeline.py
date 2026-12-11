@@ -4,7 +4,8 @@ import json
 import logging
 import re
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import override
 
@@ -266,15 +267,30 @@ def run_build(
         name_table=name_table,
     )
 
-    handler = _ProgressLogHandler(on_progress)
-    builder_logger = logging.getLogger(font_builder.__name__)
-    builder_logger.addHandler(handler)
-    try:
+    with _build_progress(on_progress):
         builder.build(output_path)
-    finally:
-        builder_logger.removeHandler(handler)
 
     return output_path
+
+
+@contextmanager
+def _build_progress(on_progress: ProgressCallback) -> Generator[None]:
+    """Report the stages FontBuilder logs at INFO while the block runs.
+
+    A server that logs only warnings never makes those records, so the
+    logger is opened to INFO for the block.
+    """
+    logger = logging.getLogger(font_builder.__name__)
+    handler = _ProgressLogHandler(on_progress)
+    level = logger.level
+    logger.addHandler(handler)
+    if not logger.isEnabledFor(logging.INFO):
+        logger.setLevel(logging.INFO)
+    try:
+        yield
+    finally:
+        logger.setLevel(level)
+        logger.removeHandler(handler)
 
 
 def sanitize_family_name(name: str) -> str:
