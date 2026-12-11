@@ -388,10 +388,13 @@ class TestPipelineErrorHandling:
 
         executor = ShellExecutor()
 
-        # Test with command that will fail
+        # A tool that is not installed
         with pytest.raises(FileNotFoundError):
-            executor.execute(["non_existent_command_12345"])
+            executor.execute(["otfccdump_not_installed_12345"])
 
-        # Test with command that returns non-zero exit code
-        result = executor.execute(["false"])  # Always returns 1
+        # A tool that returns a non-zero exit code
+        failing = temp_dir / "otfccdump"
+        failing.write_text("#!/bin/sh\nexit 1\n")
+        failing.chmod(0o755)
+        result = executor.execute([str(failing)])
         assert result.returncode != 0

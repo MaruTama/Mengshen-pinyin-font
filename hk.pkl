@@ -118,7 +118,7 @@ hooks {
     steps {
       ["core-tests"] {
         check = hinted(
-          venv("python -m pytest tests/unit/ -x --tb=short"),
+          venv("python -m pytest tests/unit/ tests/security/ -x --tb=short"),
           "コア機能テストが失敗しました。修正してから push してください。"
         )
       }

@@ -11,6 +11,7 @@ Run everything from the repository root with `PYTHONPATH=src`. Install the test 
 | `tests/unit/data` | Reading and phrase data policy: defaults, kept and removed readings, `phrases.txt` format, generated tables in `outputs/` and `docs/DUOYINZI_DICTIONARY.md` up to date | CI, pre-push, release |
 | `tests/unit/generation`, `font`, `tables` | Font builder, pinyin glyph placement and scale, cmap and GSUB table generation | CI, pre-push, release |
 | `tests/unit/cli`, `config`, `utils`, `scripts`, `tools` | CLI arguments and console script, font config, pinyin and shell utilities, `scripts/check_pr_title.py`, `tools/make_duoyinzi_dictionary.py` | CI, pre-push, release |
+| `tests/security` | Shell command execution and path validation reject injection | CI, pre-push |
 | `tests/performance` | `pytest-benchmark` baselines | CI (`--benchmark-only`) |
 | `tests/integration/test_built_font_gsub.py` | GSUB of the built fonts parses and `aalt` covers every homograph | CI and release, through `scripts/check-built-fonts.sh` |
 | `tests/integration/test_complete_pipeline.py` | Pipeline runs with external tools mocked | Not run by CI |
@@ -31,8 +32,11 @@ PYTHONPATH=src python -m pytest tests/unit/ --cov=src/mengshen --cov-fail-under=
 PYTHONPATH=src python -m pytest tests/unit/cli/test_main.py -q
 PYTHONPATH=src python -m pytest tests/unit/data -k unattested -q
 
+# Security tests
+PYTHONPATH=src python -m pytest tests/security/ -v
+
 # What the pre-push hook runs
-PYTHONPATH=src python -m pytest tests/unit/ -x --tb=short
+PYTHONPATH=src python -m pytest tests/unit/ tests/security/ -x --tb=short
 ```
 
 The coverage floor is set only in CI, not in `pytest.ini`, so a run of one file does not fail on coverage.

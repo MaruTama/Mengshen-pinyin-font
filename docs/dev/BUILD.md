@@ -80,7 +80,7 @@ A clone that used Lefthook before: run `lefthook uninstall` first. It removes Le
 The hooks are defined in [`hk.pkl`](../../hk.pkl), for [hk](https://hk.jdx.dev) 2.15 or later:
 
 - pre-commit, on staged files: `lint-python` (Ruff: fixes, formats and restages, then stops on what is left), `type-check` and `type-check-yomilint` (ty), `workflow-lint` (actionlint and zizmor, when a workflow is staged), `shell-lint` (shellcheck, when a `*.sh` is staged), `spell-check` (cspell), `markdown-lint` (markdownlint, fixes and restages).
-- pre-push: `core-tests` (`pytest tests/unit/`), `lint` (Ruff on the repository) and `security` (bandit).
+- pre-push: `core-tests` (`pytest tests/unit/ tests/security/`), `lint` (Ruff on the repository) and `security` (bandit).
 
 Run a hook by hand with `hk run pre-commit` (add `--all` for every file, `--check` to change nothing), or one step with `hk run pre-push --step core-tests`. `HK=0 git commit` skips the hooks once; `hk validate` checks `hk.pkl`.
 
@@ -151,6 +151,7 @@ PYTHONPATH=src python -m pytest tests/unit -q
 
 # What CI runs (.github/workflows/ci-pipeline.yml)
 PYTHONPATH=src python -m pytest tests/unit/ --cov=src/mengshen --cov-fail-under=62
+PYTHONPATH=src python -m pytest tests/security/ -v
 ```
 
 Changes to `overwrite.txt`, `phrases.txt` and `src/` start with a test that fails.
