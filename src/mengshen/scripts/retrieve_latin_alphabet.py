@@ -1,5 +1,6 @@
 import argparse
 import json
+import logging
 import os
 from typing import cast
 
@@ -9,9 +10,11 @@ from ..config.paths import DIR_TEMP
 from ..config.styles import STYLE_NAMES, style_named
 from ..font_types import GlyphData
 from ..utils import bundled_glyphs
-from ..utils.logging_config import get_logger, setup_logging
+from ..utils.logging_config import setup_logging
 from ..utils.pinyin_utils import PINYIN_TONE_TO_NUMERIC
 from ..utils.shell_utils import ShellExecutor
+
+logger = logging.getLogger(__name__)
 
 FontTable = dict[str, GlyphData]
 
@@ -44,7 +47,6 @@ class LatinAlphabetRetriever:
         try:
             self.shell.run(cmd)
         except (OSError, RuntimeError) as e:
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
             logger.error("Error converting font to JSON: %s", e)
             raise
 
@@ -92,7 +94,6 @@ class LatinAlphabetRetriever:
             with open(output_path, "w", encoding="utf-8") as f:
                 json.dump(alphabet_glyphs, f, ensure_ascii=False, indent=2)
         except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
             logger.error("Error saving alphabet JSON: %s", e)
             raise
 
@@ -111,7 +112,6 @@ class LatinAlphabetRetriever:
 
             self.save_alphabet_json(alphabet_glyphs, output_json_path)
 
-            logger = get_logger("mengshen.scripts.retrieve_alphabet")
             logger.info(
                 "Successfully extracted %d alphabet glyphs for %s style",
                 len(alphabet_glyphs),
@@ -139,7 +139,7 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
 
 def retrieve_alphabet_main(args: list[str] | None = None) -> None:
     """Main function for alphabet retrieval."""
-    setup_logging(level="INFO", verbose=False)
+    setup_logging()
 
     options = parse_args(args)
 
@@ -148,7 +148,6 @@ def retrieve_alphabet_main(args: list[str] | None = None) -> None:
     retriever = LatinAlphabetRetriever()
     retriever.retrieve_alphabet(source_font, options.style)
 
-    logger = get_logger("mengshen.scripts.retrieve_alphabet")
     logger.info("Latin alphabet extraction completed for %s style", options.style)
 
 

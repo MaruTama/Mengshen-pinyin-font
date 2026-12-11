@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+import logging
 import shutil
 from pathlib import Path
 
@@ -8,8 +9,10 @@ import orjson
 from ..config.paths import DIR_TEMP
 from ..config.styles import STYLE_NAMES, style_named
 from ..generation.template_dir import TemplateDir
-from ..utils.logging_config import get_logger, setup_logging
+from ..utils.logging_config import setup_logging
 from ..utils.shell_utils import ShellExecutor
+
+logger = logging.getLogger(__name__)
 
 SOURCE = "source.json"
 
@@ -80,7 +83,7 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
 
 def make_template_main(args: list[str] | None = None) -> None:
     """Main function for template creation."""
-    setup_logging(level="INFO", verbose=False)
+    setup_logging()
 
     options = parse_args(args)
 
@@ -89,7 +92,6 @@ def make_template_main(args: list[str] | None = None) -> None:
 
     dumped = TemplateJsonMaker().make_template(source_font, directory)
 
-    logger = get_logger("mengshen.scripts.make_template")
     if dumped:
         logger.info("Dumped the %s base font to %s", options.style, directory)
     else:

@@ -1,44 +1,14 @@
-"""Simplified logging configuration for the Mengshen Font project."""
+"""How the command line entry points print their log."""
 
 import logging
 import sys
 
 
-def setup_logging(
-    level: str = "INFO",
-    verbose: bool = False,
-) -> None:
-    """Set up logging configuration for the application.
-
-    Args:
-        level: Base logging level (DEBUG, INFO, WARNING, ERROR)
-        verbose: Enable verbose output (DEBUG level)
-    """
-    if verbose:
-        effective_level = logging.DEBUG
-    else:
-        effective_level = getattr(logging, level.upper(), logging.INFO)
-
-    formatter = logging.Formatter(fmt="%(levelname)s: %(message)s")
-
-    console_handler = logging.StreamHandler(sys.stdout)
-    console_handler.setLevel(effective_level)
-    console_handler.setFormatter(formatter)
-
+def setup_logging(verbose: bool = False) -> None:
+    """Print INFO and above to stdout as `LEVEL: message`; DEBUG too when verbose."""
     logging.basicConfig(
-        level=logging.DEBUG,
-        handlers=[console_handler],
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(levelname)s: %(message)s",
+        stream=sys.stdout,
         force=True,
     )
-
-
-def get_logger(name: str = "mengshen") -> logging.Logger:
-    """Get a logger instance.
-
-    Args:
-        name: Logger name (defaults to 'mengshen')
-
-    Returns:
-        Configured logger instance
-    """
-    return logging.getLogger(name)

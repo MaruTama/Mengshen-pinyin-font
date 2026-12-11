@@ -16,6 +16,7 @@ from mengshen.config.font_config import (
     PinyinCanvas,
 )
 from mengshen.data import PinyinDataManager
+from mengshen.generation import font_builder
 from mengshen.generation.font_builder import FontBuilder
 from mengshen.generation.template_dir import TemplateDir
 from mengshen.scripts.make_template_jsons import TemplateJsonMaker
@@ -269,7 +270,7 @@ def run_build(
     )
 
     handler = _ProgressLogHandler(on_progress)
-    builder_logger = logging.getLogger("mengshen.font_builder")
+    builder_logger = logging.getLogger(font_builder.__name__)
     builder_logger.addHandler(handler)
     try:
         builder.build(output_path)

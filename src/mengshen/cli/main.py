@@ -1,6 +1,7 @@
 """Command line interface with dependency injection."""
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -13,7 +14,9 @@ from ..config import (
     style_of,
 )
 from ..generation.font_builder import FontBuilder
-from ..utils.logging_config import get_logger, setup_logging
+from ..utils.logging_config import setup_logging
+
+logger = logging.getLogger(__name__)
 
 
 class FontGenerationCLI:
@@ -22,7 +25,6 @@ class FontGenerationCLI:
     def __init__(self, paths: ProjectPaths | None = None):
         """Initialize CLI with project paths."""
         self.paths = paths or ProjectPaths()
-        self.logger = get_logger("mengshen.cli")
 
     def _create_argument_parser(self) -> argparse.ArgumentParser:
         """Create command line argument parser."""
@@ -95,32 +97,29 @@ Examples:
         parser = self._create_argument_parser()
         parsed_args = parser.parse_args(args)
 
-        setup_logging(
-            level="DEBUG" if parsed_args.verbose else "INFO",
-            verbose=parsed_args.verbose,
-        )
+        setup_logging(verbose=parsed_args.verbose)
 
         try:
             font_type = self._get_font_type(parsed_args.style)
             output_path = self._get_output_path(font_type, parsed_args.output)
 
             if parsed_args.verbose:
-                self.logger.info("Font type: %s", font_type.name)
-                self.logger.info("Output path: %s", output_path)
+                logger.info("Font type: %s", font_type.name)
+                logger.info("Output path: %s", output_path)
 
             if parsed_args.dry_run:
                 # For dry run, we still need to validate prerequisites
                 missing_files = self._build_inputs(font_type).missing()
                 if missing_files:
-                    self.logger.warning("Dry run - Missing required files:")
+                    logger.warning("Dry run - Missing required files:")
                     for missing_file in missing_files:
-                        self.logger.warning("  %s", missing_file)
+                        logger.warning("  %s", missing_file)
                 else:
-                    self.logger.info(
+                    logger.info(
                         "Dry run mode - would generate font with these settings:"
                     )
-                    self.logger.info("  Type: %s", font_type.name)
-                    self.logger.info("  Output: %s", output_path)
+                    logger.info("  Type: %s", font_type.name)
+                    logger.info("  Output: %s", output_path)
                 return 0
 
             final_output_path = self.generate_font(font_type, output_path)
@@ -128,25 +127,23 @@ Examples:
             if parsed_args.verbose:
                 # Try to get build statistics if available
                 # Build statistics will be shown by the builder itself
-                self.logger.info("Verbose mode: Build completed successfully")
+                logger.info("Verbose mode: Build completed successfully")
 
-            self.logger.info(
-                "Font generation completed successfully: %s", final_output_path
-            )
+            logger.info("Font generation completed successfully: %s", final_output_path)
             return 0
 
         except KeyboardInterrupt:
-            self.logger.warning("Operation cancelled by user")
+            logger.warning("Operation cancelled by user")
             return 130
         except (OSError, ValueError, RuntimeError, KeyError, TypeError) as e:
-            self.logger.error("Error: %s", e)
+            logger.error("Error: %s", e)
             if parsed_args.verbose:
-                self.logger.debug("Full traceback:", exc_info=True)
+                logger.debug("Full traceback:", exc_info=True)
             return 1
         except Exception as e:
-            self.logger.error("Unexpected error: %s", e)
+            logger.error("Unexpected error: %s", e)
             if parsed_args.verbose:
-                self.logger.debug("Full traceback:", exc_info=True)
+                logger.debug("Full traceback:", exc_info=True)
             return 1
 
     def generate_font(

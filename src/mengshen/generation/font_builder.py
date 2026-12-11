@@ -1,5 +1,6 @@
 """Main font builder with clean architecture and dependency injection."""
 
+import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -22,11 +23,12 @@ from ..tables.font_metadata import name_table_for, raise_ascent_for_pinyin, stam
 from ..tables.glyf_table import check_glyph_limit, over_template
 from ..tables.gsub_table_generator import gsub_table
 from ..tables.hanzi_variants import build_cmap_uvs, build_glyph_order
-from ..utils.logging_config import get_logger
 from ..utils.shell_utils import ShellExecutor
 from .hanzi_glyphs import hanzi_glyphs, hanzi_metrics
 from .pinyin_glyphs import compose_pinyin, load_alphabet
 from .template_dir import TemplateDir, TemplateGlyphs, glyph_paths
+
+logger = logging.getLogger(__name__)
 
 # Twice the default of ShellExecutor: otfccbuild writes the whole font.
 OTFCCBUILD_TIMEOUT_SECONDS = 600
@@ -74,7 +76,6 @@ class FontBuilder:
 
         self.pinyin_manager = pinyin_manager or PinyinDataManager()
 
-        self.logger = get_logger("mengshen.font_builder")
         self.character_manager = character_manager or CharacterDataManager(
             self.pinyin_manager
         )
@@ -93,10 +94,10 @@ class FontBuilder:
 
         One build at a time uses the template directory; another waits.
         """
-        self.logger.info("Starting font build for %s...", self.font_type.name)
+        logger.info("Starting font build for %s...", self.font_type.name)
         with self.template.locked():
             self._build_in_template(output_path)
-        self.logger.info("Font build completed successfully: %s", output_path)
+        logger.info("Font build completed successfully: %s", output_path)
 
     def _build_in_template(self, output_path: Path) -> None:
         """Read the dumped font, add the pinyin and write the font with otfccbuild."""
@@ -117,14 +118,14 @@ class FontBuilder:
         font["glyph_order"] = build_glyph_order(
             font.get("glyph_order", []), self.hanzi, alphabet.keys()
         )
-        self.logger.info("Adding glyf table...")
+        logger.info("Adding glyf table...")
         generated = {
             **alphabet,
             **hanzi_glyphs(self.hanzi, template_glyphs, pinyin, metrics),
         }
         font["glyf"] = self._write_glyphs(font, template_glyphs, generated)
 
-        self.logger.info("Adding GSUB table...")
+        logger.info("Adding GSUB table...")
         tables = PhraseTables.load(
             self.inputs.single_table, self.inputs.multi_table, self.inputs.overlap_table
         )
@@ -132,7 +133,7 @@ class FontBuilder:
 
         self._set_metadata(font, metrics.height)
 
-        self.logger.info("Saving and converting font...")
+        logger.info("Saving and converting font...")
         self.template.write_font(font)
         self.shell.run(
             ["otfccbuild", str(self.template.root), "-o", str(output_path)],
@@ -150,7 +151,7 @@ class FontBuilder:
         base = glyph_paths(font)
         check_glyph_limit(len(base.keys() | stored.keys()))
         glyf = self.template.write_glyphs(base, stored)
-        self.logger.debug("glyf num : %d", len(glyf))
+        logger.debug("glyf num : %d", len(glyf))
         return glyf
 
     def _set_metadata(self, font: FontJson, height_with_pinyin: float) -> None:
@@ -159,7 +160,7 @@ class FontBuilder:
         stamp_head(font["head"], built_at)
         font["name"] = name_table_for(self.font_type, self.name_table)
         raise_ascent_for_pinyin(font, height_with_pinyin)
-        self.logger.info(
+        logger.info(
             "Font metadata set - Version: %s, Generated: %s",
             VERSION,
             built_at.astimezone().strftime("%Y-%m-%d %H:%M:%S"),

@@ -181,7 +181,7 @@ class TestGraphemeLayout:
 class TestMissingLetterWarning:
     def test_letter_without_glyph_is_warned_once(self, caplog):
         alphabet = _letters(["py_alphabet_v3", "py_alphabet_n"])
-        with caplog.at_level("WARNING", logger="mengshen.pinyin_glyphs"):
+        with caplog.at_level("WARNING", logger="mengshen.generation.pinyin_glyphs"):
             letters = _compose(alphabet, {"ê̄", "nê̄"})
         warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
         assert len(warnings) == 1
@@ -192,6 +192,6 @@ class TestMissingLetterWarning:
 
     def test_no_warning_when_all_letters_exist(self, caplog):
         alphabet = _letters(["py_alphabet_v3", "py_alphabet_n"])
-        with caplog.at_level("WARNING", logger="mengshen.pinyin_glyphs"):
+        with caplog.at_level("WARNING", logger="mengshen.generation.pinyin_glyphs"):
             _compose(alphabet, {"n"})
         assert not [r for r in caplog.records if r.levelname == "WARNING"]
