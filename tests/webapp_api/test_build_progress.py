@@ -37,11 +37,32 @@ def prepared_project(store, tmp_path, monkeypatch):
     return project
 
 
+@pytest.fixture
+def builder_logger():
+    """The logger of FontBuilder, put back as it was after the test."""
+    logger = logging.getLogger(font_builder.__name__)
+    level = logger.level
+    yield logger
+    logger.setLevel(level)
+
+
 def test_progress_follows_the_stages_the_font_builder_logs(prepared_project, caplog):
-    # The root logger's level decides whether INFO records are made at all
     caplog.set_level(logging.INFO, logger=font_builder.__name__)
     progress = []
 
     pipeline.run_build(prepared_project, lambda stage, _: progress.append(stage))
 
     assert progress == ["gsub"]
+
+
+def test_progress_is_reported_when_the_server_logs_only_warnings(
+    prepared_project, builder_logger
+):
+    # uvicorn leaves the loggers at WARNING, where INFO records are never made
+    builder_logger.setLevel(logging.WARNING)
+    progress = []
+
+    pipeline.run_build(prepared_project, lambda stage, _: progress.append(stage))
+
+    assert progress == ["gsub"]
+    assert builder_logger.level == logging.WARNING
