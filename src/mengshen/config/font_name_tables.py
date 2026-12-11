@@ -8,7 +8,7 @@ Simplified Chinese, Traditional Chinese and Japanese.
 from enum import IntEnum
 from typing import TypedDict
 
-from ..utils.version_utils import font_revision, font_version, get_project_version
+from .version import font_revision, font_version, get_project_version
 
 # VERSION is the text the name table shows ("2.001"); FONT_REVISION is the same
 # number for head.fontRevision.

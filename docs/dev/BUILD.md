@@ -191,4 +191,4 @@ A release happens only when the release pull request is merged, not on every mer
 - Pull requests are squash-merged, so the PR title becomes the commit on master. The title must be `type(scope): subject`; `.github/workflows/pr-title.yml` checks it with `scripts/check_pr_title.py`. The type decides the changelog section (`release-please-config.json`); a title without a known type is left out of the changelog and the version bump.
 - release-please keeps one `chore(master): release X.Y.Z` pull request up to date with the version in `pyproject.toml` and `CHANGELOG.md`.
 - Merging it tags `vX.Y.Z` and opens a draft release. The workflow then runs the unit tests at that tag, builds both fonts with `scripts/build-fonts.sh`, runs `scripts/check-built-fonts.sh`, attaches the fonts and publishes the release. If a step fails, the release stays a draft without fonts.
-- The font shows the version as `major.NNN` (name ID 5): release 2.0.1 is font version 2.001 (`font_version` in `src/mengshen/utils/version_utils.py`).
+- The font shows the version as `major.NNN` (name ID 5): release 2.0.1 is font version 2.001 (`font_version` in `src/mengshen/config/version.py`).

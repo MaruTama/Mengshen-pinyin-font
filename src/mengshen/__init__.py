@@ -6,6 +6,6 @@ characters, with special support for homographs (多音字) - characters that ha
 different pronunciations depending on context.
 """
 
-from .utils.version_utils import get_project_version
+from .config.version import get_project_version
 
 __version__ = get_project_version()

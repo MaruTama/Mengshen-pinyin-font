@@ -20,12 +20,10 @@ class TestDynamicVersionLoading:
     def test_version_fallback_mechanism(self) -> None:
         """Test that version fallback works when pyproject.toml is not accessible."""
         # Mock the get_project_version function to test fallback
-        with patch(
-            "mengshen.utils.version_utils.get_project_version"
-        ) as mock_get_version:
+        with patch("mengshen.config.version.get_project_version") as mock_get_version:
             mock_get_version.return_value = "2.0.0"
 
-            from mengshen.utils.version_utils import get_project_version
+            from mengshen.config.version import get_project_version
 
             version = get_project_version()
 
@@ -46,7 +44,7 @@ description = "Test project"
 
         with patch("pathlib.Path.exists", return_value=True):
             with patch("pathlib.Path.read_text", return_value=mock_content):
-                from mengshen.utils.version_utils import get_project_version
+                from mengshen.config.version import get_project_version
 
                 version = get_project_version()
 
@@ -70,7 +68,7 @@ name = "test"
 """
             with patch("pathlib.Path.exists", return_value=True):
                 with patch("pathlib.Path.read_text", return_value=mock_content):
-                    from mengshen.utils.version_utils import get_project_version
+                    from mengshen.config.version import get_project_version
 
                     version = get_project_version()
 
@@ -85,7 +83,7 @@ name = "test"
                 side_effect=ModuleNotFoundError("Not installed"),
             ),
         ):
-            from mengshen.utils.version_utils import get_project_version
+            from mengshen.config.version import get_project_version
 
             version = get_project_version()
 
@@ -107,7 +105,7 @@ name = "test"
                     "importlib.metadata.version",
                     side_effect=ModuleNotFoundError("Not installed"),
                 ):
-                    from mengshen.utils.version_utils import get_project_version
+                    from mengshen.config.version import get_project_version
 
                     version = get_project_version()
 
