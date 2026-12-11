@@ -593,7 +593,7 @@ wheels = [
 
 [[package]]
 name = "mengshen-pinyin-font"
-version = "3.0.0"
+version = "3.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "orjson" },

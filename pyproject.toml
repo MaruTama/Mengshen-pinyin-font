@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mengshen-pinyin-font"
-version = "3.0.0"
+version = "3.1.0"
 description = "Chinese pinyin font generator with homograph support"
 authors = [{ name = "u21d4e", email = "noreply@github.com" }]
 license = { text = "MIT" }
