@@ -58,8 +58,8 @@ def build_inputs(font_type: FontType, paths: ProjectPaths) -> BuildInputs:
     """The files the build of a built-in style reads."""
     style = style_of(font_type).name
     return BuildInputs(
-        template=paths.get_temp_json_path(f"template_{style}"),
-        alphabet_pinyin=paths.get_temp_json_path(f"alphabet_for_pinyin_{style}.json"),
+        template=paths.template_dir(style),
+        alphabet_pinyin=paths.alphabet_file(style),
         single_table=paths.outputs_dir / "duoyinzi_single.txt",
         multi_table=paths.outputs_dir / "duoyinzi_multi.json",
         overlap_table=paths.outputs_dir / "duoyinzi_overlap.json",
@@ -67,7 +67,7 @@ def build_inputs(font_type: FontType, paths: ProjectPaths) -> BuildInputs:
 
 
 def _output_path(font_type: FontType, output: Path | None, paths: ProjectPaths) -> Path:
-    return output or paths.get_output_path(style_of(font_type).output_file)
+    return output or paths.outputs_dir / style_of(font_type).output_file
 
 
 def generate_font(

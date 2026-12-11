@@ -36,7 +36,7 @@ def pinyin_glyphs():
 
 @pytest.fixture
 def generate(pinyin_glyphs):
-    template = ProjectPaths().get_temp_json_path("template_main_handwritten.json")
+    template = ProjectPaths().json_temp_dir / "template_main_handwritten.json"
     mapping = MappingDataManager.from_template(template)
     cid = mapping.convert_hanzi_to_cid("好")
     one = mapping.convert_hanzi_to_cid("一")

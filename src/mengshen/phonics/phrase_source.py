@@ -21,12 +21,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple, TypedDict, Union
 
-from ..config.paths import OUTPUTS_DIR, RES_DIR
+from ..config.paths import ProjectPaths
 from ..variant_glyphs import DEFAULT_READING, reading_glyph
 from .reading_table import iter_reading_lines
 
-SOURCE_FILE = RES_DIR / "phonics" / "duo_yin_zi" / "phrases.txt"
-MAPPING_TABLE_FILE = OUTPUTS_DIR / "merged-mapping-table.txt"
+SOURCE_FILE = ProjectPaths().resources_dir / "phonics" / "duo_yin_zi" / "phrases.txt"
+MAPPING_TABLE_FILE = ProjectPaths().outputs_dir / "merged-mapping-table.txt"
 
 OVERLAP_LOOKUP = "lookup_overlap_{}"
 

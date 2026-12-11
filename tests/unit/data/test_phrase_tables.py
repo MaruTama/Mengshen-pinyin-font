@@ -6,7 +6,9 @@ from typing import Any
 
 import pytest
 
-from mengshen.config.paths import OUTPUTS_DIR
+from mengshen.config.paths import ProjectPaths
+
+OUTPUTS_DIR = ProjectPaths().outputs_dir
 from mengshen.data import PhraseTables
 
 EMPTY_JSON = '{"lookup_table": {}, "patterns": {}}'

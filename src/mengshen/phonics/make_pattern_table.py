@@ -27,12 +27,12 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from ..config.paths import OUTPUTS_DIR
+from ..config.paths import ProjectPaths
 from ..variant_glyphs import DEFAULT_READING, reading_glyph
 from . import phrase_source
 
 PINYIN_MAPPING_TABLE = phrase_source.load_reading_table()
-OUTPUT_DIR = OUTPUTS_DIR
+OUTPUT_DIR = ProjectPaths().outputs_dir
 OUTPUT_SINGLE_TABLE = "duoyinzi_single.txt"
 OUTPUT_MULTI_TABLE = "duoyinzi_multi.json"
 OUTPUT_OVERLAP_TABLE = "duoyinzi_overlap.json"

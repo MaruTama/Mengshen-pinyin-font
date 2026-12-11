@@ -30,7 +30,7 @@ class MergedMappingPinyinDataSource:
     @cached_property
     def _mappings(self) -> PinyinMappings:
         """The table, read on first use and shared read-only after that."""
-        path = self.paths.get_output_path("merged-mapping-table.txt")
+        path = self.paths.outputs_dir / "merged-mapping-table.txt"
         return MappingProxyType(dict(iter_reading_lines(path)))
 
     def get_pinyin(self, hanzi: str) -> list[str] | None:

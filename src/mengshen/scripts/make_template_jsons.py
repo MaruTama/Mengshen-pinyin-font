@@ -6,7 +6,7 @@ from pathlib import Path
 
 import orjson
 
-from ..config.paths import DIR_TEMP
+from ..config.paths import ProjectPaths
 from ..config.styles import STYLE_NAMES, style_named
 from ..generation.template_dir import TemplateDir
 from ..utils.logging_config import setup_logging
@@ -62,11 +62,6 @@ class TemplateJsonMaker:
         }
 
 
-def template_dir_for(style: str) -> Path:
-    """Where the dump of a style's base font is kept."""
-    return Path(DIR_TEMP) / f"template_{style}"
-
-
 def parse_args(args: list[str] | None = None) -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
@@ -88,7 +83,7 @@ def make_template_main(args: list[str] | None = None) -> None:
     options = parse_args(args)
 
     source_font = str(style_named(options.style).base_font)
-    directory = template_dir_for(options.style)
+    directory = ProjectPaths().template_dir(options.style)
 
     dumped = TemplateJsonMaker().make_template(source_font, directory)
 

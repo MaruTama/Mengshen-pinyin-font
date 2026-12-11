@@ -6,7 +6,7 @@ from typing import cast
 
 import orjson
 
-from ..config.paths import DIR_TEMP
+from ..config.paths import ProjectPaths
 from ..config.styles import STYLE_NAMES, style_named
 from ..font_types import GlyphData
 from ..utils import bundled_glyphs
@@ -119,7 +119,7 @@ def retrieve_alphabet_main(args: list[str] | None = None) -> None:
     options = parse_args(args)
 
     source_font = style_named(options.style).alphabet_font
-    output = Path(DIR_TEMP) / f"alphabet_for_pinyin_{options.style}.json"
+    output = ProjectPaths().alphabet_file(options.style)
 
     alphabet = LatinAlphabetRetriever().retrieve_alphabet(source_font, output)
 

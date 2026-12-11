@@ -54,7 +54,7 @@ def _reading(glyphs: dict, name: str) -> str | None:
 @pytest.fixture(params=[FontType.SERIF, FontType.HANDWRITTEN], ids=lambda t: t.name)
 def generated(request):
     font_type = request.param
-    template = ProjectPaths().get_temp_json_path(TEMPLATE_MAIN[font_type])
+    template = ProjectPaths().json_temp_dir / TEMPLATE_MAIN[font_type]
     mapping = MappingDataManager.from_template(template)
     chars = {**COMPAT, **UNIFIED}
     glyf: dict[str, GlyphData] = {}
