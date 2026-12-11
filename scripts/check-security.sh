@@ -13,5 +13,14 @@ python -m bandit -r src/mengshen/ -c bandit.yaml -q
 
 if [ "${1:-}" != "--no-audit" ]; then
   # The project itself is an editable install and is not on PyPI.
-  python -m pip_audit --skip-editable --progress-spinner off
+  #
+  # The four ignored reports are on orjson 3.13.0, the newest release, and
+  # have no fixed version yet (checked 2026-12-11). The build serializes only
+  # the fonts and tables the user chose. Remove each line once a fixed orjson
+  # is in uv.lock.
+  python -m pip_audit --skip-editable --progress-spinner off \
+    --ignore-vuln PYSEC-2026-4403 \
+    --ignore-vuln PYSEC-2026-4404 \
+    --ignore-vuln PYSEC-2026-4405 \
+    --ignore-vuln PYSEC-2026-4406
 fi
