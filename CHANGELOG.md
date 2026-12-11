@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.1.0](https://github.com/u21d4e/Mengshen-pinyin-font/compare/v3.0.0...v3.1.0) (2026-12-11)
+
+
+### Features
+
+* **webapp:** add an interactive link map of rclt substitutions ([#208](https://github.com/u21d4e/Mengshen-pinyin-font/issues/208)) ([b950f12](https://github.com/u21d4e/Mengshen-pinyin-font/commit/b950f127060062c78ba467d7f680b75e769ac206))
+
+
+### Bug Fixes
+
+* **webapp:** report the build progress when the server logs only warnings ([#218](https://github.com/u21d4e/Mengshen-pinyin-font/issues/218)) ([84d6014](https://github.com/u21d4e/Mengshen-pinyin-font/commit/84d6014945da907c14cb2f8c94586f9a4f7d45d2))
+
+
+### Performance Improvements
+
+* **phonics:** scan phrase containments once and drop per-glyph copies ([#212](https://github.com/u21d4e/Mengshen-pinyin-font/issues/212)) ([3e35b0d](https://github.com/u21d4e/Mengshen-pinyin-font/commit/3e35b0db8db7a868ad265b93dffcdda3a720649b))
+
 ## [3.0.0](https://github.com/MaruTama/Mengshen-pinyin-font/compare/v2.0.2...v3.0.0) (2026-12-09)
 
 
