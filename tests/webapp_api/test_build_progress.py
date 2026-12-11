@@ -37,7 +37,9 @@ def prepared_project(store, tmp_path, monkeypatch):
     return project
 
 
-def test_progress_follows_the_stages_the_font_builder_logs(prepared_project):
+def test_progress_follows_the_stages_the_font_builder_logs(prepared_project, caplog):
+    # The root logger's level decides whether INFO records are made at all
+    caplog.set_level(logging.INFO, logger=font_builder.__name__)
     progress = []
 
     pipeline.run_build(prepared_project, lambda stage, _: progress.append(stage))
