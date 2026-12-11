@@ -2,8 +2,7 @@
 
 from collections.abc import Sequence
 
-from ..config import FontConstants
-from ..data import CharacterDataManager, MappingDataManager, PhraseTables
+from ..data import HanziGlyph, MappingDataManager, PhraseTables
 from ..font_types import (
     ChainingRule,
     ChainingRuleApply,
@@ -20,6 +19,7 @@ from ..phonics.phrase_source import (
     PhraseRules,
 )
 from ..utils.logging_config import get_logger
+from ..variant_glyphs import reading_glyph
 
 
 def _single(substitutions: dict[str, str]) -> GsubSingleLookup:
@@ -40,11 +40,11 @@ class GSUBTableGenerator:
     def __init__(
         self,
         tables: PhraseTables,
-        character_manager: CharacterDataManager,
+        hanzi: Sequence[HanziGlyph],
         mapping_manager: MappingDataManager,
     ):
-        """Initialize with the phrase tables and data managers."""
-        self.character_manager = character_manager
+        """Initialize with the phrase tables and the hanzi of the font."""
+        self.hanzi = hanzi
         self.mapping_manager = mapping_manager
         self.logger = get_logger("mengshen.gsub_table")
 
@@ -67,9 +67,9 @@ class GSUBTableGenerator:
                 "rclt_00001": ["lookup_rclt_0", "lookup_rclt_1", "lookup_rclt_2"],
             },
             "lookups": {
-                # Characters with one reading: to .ss00
+                # Characters with one reading: to the glyph without pinyin
                 "lookup_aalt_0": _single({}),
-                # Characters with several readings: to .ss00 .. .ssNN
+                # Characters with several readings: to each variant
                 "lookup_aalt_1": _alternate({}),
                 # single substitution
                 "lookup_rclt_0": _chaining([]),
@@ -104,28 +104,12 @@ class GSUBTableGenerator:
         aalt_0_subtables: dict[str, str] = {}
         aalt_1_subtables: dict[str, list[str]] = {}
 
-        # Single pronunciation characters -> lookup_aalt_0
-        single_pinyin_characters = (
-            self.character_manager.get_single_pronunciation_characters()
-        )
-        for char_info in single_pinyin_characters:
-            hanzi = char_info.character
-            cid = self.mapping_manager.convert_hanzi_to_cid(hanzi)
-            if cid:
-                aalt_0_subtables[cid] = f"{cid}.ss00"
-
-        # Multiple pronunciation characters -> lookup_aalt_1
-        multiple_pinyin_characters = (
-            self.character_manager.iter_multiple_pronunciation_characters()
-        )
-        for char_info in multiple_pinyin_characters:
-            cid = self.mapping_manager.convert_hanzi_to_cid(char_info.character)
-            if not cid:
-                continue
-            # .ss00 has no pinyin; .ss01 .. .ssNN are the readings in order
-            aalt_1_subtables[cid] = [
-                f"{cid}.ss{i:02d}" for i in range(len(char_info.pronunciations) + 1)
-            ]
+        for glyph in self.hanzi:
+            variants = glyph.variant_names()
+            if len(variants) == 1:
+                aalt_0_subtables[glyph.cid] = variants[0]
+            else:
+                aalt_1_subtables[glyph.cid] = variants
 
         lookups = self.gsub_data["lookups"]
         lookups["lookup_aalt_0"] = _single(aalt_0_subtables)
@@ -143,24 +127,19 @@ class GSUBTableGenerator:
 
         lookups = self.gsub_data["lookups"]
 
-        # Create lookup_single_* tables
-        # single[0] -> lookup_single_2, single[1] -> lookup_single_3, etc.
+        # single[0] holds the hanzi whose rules give reading 1 (the first
+        # after the default): lookup_single_2 changes them to that variant.
         rclt_0_subtables: list[ChainingRule] = []
         for idx in range(max_num_patterns):
             lookup_name = f"lookup_single_{idx + 2}"  # Start from lookup_single_2
             lookup_subtables: dict[str, str] = {}
             lookups[lookup_name] = _single(lookup_subtables)
             for hanzi, pattern_info in self.single[idx].items():
-                if not self.mapping_manager.has_glyph_for_character(hanzi):
-                    continue
-
                 cid = self.mapping_manager.convert_hanzi_to_cid(hanzi)
                 if not cid:
                     continue
 
-                # Add to pattern lookup: cid -> cid.ss{XX}
-                ss_index = FontConstants.SS_VARIATIONAL_PRONUNCIATION + idx
-                lookup_subtables[cid] = f"{cid}.ss{ss_index:02d}"
+                lookup_subtables[cid] = reading_glyph(cid, idx + 1)
 
                 rclt_0_subtables.extend(
                     self._single_rules(hanzi, pattern_info["patterns"], lookup_name)

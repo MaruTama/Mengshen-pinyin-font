@@ -158,7 +158,7 @@ The table that the generator hands to otfccbuild has this shape (`lookupOrder` l
 - The json of the standard python library becomes bloated and slow when converted to dict, so use [orjson](https://github.com/ijl/orjson)
     Refer to [Choosing a faster JSON library for Python](https://pythonspeed.com/articles/faster-json-library/),
     [PythonのJSONパーサのメモリ使用量と処理時間を比較してみる](https://postd.cc/memory-use-and-speed-of-json-parsers/)
-- `.ssNN` is a glyph-name suffix, not an OpenType `ss01`–`ss20` feature: the font registers only `aalt` and `rclt`. NN runs from 00 to the number of readings. The most readings in `outputs/merged-mapping-table.txt` is 10 (誒 U+8A92), so the highest is `.ss10`. The builder accepts at most 10 variant-reading slots in `outputs/duoyinzi_single.txt` (`_make_rclt0_feature`)
+- `.ssNN` is a glyph-name suffix, not an OpenType `ss01`–`ss20` feature: the font registers only `aalt` and `rclt`. [src/mengshen/variant_glyphs.py](../../src/mengshen/variant_glyphs.py) owns the naming rule; the builder, the phrase tables and Font Studio import it. NN runs from 00 to the number of readings. The most readings in `outputs/merged-mapping-table.txt` is 10 (誒 U+8A92), so the highest is `.ss10`. The builder accepts at most 10 variant-reading slots in `outputs/duoyinzi_single.txt` (`_make_rclt0_feature`)
 - A pinyin letter glyph is named by the letter without its tone mark plus the tone number (ī → `py_alphabet_i1`; `simplification_pronunciation` in `src/mengshen/utils/pinyin_utils.py`)
 - Pinyin letters without a precomposed Unicode code point (e.g. 呣 m̀, 嘸 m̄, 欸 ê̄) are included in the readings. Letters the pinyin font lacks come from the bundled composed glyphs in [res/fonts/custom_pinyin_glyphs/](/res/fonts/custom_pinyin_glyphs) (regenerate with `python tools/make_bundled_pinyin_glyphs.py`)
 - The pinyin letter a is always the single-story ɑ, as taught in Chinese schools (a ā á ǎ à, both styles). The `overrides` section of the same bundles replaces the fonts' own double-story glyphs: serif uses mplus's ɑ plus its tone marks; handwritten uses the body of the Seto font's ǎ plus the other tone marks
@@ -169,7 +169,7 @@ The table that the generator hands to otfccbuild has this shape (`lookupOrder` l
     3. Add the pronunciation of the "儿" as "r"
     4. Add light tone(轻声), Integrate pronounce of the duplicate Chinese characters
 
-- IVS responds as follows (`_add_cmap_uvs` in `src/mengshen/generation/font_builder.py`):
+- IVS responds as follows (`build_cmap_uvs` in `src/mengshen/tables/hanzi_variants.py`):
 
 | code | Pinyin glyf |
 | ---: | :--- |

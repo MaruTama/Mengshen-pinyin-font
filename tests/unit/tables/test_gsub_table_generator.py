@@ -7,12 +7,17 @@ Following TDD principles with comprehensive coverage of all generation phases.
 """
 
 import json
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import pytest
 
-from mengshen.config import FontConstants
-from mengshen.data import CharacterDataManager, MappingDataManager, PhraseTables
+from mengshen.data import (
+    CharacterInfo,
+    HanziGlyph,
+    MappingDataManager,
+    PhraseTables,
+    hanzi_in_font,
+)
 from mengshen.font_types import SingleEntry
 from mengshen.tables.gsub_table_generator import GSUBTableGenerator
 
@@ -46,17 +51,17 @@ class TestGSUBTableGeneratorInitialization:
     @pytest.mark.unit
     def test_initialization_basic(self):
         """Test basic GSUBTableGenerator initialization."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = self._create_mock_cmap_table()
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
         # Verify initialization
-        assert generator.character_manager is character_manager
+        assert generator.hanzi == ()
         assert generator.mapping_manager.get_cmap_table() is cmap_table
         assert generator.single == [{}]
         assert generator.multi == {"lookup_table": {}, "patterns": {}}
@@ -65,12 +70,12 @@ class TestGSUBTableGeneratorInitialization:
     @pytest.mark.unit
     def test_initialization_gsub_structure(self):
         """Test that initial GSUB structure matches legacy format."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = self._create_mock_cmap_table()
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -137,37 +142,25 @@ class TestGSUBTableGeneratorAALTFeature:
 
     def _create_test_generator_with_characters(self):
         """Create generator with mock character data."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {
             "19968": "uni4E00",  # 一 (single pronunciation)
             "20013": "uni4E2D",  # 中 (multiple pronunciations)
             "22283": "uni570B",  # 國 (multiple pronunciations)
         }
 
-        # Mock single pronunciation characters
-        single_char_info = Mock()
-        single_char_info.character = "一"
-        character_manager.get_single_pronunciation_characters.return_value = [
-            single_char_info
-        ]
-
-        # Mock multiple pronunciation characters
-        multi_char_info_1 = Mock()
-        multi_char_info_1.character = "中"
-        multi_char_info_1.pronunciations = ["zhōng", "zhòng"]
-
-        multi_char_info_2 = Mock()
-        multi_char_info_2.character = "國"
-        multi_char_info_2.pronunciations = ["guó"]
-
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter(
-            [multi_char_info_1, multi_char_info_2]
+        mapping = MappingDataManager(cmap_table)
+        hanzi = hanzi_in_font(
+            [
+                CharacterInfo("一", ["yī"]),
+                CharacterInfo("中", ["zhōng", "zhòng"]),
+                CharacterInfo("國", ["guó", "guǒ"]),
+            ],
+            mapping,
         )
 
         return GSUBTableGenerator(
-            tables=PhraseTables(),
-            character_manager=character_manager,
-            mapping_manager=MappingDataManager(cmap_table),
+            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
         )
 
     @pytest.mark.unit
@@ -206,8 +199,12 @@ class TestGSUBTableGeneratorAALTFeature:
             "uni4E2D.ss02",
         ]
 
-        # 國 has 1 pronunciation -> alternates ss00, ss01
-        assert aalt_1_subtables["uni570B"] == ["uni570B.ss00", "uni570B.ss01"]
+        # 國 has 2 pronunciations -> alternates ss00, ss01, ss02
+        assert aalt_1_subtables["uni570B"] == [
+            "uni570B.ss00",
+            "uni570B.ss01",
+            "uni570B.ss02",
+        ]
 
         # Single-pronunciation characters stay in lookup_aalt_0 only
         assert "uni4E00" not in aalt_1_subtables
@@ -215,20 +212,12 @@ class TestGSUBTableGeneratorAALTFeature:
     @pytest.mark.unit
     def test_make_aalt_feature_multiple_pronunciation_missing_cmap(self):
         """Homographs missing from cmap are skipped in lookup_aalt_1."""
-        character_manager = Mock(spec=CharacterDataManager)
-        character_manager.get_single_pronunciation_characters.return_value = []
-
-        multi_char_info = Mock()
-        multi_char_info.character = "中"
-        multi_char_info.pronunciations = ["zhōng", "zhòng"]
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter(
-            [multi_char_info]
-        )
+        hanzi: tuple[HanziGlyph, ...] = ()
+        mapping = MappingDataManager({})
+        hanzi = hanzi_in_font([CharacterInfo("中", ["zhōng", "zhòng"])], mapping)
 
         generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            character_manager=character_manager,
-            mapping_manager=MappingDataManager({}),
+            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
         )
 
         generator._make_aalt_feature()
@@ -241,21 +230,15 @@ class TestGSUBTableGeneratorAALTFeature:
     @pytest.mark.unit
     def test_make_aalt_feature_missing_cmap(self):
         """Test AALT feature when characters missing from cmap."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {}  # Empty cmap
 
-        # Mock character data
-        single_char_info = Mock()
-        single_char_info.character = "missing"
-        character_manager.get_single_pronunciation_characters.return_value = [
-            single_char_info
-        ]
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
+        # A character the font lacks
+        mapping = MappingDataManager(cmap_table)
+        hanzi = hanzi_in_font([CharacterInfo("中", ["zhōng"])], mapping)
 
         generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            character_manager=character_manager,
-            mapping_manager=MappingDataManager(cmap_table),
+            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
         )
 
         generator._make_aalt_feature()
@@ -272,7 +255,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
 
     def _create_test_generator_with_single(self):
         """Create generator with single substitution data."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {
             "20013": "uni4E2D",  # 中
             "34892": "uni884C",  # 行
@@ -287,7 +270,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -330,17 +313,12 @@ class TestGSUBTableGeneratorRCLT0Feature:
 
         lookups = generator.gsub_data["lookups"]
 
-        # Check lookup_single_2 substitutions (index 0, SS index = SS_VARIATIONAL_PRONUNCIATION + 0)
+        # single[0] gives reading 1 (.ss02), single[1] reading 2 (.ss03)
         lookup_single_2_subtables = lookups["lookup_single_2"]["subtables"][0]
-        ss_index_0 = FontConstants.SS_VARIATIONAL_PRONUNCIATION + 0
-        assert "uni4E2D" in lookup_single_2_subtables
-        assert lookup_single_2_subtables["uni4E2D"] == f"uni4E2D.ss{ss_index_0:02d}"
+        assert lookup_single_2_subtables["uni4E2D"] == "uni4E2D.ss02"
 
-        # Check lookup_single_3 substitutions (index 1, SS index = SS_VARIATIONAL_PRONUNCIATION + 1)
         lookup_single_3_subtables = lookups["lookup_single_3"]["subtables"][0]
-        ss_index_1 = FontConstants.SS_VARIATIONAL_PRONUNCIATION + 1
-        assert "uni884C" in lookup_single_3_subtables
-        assert lookup_single_3_subtables["uni884C"] == f"uni884C.ss{ss_index_1:02d}"
+        assert lookup_single_3_subtables["uni884C"] == "uni884C.ss03"
 
     @pytest.mark.unit
     def test_make_rclt0_feature_context_patterns(self):
@@ -369,7 +347,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
         レガシー実装は sub uni85CF' lookup lookup_0 uni7D05 uni82B1 ;
         のように文字ごとの文脈グループを生成していた。
         """
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {
             "34255": "uni85CF",  # 藏
             "32418": "uni7EA2",  # 红
@@ -377,7 +355,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
         }
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
         generator.single = [
@@ -398,7 +376,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
     @pytest.mark.unit
     def test_make_rclt0_feature_multi_char_left_context(self):
         """左文脈が2文字以上のパターン（例: 和 の "一唱一~"）もルール化される。"""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {
             "21644": "uni548C",  # 和
             "19968": "uni4E00",  # 一
@@ -406,7 +384,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
         }
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
         generator.single = [
@@ -431,7 +409,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
         藏 の "~红花" で 花 が cmap に無いケース: 红 だけの不完全な match を
         生成せず、ルール自体を捨てる。
         """
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {
             "34255": "uni85CF",  # 藏
             "32418": "uni7EA2",  # 红
@@ -439,7 +417,7 @@ class TestGSUBTableGeneratorRCLT0Feature:
         }
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
         generator.single = [
@@ -454,12 +432,12 @@ class TestGSUBTableGeneratorRCLT0Feature:
     @pytest.mark.unit
     def test_make_rclt0_feature_max_patterns_limit(self):
         """Test RCLT0 maximum patterns limit."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {}
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -494,12 +472,12 @@ class TestGSUBTableGeneratorRCLT1Feature:
 
     def _create_test_generator_with_multi(self):
         """Create generator with multi substitution data."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {"20013": "uni4E2D", "22283": "uni570B"}  # 中  # 國
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -583,12 +561,12 @@ class TestGSUBTableGeneratorRCLT1Feature:
     @pytest.mark.unit
     def test_make_rclt1_feature_empty_multi(self):
         """Test RCLT1 with empty multi substitution."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {}
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -617,12 +595,12 @@ class TestGSUBTableGeneratorRCLT2Feature:
 
     def _create_test_generator_with_overlap(self):
         """Create generator with overlapping phrases data."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {"29305": "uni7279", "21035": "uni522B"}  # 特  # 别
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -705,12 +683,12 @@ class TestGSUBTableGeneratorRCLT2Feature:
     @pytest.mark.unit
     def test_make_rclt2_feature_empty_overlap(self):
         """Test RCLT2 with empty overlapping phrases."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {}
 
         generator = GSUBTableGenerator(
             tables=PhraseTables(),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -737,12 +715,10 @@ class TestGSUBTableGeneratorLookupOrder:
 
     @staticmethod
     def _lookup_order(tables: PhraseTables) -> list[str]:
-        character_manager = Mock(spec=CharacterDataManager)
-        character_manager.get_single_pronunciation_characters.return_value = []
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
+        hanzi: tuple[HanziGlyph, ...] = ()
         generator = GSUBTableGenerator(
             tables=tables,
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager({"20013": "uni4E2D"}),
         )
         return generator.generate_gsub_table()["lookupOrder"]
@@ -804,23 +780,15 @@ class TestGSUBTableGeneratorIntegration:
     @pytest.mark.unit
     def test_generate_gsub_table_complete_flow(self, tmp_path):
         """Test complete GSUB table generation flow."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {"20013": "uni4E2D"}  # 中
 
-        # Mock character data
-        single_char_info = Mock()
-        single_char_info.character = "中"
-        character_manager.get_single_pronunciation_characters.return_value = [
-            single_char_info
-        ]
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
-
-        # Mock mapping
+        hanzi = (HanziGlyph("uni4E2D", "中", ("zhōng",)),)
 
         single, multi, overlap = _write_tables(tmp_path)
         generator = GSUBTableGenerator(
             tables=PhraseTables.load(single, multi, overlap),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -844,22 +812,14 @@ class TestGSUBTableGeneratorIntegration:
     @pytest.mark.unit
     def test_generate_gsub_table_with_all_patterns(self, tmp_path):
         """Test GSUB generation with all pattern types."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {
             "20013": "uni4E2D",  # 中
             "22269": "uni570D",  # 國
             "24515": "uni5FC3",  # 心
         }
 
-        # Mock character data
-        character_manager.get_single_pronunciation_characters.return_value = []
-
-        multi_char_info = Mock()
-        multi_char_info.character = "中"
-        multi_char_info.pronunciations = ["zhōng", "zhòng"]
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter(
-            [multi_char_info]
-        )
+        hanzi = (HanziGlyph("uni4E2D", "中", ("zhōng", "zhòng")),)
 
         multi = {
             "lookup_table": {"lookup_pt2_0": {"中": "中.ss05"}},
@@ -878,7 +838,7 @@ class TestGSUBTableGeneratorIntegration:
 
         generator = GSUBTableGenerator(
             tables=PhraseTables.load(single_path, multi_path, overlap_path),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(cmap_table),
         )
 
@@ -919,21 +879,15 @@ class TestGSUBTableGeneratorErrorHandling:
     @pytest.mark.unit
     def test_empty_cmap_table_handling(self):
         """Test handling of empty cmap table."""
-        character_manager = Mock(spec=CharacterDataManager)
+        hanzi: tuple[HanziGlyph, ...] = ()
         cmap_table = {}  # Empty cmap
 
-        # Mock character data with characters not in cmap
-        single_char_info = Mock()
-        single_char_info.character = "missing"
-        character_manager.get_single_pronunciation_characters.return_value = [
-            single_char_info
-        ]
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
+        # A character the font lacks
+        mapping = MappingDataManager(cmap_table)
+        hanzi = hanzi_in_font([CharacterInfo("中", ["zhōng"])], mapping)
 
         generator = GSUBTableGenerator(
-            tables=PhraseTables(),
-            character_manager=character_manager,
-            mapping_manager=MappingDataManager(cmap_table),
+            tables=PhraseTables(), hanzi=hanzi, mapping_manager=mapping
         )
 
         # Should not raise errors, just skip missing characters
@@ -1021,12 +975,10 @@ class TestRcltPhrasesInRunningText:
             multi=json.dumps(multi, ensure_ascii=False),
             overlap=json.dumps(overlap, ensure_ascii=False),
         )
-        character_manager = Mock(spec=CharacterDataManager)
-        character_manager.get_single_pronunciation_characters.return_value = []
-        character_manager.iter_multiple_pronunciation_characters.return_value = iter([])
+        hanzi: tuple[HanziGlyph, ...] = ()
         generator = GSUBTableGenerator(
             tables=PhraseTables.load(single, multi_path, overlap_path),
-            character_manager=character_manager,
+            hanzi=hanzi,
             mapping_manager=MappingDataManager(
                 {str(ord(c)): cls._gid(c) for c in cls.CHARS}
             ),

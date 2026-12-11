@@ -17,6 +17,7 @@ from mengshen.data import (
     MappingDataManager,
     PhraseTables,
     PinyinDataManager,
+    hanzi_in_font,
 )
 from mengshen.tables.gsub_table_generator import GSUBTableGenerator
 
@@ -163,8 +164,7 @@ def _generate_gsub(project: Project) -> dict:
         )
 
     outputs_dir = settings.PATHS.outputs_dir
-    pinyin_manager = PinyinDataManager()
-    character_manager = CharacterDataManager(pinyin_manager)
+    characters = CharacterDataManager(PinyinDataManager())
     mapping_manager = MappingDataManager.from_template(template_main)
     generator = GSUBTableGenerator(
         tables=PhraseTables.load(
@@ -172,7 +172,7 @@ def _generate_gsub(project: Project) -> dict:
             outputs_dir / "duoyinzi_multi.json",
             outputs_dir / "duoyinzi_overlap.json",
         ),
-        character_manager=character_manager,
+        hanzi=hanzi_in_font(characters.iter_all_characters(), mapping_manager),
         mapping_manager=mapping_manager,
     )
     table = generator.generate_gsub_table()

@@ -8,7 +8,7 @@
 
 - otfccbuild は壊れた GSUB でもエラーなく TTF を書く。caryll otfcc 0.10.4 では
   `lookup_aalt_1` が壊れて GSUB 全体が無効になった。
-  根拠: `tests/integration/test_built_font_gsub.py:1-11`、`src/mengshen/tables/gsub_table_generator.py:99`
+  根拠: `tests/integration/test_built_font_gsub.py:1-11`、`src/mengshen/tables/gsub_table_generator.py:61`
 - 直ったと言うには 2 つを確かめる。fontTools が GSUB を読めること
   （`PYTHONPATH=src python -m pytest tests/integration/test_built_font_gsub.py`、
   フォントが `outputs/` 以外なら `MENGSHEN_FONT_DIR=<dir>`）と、HarfBuzz で語句が期待どおり読まれること
@@ -32,7 +32,7 @@
 ## cmap_uvs のキー
 
 - otfcc JSON の `cmap_uvs` のキーは「10 進のコードポイント 空白 10 進のセレクタ」（例 `19981 917984`）。
-  根拠: `src/mengshen/generation/font_builder.py:280`、`src/mengshen/generation/font_builder.py:299`
+  根拠: `src/mengshen/tables/hanzi_variants.py:15`
 
 ## webapp の「誤置換」の直し方
 

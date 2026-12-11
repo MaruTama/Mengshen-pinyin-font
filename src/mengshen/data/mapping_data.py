@@ -33,6 +33,3 @@ class MappingDataManager:
         if len(hanzi) != 1:
             return None
         return self._cmap_table.get(str(ord(hanzi)))
-
-    def has_glyph_for_character(self, hanzi: str) -> bool:
-        return self.convert_hanzi_to_cid(hanzi) is not None

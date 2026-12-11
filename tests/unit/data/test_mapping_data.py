@@ -12,14 +12,13 @@ def test_gives_the_glyph_of_a_character():
     mapping = MappingDataManager(CMAP)
 
     assert mapping.convert_hanzi_to_cid("一") == "uni4E00"
-    assert mapping.has_glyph_for_character("行")
+    assert mapping.convert_hanzi_to_cid("行") == "uni884C"
 
 
 def test_a_character_the_font_lacks_has_no_glyph():
     mapping = MappingDataManager(CMAP)
 
     assert mapping.convert_hanzi_to_cid("中") is None
-    assert not mapping.has_glyph_for_character("中")
 
 
 @pytest.mark.parametrize("text", ["", "一行"])

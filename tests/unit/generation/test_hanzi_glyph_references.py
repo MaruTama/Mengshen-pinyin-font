@@ -5,7 +5,7 @@ from typing import override
 import pytest
 
 from mengshen.config import FontType, ProjectPaths, style_of
-from mengshen.data import CharacterDataManager, MappingDataManager
+from mengshen.data import CharacterDataManager, MappingDataManager, hanzi_in_font
 from mengshen.font_types import GlyphData
 from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
@@ -40,7 +40,6 @@ def generate(pinyin_glyphs):
     mapping = MappingDataManager.from_template(template)
     generator = HanziGlyphGenerator(
         style_of(FontType.HANDWRITTEN).metadata,
-        CharacterDataManager(),
         mapping,
         pinyin_generator=None,  # ty: ignore[invalid-argument-type]
     )
@@ -54,7 +53,8 @@ def generate(pinyin_glyphs):
         cid: {"advanceWidth": 1000, "contours": []},
     }
     metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
-    return cid, generator.generate_multiple_pronunciation_glyphs(glyf, metrics)
+    hanzi = hanzi_in_font(CharacterDataManager().iter_all_characters(), mapping)
+    return cid, generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
 
 
 def test_references_are_the_letters_then_the_bare_hanzi(generate):

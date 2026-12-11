@@ -45,12 +45,6 @@ class FontMetadata:
 class FontConstants:
     """Constants used throughout the font generation process."""
 
-    # Pronunciation indices
-    NORMAL_PRONUNCIATION = 0
-
-    # Stylistic set indices
-    SS_VARIATIONAL_PRONUNCIATION = 2
-
     # Unicode IVS (Ideographic Variant Selector)
     IVS_BASE = 0xE01E0  # 917984
 

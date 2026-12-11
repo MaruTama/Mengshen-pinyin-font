@@ -10,7 +10,7 @@ from typing import override
 import pytest
 
 from mengshen.config import FontType, ProjectPaths, style_of
-from mengshen.data import CharacterDataManager, MappingDataManager
+from mengshen.data import CharacterDataManager, MappingDataManager, hanzi_in_font
 from mengshen.generation.hanzi_glyphs import HanziGlyphGenerator
 from mengshen.generation.pinyin_glyphs import PinyinMetrics
 
@@ -35,57 +35,53 @@ def generator_and_mapping():
     mapping = MappingDataManager.from_template(template)
     generator = HanziGlyphGenerator(
         style_of(FontType.HANDWRITTEN).metadata,
-        CharacterDataManager(),
         mapping,
         pinyin_generator=None,  # ty: ignore[invalid-argument-type]
     )
     generator.set_pronunciation_glyphs_for_hanzi(_PinyinGlyphs())
-    return generator, mapping
+    hanzi = hanzi_in_font(CharacterDataManager().iter_all_characters(), mapping)
+
+    def generate(glyf: dict) -> dict:
+        metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
+        return generator.generate_hanzi_glyphs(hanzi, glyf, metrics)
+
+    return generate, mapping
 
 
-def _generate(generator, mapping, char: str, method: str) -> tuple[str, dict]:
+def _generate(generate, mapping, char: str) -> tuple[str, dict]:
     cid = mapping.convert_hanzi_to_cid(char)
     glyf = {
         mapping.convert_hanzi_to_cid("一"): {"advanceWidth": FONT_WIDTH},
         cid: {"advanceWidth": SOURCE_WIDTH, "contours": []},
     }
-    metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
-    return cid, getattr(generator, method)(glyf, metrics)
+    return cid, generate(glyf)
 
 
-@pytest.mark.parametrize(
-    ("char", "method"),
-    [
-        ("佧", "generate_single_pronunciation_glyphs"),
-        ("好", "generate_multiple_pronunciation_glyphs"),
-    ],
-    ids=["one-reading", "several-readings"],
-)
-def test_no_pinyin_glyph_is_as_wide_as_the_default(generator_and_mapping, char, method):
-    generator, mapping = generator_and_mapping
-    cid, glyphs = _generate(generator, mapping, char, method)
+@pytest.mark.parametrize("char", ["佧", "好"], ids=["one-reading", "several-readings"])
+def test_no_pinyin_glyph_is_as_wide_as_the_default(generator_and_mapping, char):
+    generate, mapping = generator_and_mapping
+    cid, glyphs = _generate(generate, mapping, char)
 
     assert glyphs[cid]["advanceWidth"] == FONT_WIDTH
     assert glyphs[f"{cid}.ss00"]["advanceWidth"] == glyphs[cid]["advanceWidth"]
 
 
 def test_source_glyph_is_left_unchanged(generator_and_mapping):
-    generator, mapping = generator_and_mapping
+    generate, mapping = generator_and_mapping
     cid = mapping.convert_hanzi_to_cid("佧")
     source = {"advanceWidth": SOURCE_WIDTH, "contours": []}
     glyf = {
         mapping.convert_hanzi_to_cid("一"): {"advanceWidth": FONT_WIDTH},
         cid: source,
     }
-    metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
 
-    generator.generate_single_pronunciation_glyphs(glyf, metrics)
+    generate(glyf)
 
     assert source["advanceWidth"] == SOURCE_WIDTH
 
 
 def test_no_pinyin_glyph_keeps_everything_but_the_width(generator_and_mapping):
-    generator, mapping = generator_and_mapping
+    generate, mapping = generator_and_mapping
     cid = mapping.convert_hanzi_to_cid("佧")
     contours = [[{"x": 10, "y": 20, "on": True}, {"x": 30, "y": 40, "on": False}]]
     source = {
@@ -98,9 +94,8 @@ def test_no_pinyin_glyph_keeps_everything_but_the_width(generator_and_mapping):
         mapping.convert_hanzi_to_cid("一"): {"advanceWidth": FONT_WIDTH},
         cid: source,
     }
-    metrics = PinyinMetrics(width=1000, height=1200, vertical_origin=1000)
 
-    glyphs = generator.generate_single_pronunciation_glyphs(glyf, metrics)
+    glyphs = generate(glyf)
 
     assert glyphs[f"{cid}.ss00"] == {**source, "advanceWidth": FONT_WIDTH}
     assert source["advanceWidth"] == SOURCE_WIDTH

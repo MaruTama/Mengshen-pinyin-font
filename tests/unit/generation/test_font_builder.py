@@ -75,6 +75,7 @@ class TestFontBuilder:
         # Create mock managers
         mock_pinyin_manager = Mock(spec=PinyinDataManager)
         mock_character_manager = Mock(spec=CharacterDataManager)
+        mock_character_manager.iter_all_characters.return_value = []
         mock_mapping_manager = Mock(spec=MappingDataManager)
 
         builder = FontBuilder(
@@ -188,13 +189,9 @@ class TestFontBuilder:
 
         # Create mock managers
         mock_character_manager = Mock(spec=CharacterDataManager)
-        mock_character_manager.iter_single_pronunciation_characters.return_value = [
-            char_info
-        ]
-        mock_character_manager.iter_multiple_pronunciation_characters.return_value = []
+        mock_character_manager.iter_all_characters.return_value = [char_info]
 
         mock_mapping_manager = Mock(spec=MappingDataManager)
-        mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
@@ -237,13 +234,9 @@ class TestFontBuilder:
 
         # Create mock managers
         mock_character_manager = Mock(spec=CharacterDataManager)
-        mock_character_manager.iter_single_pronunciation_characters.return_value = []
-        mock_character_manager.iter_multiple_pronunciation_characters.return_value = [
-            char_info
-        ]
+        mock_character_manager.iter_all_characters.return_value = [char_info]
 
         mock_mapping_manager = Mock(spec=MappingDataManager)
-        mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):
@@ -287,10 +280,7 @@ class TestFontBuilder:
 
         # Create mock managers
         mock_character_manager = Mock(spec=CharacterDataManager)
-        mock_character_manager.iter_single_pronunciation_characters.return_value = [
-            char_info
-        ]
-        mock_character_manager.iter_multiple_pronunciation_characters.return_value = []
+        mock_character_manager.iter_all_characters.return_value = [char_info]
 
         mock_mapping_manager = MappingDataManager({})  # the font has no glyph
 
@@ -370,7 +360,6 @@ class TestFontBuilderIntegration:
 
         # Create mock mapping manager
         mock_mapping_manager = Mock(spec=MappingDataManager)
-        mock_mapping_manager.has_glyph_for_character.return_value = True
         mock_mapping_manager.convert_hanzi_to_cid.return_value = "cid00001"
 
         with patch("mengshen.generation.font_builder.MappingDataManager.from_template"):

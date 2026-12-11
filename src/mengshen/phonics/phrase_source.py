@@ -22,14 +22,12 @@ from pathlib import Path
 from typing import NamedTuple, TypedDict, Union
 
 from ..config.paths import OUTPUTS_DIR, RES_DIR
+from ..variant_glyphs import DEFAULT_READING, reading_glyph
 from .reading_table import iter_reading_lines
 
 SOURCE_FILE = RES_DIR / "phonics" / "duo_yin_zi" / "phrases.txt"
 MAPPING_TABLE_FILE = OUTPUTS_DIR / "merged-mapping-table.txt"
 
-DEFAULT_READING = 0
-# グリフの名前: 字.ssNN は readings[NN-1] の読み（ss01 = 既定の読み）
-SS_OFFSET = 1
 OVERLAP_LOOKUP = "lookup_overlap_{}"
 
 Table = dict[str, list[str]]
@@ -307,10 +305,6 @@ def check_containments(analysis: PhraseAnalysis, table: Table) -> list[str]:
     ]
 
 
-def _ss_number(char: str, reading: str, table: Table) -> int:
-    return table[char].index(reading) + SS_OFFSET
-
-
 def _ignore_string(outer: Phrase, mark: int) -> str:
     return " ".join(c + ("'" if i == mark else "") for i, c in enumerate(outer.text))
 
@@ -369,19 +363,19 @@ def _rule_for(
     return True, _ignore_string(outer, marks[0])
 
 
-def _ss_numbers_by_char(
+def _readings_by_char(
     rules: list[tuple[Phrase, str | None]], targets: Targets, table: Table
 ) -> dict[str, list[int]]:
-    """字ごとに規則で使う ss 番号（小さい順）。字は規則に最初に出る順。"""
-    ss_by_char: dict[str, list[int]] = {}
+    """字ごとに規則で使う読みの位置（小さい順）。字は規則に最初に出る順。"""
+    readings_by_char: dict[str, list[int]] = {}
     for phrase, _ in rules:
         for i in targets[phrase.text]:
             char = phrase.text[i]
-            numbers = ss_by_char.setdefault(char, [])
-            ss = _ss_number(char, phrase.readings[i], table)
-            if ss not in numbers:
-                numbers.append(ss)
-    return {char: sorted(numbers) for char, numbers in ss_by_char.items()}
+            positions = readings_by_char.setdefault(char, [])
+            position = table[char].index(phrase.readings[i])
+            if position not in positions:
+                positions.append(position)
+    return {char: sorted(positions) for char, positions in readings_by_char.items()}
 
 
 def derive_overlap(families: list[list[Phrase]], table: Table) -> OverlapRules:
@@ -391,7 +385,7 @@ def derive_overlap(families: list[list[Phrase]], table: Table) -> OverlapRules:
     - 既定でない読みの字がある語句: その字を置き換える規則
     - 既定の読みだけの語句: 中の語句の規則を止める ignore の規則。中に規則を
       持つ語句が無ければ規則を作らない（轴子 など）
-    - lookup_overlap_K: 字ごとに使う .ssNN を小さい順に並べた K 番目
+    - lookup_overlap_K: 字ごとに使う読みを位置の小さい順に並べた K 番目の読みのグリフ
     """
     targets = {p.text: non_default_positions(p, table) for f in families for p in f}
     rules: list[tuple[Phrase, str | None]] = []
@@ -401,13 +395,13 @@ def derive_overlap(families: list[list[Phrase]], table: Table) -> OverlapRules:
             if needed:
                 rules.append((outer, ignore))
 
-    ss_by_char = _ss_numbers_by_char(rules, targets, table)
-    depth = max((len(n) for n in ss_by_char.values()), default=0)
+    readings_by_char = _readings_by_char(rules, targets, table)
+    depth = max((len(n) for n in readings_by_char.values()), default=0)
     lookup_table: LookupTable = {
         OVERLAP_LOOKUP.format(k): {
-            char: f"{char}.ss{numbers[k]:02d}"
-            for char, numbers in ss_by_char.items()
-            if k < len(numbers)
+            char: reading_glyph(char, positions[k])
+            for char, positions in readings_by_char.items()
+            if k < len(positions)
         }
         for k in range(depth)
     }
@@ -418,8 +412,8 @@ def derive_overlap(families: list[list[Phrase]], table: Table) -> OverlapRules:
         for i, char in enumerate(phrase.text):
             lookup = None
             if i in targets[phrase.text]:
-                ss = _ss_number(char, phrase.readings[i], table)
-                lookup = OVERLAP_LOOKUP.format(ss_by_char[char].index(ss))
+                position = table[char].index(phrase.readings[i])
+                lookup = OVERLAP_LOOKUP.format(readings_by_char[char].index(position))
             pattern.append({char: lookup})
         patterns[phrase.text] = {"ignore": ignore, "pattern": pattern}
     return {"lookup_table": lookup_table, "patterns": patterns}

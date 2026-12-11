@@ -1,10 +1,10 @@
 """Runs the glyph generators and collects what they make."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from ..config import FontMetadata, FontType
-from ..data import CharacterDataManager, MappingDataManager
+from ..data import HanziGlyph, MappingDataManager
 from ..font_types import GlyphData
 from ..utils.logging_config import get_logger
 from .hanzi_glyphs import HanziGlyphGenerator
@@ -23,17 +23,17 @@ class GlyphManager:
         self,
         font_type: FontType,
         font_config: FontMetadata,
-        character_manager: CharacterDataManager,
+        hanzi: Sequence[HanziGlyph],
         mapping_manager: MappingDataManager,
     ):
-        """Initialize glyph manager."""
+        """Initialize glyph manager for the hanzi of the font."""
         self.font_config = font_config
-        self.character_manager = character_manager
+        self.hanzi = hanzi
         self.mapping_manager = mapping_manager
 
         self.pinyin_generator = PinyinGlyphGenerator(font_type, font_config)
         self.hanzi_generator = HanziGlyphGenerator(
-            font_config, character_manager, mapping_manager, self.pinyin_generator
+            font_config, mapping_manager, self.pinyin_generator
         )
         self.logger = get_logger("mengshen.glyph_manager")
 
@@ -55,21 +55,11 @@ class GlyphManager:
 
     def generate_pinyin_glyphs(self) -> None:
         """Generate all pinyin-related glyphs."""
-        all_pronunciations = set()
-
-        # Collect pronunciations from single-pronunciation characters (only existing in font)
-        for char_info in self.character_manager.iter_single_pronunciation_characters():
-            if self.mapping_manager.has_glyph_for_character(char_info.character):
-                pronunciation = char_info.pronunciations[0]  # Single pronunciation
-                all_pronunciations.add(pronunciation)
-
-        # Collect pronunciations from multiple-pronunciation characters (only existing in font)
-        for (
-            char_info
-        ) in self.character_manager.iter_multiple_pronunciation_characters():
-            if self.mapping_manager.has_glyph_for_character(char_info.character):
-                for pronunciation in char_info.pronunciations:
-                    all_pronunciations.add(pronunciation)
+        all_pronunciations = {
+            pronunciation
+            for glyph in self.hanzi
+            for pronunciation in glyph.pronunciations
+        }
 
         self.logger.debug("Found %d unique pronunciations", len(all_pronunciations))
 
@@ -130,15 +120,11 @@ class GlyphManager:
 
         pinyin_metrics = self.get_pinyin_metrics()
 
-        single_glyphs = self.hanzi_generator.generate_single_pronunciation_glyphs(
-            self._glyf_data, pinyin_metrics
+        self._all_glyphs.update(
+            self.hanzi_generator.generate_hanzi_glyphs(
+                self.hanzi, self._glyf_data, pinyin_metrics
+            )
         )
-        multiple_glyphs = self.hanzi_generator.generate_multiple_pronunciation_glyphs(
-            self._glyf_data, pinyin_metrics
-        )
-
-        self._all_glyphs.update(single_glyphs)
-        self._all_glyphs.update(multiple_glyphs)
 
         self.logger.debug("Base glyphs: %d", len(self._glyf_data))
         self.logger.debug("Generated glyphs: %d", len(self._all_glyphs))

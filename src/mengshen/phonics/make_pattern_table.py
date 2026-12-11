@@ -28,6 +28,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ..config.paths import OUTPUTS_DIR
+from ..variant_glyphs import DEFAULT_READING, reading_glyph
 from . import phrase_source
 
 PINYIN_MAPPING_TABLE = phrase_source.load_reading_table()
@@ -35,17 +36,6 @@ OUTPUT_DIR = OUTPUTS_DIR
 OUTPUT_SINGLE_TABLE = "duoyinzi_single.txt"
 OUTPUT_MULTI_TABLE = "duoyinzi_multi.json"
 OUTPUT_OVERLAP_TABLE = "duoyinzi_overlap.json"
-
-NORMAL_PRONUNCIATION = 0
-
-# ss の番号振り
-# [Tag: 'ss01' - 'ss20'](https://docs.microsoft.com/en-us/typography/opentype/spec/features_pt#-tag-ss01---ss20)
-# uni4E0D　　　　標準の読みの拼音
-# uni4E0D.ss00　ピンインの無い漢字グリフ。設定を変更するだけで拼音を変更できる
-# uni4E0D.ss01　標準の読みの拼音（uni4E0D と重複しているが GSUB の置換（多音字のパターン）を無効にして強制的に置き換えるため）
-# uni4E0D.ss02　以降、異読
-SS_NORMAL_PRONUNCIATION = 1
-SS_VARIATIONAL_PRONUNCIATION = 2
 
 
 # [階層構造のあるdictをupdateする](https://www.greptips.com/posts/1242/)
@@ -112,14 +102,13 @@ def compress_single_table(pattern_table):
         c
         for c in pattern_table
         if len(pattern_table[c]["patterns"]) == 1
-        and PINYIN_MAPPING_TABLE[c][NORMAL_PRONUNCIATION]
-        in pattern_table[c]["patterns"]
+        and PINYIN_MAPPING_TABLE[c][DEFAULT_READING] in pattern_table[c]["patterns"]
     ]
 
     for character in characters_of_having_pattern_length_one_only:
-        normal_pronunciation_patterns = list(
-            pattern_table_4_work[character]["patterns"].values()
-        )[NORMAL_PRONUNCIATION]
+        normal_pronunciation_patterns = next(
+            iter(pattern_table_4_work[character]["patterns"].values())
+        )
         for normal_pronunciation_pattern in normal_pronunciation_patterns:
             phrase = normal_pronunciation_pattern.replace("~", character)
             # 置き換え先を探す
@@ -128,9 +117,7 @@ def compress_single_table(pattern_table):
             )
             if index_of_destination_character is not None:
                 destination_character = phrase[index_of_destination_character]
-                pinyin = PINYIN_MAPPING_TABLE[destination_character][
-                    NORMAL_PRONUNCIATION
-                ]
+                pinyin = PINYIN_MAPPING_TABLE[destination_character][DEFAULT_READING]
                 # replace で置き換えると　累累: lěi/lèi　のpatternが ~~ になるので手動で置換する
                 normal_pronunciation_pattern = replace_chr(
                     phrase, index_of_destination_character, "~"
@@ -157,14 +144,14 @@ def search_4_replacement_destination(phrase, source_character, pattern_table):
     return None
 
 
-# order は merged-mapping-table.txt の読みの添字 + 1（= ss 番号）。
-# パターンの無い読みを飛ばしても番号を詰めない（ssNN = readings[NN-1] の規約を守る）
+# order は merged-mapping-table.txt の読みの位置を 1 から数えたもの（phrase_tables.py が読む）。
+# パターンの無い読みを飛ばしても番号を詰めない
 def render_single_table(pattern_table):
     lines = []
     for character in pattern_table:
         for index, pinyin in enumerate(PINYIN_MAPPING_TABLE[character]):
             if pinyin in list(pattern_table[character]["patterns"].keys()):
-                order = SS_NORMAL_PRONUNCIATION + index
+                order = index + 1
                 str_patterns = expand_pattern_list2str(
                     pattern_table[character]["patterns"][pinyin]
                 )
@@ -227,12 +214,9 @@ def make_single_table(phrases):
 """
 
 
-# lookup table の番号にする
-def get_pinyin_priority(character, pinyin):
-    # uni4E0D　　　　標準の読みの拼音
-    # uni4E0D.ss00　無印の漢字グリフ。設定を変更するだけで拼音を変更できる
-    # uni4E0D.ss01　以降、異読なので、必ず "1" 以上になる. なので、- 1 をして添字を0から開始にする
-    return PINYIN_MAPPING_TABLE[character].index(pinyin) - 1
+def multi_lookup_name(character, pinyin):
+    """lookup_multi_K は読みの位置 K + 1 に置き換える（既定の次の読みが lookup_multi_0）。"""
+    return f"lookup_multi_{PINYIN_MAPPING_TABLE[character].index(pinyin) - 1}"
 
 
 def add_lookup4multi(lookup_table_dict, phrase_instance):
@@ -241,14 +225,13 @@ def add_lookup4multi(lookup_table_dict, phrase_instance):
     )
     for idx, target_character in has_variational_pronunciation_hanzes:
         pinyin = phrase_instance.readings[idx]
-        priority = get_pinyin_priority(target_character, pinyin)
-        lookup_name = f"lookup_multi_{priority}"
+        lookup_name = multi_lookup_name(target_character, pinyin)
         if lookup_name not in lookup_table_dict:
             lookup_table_dict.update({lookup_name: {}})
         if target_character not in lookup_table_dict[lookup_name]:
-            ss = SS_VARIATIONAL_PRONUNCIATION + priority
+            position = PINYIN_MAPPING_TABLE[target_character].index(pinyin)
             lookup_table_dict[lookup_name].update(
-                {target_character: f"{target_character}.ss{ss:02d}"}
+                {target_character: reading_glyph(target_character, position)}
             )
 
 
@@ -261,8 +244,9 @@ def get_pattern4multi(phrase_instance):
     )
     for idx, target_character in has_variational_pronunciation_hanzes:
         pinyin = phrase_instance.readings[idx]
-        priority = get_pinyin_priority(target_character, pinyin)
-        phrase_value[idx] = {target_character: f"lookup_multi_{priority}"}
+        phrase_value[idx] = {
+            target_character: multi_lookup_name(target_character, pinyin)
+        }
     return phrase_value
 
 
@@ -270,8 +254,8 @@ def make_multi_table(phrases):
     """
     占卜: zhān/bǔ なら
     {
-        "lookup_table": {"lookup_10": {"占": "占.ss02", "卜": "卜.ss02"}},
-        "patterns": {"占卜": [{"占": "lookup_10"}, {"卜": "lookup_10"}]}
+        "lookup_table": {"lookup_multi_0": {"占": "占.ss02", "卜": "卜.ss02"}},
+        "patterns": {"占卜": [{"占": "lookup_multi_0"}, {"卜": "lookup_multi_0"}]}
     }
     lookup の番号は merged-mapping-table.txt の読みの添字 - 1
     """

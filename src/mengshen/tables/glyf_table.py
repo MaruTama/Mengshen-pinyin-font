@@ -4,9 +4,9 @@ from collections.abc import Mapping
 
 from ..config import FontConstants
 from ..font_types import GlyphData
+from ..variant_glyphs import no_pinyin_glyph
 
 PINYIN_LETTER_PREFIX = "py_alphabet"
-NO_PINYIN_SUFFIX = ".ss00"
 
 
 def check_glyph_limit(glyph_count: int) -> None:
@@ -42,14 +42,15 @@ def _glyph_over_template(
     name: str, generated: GlyphData, template_glyf: Mapping[str, GlyphData]
 ) -> GlyphData:
     """The glyph to store under `name`, given the template glyph it derives from."""
-    template = template_glyf.get(name.split(".")[0])
+    base = name.split(".")[0]
+    template = template_glyf.get(base)
     if template is None:
         return generated
     if _has(template, "contours") and not (
         _has(generated, "contours") or _has(generated, "references")
     ):
         return template.copy()
-    if name.endswith(NO_PINYIN_SUFFIX):
+    if name == no_pinyin_glyph(base):
         # The hanzi without pinyin: the template outline, the generated metrics.
         metrics = {k: v for k, v in generated.items() if k != "contours"}
         return {**template, **metrics}

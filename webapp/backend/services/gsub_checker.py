@@ -14,18 +14,16 @@ changed (e.g. 着手 must substitute to the zhuó variant, and the ignore
 rule must keep 背着手 from triggering it).
 """
 
-import re
 import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
 from mengshen.phonics import phrase_source
+from mengshen.variant_glyphs import split_variant_glyph
 
 from .. import settings
 from ..schemas import Project
-
-_SS_SUFFIX = re.compile(r"\.ss(\d{2})$")
 
 _lock = threading.Lock()
 _cmap_cache: dict[str, tuple[float, dict[str, str], dict[str, str]]] = {}
@@ -201,13 +199,13 @@ def _glyph_reading(glyph: str | None, readings: list[str]) -> str | None:
     """Reading displayed by a glyph: base = readings[0], .ssNN = readings[NN-1]."""
     if glyph is None:
         return None
-    suffix = _SS_SUFFIX.search(glyph)
-    if suffix is None:
+    variant = split_variant_glyph(glyph)
+    if variant is None:
         return readings[0] if readings else None
-    number = int(suffix.group(1))
-    if number == 0:
+    position = variant[1]
+    if position is None:
         return None  # ss00 = pinyin-less
-    return readings[number - 1] if number - 1 < len(readings) else None
+    return readings[position] if position < len(readings) else None
 
 
 # ---- expected phrase readings from res/phonics sources ----
@@ -337,7 +335,8 @@ def _substitution(
 
 def _base_glyph(glyph: str) -> str:
     """A glyph an earlier lookup substituted (X.ssNN) is still X's character."""
-    return _SS_SUFFIX.sub("", glyph)
+    variant = split_variant_glyph(glyph)
+    return glyph if variant is None else variant[0]
 
 
 def char_rule_graph(

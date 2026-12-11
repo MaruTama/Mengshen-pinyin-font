@@ -41,6 +41,7 @@ sys.path.insert(0, str(SKILL.parent / "reading-triage" / "scripts"))
 from phrase_check import Shaper
 
 from mengshen.phonics import phrase_source
+from mengshen.variant_glyphs import DEFAULT_READING
 
 STYLES = ("serif", "handwritten")
 KNOWN = SKILL / "known-findings.tsv"
@@ -105,7 +106,7 @@ def agreed_readings(
     if any(len(claim) > 1 for claim in claims):
         return None
     return tuple(
-        next(iter(claim)) if claim else table[char][phrase_source.DEFAULT_READING]
+        next(iter(claim)) if claim else table[char][DEFAULT_READING]
         for claim, char in zip(claims, text)
     )
 
