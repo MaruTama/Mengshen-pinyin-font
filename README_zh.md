@@ -20,10 +20,10 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 
 **[下载](https://github.com/u21d4e/Mengshen-pinyin-font/releases)**
 
-在发布页面的 Assets 中下载 `Mengshen-Serif.ttf`（宋体）或 `Mengshen-Handwritten.ttf`（手写体）。
+在发布页面的 Assets 中下载 `Mengshen-Serif.ttf`（宋体）、`Mengshen-Handwritten.ttf`（手写体）或 `Mengshen-Sans.ttf`（黑体）。
 字体内显示的版本号与发布版本对应：例如 "Version 2.001" 即发布版 2.0.1。
 
-在字体列表中显示为 **萌神宋体** 和 **萌神手写体**（英文环境下为 Mengshen Serif 和 Mengshen Handwritten）。
+在字体列表中显示为 **萌神宋体**、**萌神手写体** 和 **萌神黑体**（英文环境下为 Mengshen Serif、Mengshen Handwritten 和 Mengshen Sans）。
 3.0.0 之前，宋体文件为 `Mengshen-HanSerif.ttf`，字体名为“Mengshen-HanSerif”（Windows 上为“Mengshen-Regular”），手写体的字体名为“Mengshen-Handwritten”。请先删除旧字体再安装新字体，并在文档中重新选择新的字体名。
 
 安装方法：
@@ -44,12 +44,13 @@ OSS の多音字に対応した拼音フォント及びその作成ツールで�
 - 多音字根据上下文自动切换
 - 支持通过 IVS 手动切换
 - 支持简体字、繁体字、日语汉字、平假名、片假名
-- 两种风格（宋体、手写体）
+- 三种风格（宋体、手写体、黑体）
 
 | 变体 | 风格 | 基础字体 |
 | :-: | :-: | :-: |
 | Mengshen Serif（萌神宋体） | 宋体 | Source Han Serif + M+ M Type-1 |
 | Mengshen Handwritten（萌神手写体） | 手写体 | Xiaolai Mono SC + SetoFontSP |
+| Mengshen Sans（萌神黑体） | 黑体 | Sarasa Gothic SC |
 
 ## 多音字原理
 
@@ -114,6 +115,7 @@ uv run scripts/build-fonts.sh
 ```bash
 uv run scripts/build-fonts.sh serif
 uv run scripts/build-fonts.sh handwritten
+uv run scripts/build-fonts.sh sans
 ```
 
 详情及其他平台的步骤请参阅 [字体构建指南（英文）](./docs/dev/BUILD.md)。

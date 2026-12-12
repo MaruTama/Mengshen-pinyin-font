@@ -6,11 +6,12 @@ from mengshen.config import FontType, NameID, style_named, style_of
 from mengshen.config.styles import STYLE_NAMES, STYLES
 
 
-def test_the_two_built_in_styles_in_build_order():
-    assert STYLE_NAMES == ("serif", "handwritten")
+def test_the_built_in_styles_in_build_order():
+    assert STYLE_NAMES == ("serif", "handwritten", "sans")
     assert [style.font_type for style in STYLES.values()] == [
         FontType.SERIF,
         FontType.HANDWRITTEN,
+        FontType.SANS,
     ]
 
 
@@ -28,6 +29,12 @@ def test_the_two_built_in_styles_in_build_order():
             "XiaolaiMonoSC-without-Hangul-Regular.ttf",
             "latin-alphabet-of-SetoFont-SP.ttf",
             "Mengshen-Handwritten.ttf",
+        ),
+        (
+            "sans",
+            "SarasaGothicSC-Regular.ttf",
+            "SarasaGothicSC-Regular.ttf",
+            "Mengshen-Sans.ttf",
         ),
     ],
 )

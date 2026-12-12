@@ -27,6 +27,7 @@ def _argument_parser() -> argparse.ArgumentParser:
 Examples:
   %(prog)s -t serif     Generate serif style font
   %(prog)s -t handwritten   Generate handwritten style font
+  %(prog)s -t sans     Generate sans style font
   %(prog)s --help           Show this help message
             """,
     )

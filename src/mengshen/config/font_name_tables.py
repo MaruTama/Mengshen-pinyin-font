@@ -1,4 +1,4 @@
-"""The name records of the two fonts (the OpenType `name` table).
+"""The name records of the three fonts (the OpenType `name` table).
 
 Every record is a Windows Unicode record: current macOS reads them too. The
 English records describe the font; the family and full name are also given in
@@ -113,6 +113,21 @@ SERIF = name_table(
         NameID.MANUFACTURER: "Adobe Systems Incorporated",
         NameID.DESIGNER: "[Source Han Sans]\nRyoko NISHIZUKA 西塚涼子 (kana & ideographs); Paul D. Hunt (Latin, Greek & Cyrillic); Wenlong ZHANG 张文龙 (bopomofo); Sandoll Communication 산돌커뮤니케이션, Soo-young JANG 장수영 & Joo-yeon KANG 강주연 (hangul elements, letters & syllables)\n[mengshen project] Yuya Maruyama 丸山裕也 (Tama)",
         NameID.DESCRIPTION: "Dr. Ken Lunde (project architect, glyph set definition & overall production); Masataka HATTORI 服部正貴 (production & ideograph elements)",
+        NameID.LICENSE: LICENSE,
+        NameID.LICENSE_URL: "http://scripts.sil.org/OFL",
+    },
+)
+
+SANS = name_table(
+    {
+        Language.ENGLISH: "Mengshen Sans",
+        Language.SIMPLIFIED_CHINESE: "萌神黑体",
+        Language.TRADITIONAL_CHINESE: "萌神黑體",
+        Language.JAPANESE: "萌神ゴシック体",
+    },
+    {
+        NameID.COPYRIGHT: "Copyright (c) 2015-2025, Renzhi Li (aka. Belleve Invis, belleve@typeof.net). Portions Copyright (c) 2016 The Inter Project Authors. Portions Copyright (c) 2014-2021 Adobe Systems Incorporated (http://www.adobe.com/). Portions Copyright (c) 2012 Google Inc.\n[萌神PROJECT] Copyright(c) 2020 mengshen project",
+        NameID.DESIGNER: "[Sarasa Gothic]\nRenzhi Li (aka. Belleve Invis)\n[mengshen project] Yuya Maruyama 丸山裕也 (Tama)",
         NameID.LICENSE: LICENSE,
         NameID.LICENSE_URL: "http://scripts.sil.org/OFL",
     },

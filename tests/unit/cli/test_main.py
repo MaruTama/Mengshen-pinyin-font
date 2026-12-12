@@ -80,6 +80,28 @@ def test_the_handwritten_font_goes_to_its_own_file(root):
     ]
 
 
+def test_the_sans_font_goes_to_its_own_file(root):
+    make_inputs(root, "sans")
+
+    assert cli.main(["--style", "sans"]) == 0
+
+    assert FakeBuilder.built == [
+        ("template_sans", root / "outputs" / "Mengshen-Sans.ttf")
+    ]
+
+
+def test_dry_run_names_the_sans_type(root, capsys):
+    make_inputs(root, "sans")
+
+    assert cli.main(["--style", "sans", "--dry-run"]) == 0
+
+    assert capsys.readouterr().out == (
+        "INFO: Dry run mode - would generate font with these settings:\n"
+        "INFO:   Type: SANS\n"
+        f"INFO:   Output: {root / 'outputs' / 'Mengshen-Sans.ttf'}\n"
+    )
+
+
 def test_dry_run_prints_the_settings_and_builds_nothing(root, capsys):
     make_inputs(root, "serif")
 

@@ -2,14 +2,14 @@
 
 import pytest
 
-from mengshen.config.font_name_tables import HANDWRITTEN, SERIF, NameID
+from mengshen.config.font_name_tables import HANDWRITTEN, SANS, SERIF, NameID
 
 WINDOWS = 3
 WINDOWS_UNICODE_BMP = 1
 ENGLISH, SIMPLIFIED_CHINESE, TRADITIONAL_CHINESE, JAPANESE = 1033, 2052, 1028, 1041
 
 TABLES = pytest.mark.parametrize(
-    "table", [SERIF, HANDWRITTEN], ids=["serif", "handwritten"]
+    "table", [SERIF, HANDWRITTEN, SANS], ids=["serif", "handwritten", "sans"]
 )
 
 
